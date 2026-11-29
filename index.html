@@ -203,6 +203,11 @@
       gap: 8px;
       pointer-events: auto;
       z-index: 22;
+      transition: margin-bottom 0.2s ease;
+    }
+
+    body.touch-ui-visible .hud-actions {
+      margin-bottom: 110px;
     }
 
     .icon-btn {
@@ -581,7 +586,7 @@
       gap: 10px;
     }
 
-    /* ================= MOBILE TOUCH CONTROLS (RIGHT-TAP FLOATING STICK + BOTTOM-LEFT BUTTONS) ================= */
+    /* ================= MOBILE TOUCH CONTROLS (LEFT-TAP FLOATING STICK + BOTTOM-RIGHT BUTTONS) ================= */
     #touch-controls {
       position: fixed;
       inset: 0;
@@ -594,12 +599,12 @@
       display: block;
     }
 
-    /* Subtle visual hint on the right half when touch controls are enabled */
-    #right-stick-hint {
+    /* Subtle visual hint on the left half when touch controls are enabled and stick is idle */
+    #left-stick-hint {
       position: absolute;
-      right: 18px;
-      bottom: 162px;
-      color: rgba(255, 255, 255, 0.82);
+      left: 18px;
+      bottom: 164px;
+      color: rgba(255, 255, 255, 0.86);
       font-size: 0.72rem;
       font-weight: 800;
       text-shadow: 0 2px 6px rgba(34, 20, 58, 0.65);
@@ -607,25 +612,25 @@
       transition: opacity 0.25s ease;
     }
 
-    #touch-controls.stick-active #right-stick-hint {
+    #touch-controls.stick-active #left-stick-hint {
       opacity: 0;
     }
 
-    /* Floating joystick that relocates to wherever the user taps on the right half of the screen */
+    /* Dynamic floating joystick that immediately relocates to wherever the user taps on the LEFT half */
     #joystick-zone {
       position: fixed;
-      left: calc(100vw - 92px);
+      left: 92px;
       top: calc(100vh - 96px);
       width: 132px;
       height: 132px;
       transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.20);
-      border: 3px solid rgba(255, 255, 255, 0.72);
-      box-shadow: 0 6px 20px rgba(34, 20, 58, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      border: 3px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 6px 20px rgba(34, 20, 58, 0.2);
       pointer-events: none;
-      opacity: 0.42;
-      transition: opacity 0.18s ease, box-shadow 0.18s ease;
+      opacity: 0.34;
+      transition: opacity 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
       touch-action: none;
     }
 
@@ -651,11 +656,11 @@
       will-change: transform;
     }
 
-    /* Action buttons placed cleanly on the bottom-left so they never conflict with right-side taps */
+    /* Action buttons placed cleanly on the bottom-right so left-side taps are completely unobstructed */
     .touch-btns {
       position: absolute;
-      left: 20px;
-      bottom: 26px;
+      right: 20px;
+      bottom: 24px;
       display: flex;
       gap: 12px;
       align-items: flex-end;
@@ -861,13 +866,13 @@
 
   <!-- ================= MOBILE TOUCH CONTROLS ================= -->
   <div id="touch-controls">
-    <div id="right-stick-hint">画面右側タップでスティック移動</div>
+    <div id="left-stick-hint">画面左側タップでスティック移動</div>
     <div id="joystick-zone">
       <div id="joystick-knob"></div>
     </div>
     <div class="touch-btns">
-      <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
       <button class="touch-action-btn" id="btn-touch-dive">ダイブ</button>
+      <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
     </div>
   </div>
 
@@ -917,8 +922,9 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
-        DIVE_UP_VEL: 8.2,            // Higher vertical arc boost when diving
-        DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second ground landing recovery lockout
+        DIVE_UP_VEL: 9.4,            // Elevated vertical lift/arc boost on dive
+        DIVE_MAX_UP_VEL: 14.4,       // Cap so mid-jump dive gets higher arc smoothly
+        DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second post-dive ground landing recovery freeze
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13
       };
@@ -975,8 +981,8 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(460, now);
-          osc.frequency.exponentialRampToValueAtTime(175, now + 0.20);
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(185, now + 0.20);
           gain.gain.setValueAtTime(0.17, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
           osc.connect(gain);
@@ -992,8 +998,8 @@
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(128, now);
-          osc.frequency.exponentialRampToValueAtTime(54, now + 0.09);
+          osc.frequency.setValueAtTime(132, now);
+          osc.frequency.exponentialRampToValueAtTime(56, now + 0.09);
           gain.gain.setValueAtTime(0.14, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
           osc.connect(gain);
@@ -1323,41 +1329,41 @@
         return tex;
       }
 
-      // High-contrast pale champagne gold studio environment map for crisp metallic reflections
-      function createPaleGoldEnvMap(targetRenderer) {
+      // Glossy lightweight golden studio environment map:
+      // Vivid bright white/yellow-gold highlights contrasting sharply with rich warm golden-orange undersides (never dark or heavy iron)
+      function createLightweightGoldEnvMap(targetRenderer) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Sharp light-to-dark champagne gold studio gradient for crisp specular contrast
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#ffffff'); // Crisp pure white studio zenith highlight
-        grad.addColorStop(0.14, '#fff7d6'); // Bright champagne light
-        grad.addColorStop(0.28, '#f5d98e'); // Pale luminous gold
-        grad.addColorStop(0.40, '#ffffff'); // Razor-sharp specular rim band
-        grad.addColorStop(0.47, '#221506'); // Deep dark bronze contrast horizon
-        grad.addColorStop(0.57, '#4f3512'); // Rich dark warm umber
-        grad.addColorStop(0.71, '#e8c46d'); // Warm pale gold bounce
-        grad.addColorStop(0.84, '#fff8db'); // Crisp underside highlight rim
-        grad.addColorStop(1.00, '#2c1c08'); // Deep shadow anchor
+        grad.addColorStop(0.00, '#ffffff'); // Crisp pure white zenith shine
+        grad.addColorStop(0.14, '#fff9cc'); // Luminous sunlit lemon-gold
+        grad.addColorStop(0.28, '#ffe047'); // Vivid playful yellow-gold
+        grad.addColorStop(0.39, '#ffffff'); // Razor-sharp glossy specular rim band
+        grad.addColorStop(0.48, '#c85800'); // Rich high-contrast warm golden-orange horizon
+        grad.addColorStop(0.58, '#e87800'); // Bright warm tangerine-gold underside
+        grad.addColorStop(0.74, '#ffbd24'); // Warm sunlit gold bounce
+        grad.addColorStop(0.86, '#fff8c4'); // Crisp rim highlight below
+        grad.addColorStop(1.00, '#c45400'); // Saturated golden-orange base bounce
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Multiple bright white-champagne studio softboxes so gleams travel along spinning bars
+        // Bright glossy studio softbox strips so crisp white-gold gleams glide across spinning bars
         const hotspots = [
-          [78, 46, 78, 22, 'rgba(255,255,250,0.98)'],
-          [214, 38, 92, 26, 'rgba(255,253,238,0.97)'],
-          [364, 52, 82, 24, 'rgba(255,255,250,0.98)'],
-          [470, 44, 62, 18, 'rgba(255,252,235,0.95)'],
-          [148, 100, 62, 10, 'rgba(255,251,224,0.94)'],
-          [320, 100, 72, 10, 'rgba(255,251,224,0.94)']
+          [72, 42, 84, 20, 'rgba(255,255,255,1.0)'],
+          [208, 36, 98, 24, 'rgba(255,255,245,0.98)'],
+          [358, 48, 86, 22, 'rgba(255,255,255,1.0)'],
+          [468, 40, 64, 18, 'rgba(255,254,235,0.97)'],
+          [140, 96, 68, 10, 'rgba(255,255,235,0.96)'],
+          [316, 96, 78, 10, 'rgba(255,255,235,0.96)']
         ];
         hotspots.forEach(([cx, cy, rx, ry, col]) => {
           const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
           rg.addColorStop(0.0, col);
-          rg.addColorStop(0.48, 'rgba(250,226,152,0.68)');
-          rg.addColorStop(1.0, 'rgba(245,216,136,0.0)');
+          rg.addColorStop(0.45, 'rgba(255,236,120,0.75)');
+          rg.addColorStop(1.0, 'rgba(255,212,64,0.0)');
           ctx.save();
           ctx.translate(cx, cy);
           ctx.scale(1, ry / rx);
@@ -1368,9 +1374,9 @@
           ctx.restore();
         });
 
-        // Deep contrast dark horizon stripe to amplify shiny highlight edges
-        ctx.fillStyle = 'rgba(24, 13, 2, 0.65)';
-        ctx.fillRect(0, 117, 512, 19);
+        // Warm saturated golden-orange contrast stripe to make glossy yellow-gold highlights pop sharply
+        ctx.fillStyle = 'rgba(182, 68, 0, 0.52)';
+        ctx.fillRect(0, 118, 512, 20);
 
         const equirectTex = new THREE.CanvasTexture(canvas);
         equirectTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -1388,47 +1394,47 @@
         }
       }
 
-      // High-contrast slightly pale champagne gold padded bar diffuse texture
-      function createPaleGoldBarTexture() {
+      // High-contrast vivid luminous gold diffuse texture (playful, glossy, non-heavy)
+      function createLightweightGoldBarTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // High-contrast circumferential champagne-gold sheen bands
+        // Crisp alternating bright lemon-gold specular bands and rich warm golden-orange undersides
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0.00, '#9c752b');
-        grad.addColorStop(0.13, '#e8c772');
-        grad.addColorStop(0.24, '#fff9db');
-        grad.addColorStop(0.35, '#f2d488');
-        grad.addColorStop(0.52, '#78551a');
-        grad.addColorStop(0.68, '#e3be68');
-        grad.addColorStop(0.80, '#fffbe4');
-        grad.addColorStop(0.91, '#edd082');
-        grad.addColorStop(1.00, '#9c752b');
+        grad.addColorStop(0.00, '#dc6c00');
+        grad.addColorStop(0.14, '#ffc91f');
+        grad.addColorStop(0.24, '#fffde6');
+        grad.addColorStop(0.35, '#ffdc3d');
+        grad.addColorStop(0.51, '#c95700');
+        grad.addColorStop(0.67, '#ffc21a');
+        grad.addColorStop(0.79, '#fffde8');
+        grad.addColorStop(0.90, '#ffd836');
+        grad.addColorStop(1.00, '#dc6c00');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Brushed metallic specular lines along cylinder length
+        // Clean glossy sheen streaks along the bar length
         for (let i = 0; i < 64; i++) {
           const x = (i / 64) * 512;
           const bright = i % 3 === 0;
-          ctx.fillStyle = bright ? 'rgba(255, 253, 232, 0.22)' : 'rgba(68, 44, 10, 0.14)';
+          ctx.fillStyle = bright ? 'rgba(255, 255, 232, 0.28)' : 'rgba(198, 86, 0, 0.14)';
           ctx.fillRect(x, 0, 3, 256);
         }
 
-        // Subtle inflatable seam lines and deeper gold contrast shading near bar ends
+        // Warm golden-orange shading near bar ends with luminous inner edge highlights
         const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
-        endGrad.addColorStop(0.00, 'rgba(62, 38, 8, 0.50)');
-        endGrad.addColorStop(0.07, 'rgba(255, 252, 228, 0.22)');
-        endGrad.addColorStop(0.50, 'rgba(255, 250, 220, 0.08)');
-        endGrad.addColorStop(0.93, 'rgba(255, 252, 228, 0.22)');
-        endGrad.addColorStop(1.00, 'rgba(62, 38, 8, 0.50)');
+        endGrad.addColorStop(0.00, 'rgba(186, 72, 0, 0.44)');
+        endGrad.addColorStop(0.08, 'rgba(255, 255, 230, 0.28)');
+        endGrad.addColorStop(0.50, 'rgba(255, 250, 200, 0.10)');
+        endGrad.addColorStop(0.92, 'rgba(255, 255, 230, 0.28)');
+        endGrad.addColorStop(1.00, 'rgba(186, 72, 0, 0.44)');
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Crisp darker gold seam accents along the padded bar sections
-        ctx.fillStyle = 'rgba(84, 54, 12, 0.28)';
+        // Crisp golden-orange inflatable seam accent lines
+        ctx.fillStyle = 'rgba(184, 70, 0, 0.34)';
         ctx.fillRect(0, 14, 512, 4);
         ctx.fillRect(0, 238, 512, 4);
 
@@ -1525,7 +1531,8 @@
         hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.08);
+        // Primary key sunlight for crisp specular highlights & shadows
+        const dirLight = new THREE.DirectionalLight(0xfffcf2, 1.15);
         dirLight.position.set(16, 28, 14);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
@@ -1540,9 +1547,10 @@
         dirLight.shadow.bias = -0.0008;
         scene.add(dirLight);
 
-        const fillLight = new THREE.DirectionalLight(0x88d8ff, 0.38);
-        fillLight.position.set(-18, 12, -16);
-        scene.add(fillLight);
+        // Crisp rim/fill light for vivid golden brilliance and high-contrast gleam
+        const rimLight = new THREE.DirectionalLight(0xfff2c2, 0.52);
+        rimLight.position.set(-18, 15, -16);
+        scene.add(rimLight);
 
         buildSkyAndHorizon();
         buildPinkSlimeSea();
@@ -1847,45 +1855,53 @@
         const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 45 });
         const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 35 });
 
-        // High-contrast slightly pale champagne gold environment & materials for all 4 sweeping bars
-        const goldEnvMap = createPaleGoldEnvMap(renderer);
-        const goldBarTex = createPaleGoldBarTexture();
+        // Lightweight, glossy, high-contrast golden shine for all 4 bars (2 lower + 2 upper)
+        const goldEnvMap = createLightweightGoldEnvMap(renderer);
+        const goldBarTex = createLightweightGoldBarTexture();
 
-        const metalMat = new THREE.MeshStandardMaterial({
-          color: 0x9aa6b8,
-          metalness: 0.88,
-          roughness: 0.20,
+        const connectorRodMat = new THREE.MeshStandardMaterial({
+          color: 0xd9e3f0,
+          metalness: 0.55,
+          roughness: 0.22,
           envMap: goldEnvMap,
-          envMapIntensity: 1.5
+          envMapIntensity: 1.3
         });
 
         const barGoldMat = new THREE.MeshPhysicalMaterial({
           map: goldBarTex,
-          color: 0xf6de9b,        // Slightly pale champagne gold
-          metalness: 0.58,
-          roughness: 0.16,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.08,
+          color: 0xffe44d,          // Bright luminous yellow-gold base
+          emissive: 0x4a2000,       // Warm golden-orange inner lift prevents heavy dark shadows
+          emissiveIntensity: 0.16,
+          metalness: 0.35,          // Moderate-low metalness keeps a lightweight playful sheen
+          roughness: 0.16,          // Crisp specular gloss
+          clearcoat: 1.0,           // Full glossy clearcoat shine
+          clearcoatRoughness: 0.08, // Sharp brilliant reflections
+          reflectivity: 1.0,
           envMap: goldEnvMap,
-          envMapIntensity: 2.35
+          envMapIntensity: 2.15
         });
 
         const barCapGoldMat = new THREE.MeshPhysicalMaterial({
-          color: 0xc99f49,
-          metalness: 0.72,
-          roughness: 0.18,
-          clearcoat: 0.95,
-          clearcoatRoughness: 0.10,
+          color: 0xffba1a,
+          emissive: 0x421a00,
+          emissiveIntensity: 0.14,
+          metalness: 0.35,
+          roughness: 0.16,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          reflectivity: 1.0,
           envMap: goldEnvMap,
-          envMapIntensity: 2.1
+          envMapIntensity: 2.05
         });
 
-        const barCollarMat = new THREE.MeshStandardMaterial({
-          color: 0x573c12,
-          metalness: 0.85,
-          roughness: 0.24,
+        const barCollarMat = new THREE.MeshPhysicalMaterial({
+          color: 0xd96800,
+          metalness: 0.38,
+          roughness: 0.18,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.10,
           envMap: goldEnvMap,
-          envMapIntensity: 1.65
+          envMapIntensity: 1.75
         });
 
         // Fixed purple base column sitting inside the central hole down to slime
@@ -1904,7 +1920,7 @@
         collar.position.y = 0.05;
         scene.add(collar);
 
-        // ---- LOWER DRUM + TWO OPPOSING PALE-GOLD JUMP BARS (180° APART) ----
+        // ---- LOWER DRUM + TWO OPPOSING GLOSSY GOLD JUMP BARS (0° AND 180°) ----
         lowerBarPivot = new THREE.Group();
         scene.add(lowerBarPivot);
 
@@ -1924,7 +1940,7 @@
         const lowerRingGeo = new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS * 1.03, BAR_CFG.LOWER_RADIUS * 1.03, 0.12, 20);
 
         [1, -1].forEach((dir) => {
-          const lowerRod = new THREE.Mesh(lowerRodGeo, metalMat);
+          const lowerRod = new THREE.Mesh(lowerRodGeo, connectorRodMat);
           lowerRod.rotation.z = Math.PI / 2;
           lowerRod.position.set(dir * (ARENA.HUB_RADIUS + 0.35), BAR_CFG.LOWER_Y, 0);
           lowerBarPivot.add(lowerRod);
@@ -1947,7 +1963,7 @@
           });
         });
 
-        // ---- UPPER DRUM + TWO OPPOSING THICK PALE-GOLD SWEEPER BARS (180° APART) ----
+        // ---- UPPER DRUM + TWO OPPOSING THICK GLOSSY GOLD SWEEPER BARS (0° AND 180°) ----
         upperBarPivot = new THREE.Group();
         scene.add(upperBarPivot);
 
@@ -1971,7 +1987,7 @@
         const upperRingGeo = new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS * 1.025, BAR_CFG.UPPER_RADIUS * 1.025, 0.16, 24);
 
         [1, -1].forEach((dir) => {
-          const upperRod = new THREE.Mesh(upperRodGeo, metalMat);
+          const upperRod = new THREE.Mesh(upperRodGeo, connectorRodMat);
           upperRod.rotation.z = Math.PI / 2;
           upperRod.position.set(dir * (ARENA.HUB_RADIUS + 0.35), BAR_CFG.UPPER_Y, 0);
           upperBarPivot.add(upperRod);
@@ -2256,7 +2272,7 @@
         jumpBuffer: 0,
         diveActive: false,
         diveAirTime: 0,
-        diveRecoverTimer: 0,
+        diveRecoveryTimer: 0,
         tumbleTimer: 0,
         tumbleSpinX: 0,
         tumbleSpinZ: 0,
@@ -2266,14 +2282,14 @@
       };
 
       // =========================================================================
-      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, RIGHT-TAP FLOATING JOYSTICK)
+      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, LEFT-TAP FLOATING JOYSTICK)
       // =========================================================================
       const keys = {};
       const touchInput = {
         active: false,
         moveX: 0,
         moveY: 0,
-        joyId: null,         // Touch identifier OR 'mouse' when dragging on right side
+        joyId: null,         // Touch identifier OR 'mouse' when left-clicking left half with touch UI visible
         joyOriginX: 0,
         joyOriginY: 0,
         camTouchId: null,
@@ -2295,16 +2311,23 @@
         );
       }
 
+      function setTouchControlsVisible(visible) {
+        const touchControlsEl = document.getElementById('touch-controls');
+        touchControlsEl.classList.toggle('visible', visible);
+        document.body.classList.toggle('touch-ui-visible', visible);
+      }
+
       function setupInputs() {
         const touchControlsEl = document.getElementById('touch-controls');
         const joyZone = document.getElementById('joystick-zone');
         const joyKnob = document.getElementById('joystick-knob');
         const maxR = 46;
 
+        // Immediately center joystick base at exact touch coordinate on the left half
         function placeJoystickAt(x, y) {
-          const pad = 68;
-          const clampedX = THREE.MathUtils.clamp(x, window.innerWidth * 0.5 + 16, window.innerWidth - pad * 0.45);
-          const clampedY = THREE.MathUtils.clamp(y, pad * 0.65, window.innerHeight - pad * 0.65);
+          const edgePad = 32;
+          const clampedX = THREE.MathUtils.clamp(x, edgePad, Math.max(edgePad, window.innerWidth * 0.5 - 8));
+          const clampedY = THREE.MathUtils.clamp(y, edgePad, window.innerHeight - edgePad);
           joyZone.style.left = `${clampedX}px`;
           joyZone.style.top = `${clampedY}px`;
           touchInput.joyOriginX = clampedX;
@@ -2375,9 +2398,9 @@
         });
 
         // Mouse interactions on canvas:
-        // - If touch controls are visible AND left-clicking on the right half of the screen,
-        //   relocate & operate the floating virtual joystick right there (easy testing & hybrid play).
-        // - Otherwise, mouse drag rotates camera and right-click dives!
+        // - When touch controls overlay is enabled AND left-clicking on the LEFT half of the screen,
+        //   relocate & drag the floating virtual joystick right there for easy desktop testing too.
+        // - Otherwise, mouse drag rotates camera and right-click dives.
         const dom = renderer.domElement;
         dom.addEventListener('mousedown', (e) => {
           if (isInteractiveUI(e.target)) return;
@@ -2388,7 +2411,7 @@
           if (
             e.button === 0 &&
             touchControlsEl.classList.contains('visible') &&
-            e.clientX >= window.innerWidth * 0.5 &&
+            e.clientX < window.innerWidth * 0.5 &&
             gameState.phase !== 'menu'
           ) {
             startFloatingJoy('mouse', e.clientX, e.clientY);
@@ -2427,26 +2450,26 @@
           gameState.camDist = THREE.MathUtils.clamp(gameState.camDist + e.deltaY * 0.008, 6.5, 17.5);
         }, { passive: false });
 
-        // Unified touch handling on screen:
-        // - Tapping ANYWHERE on the RIGHT half of the screen moves the virtual joystick to that tap position!
-        // - Dragging on the LEFT half of the screen (outside buttons) rotates the camera!
+        // Independent multi-touch handling:
+        // - Tapping ANYWHERE on the LEFT half of the screen (clientX < window.innerWidth / 2)
+        //   immediately relocates the floating joystick to that exact coordinate and tracks drag!
+        // - Dragging on the RIGHT half of the screen (outside Jump/Dive buttons) rotates the camera!
         window.addEventListener('touchstart', (e) => {
           if (gameState.phase === 'menu' || gameState.phase === 'eliminated' || gameState.phase === 'victory') return;
           if (isInteractiveUI(e.target)) return;
 
-          // Automatically show touch controls on first touch interaction
           if (!touchControlsEl.classList.contains('visible')) {
-            touchControlsEl.classList.add('visible');
+            setTouchControlsVisible(true);
           }
 
           for (const t of e.changedTouches) {
-            if (t.clientX >= window.innerWidth * 0.5) {
-              // Right side tap -> immediately relocate floating joystick to tapped position
+            if (t.clientX < window.innerWidth * 0.5) {
+              // Left side tap -> relocate floating joystick directly under finger
               if (touchInput.joyId === null) {
                 startFloatingJoy(t.identifier, t.clientX, t.clientY);
               }
             } else {
-              // Left side drag -> camera rotation
+              // Right side drag -> independent camera rotation
               if (touchInput.camTouchId === null) {
                 touchInput.camTouchId = t.identifier;
                 touchInput.camLastX = t.clientX;
@@ -2484,15 +2507,15 @@
         window.addEventListener('touchend', handleTouchRelease);
         window.addEventListener('touchcancel', handleTouchRelease);
 
-        // Keep resting joystick positioned cleanly inside right side on resize
+        // Keep resting idle joystick neatly positioned in bottom-left on window resize
         window.addEventListener('resize', () => {
           if (!touchInput.active) {
-            joyZone.style.left = `${window.innerWidth - 92}px`;
+            joyZone.style.left = '92px';
             joyZone.style.top = `${window.innerHeight - 96}px`;
           }
         });
 
-        // Bottom-left touch action buttons (work for both touch & mouse click)
+        // Bottom-right Jump & Dive touch buttons (independent multi-touch)
         const btnJump = document.getElementById('btn-touch-jump');
         const btnDive = document.getElementById('btn-touch-dive');
 
@@ -2516,33 +2539,33 @@
           if (gameState.phase === 'playing') triggerDiveInput();
         });
 
-        // Auto-show touch controls on coarse pointer / small screen
+        // Auto-show touch controls on touch devices / narrow mobile viewports
         if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768) {
-          touchControlsEl.classList.add('visible');
+          setTouchControlsVisible(true);
         }
       }
 
       function triggerJumpInput() {
-        // Completely block jump & jump buffering during dive and the exact 0.25s landing recovery lockout
-        if (player.diveRecoverTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
+        // Block jumping & jump buffering during dive and during the 0.25s post-dive landing recovery
+        if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
         player.jumpBuffer = PLAYER_CFG.JUMP_BUFFER;
       }
 
       function triggerDiveInput() {
-        // Completely block dive while tumbling, already diving, or during the 0.25s landing recovery lockout
-        if (player.tumbleTimer > 0 || player.diveActive || player.diveRecoverTimer > 0) return;
+        // Block diving while tumbling, already diving, or during the 0.25s post-dive landing recovery
+        if (player.tumbleTimer > 0 || player.diveActive || player.diveRecoveryTimer > 0) return;
         player.diveActive = true;
         player.diveAirTime = 0;
         player.grounded = false;
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
 
-        // Lunge in current facing direction with higher vertical arc boost
+        // Forward lunge + noticeably higher upward lift/arc boost
         const dirX = Math.sin(player.facing);
         const dirZ = Math.cos(player.facing);
         player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
         player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
-        player.vy = Math.min(13.2, Math.max(player.vy * 0.5, 0) + PLAYER_CFG.DIVE_UP_VEL);
+        player.vy = Math.min(PLAYER_CFG.DIVE_MAX_UP_VEL, Math.max(player.vy * 0.52, 0) + PLAYER_CFG.DIVE_UP_VEL);
         sfx.playDive();
       }
 
@@ -2656,7 +2679,7 @@
         _b0.set(cosA * startR, barY, -sinA * startR);
         _b1.set(cosA * endR,   barY, -sinA * endR);
 
-        const capsuleH = (player.diveActive || player.diveRecoverTimer > 0 || player.tumbleTimer > 0)
+        const capsuleH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
           ? PLAYER_CFG.HEIGHT_DIVE
           : PLAYER_CFG.HEIGHT_STAND;
         const rP = PLAYER_CFG.RADIUS;
@@ -2737,7 +2760,7 @@
           if (impactSpeed >= 5.8) {
             player.grounded = false;
             player.diveActive = false;
-            player.diveRecoverTimer = 0;
+            player.diveRecoveryTimer = 0;
             player.tumbleTimer = THREE.MathUtils.clamp(0.45 + (impactSpeed - 5.5) * 0.032, 0.48, 1.05);
             player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * (5 + impactSpeed * 0.45);
             player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * (4 + impactSpeed * 0.38);
@@ -2943,24 +2966,25 @@
 
           if (gameState.phase !== 'playing') continue;
 
-          // 2) Update player tumble / airborne dive / exact 0.25s ground landing recovery lockout
+          // 2) Update player tumble / airborne dive / exact 0.25s post-dive landing recovery
           if (player.tumbleTimer > 0) {
             player.tumbleTimer -= subDt;
             const drag = player.grounded ? 3.8 : 0.45;
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            // Committed airborne dive flight until touching the ground
+            // Committed airborne dive flight until touching down on a platform
             player.diveAirTime += subDt;
-            const airDrag = 0.6;
+            const airDrag = 0.55;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
-          } else if (player.diveRecoverTimer > 0) {
-            // Exact 1/4-second (0.25s) ground landing recovery lockout:
-            // Movement, jump, and dive inputs are blocked while sliding momentum decays smoothly
-            player.diveRecoverTimer = Math.max(0, player.diveRecoverTimer - subDt);
+          } else if (player.diveRecoveryTimer > 0) {
+            // Exact 0.25s (1/4s) ground landing recovery freeze:
+            // Disable directional movement, block jump & dive (no early buffered jumps),
+            // and smoothly damp residual forward belly-slide momentum via ground friction
+            player.diveRecoveryTimer = Math.max(0, player.diveRecoveryTimer - subDt);
             player.jumpBuffer = 0;
-            const slideDrag = player.grounded ? 7.8 : 1.0;
+            const slideDrag = player.grounded ? 8.2 : 1.0;
             player.vx *= Math.max(0, 1 - slideDrag * subDt);
             player.vz *= Math.max(0, 1 - slideDrag * subDt);
           } else {
@@ -2992,13 +3016,13 @@
             }
           }
 
-          // 3) Execute buffered jump (disabled during dive & 0.25s landing recovery)
+          // 3) Execute buffered jump (strictly blocked during dive & 0.25s landing recovery)
           if (
             player.jumpBuffer > 0 &&
             (player.grounded || player.coyoteTimer > 0) &&
             player.tumbleTimer <= 0 &&
             !player.diveActive &&
-            player.diveRecoverTimer <= 0
+            player.diveRecoveryTimer <= 0
           ) {
             player.vy = PLAYER_CFG.JUMP_VEL;
             player.grounded = false;
@@ -3052,13 +3076,13 @@
             player.grounded = true;
             player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
 
-            // Trigger exact 0.25-second landing recovery lockout + dust puff upon landing from a dive
+            // Upon touchdown from a dive, initiate exact 0.25s landing recovery + dust puffs
             if (player.diveActive) {
               player.diveActive = false;
-              player.diveRecoverTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
+              player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
               player.jumpBuffer = 0;
               sfx.playDiveLand();
-              spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 8, 0xffffff, 1.4, 3.6, 1.0);
+              spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 9, 0xffffff, 1.5, 3.8, 1.05);
             }
           } else {
             player.grounded = false;
@@ -3119,7 +3143,7 @@
           horizSpeed > 1.8 &&
           player.tumbleTimer <= 0 &&
           !player.diveActive &&
-          player.diveRecoverTimer <= 0
+          player.diveRecoveryTimer <= 0
         ) {
           sfx.stepTimer += dt * (horizSpeed / 6.5);
           if (sfx.stepTimer >= 0.26) {
@@ -3152,80 +3176,84 @@
           playerMesh.legL.rotation.x = 0.7;
           playerMesh.legR.rotation.x = -0.7;
         } else if (player.diveActive) {
-          // Airborne Superman dive pose pitched ~80-85 degrees forward with slight arc following vertical velocity
+          // Airborne Superman dive pose following vertical arc smoothly toward ~90° prone on descent
           pivot.scale.set(
-            THREE.MathUtils.lerp(pivot.scale.x, 0.96, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.x, 0.95, scaleReset),
             THREE.MathUtils.lerp(pivot.scale.y, 1.09, scaleReset),
-            THREE.MathUtils.lerp(pivot.scale.z, 0.96, scaleReset)
+            THREE.MathUtils.lerp(pivot.scale.z, 0.95, scaleReset)
           );
-          const divePitch = THREE.MathUtils.clamp(1.42 - player.vy * 0.028, 1.12, 1.50);
-          pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.48, Math.min(1, dt * 16));
+          const divePitch = THREE.MathUtils.clamp(1.48 - player.vy * 0.032, 1.08, 1.56);
+          pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.46, Math.min(1, dt * 16));
           pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, divePitch, Math.min(1, dt * 16));
           pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 12));
           playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, -2.42, Math.min(1, dt * 18));
           playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, -2.42, Math.min(1, dt * 18));
-          playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.92, Math.min(1, dt * 18));
-          playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0.92, Math.min(1, dt * 18));
-        } else if (player.diveRecoverTimer > 0) {
-          // Seamless 0.25-second belly-flop impact -> belly slide -> push-up -> springy stand-up animation
-          const t = THREE.MathUtils.clamp(1 - player.diveRecoverTimer / PLAYER_CFG.DIVE_RECOVER_DURATION, 0, 1);
+          playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.94, Math.min(1, dt * 18));
+          playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0.94, Math.min(1, dt * 18));
+        } else if (player.diveRecoveryTimer > 0) {
+          // Natural 0.25s post-dive landing recovery animation:
+          // Flat prone belly impact with subtle squash -> short slide -> arms push off floor -> springy ease-out stand-up to 0°
+          const t = THREE.MathUtils.clamp(1 - player.diveRecoveryTimer / PLAYER_CFG.DIVE_RECOVER_DURATION, 0, 1);
 
-          // 1) Impact squash (t: 0..0.30) transitioning into gentle spring rebound stretch (t: 0.30..1.0)
+          // 1) Subtle belly-flop squash on touchdown (t: 0..0.30) followed by light spring stretch (t: 0.30..1.0)
           let sx = 1, sy = 1, sz = 1;
           if (t < 0.30) {
             const impactWave = Math.sin((t / 0.30) * Math.PI);
-            sy = 1 - impactWave * 0.17;
-            sx = 1 + impactWave * 0.12;
-            sz = 1 + impactWave * 0.12;
+            sy = 1 - impactWave * 0.18;
+            sx = 1 + impactWave * 0.13;
+            sz = 1 + impactWave * 0.13;
           } else {
             const springWave = Math.sin(((t - 0.30) / 0.70) * Math.PI);
-            sy = 1 + springWave * 0.07;
-            sx = 1 - springWave * 0.04;
-            sz = 1 - springWave * 0.04;
+            sy = 1 + springWave * 0.08;
+            sx = 1 - springWave * 0.05;
+            sz = 1 - springWave * 0.05;
           }
           pivot.scale.set(sx, sy, sz);
 
-          // 2) Brief belly-slide on the tiles followed by smooth eased stand-up to upright (0 rad)
-          const slidePhaseEnd = 0.24;
+          // 2) Brief prone (~90° = 1.54 rad) belly slide followed by smooth ease-out push-up back to upright (0 rad)
+          const slidePhaseEnd = 0.22;
+          const pronePitch = Math.PI * 0.49; // ~88.2° flat belly-flop pose
           let targetPitch;
           let targetY;
           if (t < slidePhaseEnd) {
             const s = t / slidePhaseEnd;
-            targetPitch = 1.42 + Math.sin(s * Math.PI) * 0.07;
-            targetY = 0.42 - Math.sin(s * Math.PI) * 0.09;
+            targetPitch = pronePitch + Math.sin(s * Math.PI) * 0.04;
+            targetY = 0.42 - Math.sin(s * Math.PI) * 0.10;
           } else {
             const u = (t - slidePhaseEnd) / (1 - slidePhaseEnd);
-            const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-            targetPitch = THREE.MathUtils.lerp(1.42, 0.0, ease);
-            const pushBounce = Math.sin(u * Math.PI) * 0.15;
-            targetY = THREE.MathUtils.lerp(0.38, 0.0, ease) + pushBounce;
+            // Smooth cubic ease-out curve for crisp, natural spring back upright
+            const easeOut = 1 - Math.pow(1 - u, 3);
+            targetPitch = THREE.MathUtils.lerp(pronePitch, 0.0, easeOut);
+            const pushHop = Math.sin(u * Math.PI) * 0.16;
+            targetY = THREE.MathUtils.lerp(0.38, 0.0, easeOut) + pushHop;
           }
 
           pivot.position.y = targetY;
           pivot.rotation.x = targetPitch;
           pivot.rotation.z = Math.sin(t * Math.PI * 2) * 0.05 * (1 - t);
 
-          // 3) Arms press down against floor to push torso upright, then relax naturally to sides
+          // 3) Arms plant downward to push torso off the tiles, then settle cleanly at the sides
           let armAngle;
-          if (t < 0.44) {
-            const a = t / 0.44;
-            armAngle = THREE.MathUtils.lerp(-2.40, -0.92, a * a);
+          if (t < 0.42) {
+            const a = t / 0.42;
+            armAngle = THREE.MathUtils.lerp(-2.40, -0.82, 1 - Math.pow(1 - a, 2));
           } else {
-            const a = (t - 0.44) / 0.56;
-            const aEase = 1 - Math.pow(1 - a, 2);
-            armAngle = THREE.MathUtils.lerp(-0.92, 0.0, aEase);
+            const a = (t - 0.42) / 0.58;
+            const aEase = 1 - Math.pow(1 - a, 3);
+            armAngle = THREE.MathUtils.lerp(-0.82, 0.0, aEase);
           }
           playerMesh.armL.rotation.x = armAngle;
           playerMesh.armR.rotation.x = armAngle;
 
-          // 4) Legs tuck forward underneath to catch balance, then settle smoothly to standing pose
+          // 4) Legs swing forward underneath to catch balance, then return cleanly to standing pose
           let legAngle;
-          if (t < 0.50) {
-            const l = t / 0.50;
-            legAngle = THREE.MathUtils.lerp(0.90, -0.34, l);
+          if (t < 0.48) {
+            const l = t / 0.48;
+            legAngle = THREE.MathUtils.lerp(0.92, -0.32, l);
           } else {
-            const l = (t - 0.50) / 0.50;
-            legAngle = THREE.MathUtils.lerp(-0.34, 0.0, l * l);
+            const l = (t - 0.48) / 0.52;
+            const lEase = 1 - Math.pow(1 - l, 2);
+            legAngle = THREE.MathUtils.lerp(-0.32, 0.0, lEase);
           }
           playerMesh.legL.rotation.x = legAngle;
           playerMesh.legR.rotation.x = legAngle * 0.85;
@@ -3446,7 +3474,7 @@
         player.jumpBuffer = 0;
         player.diveActive = false;
         player.diveAirTime = 0;
-        player.diveRecoverTimer = 0;
+        player.diveRecoveryTimer = 0;
         player.tumbleTimer = 0;
         player.lowerHitCooldown = 0;
         player.upperHitCooldown = 0;
@@ -3627,7 +3655,8 @@
           gameState.camDist = 10.2;
         });
         document.getElementById('btn-touch-toggle').addEventListener('click', () => {
-          document.getElementById('touch-controls').classList.toggle('visible');
+          const touchControlsEl = document.getElementById('touch-controls');
+          setTouchControlsVisible(!touchControlsEl.classList.contains('visible'));
         });
       }
 
