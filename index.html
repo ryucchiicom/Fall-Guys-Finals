@@ -202,6 +202,7 @@
       display: flex;
       gap: 8px;
       pointer-events: auto;
+      z-index: 22;
     }
 
     .icon-btn {
@@ -580,7 +581,7 @@
       gap: 10px;
     }
 
-    /* ================= MOBILE TOUCH CONTROLS ================= */
+    /* ================= MOBILE TOUCH CONTROLS (RIGHT-TAP FLOATING STICK + BOTTOM-LEFT BUTTONS) ================= */
     #touch-controls {
       position: fixed;
       inset: 0;
@@ -593,17 +594,46 @@
       display: block;
     }
 
-    #joystick-zone {
+    /* Subtle visual hint on the right half when touch controls are enabled */
+    #right-stick-hint {
       position: absolute;
-      left: 20px;
-      bottom: 24px;
+      right: 18px;
+      bottom: 162px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-shadow: 0 2px 6px rgba(34, 20, 58, 0.65);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    #touch-controls.stick-active #right-stick-hint {
+      opacity: 0;
+    }
+
+    /* Floating joystick that relocates to wherever the user taps on the right half of the screen */
+    #joystick-zone {
+      position: fixed;
+      left: calc(100vw - 92px);
+      top: calc(100vh - 96px);
       width: 132px;
       height: 132px;
+      transform: translate(-50%, -50%);
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.22);
-      border: 3px solid rgba(255, 255, 255, 0.65);
-      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.20);
+      border: 3px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 6px 20px rgba(34, 20, 58, 0.22);
+      pointer-events: none;
+      opacity: 0.42;
+      transition: opacity 0.18s ease, box-shadow 0.18s ease;
       touch-action: none;
+    }
+
+    #joystick-zone.active {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.28);
+      border-color: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 0 6px rgba(255, 46, 147, 0.24), 0 8px 24px rgba(34, 20, 58, 0.34);
     }
 
     #joystick-knob {
@@ -618,11 +648,13 @@
       background: radial-gradient(circle at 35% 35%, #fff, #ffd4ea);
       border: 4px solid var(--fg-pink);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      will-change: transform;
     }
 
+    /* Action buttons placed cleanly on the bottom-left so they never conflict with right-side taps */
     .touch-btns {
       position: absolute;
-      right: 20px;
+      left: 20px;
       bottom: 26px;
       display: flex;
       gap: 12px;
@@ -673,6 +705,9 @@
       .hud-timer {
         padding: 5px 16px 6px;
         min-width: 140px;
+      }
+      .hud-bottom {
+        justify-content: flex-end;
       }
     }
   </style>
@@ -826,12 +861,13 @@
 
   <!-- ================= MOBILE TOUCH CONTROLS ================= -->
   <div id="touch-controls">
+    <div id="right-stick-hint">画面右側タップでスティック移動</div>
     <div id="joystick-zone">
       <div id="joystick-knob"></div>
     </div>
     <div class="touch-btns">
-      <button class="touch-action-btn" id="btn-touch-dive">ダイブ</button>
       <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
+      <button class="touch-action-btn" id="btn-touch-dive">ダイブ</button>
     </div>
   </div>
 
@@ -881,7 +917,8 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
-        DIVE_UP_VEL: 3.8,
+        DIVE_UP_VEL: 8.2,            // Higher vertical arc boost when diving
+        DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second ground landing recovery lockout
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13
       };
@@ -935,18 +972,34 @@
           const ctx = this.ensureContext();
           if (!ctx) return;
           const now = ctx.currentTime;
-          // Soft whoosh + mid pitch swoop
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(420, now);
-          osc.frequency.exponentialRampToValueAtTime(160, now + 0.19);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.frequency.setValueAtTime(460, now);
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.20);
+          gain.gain.setValueAtTime(0.17, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(now);
-          osc.stop(now + 0.21);
+          osc.stop(now + 0.22);
+        }
+
+        playDiveLand() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(128, now);
+          osc.frequency.exponentialRampToValueAtTime(54, now + 0.09);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
         }
 
         playFootstep() {
@@ -967,7 +1020,7 @@
           osc.stop(now + 0.055);
         }
 
-        // Velocity-scaled padded bar impact sound!
+        // Velocity-scaled padded bar impact sound
         playBarHit(impactSpeed) {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -1065,7 +1118,6 @@
           const ctx = this.ensureContext();
           if (!ctx) return;
           const now = ctx.currentTime;
-          // Noise burst through band-pass for bubbly splash
           const bufferSize = ctx.sampleRate * 0.35;
           const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
           const data = buffer.getChannelData(0);
@@ -1086,7 +1138,6 @@
           gain.connect(ctx.destination);
           noise.start(now);
 
-          // Comical Fall Guys elimination descending notes
           const notes = [392, 349.2, 311.1, 261.6];
           notes.forEach((freq, idx) => {
             const o = ctx.createOscillator();
@@ -1154,12 +1205,10 @@
           if (alphaBase <= 0.01) continue;
           for (let col = -1; col < 24; col++) {
             const x = col * size + (row % 2 === 0 ? 0 : size * 0.5);
-            // Subtle alternating triangle sheen
             const shade = ((row * 7 + col * 13) % 5) * 0.016;
             ctx.fillStyle = `rgba(255, 255, 255, ${alphaBase * 0.45 + shade})`;
             ctx.strokeStyle = `rgba(255, 255, 255, ${alphaBase})`;
 
-            // Up triangle
             ctx.beginPath();
             ctx.moveTo(x, y + h);
             ctx.lineTo(x + size * 0.5, y);
@@ -1168,7 +1217,6 @@
             ctx.fill();
             ctx.stroke();
 
-            // Down triangle
             ctx.beginPath();
             ctx.moveTo(x + size * 0.5, y);
             ctx.lineTo(x + size * 1.5, y);
@@ -1190,11 +1238,9 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Base glossy bright sky-blue or sunny-yellow
         ctx.fillStyle = isBlue ? '#29b6f6' : '#ffca28';
         ctx.fillRect(0, 0, 512, 512);
 
-        // Subtle Fall Guys motif pattern (crowns, triangles, rings)
         ctx.strokeStyle = isBlue ? 'rgba(255,255,255,0.16)' : 'rgba(255,140,0,0.22)';
         ctx.fillStyle = isBlue ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.18)';
         ctx.lineWidth = 4;
@@ -1205,7 +1251,6 @@
             const cx = x + step * 0.5;
             const cy = y + step * 0.5;
             if (((x / step) + (y / step)) % 2 === 0) {
-              // Cute crown outline
               ctx.beginPath();
               ctx.moveTo(cx - 24, cy + 14);
               ctx.lineTo(cx - 28, cy - 12);
@@ -1218,7 +1263,6 @@
               ctx.fill();
               ctx.stroke();
             } else {
-              // Geometric triangle + circle
               ctx.beginPath();
               ctx.arc(cx, cy, 18, 0, Math.PI * 2);
               ctx.stroke();
@@ -1239,14 +1283,13 @@
         return tex;
       }
 
-      // Bold white chevron drum texture matching the reference screenshot!
+      // Bold white chevron drum texture matching the reference screenshot
       function createChevronDrumTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 1024;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Warm orange-brown padded background with subtle vertical gloss
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
         grad.addColorStop(0.0, '#c67342');
         grad.addColorStop(0.5, '#dd8d57');
@@ -1254,12 +1297,10 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 256);
 
-        // Top & bottom glossy white/cream bands
         ctx.fillStyle = '#fff3e8';
         ctx.fillRect(0, 0, 1024, 20);
         ctx.fillRect(0, 236, 1024, 20);
 
-        // Bold white chevrons pointing LEFT (matching CCW visual spin direction)
         const count = 8;
         const cellW = 1024 / count;
         ctx.fillStyle = '#ffffff';
@@ -1279,6 +1320,122 @@
         const tex = new THREE.CanvasTexture(canvas);
         tex.wrapS = THREE.RepeatWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
+        return tex;
+      }
+
+      // High-contrast pale champagne gold studio environment map for crisp metallic reflections
+      function createPaleGoldEnvMap(targetRenderer) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+
+        // Sharp light-to-dark champagne gold studio gradient for crisp specular contrast
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.00, '#ffffff'); // Crisp pure white studio zenith highlight
+        grad.addColorStop(0.14, '#fff7d6'); // Bright champagne light
+        grad.addColorStop(0.28, '#f5d98e'); // Pale luminous gold
+        grad.addColorStop(0.40, '#ffffff'); // Razor-sharp specular rim band
+        grad.addColorStop(0.47, '#221506'); // Deep dark bronze contrast horizon
+        grad.addColorStop(0.57, '#4f3512'); // Rich dark warm umber
+        grad.addColorStop(0.71, '#e8c46d'); // Warm pale gold bounce
+        grad.addColorStop(0.84, '#fff8db'); // Crisp underside highlight rim
+        grad.addColorStop(1.00, '#2c1c08'); // Deep shadow anchor
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Multiple bright white-champagne studio softboxes so gleams travel along spinning bars
+        const hotspots = [
+          [78, 46, 78, 22, 'rgba(255,255,250,0.98)'],
+          [214, 38, 92, 26, 'rgba(255,253,238,0.97)'],
+          [364, 52, 82, 24, 'rgba(255,255,250,0.98)'],
+          [470, 44, 62, 18, 'rgba(255,252,235,0.95)'],
+          [148, 100, 62, 10, 'rgba(255,251,224,0.94)'],
+          [320, 100, 72, 10, 'rgba(255,251,224,0.94)']
+        ];
+        hotspots.forEach(([cx, cy, rx, ry, col]) => {
+          const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
+          rg.addColorStop(0.0, col);
+          rg.addColorStop(0.48, 'rgba(250,226,152,0.68)');
+          rg.addColorStop(1.0, 'rgba(245,216,136,0.0)');
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          ctx.fillStyle = rg;
+          ctx.beginPath();
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Deep contrast dark horizon stripe to amplify shiny highlight edges
+        ctx.fillStyle = 'rgba(24, 13, 2, 0.65)';
+        ctx.fillRect(0, 117, 512, 19);
+
+        const equirectTex = new THREE.CanvasTexture(canvas);
+        equirectTex.mapping = THREE.EquirectangularReflectionMapping;
+        equirectTex.encoding = THREE.sRGBEncoding;
+
+        try {
+          const pmrem = new THREE.PMREMGenerator(targetRenderer);
+          pmrem.compileEquirectangularShader();
+          const rt = pmrem.fromEquirectangular(equirectTex);
+          pmrem.dispose();
+          equirectTex.dispose();
+          return rt.texture;
+        } catch (_) {
+          return equirectTex;
+        }
+      }
+
+      // High-contrast slightly pale champagne gold padded bar diffuse texture
+      function createPaleGoldBarTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+
+        // High-contrast circumferential champagne-gold sheen bands
+        const grad = ctx.createLinearGradient(0, 0, 512, 0);
+        grad.addColorStop(0.00, '#9c752b');
+        grad.addColorStop(0.13, '#e8c772');
+        grad.addColorStop(0.24, '#fff9db');
+        grad.addColorStop(0.35, '#f2d488');
+        grad.addColorStop(0.52, '#78551a');
+        grad.addColorStop(0.68, '#e3be68');
+        grad.addColorStop(0.80, '#fffbe4');
+        grad.addColorStop(0.91, '#edd082');
+        grad.addColorStop(1.00, '#9c752b');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Brushed metallic specular lines along cylinder length
+        for (let i = 0; i < 64; i++) {
+          const x = (i / 64) * 512;
+          const bright = i % 3 === 0;
+          ctx.fillStyle = bright ? 'rgba(255, 253, 232, 0.22)' : 'rgba(68, 44, 10, 0.14)';
+          ctx.fillRect(x, 0, 3, 256);
+        }
+
+        // Subtle inflatable seam lines and deeper gold contrast shading near bar ends
+        const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
+        endGrad.addColorStop(0.00, 'rgba(62, 38, 8, 0.50)');
+        endGrad.addColorStop(0.07, 'rgba(255, 252, 228, 0.22)');
+        endGrad.addColorStop(0.50, 'rgba(255, 250, 220, 0.08)');
+        endGrad.addColorStop(0.93, 'rgba(255, 252, 228, 0.22)');
+        endGrad.addColorStop(1.00, 'rgba(62, 38, 8, 0.50)');
+        ctx.fillStyle = endGrad;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Crisp darker gold seam accents along the padded bar sections
+        ctx.fillStyle = 'rgba(84, 54, 12, 0.28)';
+        ctx.fillRect(0, 14, 512, 4);
+        ctx.fillRect(0, 238, 512, 4);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
@@ -1368,7 +1525,7 @@
         hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.02);
+        const dirLight = new THREE.DirectionalLight(0xfffaf0, 1.08);
         dirLight.position.set(16, 28, 14);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
@@ -1383,7 +1540,7 @@
         dirLight.shadow.bias = -0.0008;
         scene.add(dirLight);
 
-        const fillLight = new THREE.DirectionalLight(0x88d8ff, 0.35);
+        const fillLight = new THREE.DirectionalLight(0x88d8ff, 0.38);
         fillLight.position.set(-18, 12, -16);
         scene.add(fillLight);
 
@@ -1397,7 +1554,6 @@
       }
 
       function buildSkyAndHorizon() {
-        // Sky dome with Fall Guys triangular pattern
         const skyGeo = new THREE.SphereGeometry(165, 32, 24);
         const skyMat = new THREE.MeshBasicMaterial({
           map: createSkyTexture(),
@@ -1407,7 +1563,6 @@
         const skyDome = new THREE.Mesh(skyGeo, skyMat);
         scene.add(skyDome);
 
-        // Distant lush green islands/hills & snow-capped pink mountains around the horizon
         const horizonGroup = new THREE.Group();
         const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xff85b8 });
         const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -1419,7 +1574,6 @@
           new THREE.MeshLambertMaterial({ color: 0xff70a6 })
         ];
 
-        // Green outer shoreline ring
         const shoreGeo = new THREE.TorusGeometry(62, 11, 10, 48);
         const shore = new THREE.Mesh(shoreGeo, hillMat);
         shore.rotation.x = Math.PI / 2;
@@ -1427,7 +1581,6 @@
         shore.position.y = -7.5;
         horizonGroup.add(shore);
 
-        // Cute rounded snow-capped pink mountains
         const mtnCount = 14;
         for (let i = 0; i < mtnCount; i++) {
           const ang = (i / mtnCount) * Math.PI * 2 + 0.15;
@@ -1446,7 +1599,6 @@
           cap.position.y = height - capH * 0.5 - 7.8;
           mtnGroup.add(cap);
 
-          // Soft rounded snow peak sphere
           const peak = new THREE.Mesh(new THREE.SphereGeometry(capR * 0.28, 12, 10), snowCapMat);
           peak.position.y = height - 8.4;
           mtnGroup.add(peak);
@@ -1455,7 +1607,6 @@
           horizonGroup.add(mtnGroup);
         }
 
-        // Cute round low-poly trees along the lime-green hills
         for (let i = 0; i < 24; i++) {
           const ang = (i / 24) * Math.PI * 2 + (i % 2) * 0.08;
           const dist = 54 + (i % 3) * 4.5;
@@ -1472,7 +1623,6 @@
           horizonGroup.add(tree);
         }
 
-        // Fluffy white floating clouds
         const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
         for (let i = 0; i < 14; i++) {
           const ang = (i / 14) * Math.PI * 2;
@@ -1538,29 +1688,24 @@
           const x1 = Math.cos(a1) * R;
           const z1 = Math.sin(a1) * R;
 
-          // Purple support post going down into slime
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 11.5, 12), purpleMat);
           post.position.set(x0, -2.1, z0);
           fenceGroup.add(post);
 
-          // Rounded beige post cap
           const cap = new THREE.Mesh(new THREE.SphereGeometry(0.66, 12, 10), railCapMat);
           cap.position.set(x0, 3.65, z0);
           fenceGroup.add(cap);
 
-          // Horizontal cushioned rails connecting post i to i+1
           const midX = (x0 + x1) * 0.5;
           const midZ = (z0 + z1) * 0.5;
           const segLen = Math.hypot(x1 - x0, z1 - z0);
           const yaw = Math.atan2(x1 - x0, z1 - z0);
 
-          // Purple bottom beam
           const baseBeam = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.85, segLen), purpleMat);
           baseBeam.position.set(midX, 0.65, midZ);
           baseBeam.rotation.y = yaw;
           fenceGroup.add(baseBeam);
 
-          // 3 stacked padded horizontal beige/orange tubes (just like the screenshot!)
           [1.55, 2.35, 3.15].forEach((ry) => {
             const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, segLen, 10), railMat);
             tube.rotation.x = Math.PI / 2;
@@ -1571,7 +1716,6 @@
             fenceGroup.add(holder);
           });
 
-          // Small orange decorative flags on every other post
           if (i % 2 === 0) {
             const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.3, 8), railCapMat);
             pole.position.set(x0, 4.9, z0);
@@ -1592,7 +1736,6 @@
       }
 
       // Build the 8 pie-slice tiles forming the donut ring platform
-      // Tile i spans angle [i * PI/4 - PI/8, (i+1) * PI/4 - PI/8] in polar coords (cos θ, -sin θ)
       function buildRingTiles() {
         const tileStep = (Math.PI * 2) / ARENA.TILE_COUNT;
         const seamPad = 0.015;
@@ -1607,7 +1750,6 @@
 
           const tileGroup = new THREE.Group();
 
-          // 1) Main outer beige trim shell (full pie slice thickness)
           const outerShape = createArcShape(ARENA.INNER_R, ARENA.OUTER_R, startAng, endAng);
           const baseGeo = new THREE.ExtrudeGeometry(outerShape, {
             depth: ARENA.TILE_THICKNESS - 0.16,
@@ -1624,7 +1766,6 @@
           baseMesh.castShadow = true;
           tileGroup.add(baseMesh);
 
-          // 2) Colored padded top mat (slightly inset so beige cream border shows around edges!)
           const topShape = createArcShape(
             ARENA.INNER_R + 0.36,
             ARENA.OUTER_R - 0.36,
@@ -1651,7 +1792,6 @@
           topMesh.receiveShadow = true;
           tileGroup.add(topMesh);
 
-          // 3) Purple underside trim plate
           const underShape = createArcShape(ARENA.INNER_R + 0.2, ARENA.OUTER_R - 0.2, startAng + 0.01, endAng - 0.01);
           const underGeo = new THREE.ExtrudeGeometry(underShape, {
             depth: 0.35,
@@ -1663,7 +1803,6 @@
           const underMesh = new THREE.Mesh(underGeo, purpleMat);
           tileGroup.add(underMesh);
 
-          // 4) Purple cylindrical support pillar extending into the slime
           const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
           const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.05, 9.0, 12), purpleMat);
           pillar.position.set(
@@ -1684,7 +1823,7 @@
             startAng: i * tileStep - tileStep * 0.5,
             endAng: (i + 1) * tileStep - tileStep * 0.5,
             midAng,
-            state: 'solid', // 'solid' | 'shaking' | 'falling' | 'gone'
+            state: 'solid',
             stateTimer: 0,
             y: 0,
             vy: 0,
@@ -1707,13 +1846,47 @@
         const chevronTex = createChevronDrumTexture();
         const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 45 });
         const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 35 });
-        const metalMat = new THREE.MeshStandardMaterial({ color: 0xaab4c4, metalness: 0.65, roughness: 0.32 });
-        const barPadMat = new THREE.MeshPhongMaterial({
-          color: 0xf4a261,
-          specular: 0xffe8d6,
-          shininess: 80
+
+        // High-contrast slightly pale champagne gold environment & materials for all 4 sweeping bars
+        const goldEnvMap = createPaleGoldEnvMap(renderer);
+        const goldBarTex = createPaleGoldBarTexture();
+
+        const metalMat = new THREE.MeshStandardMaterial({
+          color: 0x9aa6b8,
+          metalness: 0.88,
+          roughness: 0.20,
+          envMap: goldEnvMap,
+          envMapIntensity: 1.5
         });
-        const barCapMat = new THREE.MeshPhongMaterial({ color: 0xd9793a, shininess: 50 });
+
+        const barGoldMat = new THREE.MeshPhysicalMaterial({
+          map: goldBarTex,
+          color: 0xf6de9b,        // Slightly pale champagne gold
+          metalness: 0.58,
+          roughness: 0.16,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.08,
+          envMap: goldEnvMap,
+          envMapIntensity: 2.35
+        });
+
+        const barCapGoldMat = new THREE.MeshPhysicalMaterial({
+          color: 0xc99f49,
+          metalness: 0.72,
+          roughness: 0.18,
+          clearcoat: 0.95,
+          clearcoatRoughness: 0.10,
+          envMap: goldEnvMap,
+          envMapIntensity: 2.1
+        });
+
+        const barCollarMat = new THREE.MeshStandardMaterial({
+          color: 0x573c12,
+          metalness: 0.85,
+          roughness: 0.24,
+          envMap: goldEnvMap,
+          envMapIntensity: 1.65
+        });
 
         // Fixed purple base column sitting inside the central hole down to slime
         const basePedestal = new THREE.Mesh(
@@ -1724,7 +1897,6 @@
         basePedestal.receiveShadow = true;
         scene.add(basePedestal);
 
-        // Purple collar ring at platform height
         const collar = new THREE.Mesh(
           new THREE.CylinderGeometry(ARENA.HUB_RADIUS * 1.05, ARENA.HUB_RADIUS * 1.05, 0.45, 24),
           purpleBaseMat
@@ -1732,7 +1904,7 @@
         collar.position.y = 0.05;
         scene.add(collar);
 
-        // ---- LOWER DRUM + JUMP BAR ----
+        // ---- LOWER DRUM + TWO OPPOSING PALE-GOLD JUMP BARS (180° APART) ----
         lowerBarPivot = new THREE.Group();
         scene.add(lowerBarPivot);
 
@@ -1744,31 +1916,38 @@
         lowerDrum.castShadow = true;
         lowerBarPivot.add(lowerDrum);
 
-        // Metallic connecting rod for lower bar
-        const lowerRod = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 1.2, 12), metalMat);
-        lowerRod.rotation.z = Math.PI / 2;
-        lowerRod.position.set(ARENA.HUB_RADIUS + 0.35, BAR_CFG.LOWER_Y, 0);
-        lowerBarPivot.add(lowerRod);
+        const lowerBarStart = ARENA.HUB_RADIUS + 0.6;
+        const lowerBarLen = BAR_CFG.LOWER_END_R - lowerBarStart;
+        const lowerRodGeo = new THREE.CylinderGeometry(0.14, 0.14, 1.2, 12);
+        const lowerBarGeo = new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_RADIUS, lowerBarLen, 24);
+        const lowerCapGeo = new THREE.SphereGeometry(BAR_CFG.LOWER_RADIUS, 16, 12);
+        const lowerRingGeo = new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS * 1.03, BAR_CFG.LOWER_RADIUS * 1.03, 0.12, 20);
 
-        // Lower glossy padded orange cylinder (along +X axis!)
-        const lowerBarLen = BAR_CFG.LOWER_END_R - (ARENA.HUB_RADIUS + 0.6);
-        const lowerBarMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_RADIUS, lowerBarLen, 18),
-          barPadMat
-        );
-        lowerBarMesh.rotation.z = Math.PI / 2;
-        lowerBarMesh.position.set(ARENA.HUB_RADIUS + 0.6 + lowerBarLen * 0.5, BAR_CFG.LOWER_Y, 0);
-        lowerBarMesh.castShadow = true;
-        lowerBarPivot.add(lowerBarMesh);
+        [1, -1].forEach((dir) => {
+          const lowerRod = new THREE.Mesh(lowerRodGeo, metalMat);
+          lowerRod.rotation.z = Math.PI / 2;
+          lowerRod.position.set(dir * (ARENA.HUB_RADIUS + 0.35), BAR_CFG.LOWER_Y, 0);
+          lowerBarPivot.add(lowerRod);
 
-        // Rounded end-caps on lower bar
-        [ARENA.HUB_RADIUS + 0.6, BAR_CFG.LOWER_END_R].forEach((rx) => {
-          const endCap = new THREE.Mesh(new THREE.SphereGeometry(BAR_CFG.LOWER_RADIUS, 14, 12), barCapMat);
-          endCap.position.set(rx, BAR_CFG.LOWER_Y, 0);
-          lowerBarPivot.add(endCap);
+          const lowerBarMesh = new THREE.Mesh(lowerBarGeo, barGoldMat);
+          lowerBarMesh.rotation.z = Math.PI / 2;
+          lowerBarMesh.position.set(dir * (lowerBarStart + lowerBarLen * 0.5), BAR_CFG.LOWER_Y, 0);
+          lowerBarMesh.castShadow = true;
+          lowerBarPivot.add(lowerBarMesh);
+
+          [lowerBarStart, BAR_CFG.LOWER_END_R].forEach((rx) => {
+            const endCap = new THREE.Mesh(lowerCapGeo, barCapGoldMat);
+            endCap.position.set(dir * rx, BAR_CFG.LOWER_Y, 0);
+            lowerBarPivot.add(endCap);
+
+            const seamRing = new THREE.Mesh(lowerRingGeo, barCollarMat);
+            seamRing.rotation.z = Math.PI / 2;
+            seamRing.position.set(dir * rx, BAR_CFG.LOWER_Y, 0);
+            lowerBarPivot.add(seamRing);
+          });
         });
 
-        // ---- UPPER DRUM + THICK SWEEPER BAR ----
+        // ---- UPPER DRUM + TWO OPPOSING THICK PALE-GOLD SWEEPER BARS (180° APART) ----
         upperBarPivot = new THREE.Group();
         scene.add(upperBarPivot);
 
@@ -1780,32 +1959,39 @@
         upperDrum.castShadow = true;
         upperBarPivot.add(upperDrum);
 
-        // Rounded top dome on tower
         const topDome = new THREE.Mesh(new THREE.CylinderGeometry(ARENA.HUB_RADIUS * 0.85, ARENA.HUB_RADIUS * 1.02, 0.45, 24), purpleBaseMat);
         topDome.position.y = BAR_CFG.UPPER_Y + 1.12;
         upperBarPivot.add(topDome);
 
-        // Metallic rod for upper bar
-        const upperRod = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.2, 12), metalMat);
-        upperRod.rotation.z = Math.PI / 2;
-        upperRod.position.set(ARENA.HUB_RADIUS + 0.35, BAR_CFG.UPPER_Y, 0);
-        upperBarPivot.add(upperRod);
+        const upperBarStart = ARENA.HUB_RADIUS + 0.65;
+        const upperBarLen = BAR_CFG.UPPER_END_R - upperBarStart;
+        const upperRodGeo = new THREE.CylinderGeometry(0.24, 0.24, 1.2, 12);
+        const upperBarGeo = new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_RADIUS, upperBarLen, 26);
+        const upperCapGeo = new THREE.SphereGeometry(BAR_CFG.UPPER_RADIUS, 18, 14);
+        const upperRingGeo = new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS * 1.025, BAR_CFG.UPPER_RADIUS * 1.025, 0.16, 24);
 
-        // Upper thick padded sweeper bar
-        const upperBarLen = BAR_CFG.UPPER_END_R - (ARENA.HUB_RADIUS + 0.65);
-        const upperBarMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_RADIUS, upperBarLen, 20),
-          barPadMat
-        );
-        upperBarMesh.rotation.z = Math.PI / 2;
-        upperBarMesh.position.set(ARENA.HUB_RADIUS + 0.65 + upperBarLen * 0.5, BAR_CFG.UPPER_Y, 0);
-        upperBarMesh.castShadow = true;
-        upperBarPivot.add(upperBarMesh);
+        [1, -1].forEach((dir) => {
+          const upperRod = new THREE.Mesh(upperRodGeo, metalMat);
+          upperRod.rotation.z = Math.PI / 2;
+          upperRod.position.set(dir * (ARENA.HUB_RADIUS + 0.35), BAR_CFG.UPPER_Y, 0);
+          upperBarPivot.add(upperRod);
 
-        [ARENA.HUB_RADIUS + 0.65, BAR_CFG.UPPER_END_R].forEach((rx) => {
-          const endCap = new THREE.Mesh(new THREE.SphereGeometry(BAR_CFG.UPPER_RADIUS, 16, 12), barCapMat);
-          endCap.position.set(rx, BAR_CFG.UPPER_Y, 0);
-          upperBarPivot.add(endCap);
+          const upperBarMesh = new THREE.Mesh(upperBarGeo, barGoldMat);
+          upperBarMesh.rotation.z = Math.PI / 2;
+          upperBarMesh.position.set(dir * (upperBarStart + upperBarLen * 0.5), BAR_CFG.UPPER_Y, 0);
+          upperBarMesh.castShadow = true;
+          upperBarPivot.add(upperBarMesh);
+
+          [upperBarStart, BAR_CFG.UPPER_END_R].forEach((rx) => {
+            const endCap = new THREE.Mesh(upperCapGeo, barCapGoldMat);
+            endCap.position.set(dir * rx, BAR_CFG.UPPER_Y, 0);
+            upperBarPivot.add(endCap);
+
+            const seamRing = new THREE.Mesh(upperRingGeo, barCollarMat);
+            seamRing.rotation.z = Math.PI / 2;
+            seamRing.position.set(dir * rx, BAR_CFG.UPPER_Y, 0);
+            upperBarPivot.add(seamRing);
+          });
         });
       }
 
@@ -1849,7 +2035,6 @@
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xfff8f2, shininess: 35 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x1a132b, shininess: 90 });
 
-        // Cute capsule body (cylinder + top/bottom hemispheres)
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
         cyl.position.y = 0.86;
         cyl.castShadow = true;
@@ -1865,13 +2050,11 @@
         botDome.castShadow = true;
         tiltPivot.add(botDome);
 
-        // White oval faceplate facing +Z
         const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), faceMat);
         face.scale.set(0.95, 1.05, 0.55);
         face.position.set(0, 1.18, 0.34);
         tiltPivot.add(face);
 
-        // Two shiny vertical pill-shaped black eyes
         [-0.10, 0.10].forEach((ex) => {
           const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
           eye.scale.set(0.8, 1.75, 0.6);
@@ -1879,7 +2062,6 @@
           tiltPivot.add(eye);
         });
 
-        // Stubby swinging arms
         const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
         armGeo.translate(0, -0.18, 0);
         const armL = new THREE.Group();
@@ -1898,7 +2080,6 @@
         armR.add(armRMesh);
         tiltPivot.add(armR);
 
-        // Cute stubby legs/feet
         const legGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.32, 10);
         legGeo.translate(0, -0.16, 0);
         const footGeo = new THREE.SphereGeometry(0.15, 10, 8);
@@ -1920,7 +2101,6 @@
         legR.add(legRMesh, footR);
         tiltPivot.add(legR);
 
-        // Pineapple leafy tuft crown (for the pineapple costume!)
         const crownGroup = new THREE.Group();
         crownGroup.position.set(0, 1.66, 0);
         const leafMat = new THREE.MeshPhongMaterial({ color: 0x2ecc40, shininess: 35 });
@@ -1939,7 +2119,6 @@
 
         scene.add(root);
 
-        // Crisp ground drop-shadow disc projected directly on tiles beneath player
         const shadowGeo = new THREE.PlaneGeometry(1.5, 1.5);
         shadowGeo.rotateX(-Math.PI / 2);
         const shadowMat = new THREE.MeshBasicMaterial({
@@ -1974,7 +2153,7 @@
       }
 
       // =========================================================================
-      // 6. PARTICLES (IMPACT SPARKS, SLIME SPLASH, CONFETTI)
+      // 6. PARTICLES (IMPACT SPARKS, DUST PUFFS, SLIME SPLASH, CONFETTI)
       // =========================================================================
       const particleGeo = new THREE.SphereGeometry(0.16, 7, 7);
       const confettiGeo = new THREE.PlaneGeometry(0.28, 0.18);
@@ -2048,19 +2227,17 @@
         maxSpeedMult: 1.0,
         bestTime: parseFloat(localStorage.getItem('fg_js_best_time') || '0'),
 
-        // Bars
-        lowerAngle: Math.PI * 0.5, // starts opposite player
-        upperAngle: Math.PI * 1.15,
+        // 2 opposing lower bars + 2 opposing upper bars safely angled away from spawn
+        lowerAngle: 0,
+        upperAngle: Math.PI * 0.22,
         lowerOmega: BAR_CFG.LOWER_OMEGA_MIN,
         upperOmega: BAR_CFG.UPPER_OMEGA_MIN,
 
-        // Falling tiles schedule
         nextDropTimer: 10.5,
         remainingTiles: 8,
 
-        // Camera orbit
-        camYaw: 0,      // radians around player; 0 = behind +Z looking toward -Z (center)
-        camPitch: 0.34, // radians elevation
+        camYaw: 0,
+        camPitch: 0.34,
         camDist: 10.2,
         camShake: 0,
         menuOrbitAngle: 0
@@ -2073,12 +2250,12 @@
         vx: 0,
         vy: 0,
         vz: 0,
-        facing: Math.PI, // facing center hub (-Z)
+        facing: Math.PI,
         grounded: true,
         coyoteTimer: 0,
         jumpBuffer: 0,
         diveActive: false,
-        diveTimer: 0,
+        diveAirTime: 0,
         diveRecoverTimer: 0,
         tumbleTimer: 0,
         tumbleSpinX: 0,
@@ -2089,14 +2266,16 @@
       };
 
       // =========================================================================
-      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, TOUCH JOYSTICK)
+      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, RIGHT-TAP FLOATING JOYSTICK)
       // =========================================================================
       const keys = {};
       const touchInput = {
         active: false,
         moveX: 0,
         moveY: 0,
-        joyId: null,
+        joyId: null,         // Touch identifier OR 'mouse' when dragging on right side
+        joyOriginX: 0,
+        joyOriginY: 0,
         camTouchId: null,
         camLastX: 0,
         camLastY: 0
@@ -2106,7 +2285,65 @@
       let lastMouseX = 0;
       let lastMouseY = 0;
 
+      function isInteractiveUI(target) {
+        if (!target || !target.closest) return false;
+        return Boolean(
+          target.closest('button') ||
+          target.closest('.overlay:not(.hidden)') ||
+          target.closest('.hud-actions') ||
+          target.closest('.touch-btns')
+        );
+      }
+
       function setupInputs() {
+        const touchControlsEl = document.getElementById('touch-controls');
+        const joyZone = document.getElementById('joystick-zone');
+        const joyKnob = document.getElementById('joystick-knob');
+        const maxR = 46;
+
+        function placeJoystickAt(x, y) {
+          const pad = 68;
+          const clampedX = THREE.MathUtils.clamp(x, window.innerWidth * 0.5 + 16, window.innerWidth - pad * 0.45);
+          const clampedY = THREE.MathUtils.clamp(y, pad * 0.65, window.innerHeight - pad * 0.65);
+          joyZone.style.left = `${clampedX}px`;
+          joyZone.style.top = `${clampedY}px`;
+          touchInput.joyOriginX = clampedX;
+          touchInput.joyOriginY = clampedY;
+        }
+
+        function updateFloatingJoy(clientX, clientY) {
+          let dx = clientX - touchInput.joyOriginX;
+          let dy = clientY - touchInput.joyOriginY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxR) {
+            dx = (dx / dist) * maxR;
+            dy = (dy / dist) * maxR;
+          }
+          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+          touchInput.moveX = dx / maxR;
+          touchInput.moveY = dy / maxR;
+        }
+
+        function startFloatingJoy(id, clientX, clientY) {
+          touchInput.joyId = id;
+          touchInput.active = true;
+          placeJoystickAt(clientX, clientY);
+          joyZone.classList.add('active');
+          touchControlsEl.classList.add('stick-active');
+          updateFloatingJoy(clientX, clientY);
+        }
+
+        function endFloatingJoy() {
+          touchInput.joyId = null;
+          touchInput.active = false;
+          touchInput.moveX = 0;
+          touchInput.moveY = 0;
+          joyKnob.style.transform = 'translate(0px, 0px)';
+          joyZone.classList.remove('active');
+          touchControlsEl.classList.remove('stick-active');
+        }
+
+        // Keyboard controls
         window.addEventListener('keydown', (e) => {
           const code = e.code;
           if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
@@ -2120,7 +2357,7 @@
                 startGame();
               }
             }
-            if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'KeyF') {
+            if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'ControlLeft' || code === 'KeyF') {
               if (gameState.phase === 'playing') triggerDiveInput();
             }
             if (code === 'KeyR') {
@@ -2137,11 +2374,24 @@
           keys[e.code] = false;
         });
 
-        // Mouse orbit & zoom on canvas
+        // Mouse interactions on canvas:
+        // - If touch controls are visible AND left-clicking on the right half of the screen,
+        //   relocate & operate the floating virtual joystick right there (easy testing & hybrid play).
+        // - Otherwise, mouse drag rotates camera and right-click dives!
         const dom = renderer.domElement;
         dom.addEventListener('mousedown', (e) => {
+          if (isInteractiveUI(e.target)) return;
           if (e.button === 2) {
             if (gameState.phase === 'playing') triggerDiveInput();
+            return;
+          }
+          if (
+            e.button === 0 &&
+            touchControlsEl.classList.contains('visible') &&
+            e.clientX >= window.innerWidth * 0.5 &&
+            gameState.phase !== 'menu'
+          ) {
+            startFloatingJoy('mouse', e.clientX, e.clientY);
             return;
           }
           isMouseDragging = true;
@@ -2153,9 +2403,16 @@
 
         window.addEventListener('mouseup', () => {
           isMouseDragging = false;
+          if (touchInput.joyId === 'mouse') {
+            endFloatingJoy();
+          }
         });
 
         window.addEventListener('mousemove', (e) => {
+          if (touchInput.joyId === 'mouse') {
+            updateFloatingJoy(e.clientX, e.clientY);
+            return;
+          }
           if (!isMouseDragging) return;
           const dx = e.clientX - lastMouseX;
           const dy = e.clientY - lastMouseY;
@@ -2170,20 +2427,40 @@
           gameState.camDist = THREE.MathUtils.clamp(gameState.camDist + e.deltaY * 0.008, 6.5, 17.5);
         }, { passive: false });
 
-        // Touch drag on canvas for camera rotation
-        dom.addEventListener('touchstart', (e) => {
+        // Unified touch handling on screen:
+        // - Tapping ANYWHERE on the RIGHT half of the screen moves the virtual joystick to that tap position!
+        // - Dragging on the LEFT half of the screen (outside buttons) rotates the camera!
+        window.addEventListener('touchstart', (e) => {
+          if (gameState.phase === 'menu' || gameState.phase === 'eliminated' || gameState.phase === 'victory') return;
+          if (isInteractiveUI(e.target)) return;
+
+          // Automatically show touch controls on first touch interaction
+          if (!touchControlsEl.classList.contains('visible')) {
+            touchControlsEl.classList.add('visible');
+          }
+
           for (const t of e.changedTouches) {
-            if (touchInput.camTouchId === null) {
-              touchInput.camTouchId = t.identifier;
-              touchInput.camLastX = t.clientX;
-              touchInput.camLastY = t.clientY;
+            if (t.clientX >= window.innerWidth * 0.5) {
+              // Right side tap -> immediately relocate floating joystick to tapped position
+              if (touchInput.joyId === null) {
+                startFloatingJoy(t.identifier, t.clientX, t.clientY);
+              }
+            } else {
+              // Left side drag -> camera rotation
+              if (touchInput.camTouchId === null) {
+                touchInput.camTouchId = t.identifier;
+                touchInput.camLastX = t.clientX;
+                touchInput.camLastY = t.clientY;
+              }
             }
           }
         }, { passive: true });
 
-        dom.addEventListener('touchmove', (e) => {
+        window.addEventListener('touchmove', (e) => {
           for (const t of e.changedTouches) {
-            if (t.identifier === touchInput.camTouchId) {
+            if (t.identifier === touchInput.joyId) {
+              updateFloatingJoy(t.clientX, t.clientY);
+            } else if (t.identifier === touchInput.camTouchId) {
               const dx = t.clientX - touchInput.camLastX;
               const dy = t.clientY - touchInput.camLastY;
               touchInput.camLastX = t.clientX;
@@ -2194,107 +2471,84 @@
           }
         }, { passive: true });
 
-        dom.addEventListener('touchend', (e) => {
+        const handleTouchRelease = (e) => {
           for (const t of e.changedTouches) {
+            if (t.identifier === touchInput.joyId) {
+              endFloatingJoy();
+            }
             if (t.identifier === touchInput.camTouchId) {
               touchInput.camTouchId = null;
             }
           }
+        };
+        window.addEventListener('touchend', handleTouchRelease);
+        window.addEventListener('touchcancel', handleTouchRelease);
+
+        // Keep resting joystick positioned cleanly inside right side on resize
+        window.addEventListener('resize', () => {
+          if (!touchInput.active) {
+            joyZone.style.left = `${window.innerWidth - 92}px`;
+            joyZone.style.top = `${window.innerHeight - 96}px`;
+          }
         });
 
-        // Virtual joystick
-        const joyZone = document.getElementById('joystick-zone');
-        const joyKnob = document.getElementById('joystick-knob');
-        const maxR = 42;
-
-        function updateJoy(clientX, clientY) {
-          const rect = joyZone.getBoundingClientRect();
-          const cx = rect.left + rect.width * 0.5;
-          const cy = rect.top + rect.height * 0.5;
-          let dx = clientX - cx;
-          let dy = clientY - cy;
-          const dist = Math.hypot(dx, dy);
-          if (dist > maxR) {
-            dx = (dx / dist) * maxR;
-            dy = (dy / dist) * maxR;
-          }
-          joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-          touchInput.moveX = dx / maxR;
-          touchInput.moveY = dy / maxR;
-        }
-
-        joyZone.addEventListener('touchstart', (e) => {
-          e.preventDefault();
-          const t = e.changedTouches[0];
-          touchInput.joyId = t.identifier;
-          touchInput.active = true;
-          updateJoy(t.clientX, t.clientY);
-        }, { passive: false });
-
-        joyZone.addEventListener('touchmove', (e) => {
-          e.preventDefault();
-          for (const t of e.changedTouches) {
-            if (t.identifier === touchInput.joyId) {
-              updateJoy(t.clientX, t.clientY);
-            }
-          }
-        }, { passive: false });
-
-        const resetJoy = (e) => {
-          for (const t of e.changedTouches) {
-            if (t.identifier === touchInput.joyId) {
-              touchInput.joyId = null;
-              touchInput.active = false;
-              touchInput.moveX = 0;
-              touchInput.moveY = 0;
-              joyKnob.style.transform = 'translate(0px, 0px)';
-            }
-          }
-        };
-        joyZone.addEventListener('touchend', resetJoy);
-        joyZone.addEventListener('touchcancel', resetJoy);
-
-        // Touch action buttons
+        // Bottom-left touch action buttons (work for both touch & mouse click)
         const btnJump = document.getElementById('btn-touch-jump');
         const btnDive = document.getElementById('btn-touch-dive');
+
         btnJump.addEventListener('touchstart', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (gameState.phase === 'playing') triggerJumpInput();
         }, { passive: false });
+        btnJump.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          if (gameState.phase === 'playing') triggerJumpInput();
+        });
+
         btnDive.addEventListener('touchstart', (e) => {
           e.preventDefault();
+          e.stopPropagation();
           if (gameState.phase === 'playing') triggerDiveInput();
         }, { passive: false });
+        btnDive.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          if (gameState.phase === 'playing') triggerDiveInput();
+        });
 
         // Auto-show touch controls on coarse pointer / small screen
         if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768) {
-          document.getElementById('touch-controls').classList.add('visible');
+          touchControlsEl.classList.add('visible');
         }
       }
 
       function triggerJumpInput() {
+        // Completely block jump & jump buffering during dive and the exact 0.25s landing recovery lockout
+        if (player.diveRecoverTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
         player.jumpBuffer = PLAYER_CFG.JUMP_BUFFER;
       }
 
       function triggerDiveInput() {
+        // Completely block dive while tumbling, already diving, or during the 0.25s landing recovery lockout
         if (player.tumbleTimer > 0 || player.diveActive || player.diveRecoverTimer > 0) return;
         player.diveActive = true;
-        player.diveTimer = 0.42;
+        player.diveAirTime = 0;
         player.grounded = false;
+        player.coyoteTimer = 0;
+        player.jumpBuffer = 0;
 
-        // Lunge in current facing direction (or input direction if pressed)
+        // Lunge in current facing direction with higher vertical arc boost
         const dirX = Math.sin(player.facing);
         const dirZ = Math.cos(player.facing);
         player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
         player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
-        player.vy = Math.max(player.vy * 0.35, 0) + PLAYER_CFG.DIVE_UP_VEL;
+        player.vy = Math.min(13.2, Math.max(player.vy * 0.5, 0) + PLAYER_CFG.DIVE_UP_VEL);
         sfx.playDive();
       }
 
       // =========================================================================
       // 9. EXACT 3D SEGMENT-SEGMENT CLOSEST POINT & VELOCITY-BASED BAR PHYSICS
       // =========================================================================
-      // Computes closest points between segment A (a0->a1) and segment B (b0->b1)
       function closestPointsBetweenSegments(a0, a1, b0, b1, outA, outB) {
         const ux = a1.x - a0.x, uy = a1.y - a0.y, uz = a1.z - a0.z;
         const vx = b1.x - b0.x, vy = b1.y - b0.y, vz = b1.z - b0.z;
@@ -2359,7 +2613,6 @@
         outB.set(b0.x + tc * vx, b0.y + tc * vy, b0.z + tc * vz);
       }
 
-      // Reusable temp vectors for zero-GC substep physics
       const _p0 = new THREE.Vector3();
       const _p1 = new THREE.Vector3();
       const _b0 = new THREE.Vector3();
@@ -2394,18 +2647,16 @@
       /**
        * Velocity & momentum-driven bar collision:
        * Computes bar's true tangential velocity V_bar = omega_vec x C = (omega * Cz, 0, -omega * Cx)
-       * at the exact contact point C, then transfers momentum proportional to relative impact speed!
+       * at the exact contact point C, then transfers momentum proportional to relative impact speed.
        */
       function resolveBarCollision(barAngle, barOmega, barY, barRadius, startR, endR, isUpper) {
         const cosA = Math.cos(barAngle);
         const sinA = Math.sin(barAngle);
 
-        // Bar centerline segment in world space (local +X rotated by rotation.y = barAngle)
         _b0.set(cosA * startR, barY, -sinA * startR);
         _b1.set(cosA * endR,   barY, -sinA * endR);
 
-        // Player capsule spine segment
-        const capsuleH = (player.diveActive || player.tumbleTimer > 0)
+        const capsuleH = (player.diveActive || player.diveRecoverTimer > 0 || player.tumbleTimer > 0)
           ? PLAYER_CFG.HEIGHT_DIVE
           : PLAYER_CFG.HEIGHT_STAND;
         const rP = PLAYER_CFG.RADIUS;
@@ -2418,41 +2669,34 @@
         const dist = _normal.length();
         const minDist = rP + barRadius;
 
-        if (dist >= minDist) return; // No collision
+        if (dist >= minDist) return;
 
-        // Unit collision normal from bar toward player
         if (dist > 1e-4) {
           _normal.divideScalar(dist);
         } else {
-          // Fallback to bar tangential direction
           _normal.set(sinA, 0.25, cosA).normalize();
         }
 
         const penetration = minDist - dist;
 
-        // 1) Immediately resolve geometric overlap so the bar never tunnels through the bean
+        // 1) Resolve geometric overlap
         player.x += _normal.x * (penetration + 0.015);
         player.y += _normal.y * (penetration + 0.015);
         player.z += _normal.z * (penetration + 0.015);
 
-        // 2) Exact contact point & instantaneous tangential velocity of the rotating bar:
-        // Since local (r, 0, 0) -> world (r*cos θ, 0, -r*sin θ), derivative w.r.t. t is:
-        // V_bar = (ω * Cz, 0, -ω * Cx) with |V_bar| = |ω| * r
+        // 2) Exact tangential velocity of rotating bar at contact point
         _hitPos.copy(_cB).addScaledVector(_normal, barRadius);
         const radialDist = Math.hypot(_hitPos.x, _hitPos.z);
         const vBarX = barOmega * _hitPos.z;
         const vBarZ = -barOmega * _hitPos.x;
 
-        // Relative velocity of bar with respect to player
         const relVx = vBarX - player.vx;
         const relVy = 0 - player.vy;
         const relVz = vBarZ - player.vz;
 
-        // Impact speed along the collision normal
         const impactSpeed = relVx * _normal.x + relVy * _normal.y + relVz * _normal.z;
         const cooldownKey = isUpper ? 'upperHitCooldown' : 'lowerHitCooldown';
 
-        // If player lands/clips top of the lower bar, nudge smoothly over/along it
         if (!isUpper && _normal.y > 0.62) {
           player.vy = Math.max(player.vy, 3.6);
           player.vx += (vBarX - player.vx) * 0.28;
@@ -2465,54 +2709,42 @@
           return;
         }
 
-        // Apply momentum transfer only when the bar is moving into the player (or overlapping strongly)
         if (impactSpeed > 0.35 && player[cooldownKey] <= 0) {
           player[cooldownKey] = 0.14;
 
-          // Physical restitution & tangential momentum transfer scale naturally with impactSpeed:
-          // - Low speed (~2–5.5 m/s): soft physical shove; player keeps footing!
-          // - Medium speed (~5.5–12.5 m/s): solid momentum transfer + brief tumble/slide
-          // - High speed (>12.5 m/s): huge velocity-proportional launch across the ring!
           const restitution = THREE.MathUtils.clamp(0.42 + impactSpeed * 0.022, 0.42, 0.88);
           const normalImpulse = impactSpeed * (1.0 + restitution);
 
-          // Apply normal impulse
           player.vx += _normal.x * normalImpulse * 0.72;
           player.vy += _normal.y * normalImpulse * 0.55;
           player.vz += _normal.z * normalImpulse * 0.72;
 
-          // Add direct tangential momentum transfer from the sweeping bar
           const tangFactor = THREE.MathUtils.clamp(0.32 + impactSpeed * 0.026, 0.32, 0.82);
           player.vx += (vBarX - player.vx) * tangFactor * 0.55;
           player.vz += (vBarZ - player.vz) * tangFactor * 0.55;
 
           if (isUpper) {
-            // Hitting the thick upper sweeper bar while jumping knocks bean downward/sideways
             if (_normal.y < -0.15) {
               player.vy = Math.min(player.vy, -2.5 - impactSpeed * 0.25);
             } else {
               player.vy += Math.min(impactSpeed * 0.15, 2.8);
             }
           } else {
-            // Slight upward lift proportional to impact speed (padded cylinder curvature)
             const lift = THREE.MathUtils.clamp((impactSpeed - 3.5) * 0.32, 0.6, 8.2);
             player.vy = Math.max(player.vy, lift);
           }
 
-          // Determine physical reaction severity purely from computed impactSpeed!
           if (impactSpeed >= 5.8) {
             player.grounded = false;
             player.diveActive = false;
-            // Tumble duration scales with speed (0.48s to 1.05s)
+            player.diveRecoverTimer = 0;
             player.tumbleTimer = THREE.MathUtils.clamp(0.45 + (impactSpeed - 5.5) * 0.032, 0.48, 1.05);
             player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * (5 + impactSpeed * 0.45);
             player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * (4 + impactSpeed * 0.38);
           } else if (impactSpeed >= 3.2) {
-            // Small stumble / hop without full ragdoll
             player.vy = Math.max(player.vy, 2.2);
           }
 
-          // Camera shake, particle burst, SFX, and UI readout all scale with impactSpeed!
           gameState.camShake = Math.min(0.65, impactSpeed * 0.025);
           sfx.playBarHit(impactSpeed);
           const sparkCount = Math.min(20, Math.floor(4 + impactSpeed * 0.7));
@@ -2530,7 +2762,6 @@
         return ((a % twoPi) + twoPi) % twoPi;
       }
 
-      // Returns supporting tile surface height (or null if over a hole/slime)
       function getSupportingTileHeight(wx, wz) {
         const checkOffsets = [
           [0, 0],
@@ -2548,7 +2779,6 @@
           const r = Math.hypot(px, pz);
           if (r < ARENA.INNER_R - 0.08 || r > ARENA.OUTER_R + 0.08) continue;
 
-          // Polar angle consistent with buildRingTiles (world z = -r*sin θ)
           const rawAng = Math.atan2(-pz, px);
           const shifted = normalizeAngle2Pi(rawAng + tileStep * 0.5);
           const idx = Math.floor(shifted / tileStep) % ARENA.TILE_COUNT;
@@ -2564,7 +2794,6 @@
       }
 
       function updateFallingTiles(dt) {
-        // Schedule next tile drop if enabled and > 2 tiles left
         if (gameState.phase === 'playing' && gameState.tileFallEnabled) {
           const solidTiles = tiles.filter((t) => t.state === 'solid');
           const activeCount = tiles.filter((t) => t.state === 'solid' || t.state === 'shaking').length;
@@ -2572,10 +2801,9 @@
           if (activeCount > ARENA.MIN_REMAINING_TILES && solidTiles.length > 0) {
             gameState.nextDropTimer -= dt;
             if (gameState.nextDropTimer <= 0) {
-              // Pick a random solid tile to warn & drop
               const chosen = solidTiles[Math.floor(Math.random() * solidTiles.length)];
               chosen.state = 'shaking';
-              chosen.stateTimer = 3.6; // 3.6 seconds warning shake
+              chosen.stateTimer = 3.6;
               chosen.warnTickAccum = 0;
               gameState.nextDropTimer = 10.0 + Math.random() * 2.8;
               updateRadarVisuals();
@@ -2583,7 +2811,6 @@
           }
         }
 
-        // Update shaking & falling animations
         let activeTileCount = 0;
         for (const tile of tiles) {
           if (tile.state === 'solid') {
@@ -2597,7 +2824,6 @@
               sfx.playTileWarnTick();
             }
 
-            // Rapid trembling + subtle pinkish-red warning pulse
             const shakeIntensity = 0.08 + (1 - Math.max(0, tile.stateTimer) / 3.6) * 0.14;
             tile.group.position.x = (Math.random() - 0.5) * shakeIntensity;
             tile.group.position.z = (Math.random() - 0.5) * shakeIntensity;
@@ -2629,7 +2855,6 @@
             if (tile.y < ARENA.SLIME_Y - 3.5) {
               tile.state = 'gone';
               tile.group.visible = false;
-              // Pink splash where tile sank
               const midR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
               spawnBurst(
                 new THREE.Vector3(Math.cos(tile.midAng) * midR, ARENA.SLIME_Y + 0.3, -Math.sin(tile.midAng) * midR),
@@ -2653,21 +2878,17 @@
       // 11. PLAYER MOVEMENT & SUBSTEPPED PHYSICS LOOP
       // =========================================================================
       function updateGameplay(dt) {
-        // Camera rotation via Q/E keys
         if (keys['KeyQ']) gameState.camYaw += 2.1 * dt;
         if (keys['KeyE']) gameState.camYaw -= 2.1 * dt;
 
-        // Calculate bar angular velocities (smoothly ramping up over time!)
         if (gameState.phase === 'playing') {
           gameState.elapsed += dt;
 
-          // Check 5-minute timeout victory!
           if (gameState.elapsed >= ARENA.TIMEOUT_GOAL) {
             triggerVictory();
             return;
           }
 
-          // Smooth exponential-like ramp: starts gentle (0.85 rad/s), gets intense past 60s, max ~3.15 rad/s
           const progress = 1 - Math.exp(-gameState.elapsed / 115.0);
           gameState.lowerOmega = BAR_CFG.LOWER_OMEGA_MIN + (BAR_CFG.LOWER_OMEGA_MAX - BAR_CFG.LOWER_OMEGA_MIN) * progress;
 
@@ -2680,12 +2901,10 @@
           gameState.lowerOmega = BAR_CFG.LOWER_OMEGA_MIN;
           gameState.upperOmega = BAR_CFG.UPPER_OMEGA_MIN;
         } else if (gameState.phase === 'countdown') {
-          // Bars spin gently in place during countdown? In Fall Guys they start moving on GO!
           gameState.lowerOmega = 0;
           gameState.upperOmega = 0;
         }
 
-        // Gather directional input (camera-relative)
         let inX = 0;
         let inZ = 0;
         if (gameState.phase === 'playing') {
@@ -2704,19 +2923,16 @@
           inZ /= inMag;
         }
 
-        // Convert screen/camera input into world XZ vector
         const sinCam = Math.sin(gameState.camYaw);
         const cosCam = Math.cos(gameState.camYaw);
         const wishX = inX * cosCam + inZ * sinCam;
         const wishZ = -inX * sinCam + inZ * cosCam;
 
-        // Timers
         if (player.lowerHitCooldown > 0) player.lowerHitCooldown -= dt;
         if (player.upperHitCooldown > 0) player.upperHitCooldown -= dt;
         if (player.jumpBuffer > 0) player.jumpBuffer -= dt;
         if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
 
-        // Substepped physics for crisp, tunnel-free fast-bar collisions
         const SUBSTEPS = 4;
         const subDt = dt / SUBSTEPS;
 
@@ -2727,28 +2943,29 @@
 
           if (gameState.phase !== 'playing') continue;
 
-          // 2) Update player tumble / dive timers
+          // 2) Update player tumble / airborne dive / exact 0.25s ground landing recovery lockout
           if (player.tumbleTimer > 0) {
             player.tumbleTimer -= subDt;
             const drag = player.grounded ? 3.8 : 0.45;
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            player.diveTimer -= subDt;
-            const drag = player.grounded ? 6.5 : 0.6;
-            player.vx *= Math.max(0, 1 - drag * subDt);
-            player.vz *= Math.max(0, 1 - drag * subDt);
-            if (player.diveTimer <= 0 || (player.grounded && player.diveTimer < 0.25)) {
-              player.diveActive = false;
-              player.diveRecoverTimer = 0.22;
-            }
+            // Committed airborne dive flight until touching the ground
+            player.diveAirTime += subDt;
+            const airDrag = 0.6;
+            player.vx *= Math.max(0, 1 - airDrag * subDt);
+            player.vz *= Math.max(0, 1 - airDrag * subDt);
+          } else if (player.diveRecoverTimer > 0) {
+            // Exact 1/4-second (0.25s) ground landing recovery lockout:
+            // Movement, jump, and dive inputs are blocked while sliding momentum decays smoothly
+            player.diveRecoverTimer = Math.max(0, player.diveRecoverTimer - subDt);
+            player.jumpBuffer = 0;
+            const slideDrag = player.grounded ? 7.8 : 1.0;
+            player.vx *= Math.max(0, 1 - slideDrag * subDt);
+            player.vz *= Math.max(0, 1 - slideDrag * subDt);
           } else {
-            if (player.diveRecoverTimer > 0) {
-              player.diveRecoverTimer -= subDt;
-            }
-            const controlScale = player.diveRecoverTimer > 0 ? 0.35 : 1.0;
-            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED * controlScale;
-            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED * controlScale;
+            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED;
+            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED;
 
             const accel = player.grounded
               ? (inMag > 0.05 ? PLAYER_CFG.ACCEL_GROUND : PLAYER_CFG.DECEL_GROUND)
@@ -2766,8 +2983,7 @@
               player.vz = targetVz;
             }
 
-            // Smoothly turn bean toward movement direction
-            if (inMag > 0.08 && player.diveRecoverTimer <= 0) {
+            if (inMag > 0.08) {
               const targetFacing = Math.atan2(wishX, wishZ);
               let diff = targetFacing - player.facing;
               while (diff > Math.PI) diff -= Math.PI * 2;
@@ -2776,7 +2992,7 @@
             }
           }
 
-          // 3) Execute buffered jump (with coyote time!)
+          // 3) Execute buffered jump (disabled during dive & 0.25s landing recovery)
           if (
             player.jumpBuffer > 0 &&
             (player.grounded || player.coyoteTimer > 0) &&
@@ -2799,7 +3015,7 @@
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
 
-          // 5) Central tower hub cylinder collision (cannot walk inside central drum!)
+          // 5) Central tower hub cylinder collision
           const distCenter = Math.hypot(player.x, player.z);
           const minHubDist = ARENA.HUB_RADIUS + PLAYER_CFG.RADIUS;
           if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + 1.5 && player.y > -2.0) {
@@ -2814,7 +3030,7 @@
             }
           }
 
-          // 6) Outer guardrail soft boundary (far out over the slime)
+          // 6) Outer guardrail soft boundary
           const maxOuter = ARENA.FENCE_RADIUS - 1.0;
           if (distCenter > maxOuter) {
             const nx = player.x / distCenter;
@@ -2835,13 +3051,31 @@
             player.vy = 0;
             player.grounded = true;
             player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
+
+            // Trigger exact 0.25-second landing recovery lockout + dust puff upon landing from a dive
+            if (player.diveActive) {
+              player.diveActive = false;
+              player.diveRecoverTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
+              player.jumpBuffer = 0;
+              sfx.playDiveLand();
+              spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 8, 0xffffff, 1.4, 3.6, 1.0);
+            }
           } else {
             player.grounded = false;
           }
 
-          // 8) Velocity-driven rotating bar collisions (Lower Jump Bar & Upper Sweeper Bar)
+          // 8) Velocity-driven rotating bar collisions for ALL 4 BARS (2 Lower + 2 Upper)
           resolveBarCollision(
             gameState.lowerAngle,
+            gameState.lowerOmega,
+            BAR_CFG.LOWER_Y,
+            BAR_CFG.LOWER_RADIUS,
+            BAR_CFG.LOWER_START_R,
+            BAR_CFG.LOWER_END_R,
+            false
+          );
+          resolveBarCollision(
+            gameState.lowerAngle + Math.PI,
             gameState.lowerOmega,
             BAR_CFG.LOWER_Y,
             BAR_CFG.LOWER_RADIUS,
@@ -2858,6 +3092,15 @@
             BAR_CFG.UPPER_END_R,
             true
           );
+          resolveBarCollision(
+            gameState.upperAngle + Math.PI,
+            gameState.upperOmega,
+            BAR_CFG.UPPER_Y,
+            BAR_CFG.UPPER_RADIUS,
+            BAR_CFG.UPPER_START_R,
+            BAR_CFG.UPPER_END_R,
+            true
+          );
 
           // 9) Slime elimination check
           if (player.y <= ARENA.SLIME_Y + 0.25) {
@@ -2866,13 +3109,18 @@
           }
         }
 
-        // Apply bar mesh rotations
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
-        // Footstep SFX while running on tiles
         const horizSpeed = Math.hypot(player.vx, player.vz);
-        if (gameState.phase === 'playing' && player.grounded && horizSpeed > 1.8 && player.tumbleTimer <= 0 && !player.diveActive) {
+        if (
+          gameState.phase === 'playing' &&
+          player.grounded &&
+          horizSpeed > 1.8 &&
+          player.tumbleTimer <= 0 &&
+          !player.diveActive &&
+          player.diveRecoverTimer <= 0
+        ) {
           sfx.stepTimer += dt * (horizSpeed / 6.5);
           if (sfx.stepTimer >= 0.26) {
             sfx.stepTimer = 0;
@@ -2880,7 +3128,6 @@
           }
         }
 
-        // Update character visual animations & drop shadow
         updatePlayerVisuals(dt, horizSpeed);
       }
 
@@ -2889,8 +3136,14 @@
         playerMesh.root.rotation.y = player.facing;
 
         const pivot = playerMesh.tiltPivot;
+        const scaleReset = Math.min(1, dt * 16);
+
         if (player.tumbleTimer > 0) {
-          // Comical tumbling ragdoll spin when knocked by the bar!
+          pivot.scale.set(
+            THREE.MathUtils.lerp(pivot.scale.x, 1, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.y, 1, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.z, 1, scaleReset)
+          );
           pivot.position.y = 0.65;
           pivot.rotation.x += player.tumbleSpinX * dt;
           pivot.rotation.z += player.tumbleSpinZ * dt;
@@ -2899,16 +3152,90 @@
           playerMesh.legL.rotation.x = 0.7;
           playerMesh.legR.rotation.x = -0.7;
         } else if (player.diveActive) {
-          // Horizontal Superman dive pose
-          pivot.position.y = 0.48;
-          pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 1.38, Math.min(1, dt * 16));
+          // Airborne Superman dive pose pitched ~80-85 degrees forward with slight arc following vertical velocity
+          pivot.scale.set(
+            THREE.MathUtils.lerp(pivot.scale.x, 0.96, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.y, 1.09, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.z, 0.96, scaleReset)
+          );
+          const divePitch = THREE.MathUtils.clamp(1.42 - player.vy * 0.028, 1.12, 1.50);
+          pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.48, Math.min(1, dt * 16));
+          pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, divePitch, Math.min(1, dt * 16));
           pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 12));
-          playerMesh.armL.rotation.x = -2.4;
-          playerMesh.armR.rotation.x = -2.4;
-          playerMesh.legL.rotation.x = 0.9;
-          playerMesh.legR.rotation.x = 0.9;
+          playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, -2.42, Math.min(1, dt * 18));
+          playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, -2.42, Math.min(1, dt * 18));
+          playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.92, Math.min(1, dt * 18));
+          playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0.92, Math.min(1, dt * 18));
+        } else if (player.diveRecoverTimer > 0) {
+          // Seamless 0.25-second belly-flop impact -> belly slide -> push-up -> springy stand-up animation
+          const t = THREE.MathUtils.clamp(1 - player.diveRecoverTimer / PLAYER_CFG.DIVE_RECOVER_DURATION, 0, 1);
+
+          // 1) Impact squash (t: 0..0.30) transitioning into gentle spring rebound stretch (t: 0.30..1.0)
+          let sx = 1, sy = 1, sz = 1;
+          if (t < 0.30) {
+            const impactWave = Math.sin((t / 0.30) * Math.PI);
+            sy = 1 - impactWave * 0.17;
+            sx = 1 + impactWave * 0.12;
+            sz = 1 + impactWave * 0.12;
+          } else {
+            const springWave = Math.sin(((t - 0.30) / 0.70) * Math.PI);
+            sy = 1 + springWave * 0.07;
+            sx = 1 - springWave * 0.04;
+            sz = 1 - springWave * 0.04;
+          }
+          pivot.scale.set(sx, sy, sz);
+
+          // 2) Brief belly-slide on the tiles followed by smooth eased stand-up to upright (0 rad)
+          const slidePhaseEnd = 0.24;
+          let targetPitch;
+          let targetY;
+          if (t < slidePhaseEnd) {
+            const s = t / slidePhaseEnd;
+            targetPitch = 1.42 + Math.sin(s * Math.PI) * 0.07;
+            targetY = 0.42 - Math.sin(s * Math.PI) * 0.09;
+          } else {
+            const u = (t - slidePhaseEnd) / (1 - slidePhaseEnd);
+            const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+            targetPitch = THREE.MathUtils.lerp(1.42, 0.0, ease);
+            const pushBounce = Math.sin(u * Math.PI) * 0.15;
+            targetY = THREE.MathUtils.lerp(0.38, 0.0, ease) + pushBounce;
+          }
+
+          pivot.position.y = targetY;
+          pivot.rotation.x = targetPitch;
+          pivot.rotation.z = Math.sin(t * Math.PI * 2) * 0.05 * (1 - t);
+
+          // 3) Arms press down against floor to push torso upright, then relax naturally to sides
+          let armAngle;
+          if (t < 0.44) {
+            const a = t / 0.44;
+            armAngle = THREE.MathUtils.lerp(-2.40, -0.92, a * a);
+          } else {
+            const a = (t - 0.44) / 0.56;
+            const aEase = 1 - Math.pow(1 - a, 2);
+            armAngle = THREE.MathUtils.lerp(-0.92, 0.0, aEase);
+          }
+          playerMesh.armL.rotation.x = armAngle;
+          playerMesh.armR.rotation.x = armAngle;
+
+          // 4) Legs tuck forward underneath to catch balance, then settle smoothly to standing pose
+          let legAngle;
+          if (t < 0.50) {
+            const l = t / 0.50;
+            legAngle = THREE.MathUtils.lerp(0.90, -0.34, l);
+          } else {
+            const l = (t - 0.50) / 0.50;
+            legAngle = THREE.MathUtils.lerp(-0.34, 0.0, l * l);
+          }
+          playerMesh.legL.rotation.x = legAngle;
+          playerMesh.legR.rotation.x = legAngle * 0.85;
         } else {
           // Normal running / jumping / idle animation
+          pivot.scale.set(
+            THREE.MathUtils.lerp(pivot.scale.x, 1, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.y, 1, scaleReset),
+            THREE.MathUtils.lerp(pivot.scale.z, 1, scaleReset)
+          );
           pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0, Math.min(1, dt * 14));
           const leanFwd = player.grounded ? Math.min(0.24, horizSpeed * 0.028) : -Math.min(0.18, player.vy * 0.015);
           pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, leanFwd, Math.min(1, dt * 12));
@@ -2923,14 +3250,12 @@
             playerMesh.legL.rotation.x = -swing * 0.95;
             playerMesh.legR.rotation.x = swing * 0.95;
           } else if (!player.grounded) {
-            // Cute arms-up jump pose (just like the jumping pineapple bean in the screenshot!)
             pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 10));
             playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, -2.2, Math.min(1, dt * 12));
             playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, -2.2, Math.min(1, dt * 12));
             playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.35, Math.min(1, dt * 10));
             playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, -0.35, Math.min(1, dt * 10));
           } else {
-            // Idle gentle breathing bob
             const idleBob = Math.sin(performance.now() * 0.004) * 0.03;
             pivot.position.y = idleBob;
             pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 10));
@@ -2941,7 +3266,6 @@
           }
         }
 
-        // Project crisp ground shadow onto tile beneath the bean (disappears over holes!)
         const groundY = getSupportingTileHeight(player.x, player.z);
         if (groundY !== null && player.y >= groundY - 0.15) {
           const heightAbove = Math.max(0, player.y - groundY);
@@ -2961,7 +3285,6 @@
       // =========================================================================
       function updateCamera(dt) {
         if (gameState.phase === 'menu') {
-          // Gentle scenic orbit around the live animated arena
           gameState.menuOrbitAngle += dt * 0.22;
           const r = 17.5;
           camera.position.set(
@@ -2990,7 +3313,6 @@
         camera.position.y = THREE.MathUtils.lerp(camera.position.y, desiredY, smooth);
         camera.position.z = THREE.MathUtils.lerp(camera.position.z, desiredZ, smooth);
 
-        // Apply impact screen shake
         if (gameState.camShake > 0.005) {
           camera.position.x += (Math.random() - 0.5) * gameState.camShake;
           camera.position.y += (Math.random() - 0.5) * gameState.camShake;
@@ -3001,7 +3323,6 @@
       }
 
       function updateEnvironment(timeSec, dt) {
-        // Gentle waving pink slime sea
         const pos = slimeMesh.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i);
@@ -3011,7 +3332,6 @@
         }
         pos.needsUpdate = true;
 
-        // Drift fluffy clouds
         for (const c of clouds) {
           c.userData.angle += c.userData.speed * dt;
           c.position.x = Math.cos(c.userData.angle) * c.userData.dist;
@@ -3019,7 +3339,6 @@
           c.position.y = c.userData.baseY + Math.sin(timeSec * 0.8 + c.userData.angle * 3) * 0.6;
         }
 
-        // Flutter decorative flags on outer guardrail
         for (const f of flags) {
           f.rotation.y = f.userData.baseRotY + Math.sin(timeSec * 4.5 + f.userData.phase) * 0.16;
         }
@@ -3038,7 +3357,6 @@
         for (let i = 0; i < ARENA.TILE_COUNT; i++) {
           const a0 = i * tileStep - tileStep * 0.5 + 0.06;
           const a1 = (i + 1) * tileStep - tileStep * 0.5 - 0.06;
-          // Note: world (cos a, -sin a) -> SVG top-down (x = cos a, y = -sin a)
           const x0o = Math.cos(a0) * rOut, y0o = -Math.sin(a0) * rOut;
           const x1o = Math.cos(a1) * rOut, y1o = -Math.sin(a1) * rOut;
           const x1i = Math.cos(a1) * rIn,  y1i = -Math.sin(a1) * rIn;
@@ -3099,7 +3417,6 @@
       }
 
       function resetArenaAndPlayer() {
-        // Reset all 8 tiles to solid
         for (const tile of tiles) {
           tile.state = 'solid';
           tile.stateTimer = 0;
@@ -3117,19 +3434,18 @@
         document.getElementById('hud-tiles').textContent = ARENA.TILE_COUNT;
         updateRadarVisuals();
 
-        // Reset player right in the center of the front tile (0, 0, 8.5)
         player.x = 0;
         player.y = 0;
         player.z = 8.5;
         player.vx = 0;
         player.vy = 0;
         player.vz = 0;
-        player.facing = Math.PI; // facing central hub
+        player.facing = Math.PI;
         player.grounded = true;
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
         player.diveActive = false;
-        player.diveTimer = 0;
+        player.diveAirTime = 0;
         player.diveRecoverTimer = 0;
         player.tumbleTimer = 0;
         player.lowerHitCooldown = 0;
@@ -3137,16 +3453,15 @@
 
         playerMesh.tiltPivot.position.set(0, 0, 0);
         playerMesh.tiltPivot.rotation.set(0, 0, 0);
+        playerMesh.tiltPivot.scale.set(1, 1, 1);
 
-        // Reset bars opposite player so player has clean sightlines on GO!
-        gameState.lowerAngle = Math.PI * 0.5;
-        gameState.upperAngle = Math.PI * 1.15;
+        gameState.lowerAngle = 0;
+        gameState.upperAngle = Math.PI * 0.22;
         gameState.lowerOmega = BAR_CFG.LOWER_OMEGA_MIN;
         gameState.upperOmega = BAR_CFG.UPPER_OMEGA_MIN;
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
-        // Reset stats & camera behind player
         gameState.elapsed = 0;
         gameState.jumpsCount = 0;
         gameState.maxSpeedMult = 1.0;
@@ -3163,7 +3478,7 @@
         const el = document.getElementById('countdown-text');
         el.textContent = text;
         el.classList.remove('pop');
-        void el.offsetWidth; // trigger reflow
+        void el.offsetWidth;
         el.classList.add('pop');
       }
 
@@ -3234,7 +3549,6 @@
         gameState.phase = 'eliminated';
         sfx.playSlimeSplash();
 
-        // Big pink slime splash burst!
         spawnBurst(
           new THREE.Vector3(player.x, ARENA.SLIME_Y + 0.35, player.z),
           28,
@@ -3258,7 +3572,6 @@
         gameState.elapsed = ARENA.TIMEOUT_GOAL;
         sfx.playVictory();
 
-        // Celebratory confetti bursts around player
         spawnBurst(
           new THREE.Vector3(player.x, player.y + 3.2, player.z),
           55,
@@ -3279,7 +3592,6 @@
       }
 
       function setupUIListeners() {
-        // Costume picker (updates live 3D bean immediately!)
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
@@ -3290,7 +3602,6 @@
           });
         });
 
-        // Tile-fall toggle
         document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => b.classList.remove('active'));
@@ -3299,7 +3610,6 @@
           });
         });
 
-        // Start / Retry / Title buttons
         document.getElementById('btn-start').addEventListener('click', startGame);
         document.getElementById('btn-retry').addEventListener('click', startGame);
         document.getElementById('btn-to-title').addEventListener('click', () => {
@@ -3309,10 +3619,8 @@
           gameState.phase = 'menu';
         });
 
-        // Quick HUD buttons
         document.getElementById('btn-mute').addEventListener('click', toggleMuteUI);
         document.getElementById('btn-cam-reset').addEventListener('click', () => {
-          // Point camera behind player looking toward center hub
           const angleToHub = Math.atan2(player.x, player.z);
           gameState.camYaw = angleToHub;
           gameState.camPitch = 0.34;
