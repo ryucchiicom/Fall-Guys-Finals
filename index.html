@@ -76,7 +76,21 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
+    }
+
+    .hud-top-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
       flex-wrap: wrap;
+    }
+
+    .hud-top-right {
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-end;
+      pointer-events: auto;
+      flex-shrink: 0;
     }
 
     .fg-pill {
@@ -95,16 +109,16 @@
     .hud-timer {
       flex-direction: column;
       gap: 2px;
-      padding: 6px 24px 8px;
+      padding: 6px 22px 8px;
       background: linear-gradient(180deg, #ff4ba3 0%, #e01b7b 100%);
       border-width: 4px;
-      min-width: 180px;
+      min-width: 174px;
       text-align: center;
     }
 
     .timer-main {
       font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
-      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-size: clamp(1.45rem, 3.0vw, 2.1rem);
       font-weight: 700;
       line-height: 1;
       letter-spacing: 1px;
@@ -128,7 +142,7 @@
 
     .hud-stat-value {
       font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 700;
       line-height: 1.15;
     }
@@ -166,7 +180,40 @@
       to { fill: #ffffff; opacity: 0.7; }
     }
 
-    /* Bottom bar controls & quick buttons */
+    /* Fall Guys-styled Pause button in top-right (visible during gameplay) */
+    #btn-pause {
+      display: none;
+      background: linear-gradient(180deg, #ff4ba3 0%, #d91474 100%);
+      border: 3px solid rgba(255, 255, 255, 0.96);
+      border-radius: 18px;
+      color: #fff;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #9e0c54, 0 8px 18px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s, filter 0.15s, box-shadow 0.1s;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: 0.5px;
+    }
+
+    #btn-pause.visible {
+      display: flex;
+    }
+
+    #btn-pause:hover {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+    }
+
+    #btn-pause:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #9e0c54;
+    }
+
+    /* Bottom bar controls */
     .hud-bottom {
       display: flex;
       justify-content: space-between;
@@ -186,6 +233,11 @@
       backdrop-filter: blur(4px);
     }
 
+    /* Auto-hide desktop control hints once touch mode activates */
+    body.touch-ui-visible .controls-hint {
+      display: none;
+    }
+
     .key-cap {
       display: inline-block;
       background: #fff;
@@ -198,16 +250,15 @@
       margin: 0 2px;
     }
 
-    .hud-actions {
+    .hud-bottom-right {
       display: flex;
       gap: 8px;
       pointer-events: auto;
       z-index: 22;
-      transition: margin-bottom 0.2s ease;
     }
 
-    body.touch-ui-visible .hud-actions {
-      margin-bottom: 110px;
+    body.touch-ui-visible .hud-bottom-right {
+      display: none;
     }
 
     .icon-btn {
@@ -281,6 +332,11 @@
       pointer-events: none;
     }
 
+    #pause-overlay {
+      background: rgba(20, 10, 42, 0.58);
+      backdrop-filter: blur(5px);
+    }
+
     .fg-card {
       width: 100%;
       max-width: 490px;
@@ -293,6 +349,75 @@
       color: var(--fg-dark);
       position: relative;
       overflow: hidden;
+    }
+
+    .pause-card {
+      max-width: 396px;
+    }
+
+    .pause-banner {
+      background: linear-gradient(135deg, #6a2c91 0%, #431863 100%);
+      color: #fff;
+      margin: -24px -24px 20px;
+      padding: 20px 18px 18px;
+      transform: skewY(-2deg);
+      border-bottom: 5px solid #ffd54f;
+      box-shadow: 0 6px 16px rgba(67, 24, 99, 0.35);
+    }
+
+    .pause-en {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(2rem, 6vw, 2.7rem);
+      font-weight: 700;
+      letter-spacing: 3px;
+      line-height: 1;
+      text-shadow: 0 4px 0 rgba(0, 0, 0, 0.28);
+    }
+
+    .pause-jp {
+      font-size: 1rem;
+      font-weight: 900;
+      margin-top: 5px;
+      color: #ffe082;
+      letter-spacing: 1px;
+    }
+
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pause-btn-restart {
+      width: 100%;
+      border: 4px solid #fff;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      padding: 12px 20px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #01579b, 0 10px 18px rgba(2, 136, 209, 0.28);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .pause-btn-restart:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.05);
+    }
+
+    .pause-btn-restart:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #01579b;
+    }
+
+    .pause-hint {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #6b5b8a;
     }
 
     .title-ribbon {
@@ -318,10 +443,25 @@
     }
 
     .game-subtitle {
-      margin: 6px 0 18px;
-      font-size: 0.88rem;
+      margin: 6px 0 12px;
+      font-size: 0.86rem;
       font-weight: 700;
       color: #5b487a;
+    }
+
+    .title-best-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff6d6;
+      border: 3px solid #ffd54f;
+      border-radius: 999px;
+      padding: 4px 16px;
+      margin-bottom: 14px;
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: #7c4700;
+      box-shadow: 0 3px 0 rgba(224, 150, 0, 0.25);
     }
 
     .option-group {
@@ -434,9 +574,9 @@
       background: linear-gradient(180deg, #ff4ca6 0%, #e6167b 100%);
       color: #fff;
       font-family: inherit;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
-      padding: 14px 24px;
+      padding: 13px 24px;
       cursor: pointer;
       box-shadow: 0 7px 0 #a10b54, 0 12px 24px rgba(230, 22, 123, 0.38);
       transition: transform 0.1s, box-shadow 0.1s;
@@ -586,7 +726,7 @@
       gap: 10px;
     }
 
-    /* ================= MOBILE TOUCH CONTROLS (LEFT-TAP FLOATING STICK + BOTTOM-RIGHT BUTTONS) ================= */
+    /* ================= MOBILE TOUCH CONTROLS (AUTO-ENABLED ON TOUCH) ================= */
     #touch-controls {
       position: fixed;
       inset: 0;
@@ -599,7 +739,6 @@
       display: block;
     }
 
-    /* Subtle visual hint on the left half when touch controls are enabled and stick is idle */
     #left-stick-hint {
       position: absolute;
       left: 18px;
@@ -616,7 +755,7 @@
       opacity: 0;
     }
 
-    /* Dynamic floating joystick that immediately relocates to wherever the user taps on the LEFT half */
+    /* Dynamic floating joystick that relocates immediately to wherever the user taps on the LEFT half */
     #joystick-zone {
       position: fixed;
       left: 92px;
@@ -656,7 +795,7 @@
       will-change: transform;
     }
 
-    /* Action buttons placed cleanly on the bottom-right so left-side taps are completely unobstructed */
+    /* Right-side Jump & Dive action buttons */
     .touch-btns {
       position: absolute;
       right: 20px;
@@ -705,14 +844,19 @@
         display: none;
       }
       .fg-pill {
-        padding: 6px 12px;
+        padding: 6px 11px;
+        gap: 7px;
       }
       .hud-timer {
-        padding: 5px 16px 6px;
-        min-width: 140px;
+        padding: 5px 14px 6px;
+        min-width: 132px;
       }
-      .hud-bottom {
-        justify-content: flex-end;
+      .hud-stat-value {
+        font-size: 1.05rem;
+      }
+      #btn-pause {
+        padding: 8px 13px;
+        font-size: 0.84rem;
       }
     }
   </style>
@@ -723,33 +867,38 @@
   <!-- ================= HUD ================= -->
   <div id="hud">
     <div class="hud-top">
-      <!-- Left: Remaining Tiles & Ring Radar -->
-      <div class="fg-pill">
-        <div class="tile-radar" id="tile-radar">
-          <svg viewBox="-22 -22 44 44" id="radar-svg"></svg>
+      <!-- Top-Left: Survival Timer, Remaining Tiles & Bar Speed -->
+      <div class="hud-top-left">
+        <div class="fg-pill hud-timer">
+          <div class="timer-main" id="hud-timer">00:00.0</div>
+          <div class="timer-sub">目標 05:00.0（タイムアウト優勝）</div>
         </div>
-        <div>
-          <div class="hud-stat-label">残りの足場</div>
-          <div class="hud-stat-value"><span id="hud-tiles">8</span> / 8</div>
-        </div>
-      </div>
 
-      <!-- Center: Survival Timer -->
-      <div class="fg-pill hud-timer">
-        <div class="timer-main" id="hud-timer">00:00.0</div>
-        <div class="timer-sub">目標 05:00.0（タイムアウト優勝）</div>
-      </div>
-
-      <!-- Right: Bar Speed & Best Record -->
-      <div class="fg-pill">
-        <div>
-          <div class="hud-stat-label">下バー速度 / 外周</div>
-          <div class="hud-stat-value">
-            <span id="hud-speed-mult">1.0x</span>
-            <span class="hud-stat-sub" id="hud-speed-ms">(10.6 m/s)</span>
+        <div class="fg-pill">
+          <div class="tile-radar" id="tile-radar">
+            <svg viewBox="-22 -22 44 44" id="radar-svg"></svg>
           </div>
-          <div class="hud-stat-sub">BEST: <span id="hud-best">--:--.-</span></div>
+          <div>
+            <div class="hud-stat-label">残りの足場</div>
+            <div class="hud-stat-value"><span id="hud-tiles">8</span> / 8</div>
+          </div>
         </div>
+
+        <div class="fg-pill">
+          <div>
+            <div class="hud-stat-label">下バー速度 / 外周</div>
+            <div class="hud-stat-value">
+              <span id="hud-speed-mult">1.0x</span>
+              <span class="hud-stat-sub" id="hud-speed-ms">(10.6 m/s)</span>
+            </div>
+            <div class="hud-stat-sub">BEST: <span id="hud-best">--:--.-</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-Right: Pause Button ONLY (no sound toggle, no touch toggle) -->
+      <div class="hud-top-right">
+        <button id="btn-pause" title="一時停止 (Esc / P)">⏸ ポーズ</button>
       </div>
     </div>
 
@@ -757,16 +906,15 @@
       <div class="controls-hint">
         <span class="key-cap">WASD</span> / <span class="key-cap">↑↓←→</span> 移動　
         <span class="key-cap">Space</span> ジャンプ　
-        <span class="key-cap">Shift</span> / <span class="key-cap">F</span> ダイブ<br />
+        <span class="key-cap">Shift</span> / <span class="key-cap">Ctrl</span> / <span class="key-cap">J</span> / <span class="key-cap">右クリック</span> ダイブ<br />
         <span class="key-cap">マウスドラッグ</span> / <span class="key-cap">Q E</span> カメラ回転　
         <span class="key-cap">ホイール</span> ズーム　
+        <span class="key-cap">Esc</span> / <span class="key-cap">P</span> ポーズ　
         <span class="key-cap">R</span> リスタート
       </div>
 
-      <div class="hud-actions">
+      <div class="hud-bottom-right">
         <button class="icon-btn" id="btn-cam-reset" title="カメラ位置をリセット">📷 視点</button>
-        <button class="icon-btn" id="btn-touch-toggle" title="タッチ操作表示切替">📱 操作</button>
-        <button class="icon-btn" id="btn-mute" title="音声オン/オフ (M)">🔊 音ON</button>
       </div>
     </div>
   </div>
@@ -785,6 +933,11 @@
       <div class="title-ribbon">FALL GUYS 3D RECREATION</div>
       <h1 class="game-title">ジャンプ・ショーダウン</h1>
       <p class="game-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
+
+      <div class="title-best-pill">
+        <span>👑 BEST TIME:</span>
+        <span id="title-best">--:--.-</span>
+      </div>
 
       <div class="option-group">
         <div class="option-title">
@@ -826,6 +979,24 @@
     </div>
   </div>
 
+  <!-- ================= PAUSE OVERLAY ================= -->
+  <div class="overlay hidden" id="pause-overlay">
+    <div class="fg-card pause-card">
+      <div class="pause-banner">
+        <div class="pause-en">PAUSED</div>
+        <div class="pause-jp">一時停止</div>
+      </div>
+
+      <div class="pause-actions">
+        <button class="fg-primary-btn" id="btn-resume" style="font-size:1.15rem; padding:12px 20px;">再開 (RESUME)</button>
+        <button class="pause-btn-restart" id="btn-pause-restart">リトライ (RESTART)</button>
+        <button class="fg-secondary-btn" id="btn-pause-title" style="width:100%;">タイトルへ (TITLE)</button>
+      </div>
+
+      <div class="pause-hint">Esc または P キーでも再開できます</div>
+    </div>
+  </div>
+
   <!-- ================= RESULT OVERLAY ================= -->
   <div class="overlay hidden" id="result-overlay">
     <div class="fg-card">
@@ -844,12 +1015,12 @@
           <div class="stat-box-val" id="res-time">00:00.0</div>
         </div>
         <div class="stat-box">
-          <div class="stat-box-label">ジャンプ回数</div>
-          <div class="stat-box-val" id="res-jumps">0</div>
+          <div class="stat-box-label">ベスト記録</div>
+          <div class="stat-box-val" id="res-best">--:--.-</div>
         </div>
         <div class="stat-box">
-          <div class="stat-box-label">到達バー速度</div>
-          <div class="stat-box-val" id="res-speed">1.0x</div>
+          <div class="stat-box-label">ジャンプ回数 / 速度</div>
+          <div class="stat-box-val" id="res-jumps-speed">0回 / 1.0x</div>
         </div>
         <div class="stat-box">
           <div class="stat-box-label">残った足場</div>
@@ -859,12 +1030,12 @@
 
       <div class="result-actions">
         <button class="fg-secondary-btn" id="btn-to-title">タイトル</button>
-        <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">もう一度 (Space / R)</button>
+        <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">リトライ (Space / R)</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= MOBILE TOUCH CONTROLS ================= -->
+  <!-- ================= MOBILE TOUCH CONTROLS (AUTO-ACTIVATES ON FIRST TOUCH) ================= -->
   <div id="touch-controls">
     <div id="left-stick-hint">画面左側タップでスティック移動</div>
     <div id="joystick-zone">
@@ -922,40 +1093,409 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
-        DIVE_UP_VEL: 6.3,            // Halved vertical dive height (~0.67m vs ~1.50m) for a crisp low forward arc
-        DIVE_MAX_UP_VEL: 9.5,        // Halved mid-jump dive vertical cap so diving doesn't skyrocket
+        DIVE_UP_VEL: 6.3,            // Halved vertical dive height for a crisp, low forward arc
+        DIVE_MAX_UP_VEL: 9.5,        // Halved mid-jump dive vertical cap
         DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second post-dive ground landing recovery freeze
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13
       };
 
       // =========================================================================
-      // 2. PROCEDURAL WEB AUDIO ENGINE (NO EXTERNAL AUDIO FILES)
+      // 2. ALWAYS-ON PROCEDURAL WEB AUDIO ENGINE + UPBEAT LOOPING BGM
+      //    - No mute toggle (always on; auto-unlocked on first user gesture)
+      //    - Upbeat Fall Guys-inspired game-show synth BGM with lookahead scheduler
+      //    - NO footstep (walking) sound, NO dive activation sound
+      //    - Soft landing SFX: 「ﾌﾀｯ」 (Futa!) on jump & dive landings
+      //    - Clattering tile fall SFX: 「ｶﾗｶﾗｶﾗｶﾗ…」 (Kara-kara-kara-kara...)
       // =========================================================================
       class SoundEngine {
         constructor() {
           this.ctx = null;
-          this.muted = false;
-          this.stepTimer = 0;
+          this.masterGain = null;
+          this.compressor = null;
+          this.bgmGain = null;
+          this.sfxGain = null;
+          this.noiseBuffer = null;
+
+          // BGM Lookahead Scheduler state
+          this.bgmRunning = false;
+          this.bgmPaused = false;
+          this.bgmTimerId = null;
+          this.bgmStep = 0;
+          this.bgmNextTime = 0;
+          this.bgmMood = 'menu'; // 'menu' | 'playing' | 'result'
+          this.bgmTempo = 136;   // Upbeat bouncy game-show BPM
+          this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step (~0.1103s)
+
+          // 64-step (4-bar) joyful bouncy Fall Guys-style game-show composition (MIDI notes, 0 = rest)
+          // Progression: C major -> G major -> A minor -> F major -> G7 turnaround
+          this.leadPattern = [
+            // Bar 1 (C major - bright cheerful bounce)
+            72, 0, 76, 0, 79, 0, 76, 81, 0, 79, 76, 0, 74, 0, 72, 0,
+            // Bar 2 (G major - cheeky upbeat hop)
+            74, 0, 79, 0, 83, 0, 79, 81, 0, 79, 74, 0, 76, 0, 74, 0,
+            // Bar 3 (A minor -> F major - soaring game-show phrase)
+            76, 0, 81, 0, 84, 0, 81, 79, 0, 76, 77, 0, 81, 0, 84, 0,
+            // Bar 4 (F -> G -> C turnaround fanfare)
+            86, 0, 84, 81, 0, 79, 81, 0, 83, 0, 79, 0, 84, 0, 79, 0
+          ];
+
+          this.bassPattern = [
+            // Bar 1 (C)
+            48, 0, 60, 0, 48, 0, 55, 60, 48, 0, 60, 0, 52, 0, 55, 0,
+            // Bar 2 (G)
+            43, 0, 55, 0, 43, 0, 50, 55, 43, 0, 55, 0, 47, 0, 50, 0,
+            // Bar 3 (Am -> F)
+            45, 0, 57, 0, 45, 0, 52, 57, 41, 0, 53, 0, 41, 0, 48, 53,
+            // Bar 4 (Dm7 -> G7 bounce)
+            50, 0, 62, 0, 48, 0, 55, 0, 43, 0, 55, 47, 50, 0, 55, 0
+          ];
+
+          // Playful chord stabs on offbeats & accents (array of MIDI notes per 4-beat bar)
+          this.chordByBar = [
+            [64, 67, 72], // C
+            [62, 67, 71], // G
+            [64, 69, 72], // Am (first half)
+            [65, 69, 74]  // F/Dm7 -> G
+          ];
+          this.chordSecondHalfBar = [
+            [64, 67, 72], // C
+            [62, 67, 71], // G
+            [65, 69, 72], // F
+            [62, 65, 67, 71] // G7
+          ];
+        }
+
+        midiToFreq(midi) {
+          return 440 * Math.pow(2, (midi - 69) / 12);
         }
 
         ensureContext() {
-          if (this.muted) return null;
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
             this.ctx = new AudioCtx();
+
+            // Master compressor + balanced BGM / SFX mix buses
+            this.compressor = this.ctx.createDynamicsCompressor();
+            this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
+            this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
+            this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
+            this.compressor.attack.setValueAtTime(0.004, this.ctx.currentTime);
+            this.compressor.release.setValueAtTime(0.14, this.ctx.currentTime);
+
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(0.92, this.ctx.currentTime);
+
+            this.bgmGain = this.ctx.createGain();
+            this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), this.ctx.currentTime);
+
+            this.sfxGain = this.ctx.createGain();
+            this.sfxGain.gain.setValueAtTime(0.95, this.ctx.currentTime);
+
+            this.bgmGain.connect(this.compressor);
+            this.sfxGain.connect(this.compressor);
+            this.compressor.connect(this.masterGain);
+            this.masterGain.connect(this.ctx.destination);
+
+            // Pre-generate shared 1-second white noise buffer for crisp percussion & SFX
+            const bufLen = this.ctx.sampleRate;
+            this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+            const data = this.noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufLen; i++) {
+              data[i] = Math.random() * 2 - 1;
+            }
           }
+
           if (this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
           }
           return this.ctx;
         }
 
-        toggleMute() {
-          this.muted = !this.muted;
-          return this.muted;
+        getMoodVolume() {
+          if (this.bgmMood === 'playing') return 0.25;
+          if (this.bgmMood === 'result') return 0.10;
+          return 0.12; // Gentle upbeat menu volume
         }
+
+        unlock() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (!this.bgmRunning && !this.bgmPaused) {
+            this.startBGM();
+          }
+        }
+
+        setBGMMood(mood) {
+          this.bgmMood = mood;
+          if (!this.ctx || !this.bgmGain || this.bgmPaused) return;
+          const now = this.ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setTargetAtTime(this.getMoodVolume(), now, 0.12);
+        }
+
+        startBGM() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (this.bgmRunning) return;
+
+          this.bgmRunning = true;
+          this.bgmPaused = false;
+          this.bgmNextTime = ctx.currentTime + 0.05;
+
+          const now = ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setValueAtTime(Math.max(0.001, this.bgmGain.gain.value), now);
+          this.bgmGain.gain.linearRampToValueAtTime(this.getMoodVolume(), now + 0.12);
+
+          if (this.bgmTimerId) clearInterval(this.bgmTimerId);
+          this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
+        }
+
+        pauseBGM() {
+          if (!this.bgmRunning || this.bgmPaused) return;
+          this.bgmPaused = true;
+          if (this.bgmTimerId) {
+            clearInterval(this.bgmTimerId);
+            this.bgmTimerId = null;
+          }
+          if (this.ctx && this.bgmGain) {
+            const now = this.ctx.currentTime;
+            this.bgmGain.gain.cancelScheduledValues(now);
+            this.bgmGain.gain.setValueAtTime(this.bgmGain.gain.value, now);
+            this.bgmGain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+          }
+        }
+
+        resumeBGM() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          if (!this.bgmRunning) {
+            this.startBGM();
+            return;
+          }
+          if (!this.bgmPaused) return;
+
+          this.bgmPaused = false;
+          this.bgmNextTime = ctx.currentTime + 0.05;
+          const now = ctx.currentTime;
+          this.bgmGain.gain.cancelScheduledValues(now);
+          this.bgmGain.gain.setValueAtTime(0.0001, now);
+          this.bgmGain.gain.linearRampToValueAtTime(this.getMoodVolume(), now + 0.08);
+
+          if (this.bgmTimerId) clearInterval(this.bgmTimerId);
+          this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
+        }
+
+        schedulerTick() {
+          if (!this.ctx || !this.bgmRunning || this.bgmPaused) return;
+          if (this.ctx.state !== 'running') return;
+
+          const lookahead = 0.13;
+          // Guard against tab-background catch-up storm
+          if (this.bgmNextTime < this.ctx.currentTime - 0.25) {
+            this.bgmNextTime = this.ctx.currentTime + 0.04;
+          }
+
+          while (this.bgmNextTime < this.ctx.currentTime + lookahead) {
+            this.scheduleBGMStep(this.bgmStep, this.bgmNextTime);
+            this.bgmStep = (this.bgmStep + 1) % 64;
+            this.bgmNextTime += this.bgmStepSec;
+          }
+        }
+
+        scheduleBGMStep(step, time) {
+          const bar = Math.floor(step / 16);
+          const stepInBar = step % 16;
+
+          // 1) Four-on-the-floor punchy kick + playful syncopated extra kick
+          if (stepInBar === 0 || stepInBar === 4 || stepInBar === 8 || stepInBar === 12 || (bar === 3 && stepInBar === 14)) {
+            this.playBGMKick(time, stepInBar === 0 ? 0.56 : 0.44);
+          }
+
+          // 2) Snappy electronic clap/snare on beats 2 & 4
+          if (stepInBar === 4 || stepInBar === 12) {
+            this.playBGMClap(time, 0.28);
+          }
+
+          // 3) Crisp bouncy hi-hats on offbeats & lively 16ths
+          if (stepInBar % 2 === 1) {
+            const isOpen = (stepInBar === 7 || stepInBar === 15);
+            this.playBGMHat(time, isOpen ? 0.14 : 0.08, isOpen);
+          } else if (stepInBar === 2 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
+            this.playBGMHat(time, 0.11, false);
+          }
+
+          // 4) Bouncy synth bassline
+          const bassMidi = this.bassPattern[step];
+          if (bassMidi > 0) {
+            this.playBGMBass(time, this.midiToFreq(bassMidi), this.bgmStepSec * 1.45);
+          }
+
+          // 5) Catchy bright game-show synth/brass lead melody
+          const leadMidi = this.leadPattern[step];
+          if (leadMidi > 0) {
+            const isHeld = (stepInBar === 4 || stepInBar === 12);
+            this.playBGMLead(time, this.midiToFreq(leadMidi), this.bgmStepSec * (isHeld ? 1.85 : 1.18));
+          }
+
+          // 6) Playful offbeat chord stabs & sparkling bell accents
+          if (stepInBar === 2 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
+            const chord = stepInBar < 8 ? this.chordByBar[bar] : this.chordSecondHalfBar[bar];
+            this.playBGMChordStab(time, chord, this.bgmStepSec * 0.95);
+          }
+        }
+
+        playBGMKick(time, vol) {
+          const ctx = this.ctx;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, time);
+          osc.frequency.exponentialRampToValueAtTime(44, time + 0.095);
+          gain.gain.setValueAtTime(vol, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+          osc.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(time);
+          osc.stop(time + 0.13);
+        }
+
+        playBGMClap(time, vol) {
+          const ctx = this.ctx;
+          // Crisp bandpass clap noise
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.setValueAtTime(1450, time);
+          bp.Q.setValueAtTime(1.1, time);
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(vol, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.095);
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.bgmGain);
+          src.start(time);
+          src.stop(time + 0.10);
+
+          // Tiny snare body
+          const body = ctx.createOscillator();
+          const bGain = ctx.createGain();
+          body.type = 'triangle';
+          body.frequency.setValueAtTime(210, time);
+          body.frequency.exponentialRampToValueAtTime(125, time + 0.05);
+          bGain.gain.setValueAtTime(vol * 0.45, time);
+          bGain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+          body.connect(bGain);
+          bGain.connect(this.bgmGain);
+          body.start(time);
+          body.stop(time + 0.065);
+        }
+
+        playBGMHat(time, vol, isOpen) {
+          const ctx = this.ctx;
+          const src = ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(7200, time);
+          const gain = ctx.createGain();
+          const dur = isOpen ? 0.09 : 0.032;
+          gain.gain.setValueAtTime(vol, time);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          src.connect(hp);
+          hp.connect(gain);
+          gain.connect(this.bgmGain);
+          src.start(time);
+          src.stop(time + dur + 0.01);
+        }
+
+        playBGMBass(time, freq, dur) {
+          const ctx = this.ctx;
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, time);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(980, time);
+          filter.frequency.exponentialRampToValueAtTime(260, time + dur);
+          filter.Q.setValueAtTime(2.6, time);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(0.32, time + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+          osc.start(time);
+          osc.stop(time + dur + 0.01);
+        }
+
+        playBGMLead(time, freq, dur) {
+          const ctx = this.ctx;
+          // Bright playful synth-brass duo (square + detuned triangle through resonant filter)
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+
+          osc1.type = 'square';
+          osc1.frequency.setValueAtTime(freq, time);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 1.004, time);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(3400, time);
+          filter.frequency.exponentialRampToValueAtTime(1450, time + dur);
+          filter.Q.setValueAtTime(1.8, time);
+
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(0.18, time + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+
+          osc1.start(time);
+          osc2.start(time);
+          osc1.stop(time + dur + 0.015);
+          osc2.stop(time + dur + 0.015);
+        }
+
+        playBGMChordStab(time, midiNotes, dur) {
+          const ctx = this.ctx;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2300, time);
+          filter.frequency.exponentialRampToValueAtTime(900, time + dur);
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, time);
+          gain.gain.linearRampToValueAtTime(0.085, time + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+
+          filter.connect(gain);
+          gain.connect(this.bgmGain);
+
+          for (let i = 0; i < midiNotes.length; i++) {
+            const osc = ctx.createOscillator();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(this.midiToFreq(midiNotes[i]), time);
+            osc.connect(filter);
+            osc.start(time);
+            osc.stop(time + dur + 0.01);
+          }
+        }
+
+        // ---- GAMEPLAY SOUND EFFECTS (NO WALKING SFX, NO DIVE SFX) ----
 
         playJump() {
           const ctx = this.ensureContext();
@@ -966,64 +1506,160 @@
           osc.type = 'sine';
           osc.frequency.setValueAtTime(240, now);
           osc.frequency.exponentialRampToValueAtTime(590, now + 0.14);
-          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.setValueAtTime(0.20, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(this.sfxGain);
           osc.start(now);
           osc.stop(now + 0.18);
         }
 
-        playDive() {
+        /**
+         * Soft landing SFX evoking 「ﾌﾀｯ」 (Futa!):
+         *  - "ﾌ" (Fu): ultra-short soft airy puff (~22ms bandpass noise ~1150Hz)
+         *  - "ﾀｯ" (Ta!): ~12ms later, crisp soft muffled foam-pad pat (pitch drop 225Hz -> 78Hz + tight 480Hz damped transient)
+         */
+        playLandFuta(intensity = 1.0) {
           const ctx = this.ensureContext();
-          if (!ctx) return;
+          if (!ctx || !this.noiseBuffer) return;
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(480, now);
-          osc.frequency.exponentialRampToValueAtTime(185, now + 0.20);
-          gain.gain.setValueAtTime(0.17, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.22);
+          const amp = THREE.MathUtils.clamp(intensity, 0.65, 1.25);
+
+          // 1) "ﾌ" (Fu): soft short airy onset burst
+          const fuSrc = ctx.createBufferSource();
+          fuSrc.buffer = this.noiseBuffer;
+          const fuFilter = ctx.createBiquadFilter();
+          fuFilter.type = 'bandpass';
+          fuFilter.frequency.setValueAtTime(1180, now);
+          fuFilter.Q.setValueAtTime(1.5, now);
+
+          const fuGain = ctx.createGain();
+          fuGain.gain.setValueAtTime(0.001, now);
+          fuGain.gain.linearRampToValueAtTime(0.16 * amp, now + 0.004);
+          fuGain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+
+          fuSrc.connect(fuFilter);
+          fuFilter.connect(fuGain);
+          fuGain.connect(this.sfxGain);
+          fuSrc.start(now);
+          fuSrc.stop(now + 0.028);
+
+          // 2) "ﾀｯ" (Ta!): immediate soft muffled pat (~12ms offset)
+          const taTime = now + 0.012;
+
+          // 2a) Soft foam-mat pitch-drop body
+          const taOsc = ctx.createOscillator();
+          const taOscGain = ctx.createGain();
+          taOsc.type = 'triangle';
+          taOsc.frequency.setValueAtTime(228, taTime);
+          taOsc.frequency.exponentialRampToValueAtTime(76, taTime + 0.044);
+
+          const taLp = ctx.createBiquadFilter();
+          taLp.type = 'lowpass';
+          taLp.frequency.setValueAtTime(680, taTime);
+
+          taOscGain.gain.setValueAtTime(0.001, taTime);
+          taOscGain.gain.linearRampToValueAtTime(0.32 * amp, taTime + 0.003);
+          taOscGain.gain.exponentialRampToValueAtTime(0.001, taTime + 0.052);
+
+          taOsc.connect(taLp);
+          taLp.connect(taOscGain);
+          taOscGain.connect(this.sfxGain);
+          taOsc.start(taTime);
+          taOsc.stop(taTime + 0.056);
+
+          // 2b) Crisp tiny mid-low damped pat transient
+          const taNoise = ctx.createBufferSource();
+          taNoise.buffer = this.noiseBuffer;
+          const taNoiseBp = ctx.createBiquadFilter();
+          taNoiseBp.type = 'bandpass';
+          taNoiseBp.frequency.setValueAtTime(480, taTime);
+          taNoiseBp.Q.setValueAtTime(1.9, taTime);
+
+          const taNoiseGain = ctx.createGain();
+          taNoiseGain.gain.setValueAtTime(0.001, taTime);
+          taNoiseGain.gain.linearRampToValueAtTime(0.20 * amp, taTime + 0.0025);
+          taNoiseGain.gain.exponentialRampToValueAtTime(0.001, taTime + 0.029);
+
+          taNoise.connect(taNoiseBp);
+          taNoiseBp.connect(taNoiseGain);
+          taNoiseGain.connect(this.sfxGain);
+          taNoise.start(taTime);
+          taNoise.stop(taTime + 0.034);
         }
 
-        playDiveLand() {
+        /**
+         * Dry rattling/clattering tile fall SFX evoking 「ｶﾗｶﾗｶﾗｶﾗ…」 (Kara-kara-kara-kara...):
+         * Rapid sequence of 13 hollow wooden/hard-plastic clacks with jittered spacing,
+         * resonant mid-high pings, and gradual tumble-away fadeout & slight pitch drop.
+         */
+        playTileDrop() {
           const ctx = this.ensureContext();
-          if (!ctx) return;
+          if (!ctx || !this.noiseBuffer) return;
           const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(132, now);
-          osc.frequency.exponentialRampToValueAtTime(56, now + 0.09);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.11);
-        }
 
-        playFootstep() {
-          const ctx = this.ensureContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          const base = 140 + Math.random() * 45;
-          osc.frequency.setValueAtTime(base, now);
-          osc.frequency.exponentialRampToValueAtTime(75, now + 0.045);
-          gain.gain.setValueAtTime(0.055, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.055);
+          const clackCount = 13;
+          let offset = 0.0;
+
+          for (let i = 0; i < clackCount; i++) {
+            const progress = i / (clackCount - 1);
+            const t = now + offset;
+            // Smooth tumble-away attenuation with tiny alternating "ka-ra" accent
+            const karaAccent = (i % 2 === 0) ? 1.0 : 0.78;
+            const envVol = (1.0 - progress * 0.78) * karaAccent;
+
+            // Pitch subtly descends as the tile falls away + per-clack dry rattle variation
+            const jitter = 0.90 + Math.random() * 0.22;
+            const baseFreq = (1620 - progress * 460) * jitter;
+
+            // A) Dry hollow clack click (tightly bandpass-filtered impulse noise)
+            const nSrc = ctx.createBufferSource();
+            nSrc.buffer = this.noiseBuffer;
+            const nBp = ctx.createBiquadFilter();
+            nBp.type = 'bandpass';
+            nBp.frequency.setValueAtTime(baseFreq * 1.12, t);
+            nBp.Q.setValueAtTime(3.4, t);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.001, t);
+            nGain.gain.linearRampToValueAtTime(0.26 * envVol, t + 0.002);
+            nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.017);
+
+            nSrc.connect(nBp);
+            nBp.connect(nGain);
+            nGain.connect(this.sfxGain);
+            nSrc.start(t);
+            nSrc.stop(t + 0.022);
+
+            // B) Hollow wooden / hard-plastic resonant ping (two short inharmonic-ish partials)
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const oGain = ctx.createGain();
+
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(baseFreq, t);
+            osc1.frequency.exponentialRampToValueAtTime(baseFreq * 0.86, t + 0.032);
+
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(baseFreq * 1.47, t);
+
+            oGain.gain.setValueAtTime(0.001, t);
+            oGain.gain.linearRampToValueAtTime(0.17 * envVol, t + 0.002);
+            oGain.gain.exponentialRampToValueAtTime(0.001, t + 0.034);
+
+            osc1.connect(oGain);
+            osc2.connect(oGain);
+            oGain.connect(this.sfxGain);
+
+            osc1.start(t);
+            osc2.start(t);
+            osc1.stop(t + 0.038);
+            osc2.stop(t + 0.038);
+
+            // Rapid jittered cadence (~45-64ms per clack -> lively 「ｶﾗｶﾗｶﾗｶﾗ…」)
+            const baseStep = (i % 2 === 0) ? 0.045 : 0.056;
+            offset += baseStep + (Math.random() - 0.35) * 0.014;
+          }
         }
 
         // Velocity-scaled padded bar impact sound
@@ -1033,20 +1669,18 @@
           const now = ctx.currentTime;
           const norm = Math.min(Math.max((impactSpeed - 1.5) / 22.0, 0.08), 1.0);
 
-          // 1) Low padded thud
           const thud = ctx.createOscillator();
           const thudGain = ctx.createGain();
           thud.type = 'sine';
           thud.frequency.setValueAtTime(135 + norm * 90, now);
           thud.frequency.exponentialRampToValueAtTime(45, now + 0.14 + norm * 0.1);
-          thudGain.gain.setValueAtTime(0.14 + norm * 0.24, now);
+          thudGain.gain.setValueAtTime(0.16 + norm * 0.24, now);
           thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16 + norm * 0.12);
           thud.connect(thudGain);
-          thudGain.connect(ctx.destination);
+          thudGain.connect(this.sfxGain);
           thud.start(now);
           thud.stop(now + 0.3);
 
-          // 2) Bouncy cartoon "boing" scaled with speed
           if (impactSpeed > 4.5) {
             const boing = ctx.createOscillator();
             const boingGain = ctx.createGain();
@@ -1054,10 +1688,10 @@
             boing.frequency.setValueAtTime(220 + norm * 160, now);
             boing.frequency.exponentialRampToValueAtTime(480 + norm * 420, now + 0.11);
             boing.frequency.exponentialRampToValueAtTime(190, now + 0.26);
-            boingGain.gain.setValueAtTime(0.11 + norm * 0.15, now);
+            boingGain.gain.setValueAtTime(0.12 + norm * 0.15, now);
             boingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
             boing.connect(boingGain);
-            boingGain.connect(ctx.destination);
+            boingGain.connect(this.sfxGain);
             boing.start(now);
             boing.stop(now + 0.29);
           }
@@ -1079,26 +1713,9 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
           osc.connect(filter);
           filter.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(this.sfxGain);
           osc.start(now);
           osc.stop(now + 0.11);
-        }
-
-        playTileDrop() {
-          const ctx = this.ensureContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(340, now);
-          osc.frequency.exponentialRampToValueAtTime(95, now + 0.42);
-          gain.gain.setValueAtTime(0.14, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now);
-          osc.stop(now + 0.46);
         }
 
         playCountdown(isGo) {
@@ -1112,10 +1729,10 @@
           if (isGo) {
             osc.frequency.setValueAtTime(1046.5, now + 0.09);
           }
-          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.setValueAtTime(0.24, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + (isGo ? 0.42 : 0.22));
           osc.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(this.sfxGain);
           osc.start(now);
           osc.stop(now + (isGo ? 0.44 : 0.24));
         }
@@ -1124,7 +1741,7 @@
           const ctx = this.ensureContext();
           if (!ctx) return;
           const now = ctx.currentTime;
-          const bufferSize = ctx.sampleRate * 0.35;
+          const bufferSize = Math.floor(ctx.sampleRate * 0.35);
           const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
           const data = buffer.getChannelData(0);
           for (let i = 0; i < bufferSize; i++) {
@@ -1137,11 +1754,11 @@
           filter.frequency.setValueAtTime(900, now);
           filter.frequency.exponentialRampToValueAtTime(260, now + 0.32);
           const gain = ctx.createGain();
-          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.setValueAtTime(0.30, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
           noise.connect(filter);
           filter.connect(gain);
-          gain.connect(ctx.destination);
+          gain.connect(this.sfxGain);
           noise.start(now);
 
           const notes = [392, 349.2, 311.1, 261.6];
@@ -1151,10 +1768,10 @@
             o.type = 'triangle';
             const t = now + 0.14 + idx * 0.11;
             o.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.15, t);
+            g.gain.setValueAtTime(0.17, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
             o.connect(g);
-            g.connect(ctx.destination);
+            g.connect(this.sfxGain);
             o.start(t);
             o.stop(t + 0.2);
           });
@@ -1171,10 +1788,10 @@
             o.type = 'triangle';
             const t = now + idx * 0.1;
             o.frequency.setValueAtTime(freq, t);
-            g.gain.setValueAtTime(0.2, t);
+            g.gain.setValueAtTime(0.22, t);
             g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
             o.connect(g);
-            g.connect(ctx.destination);
+            g.connect(this.sfxGain);
             o.start(t);
             o.stop(t + 0.48);
           });
@@ -1201,7 +1818,7 @@
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 512);
 
-        // Iconic faint white geometric triangle mosaic pattern (softened to prevent glare)
+        // Iconic faint white geometric triangle mosaic pattern
         const size = 48;
         const h = size * Math.sqrt(3) / 2;
         ctx.lineWidth = 1.1;
@@ -1244,7 +1861,7 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Balanced eye-friendly saturation so tiles remain crisp without eye strain
+        // Calm, balanced tile colors matching reference image without glare
         ctx.fillStyle = isBlue ? '#22a2dc' : '#ebba28';
         ctx.fillRect(0, 0, 512, 512);
 
@@ -1290,7 +1907,7 @@
         return tex;
       }
 
-      // Bold white chevron drum texture matching the reference screenshot (softened white to avoid blowout)
+      // Crisp white chevron drum texture matching reference screenshot (no blowout)
       function createChevronDrumTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 1024;
@@ -1330,8 +1947,7 @@
         return tex;
       }
 
-      // Natural lightweight golden studio environment map:
-      // Crisp, non-glowing champagne-gold highlights contrasting cleanly with warm amber-gold undersides
+      // Non-blown-out custom environment map for clean, lightweight, high-contrast gold sheen
       function createLightweightGoldEnvMap(targetRenderer) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -1339,31 +1955,30 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#f5e8c2'); // Soft warm ivory zenith (no harsh white blowout)
-        grad.addColorStop(0.15, '#ebd07a'); // Natural sunlit light gold
-        grad.addColorStop(0.30, '#d9aa34'); // Rich playful yellow-gold
-        grad.addColorStop(0.40, '#f7ecc8'); // Crisp specular rim highlight
-        grad.addColorStop(0.49, '#9e4a08'); // High-contrast warm amber-gold horizon
-        grad.addColorStop(0.60, '#bf6410'); // Warm golden-orange underside
-        grad.addColorStop(0.75, '#d69724'); // Warm sunlit gold bounce
-        grad.addColorStop(0.87, '#ebd998'); // Controlled rim highlight below
-        grad.addColorStop(1.00, '#9a4608'); // Warm amber base bounce
+        grad.addColorStop(0.00, '#f4e6be');
+        grad.addColorStop(0.15, '#e8cb72');
+        grad.addColorStop(0.30, '#d8a832');
+        grad.addColorStop(0.40, '#f6eac4');
+        grad.addColorStop(0.49, '#9c4808');
+        grad.addColorStop(0.60, '#bd6210');
+        grad.addColorStop(0.75, '#d49522');
+        grad.addColorStop(0.87, '#e8d594');
+        grad.addColorStop(1.00, '#964408');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Soft controlled specular strips so glossy reflections glide cleanly without glowing
         const hotspots = [
-          [72, 42, 76, 18, 'rgba(255,244,205,0.72)'],
-          [208, 36, 86, 20, 'rgba(255,240,196,0.68)'],
-          [358, 48, 76, 18, 'rgba(255,244,205,0.70)'],
-          [468, 40, 58, 16, 'rgba(255,240,196,0.66)'],
-          [140, 96, 62, 9, 'rgba(255,238,188,0.60)'],
-          [316, 96, 70, 9, 'rgba(255,238,188,0.60)']
+          [72, 42, 76, 18, 'rgba(255,244,205,0.70)'],
+          [208, 36, 86, 20, 'rgba(255,240,196,0.66)'],
+          [358, 48, 76, 18, 'rgba(255,244,205,0.68)'],
+          [468, 40, 58, 16, 'rgba(255,240,196,0.64)'],
+          [140, 96, 62, 9, 'rgba(255,238,188,0.58)'],
+          [316, 96, 70, 9, 'rgba(255,238,188,0.58)']
         ];
         hotspots.forEach(([cx, cy, rx, ry, col]) => {
           const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
           rg.addColorStop(0.0, col);
-          rg.addColorStop(0.48, 'rgba(235,198,92,0.42)');
+          rg.addColorStop(0.48, 'rgba(235,198,92,0.40)');
           rg.addColorStop(1.0, 'rgba(215,172,58,0.0)');
           ctx.save();
           ctx.translate(cx, cy);
@@ -1375,8 +1990,7 @@
           ctx.restore();
         });
 
-        // Warm amber contrast band to give crisp lightweight gold depth without dark iron heaviness
-        ctx.fillStyle = 'rgba(148, 58, 4, 0.45)';
+        ctx.fillStyle = 'rgba(146, 56, 4, 0.45)';
         ctx.fillRect(0, 118, 512, 20);
 
         const equirectTex = new THREE.CanvasTexture(canvas);
@@ -1395,28 +2009,26 @@
         }
       }
 
-      // Natural high-contrast lightweight gold diffuse texture (zero blown-out white/glow)
+      // Crisp procedural gold gradient texture (non-emissive, light & high-contrast)
       function createLightweightGoldBarTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Crisp alternating sunlit gold sheen and warm amber-orange shadow bands (non-emissive)
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0.00, '#b85c0a');
-        grad.addColorStop(0.14, '#dea322');
-        grad.addColorStop(0.24, '#f5d96c');
-        grad.addColorStop(0.35, '#e3b22d');
-        grad.addColorStop(0.51, '#a84e06');
-        grad.addColorStop(0.67, '#db9d1e');
-        grad.addColorStop(0.79, '#f2d464');
-        grad.addColorStop(0.90, '#dfab28');
-        grad.addColorStop(1.00, '#b85c0a');
+        grad.addColorStop(0.00, '#b55a0a');
+        grad.addColorStop(0.14, '#dda122');
+        grad.addColorStop(0.24, '#f3d76a');
+        grad.addColorStop(0.35, '#e2b02c');
+        grad.addColorStop(0.51, '#a64c06');
+        grad.addColorStop(0.67, '#d99b1e');
+        grad.addColorStop(0.79, '#f0d262');
+        grad.addColorStop(0.90, '#dea926');
+        grad.addColorStop(1.00, '#b55a0a');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Subtle satin sheen streaks along the bar length
         for (let i = 0; i < 64; i++) {
           const x = (i / 64) * 512;
           const bright = i % 3 === 0;
@@ -1424,7 +2036,6 @@
           ctx.fillRect(x, 0, 3, 256);
         }
 
-        // Warm amber shading near bar ends with soft gold inner edge highlights
         const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
         endGrad.addColorStop(0.00, 'rgba(150, 58, 4, 0.42)');
         endGrad.addColorStop(0.08, 'rgba(255, 238, 175, 0.18)');
@@ -1434,7 +2045,6 @@
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Crisp golden-amber inflatable seam accent lines
         ctx.fillStyle = 'rgba(148, 56, 4, 0.36)';
         ctx.fillRect(0, 14, 512, 4);
         ctx.fillRect(0, 238, 512, 4);
@@ -1446,7 +2056,6 @@
         return tex;
       }
 
-      // Pineapple crisscross costume texture inspired by the screenshot's pineapple bean
       function createPineappleTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
@@ -1481,7 +2090,6 @@
         return tex;
       }
 
-      // Soft radial shadow texture for super-crisp ground drop-shadow
       function createShadowDiscTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 128;
@@ -1523,19 +2131,17 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
-        // Balanced ACES filmic tone mapping & restrained exposure to prevent glare and blowout
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 0.84;
 
         const container = document.getElementById('game-container');
         container.appendChild(renderer.domElement);
 
-        // Comfortable, eye-friendly hemisphere lighting (soft sky blue above, muted pink bounce below)
+        // Comfortable, non-glaring lighting setup
         const hemiLight = new THREE.HemisphereLight(0xcbe6f7, 0xd46ca0, 0.62);
         hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        // Balanced primary key sunlight for crisp shadows & legible contrast without glare
         const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.82);
         dirLight.position.set(16, 28, 14);
         dirLight.castShadow = true;
@@ -1551,7 +2157,6 @@
         dirLight.shadow.bias = -0.0008;
         scene.add(dirLight);
 
-        // Gentle warm rim light for clean silhouette definition without blowing out highlights
         const rimLight = new THREE.DirectionalLight(0xffe5b4, 0.26);
         rimLight.position.set(-18, 15, -16);
         scene.add(rimLight);
@@ -1859,8 +2464,7 @@
         const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 32 });
         const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 32 });
 
-        // Lightweight, glossy, high-contrast gold for all 4 bars (2 lower + 2 upper)
-        // Zero emissive & restrained envMapIntensity so bars shine naturally without looking self-luminous
+        // High-contrast lightweight gold material (NO emissive/glowing, clean clearcoat sheen)
         const goldEnvMap = createLightweightGoldEnvMap(renderer);
         const goldBarTex = createLightweightGoldBarTexture();
 
@@ -1869,49 +2473,48 @@
           metalness: 0.48,
           roughness: 0.28,
           envMap: goldEnvMap,
-          envMapIntensity: 0.75
+          envMapIntensity: 0.72
         });
 
         const barGoldMat = new THREE.MeshPhysicalMaterial({
           map: goldBarTex,
-          color: 0xf2c94c,          // Crisp natural gold base (no blown-out neon)
-          emissive: 0x000000,       // Completely non-emissive so bars never appear to glow
+          color: 0xf2c94c,
+          emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.34,          // Lightweight playful gold sheen (not heavy dark iron)
-          roughness: 0.24,          // Controlled specular gloss
-          clearcoat: 0.72,          // Clean glossy topcoat without harsh glare
-          clearcoatRoughness: 0.16,
-          reflectivity: 0.78,
+          metalness: 0.35,
+          roughness: 0.16,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.14,
+          reflectivity: 0.80,
           envMap: goldEnvMap,
-          envMapIntensity: 0.95
+          envMapIntensity: 0.88
         });
 
         const barCapGoldMat = new THREE.MeshPhysicalMaterial({
           color: 0xe6a825,
           emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.34,
-          roughness: 0.24,
-          clearcoat: 0.72,
-          clearcoatRoughness: 0.16,
-          reflectivity: 0.78,
+          metalness: 0.35,
+          roughness: 0.16,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.14,
+          reflectivity: 0.80,
           envMap: goldEnvMap,
-          envMapIntensity: 0.90
+          envMapIntensity: 0.84
         });
 
         const barCollarMat = new THREE.MeshPhysicalMaterial({
           color: 0xc2630c,
           emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.36,
-          roughness: 0.26,
-          clearcoat: 0.65,
-          clearcoatRoughness: 0.18,
+          metalness: 0.35,
+          roughness: 0.22,
+          clearcoat: 0.85,
+          clearcoatRoughness: 0.16,
           envMap: goldEnvMap,
-          envMapIntensity: 0.80
+          envMapIntensity: 0.76
         });
 
-        // Fixed purple base column sitting inside the central hole down to slime
         const basePedestal = new THREE.Mesh(
           new THREE.CylinderGeometry(ARENA.HUB_RADIUS * 0.96, ARENA.HUB_RADIUS * 1.15, 10.5, 24),
           purpleBaseMat
@@ -2241,6 +2844,8 @@
       // =========================================================================
       const gameState = {
         phase: 'menu', // 'menu' | 'countdown' | 'playing' | 'eliminated' | 'victory'
+        paused: false,
+        envTime: 0,    // Accumulated animation clock (freezes cleanly when paused)
         tileFallEnabled: true,
         selectedCostume: 'pineapple',
         elapsed: 0,
@@ -2250,7 +2855,6 @@
         maxSpeedMult: 1.0,
         bestTime: parseFloat(localStorage.getItem('fg_js_best_time') || '0'),
 
-        // 2 opposing lower bars + 2 opposing upper bars safely angled away from spawn
         lowerAngle: 0,
         upperAngle: Math.PI * 0.22,
         lowerOmega: BAR_CFG.LOWER_OMEGA_MIN,
@@ -2275,6 +2879,7 @@
         vz: 0,
         facing: Math.PI,
         grounded: true,
+        airTime: 0,
         coyoteTimer: 0,
         jumpBuffer: 0,
         diveActive: false,
@@ -2289,14 +2894,15 @@
       };
 
       // =========================================================================
-      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, LEFT-TAP FLOATING JOYSTICK)
+      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, AUTO-ENABLED LEFT-TAP JOYSTICK)
       // =========================================================================
       const keys = {};
       const touchInput = {
+        enabled: false,      // Automatically turns true upon the very first touch gesture
         active: false,
         moveX: 0,
         moveY: 0,
-        joyId: null,         // Touch identifier OR 'mouse' when left-clicking left half with touch UI visible
+        joyId: null,
         joyOriginX: 0,
         joyOriginY: 0,
         camTouchId: null,
@@ -2307,21 +2913,36 @@
       let isMouseDragging = false;
       let lastMouseX = 0;
       let lastMouseY = 0;
+      let resetFloatingJoyFn = null;
+
+      function clearAllInputs() {
+        for (const k in keys) {
+          keys[k] = false;
+        }
+        isMouseDragging = false;
+        touchInput.camTouchId = null;
+        if (resetFloatingJoyFn) {
+          resetFloatingJoyFn();
+        }
+      }
 
       function isInteractiveUI(target) {
         if (!target || !target.closest) return false;
         return Boolean(
           target.closest('button') ||
           target.closest('.overlay:not(.hidden)') ||
-          target.closest('.hud-actions') ||
+          target.closest('.hud-top-right') ||
+          target.closest('.hud-bottom-right') ||
           target.closest('.touch-btns')
         );
       }
 
-      function setTouchControlsVisible(visible) {
+      function enableTouchMode() {
+        if (touchInput.enabled) return;
+        touchInput.enabled = true;
         const touchControlsEl = document.getElementById('touch-controls');
-        touchControlsEl.classList.toggle('visible', visible);
-        document.body.classList.toggle('touch-ui-visible', visible);
+        touchControlsEl.classList.add('visible');
+        document.body.classList.add('touch-ui-visible');
       }
 
       function setupInputs() {
@@ -2330,7 +2951,20 @@
         const joyKnob = document.getElementById('joystick-knob');
         const maxR = 46;
 
-        // Immediately center joystick base at exact touch coordinate on the left half
+        // Global first-gesture audio unlock so always-on BGM & SFX work immediately
+        const unlockAudioOnGesture = () => {
+          sfx.unlock();
+        };
+        window.addEventListener('pointerdown', (e) => {
+          unlockAudioOnGesture();
+          if (e.pointerType === 'touch') {
+            enableTouchMode();
+          }
+        }, { capture: true, passive: true });
+        window.addEventListener('keydown', unlockAudioOnGesture, { capture: true, passive: true });
+        window.addEventListener('mousedown', unlockAudioOnGesture, { capture: true, passive: true });
+
+        // Immediately anchor floating joystick to exact left-half tap coordinate
         function placeJoystickAt(x, y) {
           const edgePad = 32;
           const clampedX = THREE.MathUtils.clamp(x, edgePad, Math.max(edgePad, window.innerWidth * 0.5 - 8));
@@ -2373,12 +3007,26 @@
           touchControlsEl.classList.remove('stick-active');
         }
 
+        resetFloatingJoyFn = endFloatingJoy;
+
         // Keyboard controls
         window.addEventListener('keydown', (e) => {
           const code = e.code;
           if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
             e.preventDefault();
           }
+
+          // Escape / P toggles pause during active gameplay
+          if ((code === 'Escape' || code === 'KeyP') && !e.repeat) {
+            if (gameState.phase === 'playing') {
+              togglePause();
+              return;
+            }
+          }
+
+          // Block all gameplay keyboard inputs while paused
+          if (gameState.paused) return;
+
           if (!keys[code]) {
             if (code === 'Space') {
               if (gameState.phase === 'playing') {
@@ -2387,14 +3035,18 @@
                 startGame();
               }
             }
-            if (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'ControlLeft' || code === 'KeyF') {
+            if (
+              code === 'ShiftLeft' ||
+              code === 'ShiftRight' ||
+              code === 'ControlLeft' ||
+              code === 'ControlRight' ||
+              code === 'KeyF' ||
+              code === 'KeyJ'
+            ) {
               if (gameState.phase === 'playing') triggerDiveInput();
             }
             if (code === 'KeyR') {
               if (gameState.phase !== 'menu') startGame();
-            }
-            if (code === 'KeyM') {
-              toggleMuteUI();
             }
           }
           keys[code] = true;
@@ -2404,24 +3056,13 @@
           keys[e.code] = false;
         });
 
-        // Mouse interactions on canvas:
-        // - When touch controls overlay is enabled AND left-clicking on the LEFT half of the screen,
-        //   relocate & drag the floating virtual joystick right there for easy desktop testing too.
-        // - Otherwise, mouse drag rotates camera and right-click dives.
+        // Mouse interactions on canvas (left-drag camera rotation, right-click dive, wheel zoom)
         const dom = renderer.domElement;
         dom.addEventListener('mousedown', (e) => {
+          if (gameState.paused) return;
           if (isInteractiveUI(e.target)) return;
           if (e.button === 2) {
             if (gameState.phase === 'playing') triggerDiveInput();
-            return;
-          }
-          if (
-            e.button === 0 &&
-            touchControlsEl.classList.contains('visible') &&
-            e.clientX < window.innerWidth * 0.5 &&
-            gameState.phase !== 'menu'
-          ) {
-            startFloatingJoy('mouse', e.clientX, e.clientY);
             return;
           }
           isMouseDragging = true;
@@ -2433,16 +3074,10 @@
 
         window.addEventListener('mouseup', () => {
           isMouseDragging = false;
-          if (touchInput.joyId === 'mouse') {
-            endFloatingJoy();
-          }
         });
 
         window.addEventListener('mousemove', (e) => {
-          if (touchInput.joyId === 'mouse') {
-            updateFloatingJoy(e.clientX, e.clientY);
-            return;
-          }
+          if (gameState.paused) return;
           if (!isMouseDragging) return;
           const dx = e.clientX - lastMouseX;
           const dy = e.clientY - lastMouseY;
@@ -2453,30 +3088,28 @@
         });
 
         dom.addEventListener('wheel', (e) => {
+          if (gameState.paused) return;
           e.preventDefault();
           gameState.camDist = THREE.MathUtils.clamp(gameState.camDist + e.deltaY * 0.008, 6.5, 17.5);
         }, { passive: false });
 
-        // Independent multi-touch handling:
-        // - Tapping ANYWHERE on the LEFT half of the screen (clientX < window.innerWidth / 2)
-        //   immediately relocates the floating joystick to that exact coordinate and tracks drag!
-        // - Dragging on the RIGHT half of the screen (outside Jump/Dive buttons) rotates the camera!
+        // Independent multi-touch handling with automatic touch-UI activation on the VERY FIRST touch:
+        // - Left half tap (clientX < window.innerWidth / 2) immediately relocates & tracks floating joystick
+        // - Right half swipe (outside Jump/Dive buttons) rotates camera independently
         window.addEventListener('touchstart', (e) => {
+          sfx.unlock();
+          enableTouchMode();
+
+          if (gameState.paused) return;
           if (gameState.phase === 'menu' || gameState.phase === 'eliminated' || gameState.phase === 'victory') return;
           if (isInteractiveUI(e.target)) return;
 
-          if (!touchControlsEl.classList.contains('visible')) {
-            setTouchControlsVisible(true);
-          }
-
           for (const t of e.changedTouches) {
             if (t.clientX < window.innerWidth * 0.5) {
-              // Left side tap -> relocate floating joystick directly under finger
               if (touchInput.joyId === null) {
                 startFloatingJoy(t.identifier, t.clientX, t.clientY);
               }
             } else {
-              // Right side drag -> independent camera rotation
               if (touchInput.camTouchId === null) {
                 touchInput.camTouchId = t.identifier;
                 touchInput.camLastX = t.clientX;
@@ -2487,6 +3120,7 @@
         }, { passive: true });
 
         window.addEventListener('touchmove', (e) => {
+          if (gameState.paused) return;
           for (const t of e.changedTouches) {
             if (t.identifier === touchInput.joyId) {
               updateFloatingJoy(t.clientX, t.clientY);
@@ -2514,7 +3148,6 @@
         window.addEventListener('touchend', handleTouchRelease);
         window.addEventListener('touchcancel', handleTouchRelease);
 
-        // Keep resting idle joystick neatly positioned in bottom-left on window resize
         window.addEventListener('resize', () => {
           if (!touchInput.active) {
             joyZone.style.left = '92px';
@@ -2529,37 +3162,35 @@
         btnJump.addEventListener('touchstart', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (gameState.phase === 'playing') triggerJumpInput();
+          sfx.unlock();
+          if (gameState.phase === 'playing' && !gameState.paused) triggerJumpInput();
         }, { passive: false });
         btnJump.addEventListener('mousedown', (e) => {
           e.stopPropagation();
-          if (gameState.phase === 'playing') triggerJumpInput();
+          if (gameState.phase === 'playing' && !gameState.paused) triggerJumpInput();
         });
 
         btnDive.addEventListener('touchstart', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (gameState.phase === 'playing') triggerDiveInput();
+          sfx.unlock();
+          if (gameState.phase === 'playing' && !gameState.paused) triggerDiveInput();
         }, { passive: false });
         btnDive.addEventListener('mousedown', (e) => {
           e.stopPropagation();
-          if (gameState.phase === 'playing') triggerDiveInput();
+          if (gameState.phase === 'playing' && !gameState.paused) triggerDiveInput();
         });
-
-        // Auto-show touch controls on touch devices / narrow mobile viewports
-        if (window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 768) {
-          setTouchControlsVisible(true);
-        }
       }
 
       function triggerJumpInput() {
-        // Block jumping & jump buffering during dive and during the 0.25s post-dive landing recovery
+        // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
         if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
         player.jumpBuffer = PLAYER_CFG.JUMP_BUFFER;
       }
 
       function triggerDiveInput() {
-        // Block diving while tumbling, already diving, or during the 0.25s post-dive landing recovery
+        // Block diving while tumbling, already diving, or during 0.25s post-dive landing recovery
+        // Note: Dive activation sound is intentionally omitted per specification
         if (player.tumbleTimer > 0 || player.diveActive || player.diveRecoveryTimer > 0) return;
         player.diveActive = true;
         player.diveAirTime = 0;
@@ -2567,13 +3198,11 @@
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
 
-        // Sharp forward lunge with reduced (~half) vertical lift for a low, controlled dive arc
         const dirX = Math.sin(player.facing);
         const dirZ = Math.cos(player.facing);
         player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
         player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
         player.vy = Math.min(PLAYER_CFG.DIVE_MAX_UP_VEL, Math.max(player.vy * 0.35, 0) + PLAYER_CFG.DIVE_UP_VEL);
-        sfx.playDive();
       }
 
       // =========================================================================
@@ -2677,7 +3306,7 @@
       /**
        * Velocity & momentum-driven bar collision:
        * Computes bar's true tangential velocity V_bar = omega_vec x C = (omega * Cz, 0, -omega * Cx)
-       * at the exact contact point C, then transfers momentum proportional to relative impact speed.
+       * at exact contact point C, then transfers momentum proportional to relative impact speed.
        */
       function resolveBarCollision(barAngle, barOmega, barY, barRadius, startR, endR, isUpper) {
         const cosA = Math.cos(barAngle);
@@ -2859,7 +3488,7 @@
             tile.group.position.z = (Math.random() - 0.5) * shakeIntensity;
             tile.group.position.y = (Math.random() - 0.5) * shakeIntensity * 0.45;
 
-            const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.025);
+            const pulse = 0.5 + 0.5 * Math.sin(gameState.envTime * 25.0);
             tile.topMat.emissive.setRGB(0.45 * pulse, 0.04 * pulse, 0.16 * pulse);
             tile.baseMat.emissive.setRGB(0.35 * pulse, 0.03 * pulse, 0.12 * pulse);
 
@@ -2872,6 +3501,7 @@
               tile.group.position.z = 0;
               tile.topMat.emissive.setHex(0x000000);
               tile.baseMat.emissive.setHex(0x000000);
+              // Play clattering 「ｶﾗｶﾗｶﾗｶﾗ…」 tile drop sound
               sfx.playTileDrop();
               updateRadarVisuals();
             }
@@ -2980,15 +3610,13 @@
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            // Committed airborne dive flight until touching down on a platform
             player.diveAirTime += subDt;
             const airDrag = 0.55;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
           } else if (player.diveRecoveryTimer > 0) {
-            // Exact 0.25s (1/4s) ground landing recovery freeze:
-            // Disable directional movement, block jump & dive (no early buffered jumps),
-            // and smoothly damp residual forward belly-slide momentum via ground friction
+            // Exact 0.25s (1/4s) ground landing recovery stun:
+            // Disable movement, jumping, diving & input buffering while braking forward slide
             player.diveRecoveryTimer = Math.max(0, player.diveRecoveryTimer - subDt);
             player.jumpBuffer = 0;
             const slideDrag = player.grounded ? 8.2 : 1.0;
@@ -3023,7 +3651,7 @@
             }
           }
 
-          // 3) Execute buffered jump (strictly blocked during dive & 0.25s landing recovery)
+          // 3) Execute buffered jump (blocked during dive & 0.25s landing recovery)
           if (
             player.jumpBuffer > 0 &&
             (player.grounded || player.coyoteTimer > 0) &&
@@ -3075,24 +3703,34 @@
             }
           }
 
-          // 7) Tile floor collision
+          // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
           const supportY = getSupportingTileHeight(player.x, player.z);
           if (supportY !== null && player.y <= supportY && player.y >= supportY - 0.65 && player.vy <= 0.1) {
+            const impactVy = player.vy;
+            const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
+
             player.y = supportY;
             player.vy = 0;
             player.grounded = true;
+            player.airTime = 0;
             player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
 
-            // Upon touchdown from a dive, initiate exact 0.25s landing recovery + dust puffs
             if (player.diveActive) {
+              // Dive touchdown: trigger exact 0.25s landing recovery + 「ﾌﾀｯ」 landing sound
               player.diveActive = false;
               player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
               player.jumpBuffer = 0;
-              sfx.playDiveLand();
+              sfx.playLandFuta(1.12);
               spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 9, 0xffffff, 1.5, 3.8, 1.05);
+            } else if (wasAirborne) {
+              // Normal jump/fall landing: play crisp soft 「ﾌﾀｯ」 landing sound
+              const landIntensity = THREE.MathUtils.clamp(Math.abs(impactVy) / 11.2, 0.72, 1.06);
+              sfx.playLandFuta(landIntensity);
+              spawnBurst(new THREE.Vector3(player.x, player.y + 0.06, player.z), 4, 0xffffff, 0.9, 2.2, 0.65);
             }
           } else {
             player.grounded = false;
+            player.airTime += subDt;
           }
 
           // 8) Velocity-driven rotating bar collisions for ALL 4 BARS (2 Lower + 2 Upper)
@@ -3143,22 +3781,8 @@
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
+        // Footstep sound intentionally omitted per specification
         const horizSpeed = Math.hypot(player.vx, player.vz);
-        if (
-          gameState.phase === 'playing' &&
-          player.grounded &&
-          horizSpeed > 1.8 &&
-          player.tumbleTimer <= 0 &&
-          !player.diveActive &&
-          player.diveRecoveryTimer <= 0
-        ) {
-          sfx.stepTimer += dt * (horizSpeed / 6.5);
-          if (sfx.stepTimer >= 0.26) {
-            sfx.stepTimer = 0;
-            sfx.playFootstep();
-          }
-        }
-
         updatePlayerVisuals(dt, horizSpeed);
       }
 
@@ -3183,7 +3807,6 @@
           playerMesh.legL.rotation.x = 0.7;
           playerMesh.legR.rotation.x = -0.7;
         } else if (player.diveActive) {
-          // Airborne Superman dive pose following vertical arc smoothly toward ~90° prone on descent
           pivot.scale.set(
             THREE.MathUtils.lerp(pivot.scale.x, 0.95, scaleReset),
             THREE.MathUtils.lerp(pivot.scale.y, 1.09, scaleReset),
@@ -3198,11 +3821,10 @@
           playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.94, Math.min(1, dt * 18));
           playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0.94, Math.min(1, dt * 18));
         } else if (player.diveRecoveryTimer > 0) {
-          // Natural 0.25s post-dive landing recovery animation:
-          // Flat prone belly impact with subtle squash -> short slide -> arms push off floor -> springy ease-out stand-up to 0°
+          // Seamless 0.25s post-dive landing recovery animation:
+          // Belly-flop squash -> brief forward slide -> arms pushing off ground -> ease-out stand up
           const t = THREE.MathUtils.clamp(1 - player.diveRecoveryTimer / PLAYER_CFG.DIVE_RECOVER_DURATION, 0, 1);
 
-          // 1) Subtle belly-flop squash on touchdown (t: 0..0.30) followed by light spring stretch (t: 0.30..1.0)
           let sx = 1, sy = 1, sz = 1;
           if (t < 0.30) {
             const impactWave = Math.sin((t / 0.30) * Math.PI);
@@ -3217,9 +3839,8 @@
           }
           pivot.scale.set(sx, sy, sz);
 
-          // 2) Brief prone (~90° = 1.54 rad) belly slide followed by smooth ease-out push-up back to upright (0 rad)
           const slidePhaseEnd = 0.22;
-          const pronePitch = Math.PI * 0.49; // ~88.2° flat belly-flop pose
+          const pronePitch = Math.PI * 0.49;
           let targetPitch;
           let targetY;
           if (t < slidePhaseEnd) {
@@ -3228,7 +3849,6 @@
             targetY = 0.42 - Math.sin(s * Math.PI) * 0.10;
           } else {
             const u = (t - slidePhaseEnd) / (1 - slidePhaseEnd);
-            // Smooth cubic ease-out curve for crisp, natural spring back upright
             const easeOut = 1 - Math.pow(1 - u, 3);
             targetPitch = THREE.MathUtils.lerp(pronePitch, 0.0, easeOut);
             const pushHop = Math.sin(u * Math.PI) * 0.16;
@@ -3239,7 +3859,6 @@
           pivot.rotation.x = targetPitch;
           pivot.rotation.z = Math.sin(t * Math.PI * 2) * 0.05 * (1 - t);
 
-          // 3) Arms plant downward to push torso off the tiles, then settle cleanly at the sides
           let armAngle;
           if (t < 0.42) {
             const a = t / 0.42;
@@ -3252,7 +3871,6 @@
           playerMesh.armL.rotation.x = armAngle;
           playerMesh.armR.rotation.x = armAngle;
 
-          // 4) Legs swing forward underneath to catch balance, then return cleanly to standing pose
           let legAngle;
           if (t < 0.48) {
             const l = t / 0.48;
@@ -3265,7 +3883,6 @@
           playerMesh.legL.rotation.x = legAngle;
           playerMesh.legR.rotation.x = legAngle * 0.85;
         } else {
-          // Normal running / jumping / idle animation
           pivot.scale.set(
             THREE.MathUtils.lerp(pivot.scale.x, 1, scaleReset),
             THREE.MathUtils.lerp(pivot.scale.y, 1, scaleReset),
@@ -3291,7 +3908,7 @@
             playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.35, Math.min(1, dt * 10));
             playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, -0.35, Math.min(1, dt * 10));
           } else {
-            const idleBob = Math.sin(performance.now() * 0.004) * 0.03;
+            const idleBob = Math.sin(gameState.envTime * 4.0) * 0.03;
             pivot.position.y = idleBob;
             pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 10));
             playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, 0, Math.min(1, dt * 10));
@@ -3380,7 +3997,7 @@
       }
 
       // =========================================================================
-      // 13. UI, RADAR, COUNTDOWN & FLOW MANAGEMENT
+      // 13. UI, RADAR, COUNTDOWN, PAUSE & FLOW MANAGEMENT
       // =========================================================================
       function buildMiniRadarSVG() {
         const svg = document.getElementById('radar-svg');
@@ -3435,13 +4052,19 @@
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
       }
 
+      function syncBestTimeDisplays() {
+        const bestStr = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
+        document.getElementById('hud-best').textContent = bestStr;
+        document.getElementById('title-best').textContent = bestStr;
+      }
+
       function updateHUD(dt) {
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
         const mult = gameState.lowerOmega / BAR_CFG.LOWER_OMEGA_MIN;
         const outerSpeed = gameState.lowerOmega * ARENA.OUTER_R;
         document.getElementById('hud-speed-mult').textContent = `${mult.toFixed(1)}x`;
         document.getElementById('hud-speed-ms').textContent = `(${outerSpeed.toFixed(1)} m/s)`;
-        document.getElementById('hud-best').textContent = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
+        syncBestTimeDisplays();
 
         if (impactToastTimer > 0) {
           impactToastTimer -= dt;
@@ -3449,6 +4072,46 @@
             document.getElementById('impact-toast').classList.remove('show');
           }
         }
+      }
+
+      function updatePauseButtonVisibility() {
+        const btnPause = document.getElementById('btn-pause');
+        btnPause.classList.toggle('visible', gameState.phase === 'playing');
+      }
+
+      function setPaused(shouldPause) {
+        if (shouldPause && gameState.phase !== 'playing') return;
+        if (gameState.paused === shouldPause) return;
+
+        gameState.paused = shouldPause;
+        clearAllInputs();
+        document.getElementById('pause-overlay').classList.toggle('hidden', !shouldPause);
+        updatePauseButtonVisibility();
+
+        if (shouldPause) {
+          sfx.pauseBGM();
+        } else {
+          sfx.resumeBGM();
+        }
+      }
+
+      function togglePause() {
+        if (gameState.phase !== 'playing') return;
+        setPaused(!gameState.paused);
+      }
+
+      function returnToTitle() {
+        gameState.paused = false;
+        clearAllInputs();
+        document.getElementById('pause-overlay').classList.add('hidden');
+        document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('start-overlay').classList.remove('hidden');
+        resetArenaAndPlayer();
+        gameState.phase = 'menu';
+        updatePauseButtonVisibility();
+        syncBestTimeDisplays();
+        sfx.resumeBGM();
+        sfx.setBGMMood('menu');
       }
 
       function resetArenaAndPlayer() {
@@ -3477,6 +4140,7 @@
         player.vz = 0;
         player.facing = Math.PI;
         player.grounded = true;
+        player.airTime = 0;
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
         player.diveActive = false;
@@ -3518,14 +4182,20 @@
       }
 
       function startGame() {
-        sfx.ensureContext();
+        sfx.unlock();
+        gameState.paused = false;
+        clearAllInputs();
         document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         resetArenaAndPlayer();
 
         gameState.phase = 'countdown';
         gameState.countdownTimer = 2.7;
         gameState.lastCountdownInt = 4;
+        updatePauseButtonVisibility();
+        sfx.resumeBGM();
+        sfx.setBGMMood('playing');
       }
 
       function updateCountdown(dt) {
@@ -3541,6 +4211,7 @@
           gameState.phase = 'playing';
           showCountdownPop('GO!');
           sfx.playCountdown(true);
+          updatePauseButtonVisibility();
         }
       }
 
@@ -3553,6 +4224,7 @@
           } catch (_) {}
           isNewBest = true;
         }
+        syncBestTimeDisplays();
         return isNewBest;
       }
 
@@ -3573,8 +4245,8 @@
 
         document.getElementById('new-best-wrap').style.display = isNewBest ? 'block' : 'none';
         document.getElementById('res-time').textContent = formatTime(gameState.elapsed);
-        document.getElementById('res-jumps').textContent = `${gameState.jumpsCount} 回`;
-        document.getElementById('res-speed').textContent = `${gameState.maxSpeedMult.toFixed(1)}x`;
+        document.getElementById('res-best').textContent = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
+        document.getElementById('res-jumps-speed').textContent = `${gameState.jumpsCount}回 / ${gameState.maxSpeedMult.toFixed(1)}x`;
         document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / 8`;
         document.getElementById('result-overlay').classList.remove('hidden');
       }
@@ -3582,6 +4254,8 @@
       function triggerElimination() {
         if (gameState.phase !== 'playing') return;
         gameState.phase = 'eliminated';
+        updatePauseButtonVisibility();
+        sfx.setBGMMood('result');
         sfx.playSlimeSplash();
 
         spawnBurst(
@@ -3604,7 +4278,9 @@
       function triggerVictory() {
         if (gameState.phase !== 'playing') return;
         gameState.phase = 'victory';
+        updatePauseButtonVisibility();
         gameState.elapsed = ARENA.TIMEOUT_GOAL;
+        sfx.setBGMMood('result');
         sfx.playVictory();
 
         spawnBurst(
@@ -3621,14 +4297,10 @@
         populateResultUI(true, isNewBest);
       }
 
-      function toggleMuteUI() {
-        const muted = sfx.toggleMute();
-        document.getElementById('btn-mute').textContent = muted ? '🔇 音OFF' : '🔊 音ON';
-      }
-
       function setupUIListeners() {
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            sfx.unlock();
             document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             gameState.selectedCostume = btn.dataset.costume;
@@ -3639,6 +4311,7 @@
 
         document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            sfx.unlock();
             document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             gameState.tileFallEnabled = btn.dataset.fall === 'on';
@@ -3647,23 +4320,23 @@
 
         document.getElementById('btn-start').addEventListener('click', startGame);
         document.getElementById('btn-retry').addEventListener('click', startGame);
-        document.getElementById('btn-to-title').addEventListener('click', () => {
-          document.getElementById('result-overlay').classList.add('hidden');
-          document.getElementById('start-overlay').classList.remove('hidden');
-          resetArenaAndPlayer();
-          gameState.phase = 'menu';
-        });
+        document.getElementById('btn-to-title').addEventListener('click', returnToTitle);
 
-        document.getElementById('btn-mute').addEventListener('click', toggleMuteUI);
+        // Pause button & Pause modal actions
+        document.getElementById('btn-pause').addEventListener('click', (e) => {
+          e.stopPropagation();
+          togglePause();
+        });
+        document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
+        document.getElementById('btn-pause-restart').addEventListener('click', startGame);
+        document.getElementById('btn-pause-title').addEventListener('click', returnToTitle);
+
         document.getElementById('btn-cam-reset').addEventListener('click', () => {
+          if (gameState.paused) return;
           const angleToHub = Math.atan2(player.x, player.z);
           gameState.camYaw = angleToHub;
           gameState.camPitch = 0.34;
           gameState.camDist = 10.2;
-        });
-        document.getElementById('btn-touch-toggle').addEventListener('click', () => {
-          const touchControlsEl = document.getElementById('touch-controls');
-          setTouchControlsVisible(!touchControlsEl.classList.contains('visible'));
         });
       }
 
@@ -3678,13 +4351,20 @@
         if (!lastFrameTime) lastFrameTime = now;
         const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
         lastFrameTime = now;
-        const timeSec = now * 0.001;
+
+        // While paused, completely freeze simulation/timers/animations & render frozen scene
+        if (gameState.paused) {
+          renderer.render(scene, camera);
+          return;
+        }
+
+        gameState.envTime += dt;
 
         updateCountdown(dt);
         updateFallingTiles(dt);
         updateGameplay(dt);
         updateParticles(dt);
-        updateEnvironment(timeSec, dt);
+        updateEnvironment(gameState.envTime, dt);
         updateCamera(dt);
         updateHUD(dt);
 
@@ -3705,6 +4385,8 @@
           setupUIListeners();
           applyCostume(gameState.selectedCostume);
           resetArenaAndPlayer();
+          syncBestTimeDisplays();
+          updatePauseButtonVisibility();
           window.addEventListener('resize', onWindowResize);
           requestAnimationFrame(animate);
         } catch (err) {
