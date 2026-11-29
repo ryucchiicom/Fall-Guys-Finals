@@ -36,7 +36,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #189de0;
+      background: #0d7ec2;
       font-family: 'M PLUS Rounded 1c', 'Fredoka', system-ui, sans-serif;
       touch-action: none;
     }
@@ -94,12 +94,12 @@
     }
 
     .fg-pill {
-      background: rgba(34, 20, 58, 0.72);
+      background: rgba(34, 20, 58, 0.76);
       border: 3px solid rgba(255, 255, 255, 0.92);
       border-radius: 22px;
       padding: 8px 16px;
       color: #fff;
-      box-shadow: 0 5px 0 rgba(34, 20, 58, 0.35), 0 8px 20px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 5px 0 rgba(34, 20, 58, 0.35), 0 8px 20px rgba(0, 0, 0, 0.22);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -222,7 +222,7 @@
     }
 
     .controls-hint {
-      background: rgba(34, 20, 58, 0.62);
+      background: rgba(34, 20, 58, 0.65);
       border: 2px solid rgba(255, 255, 255, 0.7);
       border-radius: 16px;
       padding: 8px 14px;
@@ -526,7 +526,7 @@
     }
 
     .swatch.pineapple {
-      background: radial-gradient(circle at 35% 35%, #ffe066, #ff8c1a);
+      background: radial-gradient(circle at 35% 35%, #f5c42e, #e66200);
     }
 
     .swatch.pineapple::after {
@@ -537,7 +537,7 @@
       transform: translateX(-50%);
       width: 10px;
       height: 8px;
-      background: #2ecc71;
+      background: #1ea330;
       clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
     }
 
@@ -950,15 +950,15 @@
             <span>パイナップル</span>
           </button>
           <button class="costume-btn" data-costume="pink">
-            <span class="swatch" style="background:linear-gradient(135deg,#ff6eb4,#ff2e93);"></span>
+            <span class="swatch" style="background:linear-gradient(135deg,#f0469b,#c9126d);"></span>
             <span>ピンク</span>
           </button>
           <button class="costume-btn" data-costume="blue">
-            <span class="swatch" style="background:linear-gradient(135deg,#4fc3f7,#0288d1);"></span>
+            <span class="swatch" style="background:linear-gradient(135deg,#25a0e0,#0165a3);"></span>
             <span>スカイブルー</span>
           </button>
           <button class="costume-btn" data-costume="lemon">
-            <span class="swatch" style="background:linear-gradient(135deg,#fff176,#fbc02d);"></span>
+            <span class="swatch" style="background:linear-gradient(135deg,#f5cc38,#d98a0b);"></span>
             <span>レモン</span>
           </button>
         </div>
@@ -1069,6 +1069,7 @@
       const BAR_CFG = {
         LOWER_Y: 0.85,
         LOWER_RADIUS: 0.36,
+        LOWER_TOP_EXTEND: 0.36,      // Full horizontal width extends straight up to LOWER_Y + LOWER_RADIUS
         LOWER_START_R: 2.6,
         LOWER_END_R: 13.1,
         LOWER_OMEGA_MIN: 0.85,
@@ -1076,6 +1077,7 @@
 
         UPPER_Y: 2.68,
         UPPER_RADIUS: 0.82,
+        UPPER_TOP_EXTEND: 6.0,       // Full horizontal width extends 6.0m straight up above UPPER_Y (un-vaultable)
         UPPER_START_R: 2.6,
         UPPER_END_R: 13.0,
         UPPER_OMEGA_MIN: 0.52,
@@ -1093,8 +1095,9 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
-        DIVE_UP_VEL: 6.3,            // Halved vertical dive height for a crisp, low forward arc
-        DIVE_MAX_UP_VEL: 9.5,        // Halved mid-jump dive vertical cap
+        DIVE_UP_VEL: 5.2,            // Lowered slightly further for a tighter, lower dive arc
+        DIVE_MAX_UP_VEL: 8.0,        // Lowered mid-air dive vertical cap
+        DIVE_UP_CARRYOVER: 0.28,     // Slightly lower upward velocity carryover when diving mid-air
         DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second post-dive ground landing recovery freeze
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13
@@ -1128,7 +1131,6 @@
           this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step (~0.1103s)
 
           // 64-step (4-bar) joyful bouncy Fall Guys-style game-show composition (MIDI notes, 0 = rest)
-          // Progression: C major -> G major -> A minor -> F major -> G7 turnaround
           this.leadPattern = [
             // Bar 1 (C major - bright cheerful bounce)
             72, 0, 76, 0, 79, 0, 76, 81, 0, 79, 76, 0, 74, 0, 72, 0,
@@ -1151,7 +1153,7 @@
             50, 0, 62, 0, 48, 0, 55, 0, 43, 0, 55, 47, 50, 0, 55, 0
           ];
 
-          // Playful chord stabs on offbeats & accents (array of MIDI notes per 4-beat bar)
+          // Playful chord stabs on offbeats & accents
           this.chordByBar = [
             [64, 67, 72], // C
             [62, 67, 71], // G
@@ -1176,7 +1178,6 @@
             if (!AudioCtx) return null;
             this.ctx = new AudioCtx();
 
-            // Master compressor + balanced BGM / SFX mix buses
             this.compressor = this.ctx.createDynamicsCompressor();
             this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
             this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
@@ -1198,7 +1199,6 @@
             this.compressor.connect(this.masterGain);
             this.masterGain.connect(this.ctx.destination);
 
-            // Pre-generate shared 1-second white noise buffer for crisp percussion & SFX
             const bufLen = this.ctx.sampleRate;
             this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
             const data = this.noiseBuffer.getChannelData(0);
@@ -1216,7 +1216,7 @@
         getMoodVolume() {
           if (this.bgmMood === 'playing') return 0.25;
           if (this.bgmMood === 'result') return 0.10;
-          return 0.12; // Gentle upbeat menu volume
+          return 0.12;
         }
 
         unlock() {
@@ -1293,7 +1293,6 @@
           if (this.ctx.state !== 'running') return;
 
           const lookahead = 0.13;
-          // Guard against tab-background catch-up storm
           if (this.bgmNextTime < this.ctx.currentTime - 0.25) {
             this.bgmNextTime = this.ctx.currentTime + 0.04;
           }
@@ -1309,17 +1308,12 @@
           const bar = Math.floor(step / 16);
           const stepInBar = step % 16;
 
-          // 1) Four-on-the-floor punchy kick + playful syncopated extra kick
           if (stepInBar === 0 || stepInBar === 4 || stepInBar === 8 || stepInBar === 12 || (bar === 3 && stepInBar === 14)) {
             this.playBGMKick(time, stepInBar === 0 ? 0.56 : 0.44);
           }
-
-          // 2) Snappy electronic clap/snare on beats 2 & 4
           if (stepInBar === 4 || stepInBar === 12) {
             this.playBGMClap(time, 0.28);
           }
-
-          // 3) Crisp bouncy hi-hats on offbeats & lively 16ths
           if (stepInBar % 2 === 1) {
             const isOpen = (stepInBar === 7 || stepInBar === 15);
             this.playBGMHat(time, isOpen ? 0.14 : 0.08, isOpen);
@@ -1327,20 +1321,17 @@
             this.playBGMHat(time, 0.11, false);
           }
 
-          // 4) Bouncy synth bassline
           const bassMidi = this.bassPattern[step];
           if (bassMidi > 0) {
             this.playBGMBass(time, this.midiToFreq(bassMidi), this.bgmStepSec * 1.45);
           }
 
-          // 5) Catchy bright game-show synth/brass lead melody
           const leadMidi = this.leadPattern[step];
           if (leadMidi > 0) {
             const isHeld = (stepInBar === 4 || stepInBar === 12);
             this.playBGMLead(time, this.midiToFreq(leadMidi), this.bgmStepSec * (isHeld ? 1.85 : 1.18));
           }
 
-          // 6) Playful offbeat chord stabs & sparkling bell accents
           if (stepInBar === 2 || stepInBar === 6 || stepInBar === 10 || stepInBar === 14) {
             const chord = stepInBar < 8 ? this.chordByBar[bar] : this.chordSecondHalfBar[bar];
             this.playBGMChordStab(time, chord, this.bgmStepSec * 0.95);
@@ -1364,7 +1355,6 @@
 
         playBGMClap(time, vol) {
           const ctx = this.ctx;
-          // Crisp bandpass clap noise
           const src = ctx.createBufferSource();
           src.buffer = this.noiseBuffer;
           const bp = ctx.createBiquadFilter();
@@ -1380,7 +1370,6 @@
           src.start(time);
           src.stop(time + 0.10);
 
-          // Tiny snare body
           const body = ctx.createOscillator();
           const bGain = ctx.createGain();
           body.type = 'triangle';
@@ -1439,7 +1428,6 @@
 
         playBGMLead(time, freq, dur) {
           const ctx = this.ctx;
-          // Bright playful synth-brass duo (square + detuned triangle through resonant filter)
           const osc1 = ctx.createOscillator();
           const osc2 = ctx.createOscillator();
           const filter = ctx.createBiquadFilter();
@@ -1515,9 +1503,7 @@
         }
 
         /**
-         * Soft landing SFX evoking 「ﾌﾀｯ」 (Futa!):
-         *  - "ﾌ" (Fu): ultra-short soft airy puff (~22ms bandpass noise ~1150Hz)
-         *  - "ﾀｯ" (Ta!): ~12ms later, crisp soft muffled foam-pad pat (pitch drop 225Hz -> 78Hz + tight 480Hz damped transient)
+         * Soft landing SFX evoking 「ﾌﾀｯ」 (Futa!) on jump & dive landings
          */
         playLandFuta(intensity = 1.0) {
           const ctx = this.ensureContext();
@@ -1547,7 +1533,6 @@
           // 2) "ﾀｯ" (Ta!): immediate soft muffled pat (~12ms offset)
           const taTime = now + 0.012;
 
-          // 2a) Soft foam-mat pitch-drop body
           const taOsc = ctx.createOscillator();
           const taOscGain = ctx.createGain();
           taOsc.type = 'triangle';
@@ -1568,7 +1553,6 @@
           taOsc.start(taTime);
           taOsc.stop(taTime + 0.056);
 
-          // 2b) Crisp tiny mid-low damped pat transient
           const taNoise = ctx.createBufferSource();
           taNoise.buffer = this.noiseBuffer;
           const taNoiseBp = ctx.createBiquadFilter();
@@ -1589,9 +1573,7 @@
         }
 
         /**
-         * Dry rattling/clattering tile fall SFX evoking 「ｶﾗｶﾗｶﾗｶﾗ…」 (Kara-kara-kara-kara...):
-         * Rapid sequence of 13 hollow wooden/hard-plastic clacks with jittered spacing,
-         * resonant mid-high pings, and gradual tumble-away fadeout & slight pitch drop.
+         * Dry rattling/clattering tile fall SFX evoking 「ｶﾗｶﾗｶﾗｶﾗ…」 (13 clacks)
          */
         playTileDrop() {
           const ctx = this.ensureContext();
@@ -1604,15 +1586,12 @@
           for (let i = 0; i < clackCount; i++) {
             const progress = i / (clackCount - 1);
             const t = now + offset;
-            // Smooth tumble-away attenuation with tiny alternating "ka-ra" accent
             const karaAccent = (i % 2 === 0) ? 1.0 : 0.78;
             const envVol = (1.0 - progress * 0.78) * karaAccent;
 
-            // Pitch subtly descends as the tile falls away + per-clack dry rattle variation
             const jitter = 0.90 + Math.random() * 0.22;
             const baseFreq = (1620 - progress * 460) * jitter;
 
-            // A) Dry hollow clack click (tightly bandpass-filtered impulse noise)
             const nSrc = ctx.createBufferSource();
             nSrc.buffer = this.noiseBuffer;
             const nBp = ctx.createBiquadFilter();
@@ -1631,7 +1610,6 @@
             nSrc.start(t);
             nSrc.stop(t + 0.022);
 
-            // B) Hollow wooden / hard-plastic resonant ping (two short inharmonic-ish partials)
             const osc1 = ctx.createOscillator();
             const osc2 = ctx.createOscillator();
             const oGain = ctx.createGain();
@@ -1656,7 +1634,6 @@
             osc1.stop(t + 0.038);
             osc2.stop(t + 0.038);
 
-            // Rapid jittered cadence (~45-64ms per clack -> lively 「ｶﾗｶﾗｶﾗｶﾗ…」)
             const baseStep = (i % 2 === 0) ? 0.045 : 0.056;
             offset += baseStep + (Math.random() - 0.35) * 0.014;
           }
@@ -1801,7 +1778,7 @@
       const sfx = new SoundEngine();
 
       // =========================================================================
-      // 3. PROCEDURAL CANVAS TEXTURES (NO EXTERNAL IMAGE URLS)
+      // 3. PROCEDURAL CANVAS TEXTURES (RICHER, DEEPER SATURATED PALETTE)
       // =========================================================================
       function createSkyTexture() {
         const canvas = document.createElement('canvas');
@@ -1809,27 +1786,27 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Comfortable, non-glaring Fall Guys azure sky gradient
+        // Deeper, richer azure sky gradient with less washed-out pastel pale tones
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0.0, '#0072cf');
-        grad.addColorStop(0.45, '#1999de');
-        grad.addColorStop(0.75, '#62c2e8');
-        grad.addColorStop(1.0, '#e3c0d4');
+        grad.addColorStop(0.0, '#0052a8');
+        grad.addColorStop(0.45, '#0d78c7');
+        grad.addColorStop(0.75, '#3ea0d6');
+        grad.addColorStop(1.0, '#d192b8');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 512);
 
-        // Iconic faint white geometric triangle mosaic pattern
+        // Iconic geometric triangle mosaic pattern with clearer contrast
         const size = 48;
         const h = size * Math.sqrt(3) / 2;
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1.25;
         for (let row = 0; row < 12; row++) {
           const y = row * h;
-          const alphaBase = Math.max(0, 0.11 - row * 0.01);
+          const alphaBase = Math.max(0, 0.14 - row * 0.012);
           if (alphaBase <= 0.01) continue;
           for (let col = -1; col < 24; col++) {
             const x = col * size + (row % 2 === 0 ? 0 : size * 0.5);
-            const shade = ((row * 7 + col * 13) % 5) * 0.011;
-            ctx.fillStyle = `rgba(255, 255, 255, ${alphaBase * 0.38 + shade})`;
+            const shade = ((row * 7 + col * 13) % 5) * 0.014;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alphaBase * 0.34 + shade})`;
             ctx.strokeStyle = `rgba(255, 255, 255, ${alphaBase})`;
 
             ctx.beginPath();
@@ -1861,13 +1838,26 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Calm, balanced tile colors matching reference image without glare
-        ctx.fillStyle = isBlue ? '#22a2dc' : '#ebba28';
+        // Deeper vibrant cyan-blue and richer golden-yellow tile surfaces
+        ctx.fillStyle = isBlue ? '#0f7ec4' : '#d99908';
         ctx.fillRect(0, 0, 512, 512);
 
-        ctx.strokeStyle = isBlue ? 'rgba(255,255,255,0.14)' : 'rgba(215,120,0,0.22)';
-        ctx.fillStyle = isBlue ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)';
-        ctx.lineWidth = 4;
+        // Subtle inner color richness gradient so tiles don't look flat or pale
+        const subtleGrad = ctx.createLinearGradient(0, 0, 512, 512);
+        if (isBlue) {
+          subtleGrad.addColorStop(0, 'rgba(28, 155, 224, 0.25)');
+          subtleGrad.addColorStop(1, 'rgba(6, 78, 145, 0.28)');
+        } else {
+          subtleGrad.addColorStop(0, 'rgba(250, 198, 30, 0.26)');
+          subtleGrad.addColorStop(1, 'rgba(176, 94, 0, 0.26)');
+        }
+        ctx.fillStyle = subtleGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Higher-contrast crown & geometric motif details
+        ctx.strokeStyle = isBlue ? 'rgba(225, 246, 255, 0.26)' : 'rgba(150, 64, 0, 0.36)';
+        ctx.fillStyle = isBlue ? 'rgba(6, 68, 126, 0.22)' : 'rgba(255, 232, 145, 0.20)';
+        ctx.lineWidth = 4.5;
 
         const step = 128;
         for (let y = 0; y < 512; y += step) {
@@ -1907,7 +1897,7 @@
         return tex;
       }
 
-      // Crisp white chevron drum texture matching reference screenshot (no blowout)
+      // Deeper terracotta/orange chevron drum texture with crisp contrast
       function createChevronDrumTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 1024;
@@ -1915,19 +1905,19 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.0, '#b5673a');
-        grad.addColorStop(0.5, '#cc7e4b');
-        grad.addColorStop(1.0, '#9e5329');
+        grad.addColorStop(0.0, '#96471d');
+        grad.addColorStop(0.5, '#b85c27');
+        grad.addColorStop(1.0, '#7a3510');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 256);
 
-        ctx.fillStyle = '#ede2d8';
+        ctx.fillStyle = '#ddd0c2';
         ctx.fillRect(0, 0, 1024, 20);
         ctx.fillRect(0, 236, 1024, 20);
 
         const count = 8;
         const cellW = 1024 / count;
-        ctx.fillStyle = '#f2f2f2';
+        ctx.fillStyle = '#ececec';
         for (let i = 0; i < count; i++) {
           const x = i * cellW + 18;
           ctx.beginPath();
@@ -1947,7 +1937,7 @@
         return tex;
       }
 
-      // Non-blown-out custom environment map for clean, lightweight, high-contrast gold sheen
+      // Deeper, richer high-contrast gold reflection map (non-emissive, light & crisp)
       function createLightweightGoldEnvMap(targetRenderer) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -1955,31 +1945,31 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#f4e6be');
-        grad.addColorStop(0.15, '#e8cb72');
-        grad.addColorStop(0.30, '#d8a832');
-        grad.addColorStop(0.40, '#f6eac4');
-        grad.addColorStop(0.49, '#9c4808');
-        grad.addColorStop(0.60, '#bd6210');
-        grad.addColorStop(0.75, '#d49522');
-        grad.addColorStop(0.87, '#e8d594');
-        grad.addColorStop(1.00, '#964408');
+        grad.addColorStop(0.00, '#edd699');
+        grad.addColorStop(0.15, '#deb649');
+        grad.addColorStop(0.30, '#c78c18');
+        grad.addColorStop(0.40, '#f0dea2');
+        grad.addColorStop(0.49, '#823603');
+        grad.addColorStop(0.60, '#a64d07');
+        grad.addColorStop(0.75, '#c27e10');
+        grad.addColorStop(0.87, '#dcc06d');
+        grad.addColorStop(1.00, '#7c3203');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
         const hotspots = [
-          [72, 42, 76, 18, 'rgba(255,244,205,0.70)'],
-          [208, 36, 86, 20, 'rgba(255,240,196,0.66)'],
-          [358, 48, 76, 18, 'rgba(255,244,205,0.68)'],
-          [468, 40, 58, 16, 'rgba(255,240,196,0.64)'],
-          [140, 96, 62, 9, 'rgba(255,238,188,0.58)'],
-          [316, 96, 70, 9, 'rgba(255,238,188,0.58)']
+          [72, 42, 76, 18, 'rgba(255,238,186,0.68)'],
+          [208, 36, 86, 20, 'rgba(255,232,175,0.64)'],
+          [358, 48, 76, 18, 'rgba(255,238,186,0.66)'],
+          [468, 40, 58, 16, 'rgba(255,232,175,0.62)'],
+          [140, 96, 62, 9, 'rgba(255,228,162,0.56)'],
+          [316, 96, 70, 9, 'rgba(255,228,162,0.56)']
         ];
         hotspots.forEach(([cx, cy, rx, ry, col]) => {
           const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
           rg.addColorStop(0.0, col);
-          rg.addColorStop(0.48, 'rgba(235,198,92,0.40)');
-          rg.addColorStop(1.0, 'rgba(215,172,58,0.0)');
+          rg.addColorStop(0.48, 'rgba(222,178,66,0.42)');
+          rg.addColorStop(1.0, 'rgba(198,148,38,0.0)');
           ctx.save();
           ctx.translate(cx, cy);
           ctx.scale(1, ry / rx);
@@ -1990,7 +1980,7 @@
           ctx.restore();
         });
 
-        ctx.fillStyle = 'rgba(146, 56, 4, 0.45)';
+        ctx.fillStyle = 'rgba(128, 46, 2, 0.50)';
         ctx.fillRect(0, 118, 512, 20);
 
         const equirectTex = new THREE.CanvasTexture(canvas);
@@ -2009,7 +1999,7 @@
         }
       }
 
-      // Crisp procedural gold gradient texture (non-emissive, light & high-contrast)
+      // Richer, deeper high-contrast gold bar texture (non-emissive, non-heavy)
       function createLightweightGoldBarTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -2017,35 +2007,35 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0.00, '#b55a0a');
-        grad.addColorStop(0.14, '#dda122');
-        grad.addColorStop(0.24, '#f3d76a');
-        grad.addColorStop(0.35, '#e2b02c');
-        grad.addColorStop(0.51, '#a64c06');
-        grad.addColorStop(0.67, '#d99b1e');
-        grad.addColorStop(0.79, '#f0d262');
-        grad.addColorStop(0.90, '#dea926');
-        grad.addColorStop(1.00, '#b55a0a');
+        grad.addColorStop(0.00, '#9c4504');
+        grad.addColorStop(0.14, '#cc8710');
+        grad.addColorStop(0.24, '#edc445');
+        grad.addColorStop(0.35, '#d49816');
+        grad.addColorStop(0.51, '#8c3902');
+        grad.addColorStop(0.67, '#c7810c');
+        grad.addColorStop(0.79, '#e9be3d');
+        grad.addColorStop(0.90, '#cf9012');
+        grad.addColorStop(1.00, '#9c4504');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
         for (let i = 0; i < 64; i++) {
           const x = (i / 64) * 512;
           const bright = i % 3 === 0;
-          ctx.fillStyle = bright ? 'rgba(255, 238, 175, 0.16)' : 'rgba(155, 68, 4, 0.14)';
+          ctx.fillStyle = bright ? 'rgba(255, 232, 150, 0.16)' : 'rgba(130, 52, 2, 0.18)';
           ctx.fillRect(x, 0, 3, 256);
         }
 
         const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
-        endGrad.addColorStop(0.00, 'rgba(150, 58, 4, 0.42)');
-        endGrad.addColorStop(0.08, 'rgba(255, 238, 175, 0.18)');
-        endGrad.addColorStop(0.50, 'rgba(255, 232, 160, 0.06)');
-        endGrad.addColorStop(0.92, 'rgba(255, 238, 175, 0.18)');
-        endGrad.addColorStop(1.00, 'rgba(150, 58, 4, 0.42)');
+        endGrad.addColorStop(0.00, 'rgba(130, 46, 2, 0.48)');
+        endGrad.addColorStop(0.08, 'rgba(255, 230, 148, 0.18)');
+        endGrad.addColorStop(0.50, 'rgba(255, 224, 140, 0.05)');
+        endGrad.addColorStop(0.92, 'rgba(255, 230, 148, 0.18)');
+        endGrad.addColorStop(1.00, 'rgba(130, 46, 2, 0.48)');
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, 512, 256);
 
-        ctx.fillStyle = 'rgba(148, 56, 4, 0.36)';
+        ctx.fillStyle = 'rgba(128, 44, 2, 0.42)';
         ctx.fillRect(0, 14, 512, 4);
         ctx.fillRect(0, 238, 512, 4);
 
@@ -2056,6 +2046,7 @@
         return tex;
       }
 
+      // Deeper, richer pineapple costume pattern
       function createPineappleTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
@@ -2063,14 +2054,14 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0, '#ff7b1c');
-        grad.addColorStop(0.6, '#ffa726');
-        grad.addColorStop(1, '#ffd54f');
+        grad.addColorStop(0, '#e65800');
+        grad.addColorStop(0.58, '#f08605');
+        grad.addColorStop(1, '#f0b818');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 256, 256);
 
-        ctx.strokeStyle = '#c84b00';
-        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#992e00';
+        ctx.lineWidth = 5.5;
         const step = 32;
         for (let i = -256; i < 512; i += step) {
           ctx.beginPath();
@@ -2096,9 +2087,9 @@
         canvas.height = 128;
         const ctx = canvas.getContext('2d');
         const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
-        grad.addColorStop(0.0, 'rgba(18, 22, 65, 0.58)');
-        grad.addColorStop(0.65, 'rgba(18, 22, 65, 0.36)');
-        grad.addColorStop(1.0, 'rgba(18, 22, 65, 0.0)');
+        grad.addColorStop(0.0, 'rgba(14, 18, 56, 0.64)');
+        grad.addColorStop(0.65, 'rgba(14, 18, 56, 0.40)');
+        grad.addColorStop(1.0, 'rgba(14, 18, 56, 0.0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 128, 128);
         return new THREE.CanvasTexture(canvas);
@@ -2121,7 +2112,7 @@
 
       function initScene() {
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x66bde3, 0.0042);
+        scene.fog = new THREE.FogExp2(0x3a9bd1, 0.0042);
 
         camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
 
@@ -2138,11 +2129,11 @@
         container.appendChild(renderer.domElement);
 
         // Comfortable, non-glaring lighting setup
-        const hemiLight = new THREE.HemisphereLight(0xcbe6f7, 0xd46ca0, 0.62);
+        const hemiLight = new THREE.HemisphereLight(0xc2e2f5, 0xc95690, 0.60);
         hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.82);
+        const dirLight = new THREE.DirectionalLight(0xfff3de, 0.84);
         dirLight.position.set(16, 28, 14);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
@@ -2157,7 +2148,7 @@
         dirLight.shadow.bias = -0.0008;
         scene.add(dirLight);
 
-        const rimLight = new THREE.DirectionalLight(0xffe5b4, 0.26);
+        const rimLight = new THREE.DirectionalLight(0xffdfb0, 0.25);
         rimLight.position.set(-18, 15, -16);
         scene.add(rimLight);
 
@@ -2181,14 +2172,15 @@
         scene.add(skyDome);
 
         const horizonGroup = new THREE.Group();
-        const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xeb78a8 });
-        const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xeef3f8 });
-        const hillMat = new THREE.MeshLambertMaterial({ color: 0x95d649 });
-        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x9c5c37 });
+        // Richer, deeper saturated environment colors
+        const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xd64b8a });
+        const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xd8e2ee });
+        const hillMat = new THREE.MeshLambertMaterial({ color: 0x67b524 });
+        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x783e1d });
         const leafMats = [
-          new THREE.MeshLambertMaterial({ color: 0x45c45b }),
-          new THREE.MeshLambertMaterial({ color: 0x6fd444 }),
-          new THREE.MeshLambertMaterial({ color: 0xeb6598 })
+          new THREE.MeshLambertMaterial({ color: 0x25a13d }),
+          new THREE.MeshLambertMaterial({ color: 0x4bb522 }),
+          new THREE.MeshLambertMaterial({ color: 0xd43d78 })
         ];
 
         const shoreGeo = new THREE.TorusGeometry(62, 11, 10, 48);
@@ -2240,7 +2232,7 @@
           horizonGroup.add(tree);
         }
 
-        const cloudMat = new THREE.MeshLambertMaterial({ color: 0xedf3f8 });
+        const cloudMat = new THREE.MeshLambertMaterial({ color: 0xdce6f0 });
         for (let i = 0; i < 14; i++) {
           const ang = (i / 14) * Math.PI * 2;
           const dist = 46 + (i % 3) * 18;
@@ -2275,12 +2267,13 @@
           slimeBasePositions[i] = pos.getY(i);
         }
 
+        // Deeper, richer saturated pink slime with deeper ripple shading
         const mat = new THREE.MeshPhongMaterial({
-          color: 0xe8509a,
-          emissive: 0x3b0824,
-          emissiveIntensity: 0.08,
-          specular: 0xe8a4cc,
-          shininess: 46,
+          color: 0xd42b7d,
+          emissive: 0x3b0521,
+          emissiveIntensity: 0.12,
+          specular: 0xd97eb3,
+          shininess: 54,
           flatShading: false
         });
         slimeMesh = new THREE.Mesh(geo, mat);
@@ -2292,10 +2285,11 @@
         const fenceGroup = new THREE.Group();
         const postCount = 16;
         const R = ARENA.FENCE_RADIUS;
-        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b2fa8, shininess: 40 });
-        const railMat = new THREE.MeshPhongMaterial({ color: 0xdba374, shininess: 45 });
-        const railCapMat = new THREE.MeshPhongMaterial({ color: 0xce8a53, shininess: 40 });
-        const flagMat = new THREE.MeshPhongMaterial({ color: 0xf27124, side: THREE.DoubleSide, shininess: 30 });
+        // Richer purple posts and deeper warm terracotta/tan fence rails
+        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x5c1d87, shininess: 40 });
+        const railMat = new THREE.MeshPhongMaterial({ color: 0xc47e49, shininess: 45 });
+        const railCapMat = new THREE.MeshPhongMaterial({ color: 0xad622a, shininess: 40 });
+        const flagMat = new THREE.MeshPhongMaterial({ color: 0xde520b, side: THREE.DoubleSide, shininess: 30 });
 
         for (let i = 0; i < postCount; i++) {
           const a0 = (i / postCount) * Math.PI * 2;
@@ -2356,8 +2350,9 @@
       function buildRingTiles() {
         const tileStep = (Math.PI * 2) / ARENA.TILE_COUNT;
         const seamPad = 0.015;
-        const trimMat = new THREE.MeshPhongMaterial({ color: 0xdcb894, shininess: 32 });
-        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 32 });
+        // Deeper warm tan/beige trim and richer purple pillars
+        const trimMat = new THREE.MeshPhongMaterial({ color: 0xc29263, shininess: 32 });
+        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x5a2380, shininess: 32 });
 
         for (let i = 0; i < ARENA.TILE_COUNT; i++) {
           const startAng = i * tileStep - tileStep * 0.5 + seamPad;
@@ -2462,14 +2457,14 @@
       function buildCentralTowerAndBars() {
         const chevronTex = createChevronDrumTexture();
         const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 32 });
-        const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 32 });
+        const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x5b2382, shininess: 32 });
 
-        // High-contrast lightweight gold material (NO emissive/glowing, clean clearcoat sheen)
+        // Richer, deeper high-contrast lightweight gold material (NO emissive/glowing)
         const goldEnvMap = createLightweightGoldEnvMap(renderer);
         const goldBarTex = createLightweightGoldBarTexture();
 
         const connectorRodMat = new THREE.MeshStandardMaterial({
-          color: 0xbac7d6,
+          color: 0x9aa8ba,
           metalness: 0.48,
           roughness: 0.28,
           envMap: goldEnvMap,
@@ -2478,10 +2473,10 @@
 
         const barGoldMat = new THREE.MeshPhysicalMaterial({
           map: goldBarTex,
-          color: 0xf2c94c,
+          color: 0xe6b42c,
           emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.35,
+          metalness: 0.36,
           roughness: 0.16,
           clearcoat: 1.0,
           clearcoatRoughness: 0.14,
@@ -2491,10 +2486,10 @@
         });
 
         const barCapGoldMat = new THREE.MeshPhysicalMaterial({
-          color: 0xe6a825,
+          color: 0xd99214,
           emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.35,
+          metalness: 0.36,
           roughness: 0.16,
           clearcoat: 1.0,
           clearcoatRoughness: 0.14,
@@ -2504,10 +2499,10 @@
         });
 
         const barCollarMat = new THREE.MeshPhysicalMaterial({
-          color: 0xc2630c,
+          color: 0xa64b06,
           emissive: 0x000000,
           emissiveIntensity: 0.0,
-          metalness: 0.35,
+          metalness: 0.36,
           roughness: 0.22,
           clearcoat: 0.85,
           clearcoatRoughness: 0.16,
@@ -2622,7 +2617,7 @@
       }
 
       // =========================================================================
-      // 5. PLAYER BEAN CHARACTER & COSTUMES
+      // 5. PLAYER BEAN CHARACTER & COSTUMES (DEEPER, RICHER TONES)
       // =========================================================================
       const playerMesh = {
         root: null,
@@ -2638,10 +2633,10 @@
       };
 
       const COSTUMES = {
-        pineapple: { useTex: true, color: 0xffffff, limbColor: 0x6abf3b, crown: true },
-        pink:      { useTex: false, color: 0xff4fa3, limbColor: 0xff2e93, crown: false },
-        blue:      { useTex: false, color: 0x29b6f6, limbColor: 0x0288d1, crown: false },
-        lemon:     { useTex: false, color: 0xffd54f, limbColor: 0xf9a825, crown: false }
+        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true },
+        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false },
+        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false },
+        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false }
       };
 
       function buildPlayerBean() {
@@ -2655,11 +2650,11 @@
           shininess: 48
         });
         const limbMat = new THREE.MeshPhongMaterial({
-          color: 0x6abf3b,
+          color: 0x4ca324,
           shininess: 42
         });
-        const faceMat = new THREE.MeshPhongMaterial({ color: 0xf5eee8, shininess: 30 });
-        const eyeMat = new THREE.MeshPhongMaterial({ color: 0x1a132b, shininess: 90 });
+        const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
+        const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
         cyl.position.y = 0.86;
@@ -2729,7 +2724,7 @@
 
         const crownGroup = new THREE.Group();
         crownGroup.position.set(0, 1.66, 0);
-        const leafMat = new THREE.MeshPhongMaterial({ color: 0x2ecc40, shininess: 35 });
+        const leafMat = new THREE.MeshPhongMaterial({ color: 0x1ea330, shininess: 35 });
         for (let i = 0; i < 6; i++) {
           const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), leafMat);
           const a = (i / 6) * Math.PI * 2;
@@ -2751,7 +2746,7 @@
           map: createShadowDiscTexture(),
           transparent: true,
           depthWrite: false,
-          opacity: 0.85
+          opacity: 0.88
         });
         const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
         shadowDisc.position.y = 0.03;
@@ -2898,7 +2893,7 @@
       // =========================================================================
       const keys = {};
       const touchInput = {
-        enabled: false,      // Automatically turns true upon the very first touch gesture
+        enabled: false, // Automatically turns true upon the very first touch gesture
         active: false,
         moveX: 0,
         moveY: 0,
@@ -3016,7 +3011,6 @@
             e.preventDefault();
           }
 
-          // Escape / P toggles pause during active gameplay
           if ((code === 'Escape' || code === 'KeyP') && !e.repeat) {
             if (gameState.phase === 'playing') {
               togglePause();
@@ -3024,7 +3018,6 @@
             }
           }
 
-          // Block all gameplay keyboard inputs while paused
           if (gameState.paused) return;
 
           if (!keys[code]) {
@@ -3093,9 +3086,7 @@
           gameState.camDist = THREE.MathUtils.clamp(gameState.camDist + e.deltaY * 0.008, 6.5, 17.5);
         }, { passive: false });
 
-        // Independent multi-touch handling with automatic touch-UI activation on the VERY FIRST touch:
-        // - Left half tap (clientX < window.innerWidth / 2) immediately relocates & tracks floating joystick
-        // - Right half swipe (outside Jump/Dive buttons) rotates camera independently
+        // Independent multi-touch handling with automatic touch-UI activation on first touch
         window.addEventListener('touchstart', (e) => {
           sfx.unlock();
           enableTouchMode();
@@ -3155,7 +3146,7 @@
           }
         });
 
-        // Bottom-right Jump & Dive touch buttons (independent multi-touch)
+        // Bottom-right Jump & Dive touch buttons
         const btnJump = document.getElementById('btn-touch-jump');
         const btnDive = document.getElementById('btn-touch-dive');
 
@@ -3202,82 +3193,20 @@
         const dirZ = Math.cos(player.facing);
         player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
         player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
-        player.vy = Math.min(PLAYER_CFG.DIVE_MAX_UP_VEL, Math.max(player.vy * 0.35, 0) + PLAYER_CFG.DIVE_UP_VEL);
+        player.vy = Math.min(
+          PLAYER_CFG.DIVE_MAX_UP_VEL,
+          Math.max(player.vy * PLAYER_CFG.DIVE_UP_CARRYOVER, 0) + PLAYER_CFG.DIVE_UP_VEL
+        );
       }
 
       // =========================================================================
-      // 9. EXACT 3D SEGMENT-SEGMENT CLOSEST POINT & VELOCITY-BASED BAR PHYSICS
+      // 9. VELOCITY-BASED BAR COLLISION WITH UPWARD FULL-WIDTH EXTENSION
+      //    - Below barCenterY: rounded cylindrical cross-section of radius barRadius
+      //    - Above barCenterY: maintains full horizontal width (barRadius) straight
+      //      upward to barTopY without tapering with circular curvature:
+      //        * Lower bars: extends straight up to barCenterY + barRadius
+      //        * Upper bars: extends straight up to barCenterY + 6.0m (un-vaultable)
       // =========================================================================
-      function closestPointsBetweenSegments(a0, a1, b0, b1, outA, outB) {
-        const ux = a1.x - a0.x, uy = a1.y - a0.y, uz = a1.z - a0.z;
-        const vx = b1.x - b0.x, vy = b1.y - b0.y, vz = b1.z - b0.z;
-        const wx = a0.x - b0.x, wy = a0.y - b0.y, wz = a0.z - b0.z;
-
-        const a = ux * ux + uy * uy + uz * uz;
-        const b = ux * vx + uy * vy + uz * vz;
-        const c = vx * vx + vy * vy + vz * vz;
-        const d = ux * wx + uy * wy + uz * wz;
-        const e = vx * wx + vy * wy + vz * wz;
-        const D = a * c - b * b;
-
-        let sc, sN, sD = D;
-        let tc, tN, tD = D;
-        const EPS = 1e-6;
-
-        if (D < EPS) {
-          sN = 0.0;
-          sD = 1.0;
-          tN = e;
-          tD = c;
-        } else {
-          sN = (b * e - c * d);
-          tN = (a * e - b * d);
-          if (sN < 0.0) {
-            sN = 0.0;
-            tN = e;
-            tD = c;
-          } else if (sN > sD) {
-            sN = sD;
-            tN = e + b;
-            tD = c;
-          }
-        }
-
-        if (tN < 0.0) {
-          tN = 0.0;
-          if (-d < 0.0) {
-            sN = 0.0;
-          } else if (-d > a) {
-            sN = sD;
-          } else {
-            sN = -d;
-            sD = a;
-          }
-        } else if (tN > tD) {
-          tN = tD;
-          if ((-d + b) < 0.0) {
-            sN = 0.0;
-          } else if ((-d + b) > a) {
-            sN = sD;
-          } else {
-            sN = (-d + b);
-            sD = a;
-          }
-        }
-
-        sc = Math.abs(sN) < EPS ? 0.0 : sN / sD;
-        tc = Math.abs(tN) < EPS ? 0.0 : tN / tD;
-
-        outA.set(a0.x + sc * ux, a0.y + sc * uy, a0.z + sc * uz);
-        outB.set(b0.x + tc * vx, b0.y + tc * vy, b0.z + tc * vz);
-      }
-
-      const _p0 = new THREE.Vector3();
-      const _p1 = new THREE.Vector3();
-      const _b0 = new THREE.Vector3();
-      const _b1 = new THREE.Vector3();
-      const _cP = new THREE.Vector3();
-      const _cB = new THREE.Vector3();
       const _normal = new THREE.Vector3();
       const _hitPos = new THREE.Vector3();
 
@@ -3304,39 +3233,111 @@
       }
 
       /**
-       * Velocity & momentum-driven bar collision:
-       * Computes bar's true tangential velocity V_bar = omega_vec x C = (omega * Cz, 0, -omega * Cx)
-       * at exact contact point C, then transfers momentum proportional to relative impact speed.
+       * Velocity & momentum-driven bar collision against the extended-top bar volume:
+       *  - Horizontal footprint at barCenterY (widest point) is a 2D stadium of radius barRadius
+       *    around the radial bar segment [startR, endR].
+       *  - Below barCenterY: smooth rounded half-cylinder of radius barRadius.
+       *  - From barCenterY up to barTopY: straight vertical full-width walls (no tapering).
        */
-      function resolveBarCollision(barAngle, barOmega, barY, barRadius, startR, endR, isUpper) {
-        const cosA = Math.cos(barAngle);
-        const sinA = Math.sin(barAngle);
+      function resolveBarCollision(barAngle, barOmega, barCenterY, barRadius, topExtend, startR, endR, isUpper) {
+        const ux = Math.cos(barAngle);
+        const uz = -Math.sin(barAngle);
+        const barTopY = barCenterY + topExtend;
 
-        _b0.set(cosA * startR, barY, -sinA * startR);
-        _b1.set(cosA * endR,   barY, -sinA * endR);
-
+        // Player vertical capsule segment [y0, y1] with sphere radius rP
         const capsuleH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
           ? PLAYER_CFG.HEIGHT_DIVE
           : PLAYER_CFG.HEIGHT_STAND;
         const rP = PLAYER_CFG.RADIUS;
-        _p0.set(player.x, player.y + rP, player.z);
-        _p1.set(player.x, player.y + Math.max(rP + 0.05, capsuleH - rP), player.z);
+        const y0 = player.y + rP;
+        const y1 = player.y + Math.max(rP + 0.05, capsuleH - rP);
 
-        closestPointsBetweenSegments(_p0, _p1, _b0, _b1, _cP, _cB);
+        // Project player horizontally onto the radial bar segment [startR, endR]
+        const sProj = player.x * ux + player.z * uz;
+        const sClamped = THREE.MathUtils.clamp(sProj, startR, endR);
+        const cx = sClamped * ux;
+        const cz = sClamped * uz;
 
-        _normal.subVectors(_cP, _cB);
-        const dist = _normal.length();
-        const minDist = rP + barRadius;
+        const hx = player.x - cx;
+        const hz = player.z - cz;
+        const dh = Math.hypot(hx, hz);
 
-        if (dist >= minDist) return;
-
-        if (dist > 1e-4) {
-          _normal.divideScalar(dist);
+        // Horizontal outward unit vector (fallback to bar sweep direction if dead-center)
+        const sweepSign = barOmega >= 0 ? 1 : -1;
+        let hnx, hnz;
+        if (dh > 1e-4) {
+          hnx = hx / dh;
+          hnz = hz / dh;
         } else {
-          _normal.set(sinA, 0.25, cosA).normalize();
+          hnx = -Math.sin(barAngle) * sweepSign;
+          hnz = -Math.cos(barAngle) * sweepSign;
         }
 
-        const penetration = minDist - dist;
+        let penetration = 0;
+
+        if (y1 < barCenterY) {
+          // CASE 1: Entire player capsule is below barCenterY -> rounded lower half-cylinder
+          const dy = y1 - barCenterY; // negative
+          const dist = Math.hypot(dh, dy);
+          const minDist = barRadius + rP;
+          if (dist >= minDist) return;
+
+          penetration = minDist - dist;
+          if (dist > 1e-4) {
+            _normal.set(hx / dist, dy / dist, hz / dist);
+          } else {
+            _normal.set(hnx, -0.5, hnz).normalize();
+          }
+          _hitPos.set(
+            cx + _normal.x * barRadius,
+            barCenterY + _normal.y * barRadius,
+            cz + _normal.z * barRadius
+          );
+        } else if (y0 > barTopY) {
+          // CASE 2: Entire player capsule is above barTopY -> distance to flat full-width top edge
+          const horizOut = Math.max(0, dh - barRadius);
+          const dy = y0 - barTopY; // positive
+          const dist = Math.hypot(horizOut, dy);
+          if (dist >= rP) return;
+
+          penetration = rP - dist;
+          if (dist > 1e-4) {
+            _normal.set((horizOut * hnx) / dist, dy / dist, (horizOut * hnz) / dist);
+          } else {
+            _normal.set(0, 1, 0);
+          }
+          const hitR = Math.min(dh, barRadius);
+          _hitPos.set(cx + hnx * hitR, barTopY, cz + hnz * hitR);
+        } else {
+          // CASE 3: Player capsule overlaps [barCenterY, barTopY] -> straight full-width hitbox!
+          const minHoriz = barRadius + rP;
+          if (dh >= minHoriz) return;
+
+          const overlapYMin = Math.max(y0, barCenterY);
+          const overlapYMax = Math.min(y1, barTopY);
+          const hitY = 0.5 * (overlapYMin + overlapYMax);
+
+          if (dh >= barRadius) {
+            // Outside bar wall horizontally, colliding with straight full-width vertical side
+            penetration = minHoriz - dh;
+            _normal.set(hnx, 0, hnz);
+            _hitPos.set(cx + hnx * barRadius, hitY, cz + hnz * barRadius);
+          } else {
+            // Player centerline is inside bar's full horizontal width:
+            // Compare escaping horizontally vs popping cleanly off the top of the lower bar
+            const penHoriz = (barRadius - dh) + rP;
+            const penTop = (barTopY - y0) + rP;
+            if (!isUpper && penTop < penHoriz) {
+              penetration = penTop;
+              _normal.set(0, 1, 0);
+              _hitPos.set(player.x, barTopY, player.z);
+            } else {
+              penetration = penHoriz;
+              _normal.set(hnx, 0, hnz);
+              _hitPos.set(cx + hnx * barRadius, hitY, cz + hnz * barRadius);
+            }
+          }
+        }
 
         // 1) Resolve geometric overlap
         player.x += _normal.x * (penetration + 0.015);
@@ -3344,7 +3345,6 @@
         player.z += _normal.z * (penetration + 0.015);
 
         // 2) Exact tangential velocity of rotating bar at contact point
-        _hitPos.copy(_cB).addScaledVector(_normal, barRadius);
         const radialDist = Math.hypot(_hitPos.x, _hitPos.z);
         const vBarX = barOmega * _hitPos.z;
         const vBarZ = -barOmega * _hitPos.x;
@@ -3356,6 +3356,7 @@
         const impactSpeed = relVx * _normal.x + relVy * _normal.y + relVz * _normal.z;
         const cooldownKey = isUpper ? 'upperHitCooldown' : 'lowerHitCooldown';
 
+        // Grazing/stepping cleanly on top edge of lower bar gives a small upward pop
         if (!isUpper && _normal.y > 0.62) {
           player.vy = Math.max(player.vy, 3.6);
           player.vx += (vBarX - player.vx) * 0.28;
@@ -3368,6 +3369,7 @@
           return;
         }
 
+        // 3) Momentum transfer proportional to relative velocity
         if (impactSpeed > 0.35 && player[cooldownKey] <= 0) {
           player[cooldownKey] = 0.14;
 
@@ -3501,7 +3503,6 @@
               tile.group.position.z = 0;
               tile.topMat.emissive.setHex(0x000000);
               tile.baseMat.emissive.setHex(0x000000);
-              // Play clattering 「ｶﾗｶﾗｶﾗｶﾗ…」 tile drop sound
               sfx.playTileDrop();
               updateRadarVisuals();
             }
@@ -3615,8 +3616,6 @@
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
           } else if (player.diveRecoveryTimer > 0) {
-            // Exact 0.25s (1/4s) ground landing recovery stun:
-            // Disable movement, jumping, diving & input buffering while braking forward slide
             player.diveRecoveryTimer = Math.max(0, player.diveRecoveryTimer - subDt);
             player.jumpBuffer = 0;
             const slideDrag = player.grounded ? 8.2 : 1.0;
@@ -3716,14 +3715,12 @@
             player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
 
             if (player.diveActive) {
-              // Dive touchdown: trigger exact 0.25s landing recovery + 「ﾌﾀｯ」 landing sound
               player.diveActive = false;
               player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
               player.jumpBuffer = 0;
               sfx.playLandFuta(1.12);
               spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 9, 0xffffff, 1.5, 3.8, 1.05);
             } else if (wasAirborne) {
-              // Normal jump/fall landing: play crisp soft 「ﾌﾀｯ」 landing sound
               const landIntensity = THREE.MathUtils.clamp(Math.abs(impactVy) / 11.2, 0.72, 1.06);
               sfx.playLandFuta(landIntensity);
               spawnBurst(new THREE.Vector3(player.x, player.y + 0.06, player.z), 4, 0xffffff, 0.9, 2.2, 0.65);
@@ -3733,12 +3730,13 @@
             player.airTime += subDt;
           }
 
-          // 8) Velocity-driven rotating bar collisions for ALL 4 BARS (2 Lower + 2 Upper)
+          // 8) Velocity-driven rotating bar collisions for ALL 4 BARS with upward full-width hitboxes
           resolveBarCollision(
             gameState.lowerAngle,
             gameState.lowerOmega,
             BAR_CFG.LOWER_Y,
             BAR_CFG.LOWER_RADIUS,
+            BAR_CFG.LOWER_TOP_EXTEND,
             BAR_CFG.LOWER_START_R,
             BAR_CFG.LOWER_END_R,
             false
@@ -3748,6 +3746,7 @@
             gameState.lowerOmega,
             BAR_CFG.LOWER_Y,
             BAR_CFG.LOWER_RADIUS,
+            BAR_CFG.LOWER_TOP_EXTEND,
             BAR_CFG.LOWER_START_R,
             BAR_CFG.LOWER_END_R,
             false
@@ -3757,6 +3756,7 @@
             gameState.upperOmega,
             BAR_CFG.UPPER_Y,
             BAR_CFG.UPPER_RADIUS,
+            BAR_CFG.UPPER_TOP_EXTEND,
             BAR_CFG.UPPER_START_R,
             BAR_CFG.UPPER_END_R,
             true
@@ -3766,6 +3766,7 @@
             gameState.upperOmega,
             BAR_CFG.UPPER_Y,
             BAR_CFG.UPPER_RADIUS,
+            BAR_CFG.UPPER_TOP_EXTEND,
             BAR_CFG.UPPER_START_R,
             BAR_CFG.UPPER_END_R,
             true
@@ -3781,7 +3782,6 @@
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
-        // Footstep sound intentionally omitted per specification
         const horizSpeed = Math.hypot(player.vx, player.vz);
         updatePlayerVisuals(dt, horizSpeed);
       }
@@ -3821,8 +3821,7 @@
           playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0.94, Math.min(1, dt * 18));
           playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0.94, Math.min(1, dt * 18));
         } else if (player.diveRecoveryTimer > 0) {
-          // Seamless 0.25s post-dive landing recovery animation:
-          // Belly-flop squash -> brief forward slide -> arms pushing off ground -> ease-out stand up
+          // Seamless 0.25s post-dive landing recovery animation
           const t = THREE.MathUtils.clamp(1 - player.diveRecoveryTimer / PLAYER_CFG.DIVE_RECOVER_DURATION, 0, 1);
 
           let sx = 1, sy = 1, sz = 1;
@@ -3922,7 +3921,7 @@
         if (groundY !== null && player.y >= groundY - 0.15) {
           const heightAbove = Math.max(0, player.y - groundY);
           const scale = THREE.MathUtils.clamp(1.0 - heightAbove * 0.11, 0.35, 1.0);
-          const opacity = THREE.MathUtils.clamp(0.85 - heightAbove * 0.14, 0.15, 0.85);
+          const opacity = THREE.MathUtils.clamp(0.88 - heightAbove * 0.14, 0.16, 0.88);
           playerMesh.shadowDisc.visible = true;
           playerMesh.shadowDisc.position.set(player.x, groundY + 0.035, player.z);
           playerMesh.shadowDisc.scale.setScalar(scale);
@@ -3975,11 +3974,12 @@
       }
 
       function updateEnvironment(timeSec, dt) {
+        // Deeper, livelier pink slime ripples
         const pos = slimeMesh.geometry.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i);
           const z = pos.getZ(i);
-          const wave = Math.sin(x * 0.14 + timeSec * 1.9) * 0.22 + Math.cos(z * 0.14 + timeSec * 1.5) * 0.22;
+          const wave = Math.sin(x * 0.14 + timeSec * 1.9) * 0.27 + Math.cos(z * 0.14 + timeSec * 1.5) * 0.27;
           pos.setY(i, slimeBasePositions[i] + wave);
         }
         pos.needsUpdate = true;
@@ -4019,7 +4019,7 @@
           path.setAttribute('d', d);
           path.setAttribute('id', `radar-seg-${i}`);
           path.setAttribute('class', 'radar-seg');
-          path.setAttribute('fill', i % 2 === 0 ? '#29b6f6' : '#ffca28');
+          path.setAttribute('fill', i % 2 === 0 ? '#1295db' : '#e6a80e');
           path.setAttribute('stroke', '#ffffff');
           path.setAttribute('stroke-width', '1');
           svg.appendChild(path);
@@ -4032,7 +4032,7 @@
           if (!seg) continue;
           seg.classList.remove('shaking');
           if (tile.state === 'solid') {
-            seg.setAttribute('fill', tile.isBlue ? '#29b6f6' : '#ffca28');
+            seg.setAttribute('fill', tile.isBlue ? '#1295db' : '#e6a80e');
             seg.setAttribute('opacity', '1');
           } else if (tile.state === 'shaking') {
             seg.classList.add('shaking');
@@ -4322,7 +4322,6 @@
         document.getElementById('btn-retry').addEventListener('click', startGame);
         document.getElementById('btn-to-title').addEventListener('click', returnToTitle);
 
-        // Pause button & Pause modal actions
         document.getElementById('btn-pause').addEventListener('click', (e) => {
           e.stopPropagation();
           togglePause();
