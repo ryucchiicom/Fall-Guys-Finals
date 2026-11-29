@@ -36,7 +36,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #1eb7ff;
+      background: #189de0;
       font-family: 'M PLUS Rounded 1c', 'Fredoka', system-ui, sans-serif;
       touch-action: none;
     }
@@ -922,8 +922,8 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
-        DIVE_UP_VEL: 9.4,            // Elevated vertical lift/arc boost on dive
-        DIVE_MAX_UP_VEL: 14.4,       // Cap so mid-jump dive gets higher arc smoothly
+        DIVE_UP_VEL: 6.3,            // Halved vertical dive height (~0.67m vs ~1.50m) for a crisp low forward arc
+        DIVE_MAX_UP_VEL: 9.5,        // Halved mid-jump dive vertical cap so diving doesn't skyrocket
         DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second post-dive ground landing recovery freeze
         COYOTE_TIME: 0.11,
         JUMP_BUFFER: 0.13
@@ -1192,27 +1192,27 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        // Vivid azure Fall Guys sky gradient
+        // Comfortable, non-glaring Fall Guys azure sky gradient
         const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0.0, '#0088ff');
-        grad.addColorStop(0.45, '#1eb7ff');
-        grad.addColorStop(0.75, '#7de0ff');
-        grad.addColorStop(1.0, '#ffe3f1');
+        grad.addColorStop(0.0, '#0072cf');
+        grad.addColorStop(0.45, '#1999de');
+        grad.addColorStop(0.75, '#62c2e8');
+        grad.addColorStop(1.0, '#e3c0d4');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 512);
 
-        // Iconic faint white geometric triangle mosaic pattern
+        // Iconic faint white geometric triangle mosaic pattern (softened to prevent glare)
         const size = 48;
         const h = size * Math.sqrt(3) / 2;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.1;
         for (let row = 0; row < 12; row++) {
           const y = row * h;
-          const alphaBase = Math.max(0, 0.16 - row * 0.014);
+          const alphaBase = Math.max(0, 0.11 - row * 0.01);
           if (alphaBase <= 0.01) continue;
           for (let col = -1; col < 24; col++) {
             const x = col * size + (row % 2 === 0 ? 0 : size * 0.5);
-            const shade = ((row * 7 + col * 13) % 5) * 0.016;
-            ctx.fillStyle = `rgba(255, 255, 255, ${alphaBase * 0.45 + shade})`;
+            const shade = ((row * 7 + col * 13) % 5) * 0.011;
+            ctx.fillStyle = `rgba(255, 255, 255, ${alphaBase * 0.38 + shade})`;
             ctx.strokeStyle = `rgba(255, 255, 255, ${alphaBase})`;
 
             ctx.beginPath();
@@ -1244,11 +1244,12 @@
         canvas.height = 512;
         const ctx = canvas.getContext('2d');
 
-        ctx.fillStyle = isBlue ? '#29b6f6' : '#ffca28';
+        // Balanced eye-friendly saturation so tiles remain crisp without eye strain
+        ctx.fillStyle = isBlue ? '#22a2dc' : '#ebba28';
         ctx.fillRect(0, 0, 512, 512);
 
-        ctx.strokeStyle = isBlue ? 'rgba(255,255,255,0.16)' : 'rgba(255,140,0,0.22)';
-        ctx.fillStyle = isBlue ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.18)';
+        ctx.strokeStyle = isBlue ? 'rgba(255,255,255,0.14)' : 'rgba(215,120,0,0.22)';
+        ctx.fillStyle = isBlue ? 'rgba(255,255,255,0.07)' : 'rgba(255,255,255,0.14)';
         ctx.lineWidth = 4;
 
         const step = 128;
@@ -1289,7 +1290,7 @@
         return tex;
       }
 
-      // Bold white chevron drum texture matching the reference screenshot
+      // Bold white chevron drum texture matching the reference screenshot (softened white to avoid blowout)
       function createChevronDrumTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 1024;
@@ -1297,19 +1298,19 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.0, '#c67342');
-        grad.addColorStop(0.5, '#dd8d57');
-        grad.addColorStop(1.0, '#b05d30');
+        grad.addColorStop(0.0, '#b5673a');
+        grad.addColorStop(0.5, '#cc7e4b');
+        grad.addColorStop(1.0, '#9e5329');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 1024, 256);
 
-        ctx.fillStyle = '#fff3e8';
+        ctx.fillStyle = '#ede2d8';
         ctx.fillRect(0, 0, 1024, 20);
         ctx.fillRect(0, 236, 1024, 20);
 
         const count = 8;
         const cellW = 1024 / count;
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#f2f2f2';
         for (let i = 0; i < count; i++) {
           const x = i * cellW + 18;
           ctx.beginPath();
@@ -1329,8 +1330,8 @@
         return tex;
       }
 
-      // Glossy lightweight golden studio environment map:
-      // Vivid bright white/yellow-gold highlights contrasting sharply with rich warm golden-orange undersides (never dark or heavy iron)
+      // Natural lightweight golden studio environment map:
+      // Crisp, non-glowing champagne-gold highlights contrasting cleanly with warm amber-gold undersides
       function createLightweightGoldEnvMap(targetRenderer) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -1338,32 +1339,32 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#ffffff'); // Crisp pure white zenith shine
-        grad.addColorStop(0.14, '#fff9cc'); // Luminous sunlit lemon-gold
-        grad.addColorStop(0.28, '#ffe047'); // Vivid playful yellow-gold
-        grad.addColorStop(0.39, '#ffffff'); // Razor-sharp glossy specular rim band
-        grad.addColorStop(0.48, '#c85800'); // Rich high-contrast warm golden-orange horizon
-        grad.addColorStop(0.58, '#e87800'); // Bright warm tangerine-gold underside
-        grad.addColorStop(0.74, '#ffbd24'); // Warm sunlit gold bounce
-        grad.addColorStop(0.86, '#fff8c4'); // Crisp rim highlight below
-        grad.addColorStop(1.00, '#c45400'); // Saturated golden-orange base bounce
+        grad.addColorStop(0.00, '#f5e8c2'); // Soft warm ivory zenith (no harsh white blowout)
+        grad.addColorStop(0.15, '#ebd07a'); // Natural sunlit light gold
+        grad.addColorStop(0.30, '#d9aa34'); // Rich playful yellow-gold
+        grad.addColorStop(0.40, '#f7ecc8'); // Crisp specular rim highlight
+        grad.addColorStop(0.49, '#9e4a08'); // High-contrast warm amber-gold horizon
+        grad.addColorStop(0.60, '#bf6410'); // Warm golden-orange underside
+        grad.addColorStop(0.75, '#d69724'); // Warm sunlit gold bounce
+        grad.addColorStop(0.87, '#ebd998'); // Controlled rim highlight below
+        grad.addColorStop(1.00, '#9a4608'); // Warm amber base bounce
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Bright glossy studio softbox strips so crisp white-gold gleams glide across spinning bars
+        // Soft controlled specular strips so glossy reflections glide cleanly without glowing
         const hotspots = [
-          [72, 42, 84, 20, 'rgba(255,255,255,1.0)'],
-          [208, 36, 98, 24, 'rgba(255,255,245,0.98)'],
-          [358, 48, 86, 22, 'rgba(255,255,255,1.0)'],
-          [468, 40, 64, 18, 'rgba(255,254,235,0.97)'],
-          [140, 96, 68, 10, 'rgba(255,255,235,0.96)'],
-          [316, 96, 78, 10, 'rgba(255,255,235,0.96)']
+          [72, 42, 76, 18, 'rgba(255,244,205,0.72)'],
+          [208, 36, 86, 20, 'rgba(255,240,196,0.68)'],
+          [358, 48, 76, 18, 'rgba(255,244,205,0.70)'],
+          [468, 40, 58, 16, 'rgba(255,240,196,0.66)'],
+          [140, 96, 62, 9, 'rgba(255,238,188,0.60)'],
+          [316, 96, 70, 9, 'rgba(255,238,188,0.60)']
         ];
         hotspots.forEach(([cx, cy, rx, ry, col]) => {
           const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
           rg.addColorStop(0.0, col);
-          rg.addColorStop(0.45, 'rgba(255,236,120,0.75)');
-          rg.addColorStop(1.0, 'rgba(255,212,64,0.0)');
+          rg.addColorStop(0.48, 'rgba(235,198,92,0.42)');
+          rg.addColorStop(1.0, 'rgba(215,172,58,0.0)');
           ctx.save();
           ctx.translate(cx, cy);
           ctx.scale(1, ry / rx);
@@ -1374,8 +1375,8 @@
           ctx.restore();
         });
 
-        // Warm saturated golden-orange contrast stripe to make glossy yellow-gold highlights pop sharply
-        ctx.fillStyle = 'rgba(182, 68, 0, 0.52)';
+        // Warm amber contrast band to give crisp lightweight gold depth without dark iron heaviness
+        ctx.fillStyle = 'rgba(148, 58, 4, 0.45)';
         ctx.fillRect(0, 118, 512, 20);
 
         const equirectTex = new THREE.CanvasTexture(canvas);
@@ -1394,47 +1395,47 @@
         }
       }
 
-      // High-contrast vivid luminous gold diffuse texture (playful, glossy, non-heavy)
+      // Natural high-contrast lightweight gold diffuse texture (zero blown-out white/glow)
       function createLightweightGoldBarTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Crisp alternating bright lemon-gold specular bands and rich warm golden-orange undersides
+        // Crisp alternating sunlit gold sheen and warm amber-orange shadow bands (non-emissive)
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0.00, '#dc6c00');
-        grad.addColorStop(0.14, '#ffc91f');
-        grad.addColorStop(0.24, '#fffde6');
-        grad.addColorStop(0.35, '#ffdc3d');
-        grad.addColorStop(0.51, '#c95700');
-        grad.addColorStop(0.67, '#ffc21a');
-        grad.addColorStop(0.79, '#fffde8');
-        grad.addColorStop(0.90, '#ffd836');
-        grad.addColorStop(1.00, '#dc6c00');
+        grad.addColorStop(0.00, '#b85c0a');
+        grad.addColorStop(0.14, '#dea322');
+        grad.addColorStop(0.24, '#f5d96c');
+        grad.addColorStop(0.35, '#e3b22d');
+        grad.addColorStop(0.51, '#a84e06');
+        grad.addColorStop(0.67, '#db9d1e');
+        grad.addColorStop(0.79, '#f2d464');
+        grad.addColorStop(0.90, '#dfab28');
+        grad.addColorStop(1.00, '#b85c0a');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Clean glossy sheen streaks along the bar length
+        // Subtle satin sheen streaks along the bar length
         for (let i = 0; i < 64; i++) {
           const x = (i / 64) * 512;
           const bright = i % 3 === 0;
-          ctx.fillStyle = bright ? 'rgba(255, 255, 232, 0.28)' : 'rgba(198, 86, 0, 0.14)';
+          ctx.fillStyle = bright ? 'rgba(255, 238, 175, 0.16)' : 'rgba(155, 68, 4, 0.14)';
           ctx.fillRect(x, 0, 3, 256);
         }
 
-        // Warm golden-orange shading near bar ends with luminous inner edge highlights
+        // Warm amber shading near bar ends with soft gold inner edge highlights
         const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
-        endGrad.addColorStop(0.00, 'rgba(186, 72, 0, 0.44)');
-        endGrad.addColorStop(0.08, 'rgba(255, 255, 230, 0.28)');
-        endGrad.addColorStop(0.50, 'rgba(255, 250, 200, 0.10)');
-        endGrad.addColorStop(0.92, 'rgba(255, 255, 230, 0.28)');
-        endGrad.addColorStop(1.00, 'rgba(186, 72, 0, 0.44)');
+        endGrad.addColorStop(0.00, 'rgba(150, 58, 4, 0.42)');
+        endGrad.addColorStop(0.08, 'rgba(255, 238, 175, 0.18)');
+        endGrad.addColorStop(0.50, 'rgba(255, 232, 160, 0.06)');
+        endGrad.addColorStop(0.92, 'rgba(255, 238, 175, 0.18)');
+        endGrad.addColorStop(1.00, 'rgba(150, 58, 4, 0.42)');
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Crisp golden-orange inflatable seam accent lines
-        ctx.fillStyle = 'rgba(184, 70, 0, 0.34)';
+        // Crisp golden-amber inflatable seam accent lines
+        ctx.fillStyle = 'rgba(148, 56, 4, 0.36)';
         ctx.fillRect(0, 14, 512, 4);
         ctx.fillRect(0, 238, 512, 4);
 
@@ -1512,7 +1513,7 @@
 
       function initScene() {
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x7ad9ff, 0.0042);
+        scene.fog = new THREE.FogExp2(0x66bde3, 0.0042);
 
         camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
 
@@ -1522,17 +1523,20 @@
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.outputEncoding = THREE.sRGBEncoding;
+        // Balanced ACES filmic tone mapping & restrained exposure to prevent glare and blowout
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.84;
 
         const container = document.getElementById('game-container');
         container.appendChild(renderer.domElement);
 
-        // Bright cheerful lighting (sky blue above, pink slime bounce below)
-        const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0xff80c0, 0.92);
+        // Comfortable, eye-friendly hemisphere lighting (soft sky blue above, muted pink bounce below)
+        const hemiLight = new THREE.HemisphereLight(0xcbe6f7, 0xd46ca0, 0.62);
         hemiLight.position.set(0, 40, 0);
         scene.add(hemiLight);
 
-        // Primary key sunlight for crisp specular highlights & shadows
-        const dirLight = new THREE.DirectionalLight(0xfffcf2, 1.15);
+        // Balanced primary key sunlight for crisp shadows & legible contrast without glare
+        const dirLight = new THREE.DirectionalLight(0xfff5e4, 0.82);
         dirLight.position.set(16, 28, 14);
         dirLight.castShadow = true;
         dirLight.shadow.mapSize.width = 2048;
@@ -1547,8 +1551,8 @@
         dirLight.shadow.bias = -0.0008;
         scene.add(dirLight);
 
-        // Crisp rim/fill light for vivid golden brilliance and high-contrast gleam
-        const rimLight = new THREE.DirectionalLight(0xfff2c2, 0.52);
+        // Gentle warm rim light for clean silhouette definition without blowing out highlights
+        const rimLight = new THREE.DirectionalLight(0xffe5b4, 0.26);
         rimLight.position.set(-18, 15, -16);
         scene.add(rimLight);
 
@@ -1572,14 +1576,14 @@
         scene.add(skyDome);
 
         const horizonGroup = new THREE.Group();
-        const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xff85b8 });
-        const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
-        const hillMat = new THREE.MeshLambertMaterial({ color: 0xa6eb52 });
-        const trunkMat = new THREE.MeshLambertMaterial({ color: 0xa8643c });
+        const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xeb78a8 });
+        const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xeef3f8 });
+        const hillMat = new THREE.MeshLambertMaterial({ color: 0x95d649 });
+        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x9c5c37 });
         const leafMats = [
-          new THREE.MeshLambertMaterial({ color: 0x4cd964 }),
-          new THREE.MeshLambertMaterial({ color: 0x7be84a }),
-          new THREE.MeshLambertMaterial({ color: 0xff70a6 })
+          new THREE.MeshLambertMaterial({ color: 0x45c45b }),
+          new THREE.MeshLambertMaterial({ color: 0x6fd444 }),
+          new THREE.MeshLambertMaterial({ color: 0xeb6598 })
         ];
 
         const shoreGeo = new THREE.TorusGeometry(62, 11, 10, 48);
@@ -1631,7 +1635,7 @@
           horizonGroup.add(tree);
         }
 
-        const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+        const cloudMat = new THREE.MeshLambertMaterial({ color: 0xedf3f8 });
         for (let i = 0; i < 14; i++) {
           const ang = (i / 14) * Math.PI * 2;
           const dist = 46 + (i % 3) * 18;
@@ -1667,11 +1671,11 @@
         }
 
         const mat = new THREE.MeshPhongMaterial({
-          color: 0xff5ca8,
-          emissive: 0x4a0b2e,
-          emissiveIntensity: 0.24,
-          specular: 0xffd1eb,
-          shininess: 75,
+          color: 0xe8509a,
+          emissive: 0x3b0824,
+          emissiveIntensity: 0.08,
+          specular: 0xe8a4cc,
+          shininess: 46,
           flatShading: false
         });
         slimeMesh = new THREE.Mesh(geo, mat);
@@ -1684,9 +1688,9 @@
         const postCount = 16;
         const R = ARENA.FENCE_RADIUS;
         const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b2fa8, shininess: 40 });
-        const railMat = new THREE.MeshPhongMaterial({ color: 0xe6ad7c, shininess: 55 });
-        const railCapMat = new THREE.MeshPhongMaterial({ color: 0xd99259, shininess: 45 });
-        const flagMat = new THREE.MeshPhongMaterial({ color: 0xff7b29, side: THREE.DoubleSide, shininess: 35 });
+        const railMat = new THREE.MeshPhongMaterial({ color: 0xdba374, shininess: 45 });
+        const railCapMat = new THREE.MeshPhongMaterial({ color: 0xce8a53, shininess: 40 });
+        const flagMat = new THREE.MeshPhongMaterial({ color: 0xf27124, side: THREE.DoubleSide, shininess: 30 });
 
         for (let i = 0; i < postCount; i++) {
           const a0 = (i / postCount) * Math.PI * 2;
@@ -1747,8 +1751,8 @@
       function buildRingTiles() {
         const tileStep = (Math.PI * 2) / ARENA.TILE_COUNT;
         const seamPad = 0.015;
-        const trimMat = new THREE.MeshPhongMaterial({ color: 0xe8c39e, shininess: 40 });
-        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 35 });
+        const trimMat = new THREE.MeshPhongMaterial({ color: 0xdcb894, shininess: 32 });
+        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 32 });
 
         for (let i = 0; i < ARENA.TILE_COUNT; i++) {
           const startAng = i * tileStep - tileStep * 0.5 + seamPad;
@@ -1794,7 +1798,7 @@
           const topMat = new THREE.MeshPhongMaterial({
             map: isBlue ? tileTextureBlue : tileTextureYellow,
             color: 0xffffff,
-            shininess: 35
+            shininess: 26
           });
           const topMesh = new THREE.Mesh(topGeo, topMat);
           topMesh.receiveShadow = true;
@@ -1852,56 +1856,59 @@
 
       function buildCentralTowerAndBars() {
         const chevronTex = createChevronDrumTexture();
-        const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 45 });
-        const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 35 });
+        const drumMat = new THREE.MeshPhongMaterial({ map: chevronTex, shininess: 32 });
+        const purpleBaseMat = new THREE.MeshPhongMaterial({ color: 0x7b3fa0, shininess: 32 });
 
-        // Lightweight, glossy, high-contrast golden shine for all 4 bars (2 lower + 2 upper)
+        // Lightweight, glossy, high-contrast gold for all 4 bars (2 lower + 2 upper)
+        // Zero emissive & restrained envMapIntensity so bars shine naturally without looking self-luminous
         const goldEnvMap = createLightweightGoldEnvMap(renderer);
         const goldBarTex = createLightweightGoldBarTexture();
 
         const connectorRodMat = new THREE.MeshStandardMaterial({
-          color: 0xd9e3f0,
-          metalness: 0.55,
-          roughness: 0.22,
+          color: 0xbac7d6,
+          metalness: 0.48,
+          roughness: 0.28,
           envMap: goldEnvMap,
-          envMapIntensity: 1.3
+          envMapIntensity: 0.75
         });
 
         const barGoldMat = new THREE.MeshPhysicalMaterial({
           map: goldBarTex,
-          color: 0xffe44d,          // Bright luminous yellow-gold base
-          emissive: 0x4a2000,       // Warm golden-orange inner lift prevents heavy dark shadows
-          emissiveIntensity: 0.16,
-          metalness: 0.35,          // Moderate-low metalness keeps a lightweight playful sheen
-          roughness: 0.16,          // Crisp specular gloss
-          clearcoat: 1.0,           // Full glossy clearcoat shine
-          clearcoatRoughness: 0.08, // Sharp brilliant reflections
-          reflectivity: 1.0,
+          color: 0xf2c94c,          // Crisp natural gold base (no blown-out neon)
+          emissive: 0x000000,       // Completely non-emissive so bars never appear to glow
+          emissiveIntensity: 0.0,
+          metalness: 0.34,          // Lightweight playful gold sheen (not heavy dark iron)
+          roughness: 0.24,          // Controlled specular gloss
+          clearcoat: 0.72,          // Clean glossy topcoat without harsh glare
+          clearcoatRoughness: 0.16,
+          reflectivity: 0.78,
           envMap: goldEnvMap,
-          envMapIntensity: 2.15
+          envMapIntensity: 0.95
         });
 
         const barCapGoldMat = new THREE.MeshPhysicalMaterial({
-          color: 0xffba1a,
-          emissive: 0x421a00,
-          emissiveIntensity: 0.14,
-          metalness: 0.35,
-          roughness: 0.16,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.08,
-          reflectivity: 1.0,
+          color: 0xe6a825,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          metalness: 0.34,
+          roughness: 0.24,
+          clearcoat: 0.72,
+          clearcoatRoughness: 0.16,
+          reflectivity: 0.78,
           envMap: goldEnvMap,
-          envMapIntensity: 2.05
+          envMapIntensity: 0.90
         });
 
         const barCollarMat = new THREE.MeshPhysicalMaterial({
-          color: 0xd96800,
-          metalness: 0.38,
-          roughness: 0.18,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.10,
+          color: 0xc2630c,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          metalness: 0.36,
+          roughness: 0.26,
+          clearcoat: 0.65,
+          clearcoatRoughness: 0.18,
           envMap: goldEnvMap,
-          envMapIntensity: 1.75
+          envMapIntensity: 0.80
         });
 
         // Fixed purple base column sitting inside the central hole down to slime
@@ -2048,7 +2055,7 @@
           color: 0x6abf3b,
           shininess: 42
         });
-        const faceMat = new THREE.MeshPhongMaterial({ color: 0xfff8f2, shininess: 35 });
+        const faceMat = new THREE.MeshPhongMaterial({ color: 0xf5eee8, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x1a132b, shininess: 90 });
 
         const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
@@ -2560,12 +2567,12 @@
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
 
-        // Forward lunge + noticeably higher upward lift/arc boost
+        // Sharp forward lunge with reduced (~half) vertical lift for a low, controlled dive arc
         const dirX = Math.sin(player.facing);
         const dirZ = Math.cos(player.facing);
         player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
         player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
-        player.vy = Math.min(PLAYER_CFG.DIVE_MAX_UP_VEL, Math.max(player.vy * 0.52, 0) + PLAYER_CFG.DIVE_UP_VEL);
+        player.vy = Math.min(PLAYER_CFG.DIVE_MAX_UP_VEL, Math.max(player.vy * 0.35, 0) + PLAYER_CFG.DIVE_UP_VEL);
         sfx.playDive();
       }
 
