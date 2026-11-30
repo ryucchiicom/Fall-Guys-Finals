@@ -1635,7 +1635,7 @@
         TILE_THICKNESS: 1.3,
         TILE_COUNT: 8,
         SLIME_Y: -6.5,
-        HUB_RADIUS: 2.75,
+        HUB_RADIUS: 1.55,
         FENCE_RADIUS: 17.0,
         TIMEOUT_GOAL: 300.0, // 5 minutes (300 seconds)
         MIN_REMAINING_TILES: 2
@@ -1645,7 +1645,7 @@
         LOWER_Y: 0.85,
         LOWER_RADIUS: 0.36,
         LOWER_TOP_EXTEND: 0.36,      // Full horizontal width extends straight up to LOWER_Y + LOWER_RADIUS
-        LOWER_START_R: 2.6,
+        LOWER_START_R: 1.45,
         LOWER_END_R: 13.1,
         LOWER_OMEGA_MIN: 0.85,
         LOWER_OMEGA_MAX: 3.15,
@@ -1653,7 +1653,7 @@
         UPPER_Y: 2.68,
         UPPER_RADIUS: 0.82,
         UPPER_TOP_EXTEND: 6.0,       // Full horizontal width extends 6.0m straight up above UPPER_Y (un-vaultable)
-        UPPER_START_R: 2.6,
+        UPPER_START_R: 1.45,
         UPPER_END_R: 13.0,
         UPPER_OMEGA_MIN: 0.52,
         UPPER_OMEGA_MAX: 0.96
@@ -3159,9 +3159,9 @@
         lowerDrum.castShadow = true;
         lowerBarPivot.add(lowerDrum);
 
-        const lowerBarStart = ARENA.HUB_RADIUS + 0.6;
+        const lowerBarStart = ARENA.HUB_RADIUS + 0.55;
         const lowerBarLen = BAR_CFG.LOWER_END_R - lowerBarStart;
-        const lowerRodGeo = new THREE.CylinderGeometry(0.14, 0.14, 1.2, 12);
+        const lowerRodGeo = new THREE.CylinderGeometry(0.10, 0.10, 1.2, 12);
         const lowerBarGeo = new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_RADIUS, lowerBarLen, 24);
         const lowerCapGeo = new THREE.SphereGeometry(BAR_CFG.LOWER_RADIUS, 16, 12);
         const lowerRingGeo = new THREE.CylinderGeometry(BAR_CFG.LOWER_RADIUS * 1.03, BAR_CFG.LOWER_RADIUS * 1.03, 0.12, 20);
@@ -3206,9 +3206,9 @@
         topDome.position.y = BAR_CFG.UPPER_Y + 1.12;
         upperBarPivot.add(topDome);
 
-        const upperBarStart = ARENA.HUB_RADIUS + 0.65;
+        const upperBarStart = ARENA.HUB_RADIUS + 0.6;
         const upperBarLen = BAR_CFG.UPPER_END_R - upperBarStart;
-        const upperRodGeo = new THREE.CylinderGeometry(0.24, 0.24, 1.2, 12);
+        const upperRodGeo = new THREE.CylinderGeometry(0.16, 0.16, 1.2, 12);
         const upperBarGeo = new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_RADIUS, upperBarLen, 26);
         const upperCapGeo = new THREE.SphereGeometry(BAR_CFG.UPPER_RADIUS, 18, 14);
         const upperRingGeo = new THREE.CylinderGeometry(BAR_CFG.UPPER_RADIUS * 1.025, BAR_CFG.UPPER_RADIUS * 1.025, 0.16, 24);
