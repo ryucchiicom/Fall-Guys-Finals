@@ -340,15 +340,41 @@
     .fg-card {
       width: 100%;
       max-width: 490px;
+      max-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(244, 248, 255, 0.95) 100%);
       border: 6px solid #fff;
       border-radius: 32px;
-      padding: 24px 24px 22px;
+      padding: 24px 24px 20px;
       box-shadow: 0 12px 0 rgba(106, 44, 145, 0.4), 0 24px 50px rgba(0, 0, 0, 0.35);
       text-align: center;
       color: var(--fg-dark);
       position: relative;
       overflow: hidden;
+    }
+
+    .fg-card-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      padding-right: 2px;
+    }
+
+    .fg-card-footer {
+      flex-shrink: 0;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 2px solid #dce6ff;
+    }
+
+    .online-view-wrap {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     .pause-card {
@@ -795,14 +821,15 @@
       will-change: transform;
     }
 
-    /* Right-side Jump & Dive action buttons */
+    /* Right-side Jump & Dive action buttons (Dive above Jump) */
     .touch-btns {
       position: absolute;
       right: 20px;
       bottom: 24px;
       display: flex;
-      gap: 12px;
-      align-items: flex-end;
+      flex-direction: column;
+      gap: 14px;
+      align-items: center;
       pointer-events: auto;
     }
 
@@ -1269,50 +1296,54 @@
   <!-- ================= START OVERLAY ================= -->
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
-      <div class="title-ribbon">FALL GUYS 3D RECREATION</div>
-      <h1 class="game-title">ジャンプ・ショーダウン</h1>
-      <p class="game-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
+      <div class="fg-card-scroll">
+        <div class="title-ribbon">FALL GUYS 3D RECREATION</div>
+        <h1 class="game-title">ジャンプ・ショーダウン</h1>
+        <p class="game-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
 
-      <div class="title-best-pill">
-        <span>👑 BEST TIME:</span>
-        <span id="title-best">--:--.-</span>
-      </div>
-
-      <div class="option-group">
-        <div class="option-title">
-          <span>コスチューム選択</span>
-          <span style="font-size:0.72rem; color:#8674a6;">リアルタイム反映</span>
+        <div class="title-best-pill">
+          <span>👑 BEST TIME:</span>
+          <span id="title-best">--:--.-</span>
         </div>
-        <div class="costume-grid" id="costume-picker">
-          <button class="costume-btn active" data-costume="pineapple">
-            <span class="swatch pineapple"></span>
-            <span>パイナップル</span>
-          </button>
-          <button class="costume-btn" data-costume="pink">
-            <span class="swatch" style="background:linear-gradient(135deg,#f0469b,#c9126d);"></span>
-            <span>ピンク</span>
-          </button>
-          <button class="costume-btn" data-costume="blue">
-            <span class="swatch" style="background:linear-gradient(135deg,#25a0e0,#0165a3);"></span>
-            <span>スカイブルー</span>
-          </button>
-          <button class="costume-btn" data-costume="lemon">
-            <span class="swatch" style="background:linear-gradient(135deg,#f5cc38,#d98a0b);"></span>
-            <span>レモン</span>
-          </button>
+
+        <div class="option-group">
+          <div class="option-title">
+            <span>コスチューム選択</span>
+            <span style="font-size:0.72rem; color:#8674a6;">リアルタイム反映</span>
+          </div>
+          <div class="costume-grid" id="costume-picker">
+            <button class="costume-btn active" data-costume="pineapple">
+              <span class="swatch pineapple"></span>
+              <span>パイナップル</span>
+            </button>
+            <button class="costume-btn" data-costume="pink">
+              <span class="swatch" style="background:linear-gradient(135deg,#f0469b,#c9126d);"></span>
+              <span>ピンク</span>
+            </button>
+            <button class="costume-btn" data-costume="blue">
+              <span class="swatch" style="background:linear-gradient(135deg,#25a0e0,#0165a3);"></span>
+              <span>スカイブルー</span>
+            </button>
+            <button class="costume-btn" data-costume="lemon">
+              <span class="swatch" style="background:linear-gradient(135deg,#f5cc38,#d98a0b);"></span>
+              <span>レモン</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rule-summary-tag" style="margin-bottom:4px;">
+          <span>⚙️ 現在のルール:</span>
+          <span id="title-rule-summary">タイルの落下あり</span>
         </div>
       </div>
 
-      <div class="rule-summary-tag">
-        <span>⚙️ 現在のルール:</span>
-        <span id="title-rule-summary">タイルの落下あり</span>
-      </div>
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-start">スタート！</button>
 
-      <button class="fg-primary-btn" id="btn-start">スタート！</button>
-
-      <div class="title-sub-actions">
-        <button class="fg-online-btn" id="btn-open-online">🌐 オンライン対戦</button>
-        <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
+        <div class="title-sub-actions">
+          <button class="fg-online-btn" id="btn-open-online">🌐 オンライン対戦</button>
+          <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1320,101 +1351,114 @@
   <!-- ================= CUSTOMIZE OVERLAY (RULES) ================= -->
   <div class="overlay hidden" id="customize-overlay">
     <div class="fg-card" style="max-width:440px;">
-      <div class="modal-banner customize">
+      <div class="modal-banner customize" style="flex-shrink:0;">
         <div class="modal-en">CUSTOMIZE</div>
         <div class="modal-jp">ルール設定</div>
       </div>
 
-      <div class="option-group">
-        <div class="option-title">
-          <span>足場落下ルール</span>
-          <span style="font-size:0.72rem; color:#8674a6;">ソロプレイに適用</span>
-        </div>
-        <div class="toggle-row" id="tile-fall-picker">
-          <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
-          <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+      <div class="fg-card-scroll">
+        <div class="option-group" style="margin-bottom:4px;">
+          <div class="option-title">
+            <span>足場落下ルール</span>
+            <span style="font-size:0.72rem; color:#8674a6;">ソロプレイに適用</span>
+          </div>
+          <div class="toggle-row" id="tile-fall-picker">
+            <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
+            <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+          </div>
         </div>
       </div>
 
-      <button class="fg-primary-btn" id="btn-close-customize" style="font-size:1.1rem; padding:12px 20px;">決定して戻る</button>
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-customize" style="font-size:1.1rem; padding:12px 20px;">決定して戻る</button>
+      </div>
     </div>
   </div>
 
   <!-- ================= ONLINE MATCH OVERLAY ================= -->
   <div class="overlay hidden" id="online-overlay">
     <div class="fg-card" style="max-width:460px;">
-      <div class="modal-banner">
+      <div class="modal-banner" style="flex-shrink:0;">
         <div class="modal-en">ONLINE MATCH</div>
         <div class="modal-jp">オンライン対戦（最大8人）</div>
       </div>
 
-      <div id="online-msg" class="online-msg"></div>
+      <div id="online-msg" class="online-msg" style="flex-shrink:0;"></div>
 
       <!-- Entry View -->
-      <div id="online-entry-view">
-        <div class="option-group">
-          <div class="option-title">
-            <span>プレイヤー名</span>
-            <span style="font-size:0.72rem; color:#8674a6;">対戦中に頭上へ表示</span>
+      <div id="online-entry-view" class="online-view-wrap">
+        <div class="fg-card-scroll">
+          <div class="option-group">
+            <div class="option-title">
+              <span>プレイヤー名</span>
+              <span style="font-size:0.72rem; color:#8674a6;">対戦中に頭上へ表示</span>
+            </div>
+            <input type="text" id="online-name-input" class="online-input" maxlength="12" placeholder="ニックネームを入力" />
           </div>
-          <input type="text" id="online-name-input" class="online-input" maxlength="12" placeholder="ニックネームを入力" />
-        </div>
 
-        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
-          <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.08rem; padding:12px 18px;">⚡ クイックマッチ（自動参加）</button>
-          <button class="fg-online-btn" id="btn-online-create">🏠 ルームを作成する</button>
-        </div>
-
-        <div class="option-group" style="margin-bottom:14px;">
-          <div class="option-title">
-            <span>ルームコードで参加</span>
-            <span style="font-size:0.72rem; color:#8674a6;">4文字のコード</span>
-          </div>
-          <div class="join-row">
-            <input type="text" id="online-code-input" class="online-input" maxlength="6" placeholder="ABCD" />
-            <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
+          <div class="option-group" style="margin-bottom:4px;">
+            <div class="option-title">
+              <span>ルームコードで参加</span>
+              <span style="font-size:0.72rem; color:#8674a6;">4文字のコード</span>
+            </div>
+            <div class="join-row">
+              <input type="text" id="online-code-input" class="online-input" maxlength="6" placeholder="ABCD" />
+              <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
+            </div>
           </div>
         </div>
 
-        <button class="fg-secondary-btn" id="btn-online-back" style="width:100%;">タイトルに戻る</button>
+        <div class="fg-card-footer">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.08rem; padding:12px 18px;">⚡ クイックマッチ（自動参加）</button>
+            <div class="title-sub-actions" style="margin-top:0;">
+              <button class="fg-online-btn" id="btn-online-create">🏠 ルーム作成</button>
+              <button class="fg-secondary-btn" id="btn-online-back">タイトルに戻る</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Lobby View -->
-      <div id="online-lobby-view" style="display:none;">
-        <div class="room-code-bar">
-          <div style="text-align:left;">
-            <div style="font-size:0.7rem; font-weight:900; color:#7c4700;">ROOM CODE</div>
-            <div class="room-code-value" id="lobby-room-code">----</div>
+      <div id="online-lobby-view" class="online-view-wrap" style="display:none;">
+        <div class="fg-card-scroll">
+          <div class="room-code-bar">
+            <div style="text-align:left;">
+              <div style="font-size:0.7rem; font-weight:900; color:#7c4700;">ROOM CODE</div>
+              <div class="room-code-value" id="lobby-room-code">----</div>
+            </div>
+            <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
-          <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
+
+          <div class="option-group" style="margin-bottom:10px;">
+            <div class="option-title">
+              <span>ルームの足場落下ルール</span>
+              <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
+            </div>
+            <div class="toggle-row" id="lobby-rule-picker">
+              <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
+              <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+            </div>
+          </div>
+
+          <div class="option-group" style="margin-bottom:4px;">
+            <div class="option-title">
+              <span>参加プレイヤー</span>
+              <span id="lobby-player-count" style="font-size:0.78rem; color:#0277bd;">1 / 8</span>
+            </div>
+            <div class="lobby-player-list" id="lobby-player-list"></div>
+          </div>
+
+          <div id="lobby-wait-msg" style="display:none; margin-top:8px; font-size:0.86rem; font-weight:800; color:#0277bd;">
+            ホストが対戦を開始するのを待っています...
+          </div>
         </div>
 
-        <div class="option-group" style="margin-bottom:10px;">
-          <div class="option-title">
-            <span>ルームの足場落下ルール</span>
-            <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
+        <div class="fg-card-footer">
+          <div style="display:flex; gap:10px;">
+            <button class="fg-secondary-btn" id="btn-lobby-leave">退出</button>
+            <button class="fg-primary-btn" id="btn-lobby-start" style="flex:1; font-size:1.1rem; padding:12px 16px;">対戦スタート！</button>
           </div>
-          <div class="toggle-row" id="lobby-rule-picker">
-            <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
-            <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
-          </div>
-        </div>
-
-        <div class="option-group" style="margin-bottom:14px;">
-          <div class="option-title">
-            <span>参加プレイヤー</span>
-            <span id="lobby-player-count" style="font-size:0.78rem; color:#0277bd;">1 / 8</span>
-          </div>
-          <div class="lobby-player-list" id="lobby-player-list"></div>
-        </div>
-
-        <div id="lobby-wait-msg" style="display:none; margin-bottom:12px; font-size:0.86rem; font-weight:800; color:#0277bd;">
-          ホストが対戦を開始するのを待っています...
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button class="fg-secondary-btn" id="btn-lobby-leave">退出</button>
-          <button class="fg-primary-btn" id="btn-lobby-start" style="flex:1; font-size:1.1rem; padding:12px 16px;">対戦スタート！</button>
         </div>
       </div>
     </div>
@@ -1423,59 +1467,67 @@
   <!-- ================= PAUSE OVERLAY ================= -->
   <div class="overlay hidden" id="pause-overlay">
     <div class="fg-card pause-card">
-      <div class="pause-banner">
+      <div class="pause-banner" style="flex-shrink:0;">
         <div class="pause-en">PAUSED</div>
         <div class="pause-jp">一時停止</div>
       </div>
 
-      <div class="pause-actions">
-        <button class="fg-primary-btn" id="btn-resume" style="font-size:1.15rem; padding:12px 20px;">再開 (RESUME)</button>
-        <button class="pause-btn-restart" id="btn-pause-restart">リトライ (RESTART)</button>
-        <button class="fg-secondary-btn" id="btn-pause-title" style="width:100%;">タイトルへ (TITLE)</button>
+      <div class="fg-card-scroll">
+        <div id="pause-online-note" class="pause-online-note" style="display:none; margin-top:0; margin-bottom:8px;">※ オンライン対戦中は試合が進行し続けます</div>
+        <div class="pause-hint" style="margin-top:4px;">Esc または P キーでも再開できます</div>
       </div>
 
-      <div id="pause-online-note" class="pause-online-note" style="display:none;">※ オンライン対戦中は試合が進行し続けます</div>
-      <div class="pause-hint">Esc または P キーでも再開できます</div>
+      <div class="fg-card-footer">
+        <div class="pause-actions">
+          <button class="fg-primary-btn" id="btn-resume" style="font-size:1.15rem; padding:12px 20px;">再開 (RESUME)</button>
+          <button class="pause-btn-restart" id="btn-pause-restart">リトライ (RESTART)</button>
+          <button class="fg-secondary-btn" id="btn-pause-title" style="width:100%;">タイトルへ (TITLE)</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <!-- ================= RESULT OVERLAY ================= -->
   <div class="overlay hidden" id="result-overlay">
     <div class="fg-card">
-      <div class="result-banner" id="result-banner">
+      <div class="result-banner" id="result-banner" style="flex-shrink:0;">
         <div class="result-en" id="result-en">ELIMINATED!</div>
         <div class="result-jp" id="result-jp">スライムに落ちてしまった！</div>
       </div>
 
-      <div id="new-best-wrap" style="display:none;">
-        <span class="new-best-badge">✨ NEW BEST RECORD! ✨</span>
+      <div class="fg-card-scroll">
+        <div id="new-best-wrap" style="display:none;">
+          <span class="new-best-badge">✨ NEW BEST RECORD! ✨</span>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-box-label">生存時間</div>
+            <div class="stat-box-val" id="res-time">00:00.0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">ベスト記録</div>
+            <div class="stat-box-val" id="res-best">--:--.-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">ジャンプ回数 / 速度</div>
+            <div class="stat-box-val" id="res-jumps-speed">0回 / 1.0x</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">残った足場</div>
+            <div class="stat-box-val" id="res-tiles">8 / 8</div>
+          </div>
+        </div>
+
+        <div id="online-ranking-box" class="online-ranking-box" style="display:none; margin-bottom:4px;"></div>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-box-label">生存時間</div>
-          <div class="stat-box-val" id="res-time">00:00.0</div>
+      <div class="fg-card-footer">
+        <div class="result-actions">
+          <button class="fg-secondary-btn" id="btn-to-title">タイトル</button>
+          <button class="fg-online-btn" id="btn-to-lobby" style="display:none; flex:1; font-size:1.05rem; padding:12px 16px;">ロビーへ戻る</button>
+          <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">リトライ (Space / R)</button>
         </div>
-        <div class="stat-box">
-          <div class="stat-box-label">ベスト記録</div>
-          <div class="stat-box-val" id="res-best">--:--.-</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-box-label">ジャンプ回数 / 速度</div>
-          <div class="stat-box-val" id="res-jumps-speed">0回 / 1.0x</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-box-label">残った足場</div>
-          <div class="stat-box-val" id="res-tiles">8 / 8</div>
-        </div>
-      </div>
-
-      <div id="online-ranking-box" class="online-ranking-box" style="display:none;"></div>
-
-      <div class="result-actions">
-        <button class="fg-secondary-btn" id="btn-to-title">タイトル</button>
-        <button class="fg-online-btn" id="btn-to-lobby" style="display:none; flex:1; font-size:1.05rem; padding:12px 16px;">ロビーへ戻る</button>
-        <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">リトライ (Space / R)</button>
       </div>
     </div>
   </div>
@@ -1788,6 +1840,35 @@
         }
 
         schedulerTick() {
+
+        resetAudio() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+
+          if (this.bgmTimerId) {
+            clearInterval(this.bgmTimerId);
+            this.bgmTimerId = null;
+          }
+
+          this.bgmStep = 0;
+          this.bgmPaused = false;
+          this.bgmRunning = true;
+          this.bgmNextTime = ctx.currentTime + 0.06;
+
+          const now = ctx.currentTime;
+          if (this.bgmGain) {
+            this.bgmGain.gain.cancelScheduledValues(now);
+            this.bgmGain.gain.setValueAtTime(0.0001, now);
+            this.bgmGain.gain.linearRampToValueAtTime(this.getMoodVolume(), now + 0.08);
+          }
+          if (this.sfxGain) {
+            this.sfxGain.gain.cancelScheduledValues(now);
+            this.sfxGain.gain.setValueAtTime(0.0001, now);
+            this.sfxGain.gain.linearRampToValueAtTime(0.95, now + 0.04);
+          }
+
+          this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
+        }
           if (!this.ctx || !this.bgmRunning || this.bgmPaused) return;
           if (this.ctx.state !== 'running') return;
 
@@ -3628,11 +3709,15 @@
         })(),
         mySlot: 0,
         playersMap: new Map(),
+        playerLocalSeen: new Map(),
+        playerRawSeen: new Map(),
         unsubRoom: null,
         unsubPlayers: null,
         lastRoundHandled: 0,
         lastSyncSent: 0,
         lastHostBarSync: 0,
+        lastDisconnectCheck: 0,
+        joinedRoomAt: 0,
         spectating: false,
         spectateTargetId: null,
         rngState: 123456789,
@@ -3746,7 +3831,8 @@
         const now = Date.now();
         const list = [];
         for (const p of online.playersMap.values()) {
-          if (!p.lastSeen || now - p.lastSeen < 22000) {
+          const localSeen = online.playerLocalSeen.get(p.id) || online.joinedRoomAt || now;
+          if (p.id === online.myId || now - localSeen < 25000) {
             list.push(p);
           }
         }
@@ -3774,12 +3860,12 @@
         const entryView = document.getElementById('online-entry-view');
         const lobbyView = document.getElementById('online-lobby-view');
         if (!online.active) {
-          entryView.style.display = 'block';
+          entryView.style.display = 'flex';
           lobbyView.style.display = 'none';
           return;
         }
         entryView.style.display = 'none';
-        lobbyView.style.display = 'block';
+        lobbyView.style.display = 'flex';
 
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
 
@@ -4029,6 +4115,9 @@
         detachRoomListeners();
         online.active = true;
         online.roomCode = code;
+        online.joinedRoomAt = Date.now();
+        online.playerLocalSeen.clear();
+        online.playerRawSeen.clear();
         online.lastRoundHandled = 0;
         online.matchResultShown = false;
         online.finishingMatch = false;
@@ -4096,11 +4185,18 @@
 
         online.unsubPlayers = fb.onSnapshot(playersCol, (snap) => {
           if (!online.active) return;
+          const nowLocal = Date.now();
           const seenIds = new Set();
           snap.forEach((docSnap) => {
             const p = docSnap.data();
             seenIds.add(p.id);
             online.playersMap.set(p.id, p);
+
+            const prevRaw = online.playerRawSeen.get(p.id);
+            if (prevRaw === undefined || p.lastSeen !== prevRaw) {
+              online.playerRawSeen.set(p.id, p.lastSeen);
+              online.playerLocalSeen.set(p.id, nowLocal);
+            }
 
             if (p.id === online.myId) {
               if (typeof p.slot === 'number') online.mySlot = p.slot;
@@ -4159,6 +4255,8 @@
           for (const id of Array.from(online.playersMap.keys())) {
             if (!seenIds.has(id)) {
               online.playersMap.delete(id);
+              online.playerLocalSeen.delete(id);
+              online.playerRawSeen.delete(id);
             }
           }
           for (const [id, rp] of Array.from(remotePlayers.entries())) {
@@ -4193,15 +4291,25 @@
 
       function maybeMigrateHost(fb) {
         if (!online.active || !online.roomData || online.isHost) return;
-        const fresh = getFreshPlayersList();
-        const hostStillHere = fresh.some((p) => p.id === online.roomData.hostId);
-        if (!hostStillHere && fresh.length > 0) {
-          const sortedById = [...fresh].sort((a, b) => a.id.localeCompare(b.id));
-          if (sortedById[0].id === online.myId) {
-            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-              hostId: online.myId,
-              updatedAt: Date.now()
-            }).catch(() => {});
+        const now = Date.now();
+        // Do not migrate host right after joining while snapshots are settling
+        if (now - online.joinedRoomAt < 4500) return;
+
+        const hostId = online.roomData.hostId;
+        const hostExists = online.playersMap.has(hostId);
+        const hostLocalSeen = online.playerLocalSeen.get(hostId) || online.joinedRoomAt;
+        const hostTimedOut = !hostExists || (now - hostLocalSeen > 18000);
+
+        if (hostTimedOut) {
+          const fresh = getFreshPlayersList();
+          if (fresh.length > 0) {
+            const sortedBySlot = [...fresh].sort((a, b) => (a.slot || 0) - (b.slot || 0) || a.id.localeCompare(b.id));
+            if (sortedBySlot[0].id === online.myId) {
+              fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+                hostId: online.myId,
+                updatedAt: now
+              }).catch(() => {});
+            }
           }
         }
       }
@@ -4301,8 +4409,8 @@
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
         updateOnlineHud();
-        sfx.resumeBGM();
         sfx.setBGMMood('playing');
+        sfx.resetAudio();
       }
 
       function sendMyOnlineState(force = false, resetAlive = false) {
@@ -4311,7 +4419,7 @@
         if (!fb) return;
 
         const now = performance.now();
-        const interval = (gameState.phase === 'playing') ? 90 : 3200;
+        const interval = (gameState.phase === 'playing') ? 90 : 1800;
         if (!force && now - online.lastSyncSent < interval) return;
         online.lastSyncSent = now;
 
@@ -4365,6 +4473,33 @@
               hostUpperAngle: Number(gameState.upperAngle.toFixed(4)),
               updatedAt: Date.now()
             }).catch(() => {});
+          }
+
+          // Host disconnect check: eliminate players unresponsive for > 5.5s during active match
+          if (gameState.elapsed > 3.0 && now - online.lastDisconnectCheck > 1000) {
+            online.lastDisconnectCheck = now;
+            const nowWall = Date.now();
+            for (const p of online.playersMap.values()) {
+              if (p.id === online.myId || p.alive === false) continue;
+              const localSeen = online.playerLocalSeen.get(p.id) || online.joinedRoomAt;
+              if (nowWall - localSeen > 5500) {
+                p.alive = false;
+                p.eliminatedAt = Number(gameState.elapsed.toFixed(2));
+                const rp = remotePlayers.get(p.id);
+                if (rp) rp.alive = false;
+                fb.setDoc(
+                  fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', p.id),
+                  {
+                    alive: false,
+                    state: 'eliminated',
+                    eliminatedAt: p.eliminatedAt,
+                    y: ARENA.SLIME_Y
+                  },
+                  { merge: true }
+                ).catch(() => {});
+                checkOnlineWinCondition(fb);
+              }
+            }
           }
         }
       }
@@ -6148,8 +6283,8 @@
         gameState.countdownTimer = 2.7;
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
-        sfx.resumeBGM();
         sfx.setBGMMood('playing');
+        sfx.resetAudio();
       }
 
       function updateCountdown(dt) {
@@ -6370,7 +6505,29 @@
         document.getElementById('btn-spectate-next').addEventListener('click', () => cycleSpectateTarget(1));
         document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
 
+        function forfeitOnBackgroundOrClose() {
+          if (!online.active || !online.roomCode) return;
+          if (gameState.phase === 'playing') {
+            handleOnlineLocalEliminated();
+          }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            forfeitOnBackgroundOrClose();
+          }
+        });
+
+        window.addEventListener('pagehide', () => {
+          forfeitOnBackgroundOrClose();
+          if (online.active && online.roomCode && window.__JS_FIREBASE__) {
+            const fb = window.__JS_FIREBASE__;
+            fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId)).catch(() => {});
+          }
+        });
+
         window.addEventListener('beforeunload', () => {
+          forfeitOnBackgroundOrClose();
           if (online.active && online.roomCode && window.__JS_FIREBASE__) {
             const fb = window.__JS_FIREBASE__;
             fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId)).catch(() => {});
