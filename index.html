@@ -859,6 +859,330 @@
         font-size: 0.84rem;
       }
     }
+
+    /* ================= CUSTOMIZE & ONLINE UI ================= */
+    .rule-summary-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef6ff;
+      border: 2px solid #c9e2ff;
+      border-radius: 999px;
+      padding: 4px 13px;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #02619e;
+    }
+
+    .title-sub-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .fg-online-btn {
+      border: 4px solid #fff;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 900;
+      padding: 11px 12px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #01579b, 0 10px 18px rgba(2, 136, 209, 0.28);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.12s;
+    }
+
+    .fg-online-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .fg-online-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #01579b;
+    }
+
+    .fg-online-btn:disabled,
+    .fg-primary-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .fg-custom-btn {
+      border: 3px solid #d5dff7;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+      color: var(--fg-purple);
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      padding: 11px 12px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c7d4f2;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .fg-custom-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .fg-custom-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c7d4f2;
+    }
+
+    .modal-banner {
+      background: linear-gradient(135deg, #29b6f6 0%, #0277bd 100%);
+      color: #fff;
+      margin: -24px -24px 18px;
+      padding: 18px 18px 16px;
+      transform: skewY(-2deg);
+      border-bottom: 5px solid #ffd54f;
+      box-shadow: 0 6px 16px rgba(2, 119, 189, 0.3);
+    }
+
+    .modal-banner.customize {
+      background: linear-gradient(135deg, #7e3bb5 0%, #501d7d 100%);
+      box-shadow: 0 6px 16px rgba(80, 29, 125, 0.32);
+    }
+
+    .modal-en {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.7rem, 5vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.24);
+    }
+
+    .modal-jp {
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-top: 4px;
+      color: #fff6cc;
+    }
+
+    .online-input {
+      width: 100%;
+      border: 3px solid #c9d8fa;
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--fg-dark);
+      background: #fff;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .online-input:focus {
+      border-color: var(--fg-blue);
+      box-shadow: 0 0 0 3px rgba(41, 182, 246, 0.22);
+    }
+
+    .join-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .join-row .online-input {
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .online-msg {
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: #fff0f5;
+      border: 2px solid #ffb3cf;
+      color: #b50d55;
+    }
+
+    .online-msg.info {
+      background: #e8f7ff;
+      border-color: #9edcff;
+      color: #01579b;
+    }
+
+    .online-msg.visible {
+      display: block;
+    }
+
+    .room-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff6d6;
+      border: 3px solid #ffd54f;
+      border-radius: 18px;
+      padding: 8px 14px;
+      margin-bottom: 12px;
+    }
+
+    .room-code-value {
+      font-family: 'Fredoka', monospace;
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: var(--fg-purple);
+    }
+
+    .lobby-player-list {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .lobby-player-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 2px solid #dce6ff;
+      border-radius: 13px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--fg-dark);
+    }
+
+    .lobby-player-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .lobby-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .lobby-badge {
+      font-size: 0.7rem;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffca28;
+      color: #5c3300;
+      flex-shrink: 0;
+    }
+
+    .lobby-badge.me {
+      background: #e6f7ff;
+      color: #01579b;
+    }
+
+    .online-pill {
+      background: linear-gradient(180deg, rgba(16, 118, 196, 0.88) 0%, rgba(12, 74, 145, 0.9) 100%);
+    }
+
+    #spectator-banner {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(34, 20, 58, 0.88);
+      border: 3px solid #ffd54f;
+      border-radius: 20px;
+      padding: 9px 16px;
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      pointer-events: auto;
+    }
+
+    #spectator-banner.visible {
+      display: flex;
+    }
+
+    .spectate-btn {
+      border: 2px solid #fff;
+      border-radius: 12px;
+      background: #29b6f6;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    .spectate-btn.leave {
+      background: #ff2e93;
+    }
+
+    .pause-online-note {
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: #e8f7ff;
+      border: 2px solid #9edcff;
+      color: #01579b;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .online-ranking-box {
+      background: #f2f6ff;
+      border: 3px solid #dce6ff;
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      text-align: left;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .online-ranking-title {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #6a2c91;
+      margin-bottom: 6px;
+    }
+
+    .online-rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 6px;
+      border-radius: 10px;
+    }
+
+    .online-rank-row.winner {
+      background: #fff6d6;
+      color: #7c4700;
+    }
   </style>
 </head>
 <body>
@@ -894,6 +1218,14 @@
             <div class="hud-stat-sub">BEST: <span id="hud-best">--:--.-</span></div>
           </div>
         </div>
+
+        <div class="fg-pill online-pill" id="hud-online-pill" style="display:none;">
+          <div>
+            <div class="hud-stat-label">🌐 オンライン生存</div>
+            <div class="hud-stat-value"><span id="hud-online-alive">1</span> / <span id="hud-online-total">1</span></div>
+            <div class="hud-stat-sub">ROOM: <span id="hud-online-code">----</span></div>
+          </div>
+        </div>
       </div>
 
       <!-- Top-Right: Pause Button ONLY (no sound toggle, no touch toggle) -->
@@ -921,6 +1253,13 @@
 
   <!-- Physics Impact Feedback Toast -->
   <div id="impact-toast">HIT! 12.4 m/s</div>
+
+  <!-- Online Spectator Banner -->
+  <div id="spectator-banner">
+    <span>👀 観戦中: <strong id="spectate-target-name">---</strong></span>
+    <button class="spectate-btn" id="btn-spectate-next">視点切替</button>
+    <button class="spectate-btn leave" id="btn-spectate-leave">退出</button>
+  </div>
 
   <!-- Countdown -->
   <div id="countdown-overlay">
@@ -964,18 +1303,120 @@
         </div>
       </div>
 
-      <div class="option-group">
-        <div class="option-title">
-          <span>足場落下ルール</span>
-          <span style="font-size:0.72rem; color:#8674a6;">練習時はOFFがおすすめ</span>
-        </div>
-        <div class="toggle-row" id="tile-fall-picker">
-          <button class="mode-btn active" data-fall="on">🔥 足場落下 ON（本番）</button>
-          <button class="mode-btn" data-fall="off">🎯 落下 OFF（練習）</button>
-        </div>
+      <div class="rule-summary-tag">
+        <span>⚙️ 現在のルール:</span>
+        <span id="title-rule-summary">タイルの落下あり</span>
       </div>
 
       <button class="fg-primary-btn" id="btn-start">スタート！</button>
+
+      <div class="title-sub-actions">
+        <button class="fg-online-btn" id="btn-open-online">🌐 オンライン対戦</button>
+        <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CUSTOMIZE OVERLAY (RULES) ================= -->
+  <div class="overlay hidden" id="customize-overlay">
+    <div class="fg-card" style="max-width:440px;">
+      <div class="modal-banner customize">
+        <div class="modal-en">CUSTOMIZE</div>
+        <div class="modal-jp">ルール設定</div>
+      </div>
+
+      <div class="option-group">
+        <div class="option-title">
+          <span>足場落下ルール</span>
+          <span style="font-size:0.72rem; color:#8674a6;">ソロプレイに適用</span>
+        </div>
+        <div class="toggle-row" id="tile-fall-picker">
+          <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
+          <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+        </div>
+      </div>
+
+      <button class="fg-primary-btn" id="btn-close-customize" style="font-size:1.1rem; padding:12px 20px;">決定して戻る</button>
+    </div>
+  </div>
+
+  <!-- ================= ONLINE MATCH OVERLAY ================= -->
+  <div class="overlay hidden" id="online-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner">
+        <div class="modal-en">ONLINE MATCH</div>
+        <div class="modal-jp">オンライン対戦（最大8人）</div>
+      </div>
+
+      <div id="online-msg" class="online-msg"></div>
+
+      <!-- Entry View -->
+      <div id="online-entry-view">
+        <div class="option-group">
+          <div class="option-title">
+            <span>プレイヤー名</span>
+            <span style="font-size:0.72rem; color:#8674a6;">対戦中に頭上へ表示</span>
+          </div>
+          <input type="text" id="online-name-input" class="online-input" maxlength="12" placeholder="ニックネームを入力" />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+          <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.08rem; padding:12px 18px;">⚡ クイックマッチ（自動参加）</button>
+          <button class="fg-online-btn" id="btn-online-create">🏠 ルームを作成する</button>
+        </div>
+
+        <div class="option-group" style="margin-bottom:14px;">
+          <div class="option-title">
+            <span>ルームコードで参加</span>
+            <span style="font-size:0.72rem; color:#8674a6;">4文字のコード</span>
+          </div>
+          <div class="join-row">
+            <input type="text" id="online-code-input" class="online-input" maxlength="6" placeholder="ABCD" />
+            <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
+          </div>
+        </div>
+
+        <button class="fg-secondary-btn" id="btn-online-back" style="width:100%;">タイトルに戻る</button>
+      </div>
+
+      <!-- Lobby View -->
+      <div id="online-lobby-view" style="display:none;">
+        <div class="room-code-bar">
+          <div style="text-align:left;">
+            <div style="font-size:0.7rem; font-weight:900; color:#7c4700;">ROOM CODE</div>
+            <div class="room-code-value" id="lobby-room-code">----</div>
+          </div>
+          <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
+        </div>
+
+        <div class="option-group" style="margin-bottom:10px;">
+          <div class="option-title">
+            <span>ルームの足場落下ルール</span>
+            <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
+          </div>
+          <div class="toggle-row" id="lobby-rule-picker">
+            <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
+            <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+          </div>
+        </div>
+
+        <div class="option-group" style="margin-bottom:14px;">
+          <div class="option-title">
+            <span>参加プレイヤー</span>
+            <span id="lobby-player-count" style="font-size:0.78rem; color:#0277bd;">1 / 8</span>
+          </div>
+          <div class="lobby-player-list" id="lobby-player-list"></div>
+        </div>
+
+        <div id="lobby-wait-msg" style="display:none; margin-bottom:12px; font-size:0.86rem; font-weight:800; color:#0277bd;">
+          ホストが対戦を開始するのを待っています...
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <button class="fg-secondary-btn" id="btn-lobby-leave">退出</button>
+          <button class="fg-primary-btn" id="btn-lobby-start" style="flex:1; font-size:1.1rem; padding:12px 16px;">対戦スタート！</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -993,6 +1434,7 @@
         <button class="fg-secondary-btn" id="btn-pause-title" style="width:100%;">タイトルへ (TITLE)</button>
       </div>
 
+      <div id="pause-online-note" class="pause-online-note" style="display:none;">※ オンライン対戦中は試合が進行し続けます</div>
       <div class="pause-hint">Esc または P キーでも再開できます</div>
     </div>
   </div>
@@ -1028,8 +1470,11 @@
         </div>
       </div>
 
+      <div id="online-ranking-box" class="online-ranking-box" style="display:none;"></div>
+
       <div class="result-actions">
         <button class="fg-secondary-btn" id="btn-to-title">タイトル</button>
+        <button class="fg-online-btn" id="btn-to-lobby" style="display:none; flex:1; font-size:1.05rem; padding:12px 16px;">ロビーへ戻る</button>
         <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">リトライ (Space / R)</button>
       </div>
     </div>
@@ -1046,6 +1491,60 @@
       <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
     </div>
   </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5cTt3b1IeiGIOgJcC0sSFgO-Ce78JyIw",
+      authDomain: "dfps-4aa92.firebaseapp.com",
+      projectId: "dfps-4aa92",
+      storageBucket: "dfps-4aa92.firebasestorage.app",
+      messagingSenderId: "379021412536",
+      appId: "1:379021412536:web:003efdb33f6d6bb77d8c4d",
+      measurementId: "G-BG2KFTL9ZC"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    let analytics = null;
+    try {
+      analytics = getAnalytics(app);
+    } catch (e) {
+      console.warn('Firebase Analytics skipped:', e);
+    }
+    const db = getFirestore(app);
+
+    window.__JS_FIREBASE__ = {
+      app,
+      analytics,
+      db,
+      collection,
+      doc,
+      setDoc,
+      getDoc,
+      getDocs,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      where
+    };
+    window.dispatchEvent(new Event('js-firebase-ready'));
+  </script>
 
   <script>
     (function () {
@@ -2773,6 +3272,215 @@
         playerMesh.pineappleCrown.visible = cfg.crown;
       }
 
+      const remotePlayers = new Map();
+      const sharedShadowTex = createShadowDiscTexture();
+
+      function createNameTagSprite(name) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 64;
+        const ctx = canvas.getContext('2d');
+
+        ctx.clearRect(0, 0, 256, 64);
+        ctx.fillStyle = 'rgba(34, 20, 58, 0.78)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+        ctx.lineWidth = 4;
+
+        const x = 14, y = 10, w = 228, h = 44, r = 20;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '900 24px "M PLUS Rounded 1c", "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(String(name || 'ビーン').slice(0, 12), 128, 33);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
+        const sprite = new THREE.Sprite(mat);
+        sprite.scale.set(2.2, 0.55, 1);
+        sprite.position.set(0, 2.38, 0);
+        return sprite;
+      }
+
+      function createRemoteBeanVisual(costumeKey, playerName) {
+        const cfg = COSTUMES[costumeKey] || COSTUMES.pineapple;
+        const root = new THREE.Group();
+        const tiltPivot = new THREE.Group();
+        root.add(tiltPivot);
+
+        const bodyMat = new THREE.MeshPhongMaterial({
+          map: cfg.useTex ? pineappleTexture : null,
+          color: cfg.color,
+          shininess: 48
+        });
+        const limbMat = new THREE.MeshPhongMaterial({
+          color: cfg.limbColor,
+          shininess: 42
+        });
+        const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
+        const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
+
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 14), bodyMat);
+        cyl.position.y = 0.86;
+        cyl.castShadow = true;
+        tiltPivot.add(cyl);
+
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 10), bodyMat);
+        topDome.position.y = 1.22;
+        topDome.castShadow = true;
+        tiltPivot.add(topDome);
+
+        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 14, 10), bodyMat);
+        botDome.position.y = 0.50;
+        botDome.castShadow = true;
+        tiltPivot.add(botDome);
+
+        const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), faceMat);
+        face.scale.set(0.95, 1.05, 0.55);
+        face.position.set(0, 1.18, 0.34);
+        tiltPivot.add(face);
+
+        [-0.10, 0.10].forEach((ex) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), eyeMat);
+          eye.scale.set(0.8, 1.75, 0.6);
+          eye.position.set(ex, 1.21, 0.51);
+          tiltPivot.add(eye);
+        });
+
+        const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 8);
+        armGeo.translate(0, -0.18, 0);
+        const armL = new THREE.Group();
+        armL.position.set(-0.52, 1.05, 0);
+        const armLMesh = new THREE.Mesh(armGeo, limbMat);
+        armLMesh.rotation.z = 0.28;
+        armL.add(armLMesh);
+        tiltPivot.add(armL);
+
+        const armR = new THREE.Group();
+        armR.position.set(0.52, 1.05, 0);
+        const armRMesh = new THREE.Mesh(armGeo, limbMat);
+        armRMesh.rotation.z = -0.28;
+        armR.add(armRMesh);
+        tiltPivot.add(armR);
+
+        const legGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.32, 8);
+        legGeo.translate(0, -0.16, 0);
+        const footGeo = new THREE.SphereGeometry(0.15, 8, 6);
+        footGeo.scale(1.0, 0.65, 1.35);
+
+        const legL = new THREE.Group();
+        legL.position.set(-0.22, 0.34, 0);
+        const legLMesh = new THREE.Mesh(legGeo, limbMat);
+        const footL = new THREE.Mesh(footGeo, limbMat);
+        footL.position.set(0, -0.28, 0.05);
+        legL.add(legLMesh, footL);
+        tiltPivot.add(legL);
+
+        const legR = new THREE.Group();
+        legR.position.set(0.22, 0.34, 0);
+        const legRMesh = new THREE.Mesh(legGeo, limbMat);
+        const footR = new THREE.Mesh(footGeo, limbMat);
+        footR.position.set(0, -0.28, 0.05);
+        legR.add(legRMesh, footR);
+        tiltPivot.add(legR);
+
+        const crownGroup = new THREE.Group();
+        crownGroup.position.set(0, 1.66, 0);
+        const leafMat = new THREE.MeshPhongMaterial({ color: 0x1ea330, shininess: 35 });
+        for (let i = 0; i < 6; i++) {
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), leafMat);
+          const a = (i / 6) * Math.PI * 2;
+          leaf.position.set(Math.cos(a) * 0.08, 0.12, Math.sin(a) * 0.08);
+          leaf.rotation.z = -Math.cos(a) * 0.42;
+          leaf.rotation.x = Math.sin(a) * 0.42;
+          crownGroup.add(leaf);
+        }
+        const centerLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.44, 6), leafMat);
+        centerLeaf.position.y = 0.18;
+        crownGroup.add(centerLeaf);
+        crownGroup.visible = cfg.crown;
+        tiltPivot.add(crownGroup);
+
+        const nameSprite = createNameTagSprite(playerName);
+        root.add(nameSprite);
+
+        scene.add(root);
+
+        const shadowGeo = new THREE.PlaneGeometry(1.5, 1.5);
+        shadowGeo.rotateX(-Math.PI / 2);
+        const shadowMat = new THREE.MeshBasicMaterial({
+          map: sharedShadowTex,
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.85
+        });
+        const shadowDisc = new THREE.Mesh(shadowGeo, shadowMat);
+        shadowDisc.position.y = 0.03;
+        scene.add(shadowDisc);
+
+        return {
+          root,
+          tiltPivot,
+          bodyMat,
+          limbMat,
+          armL,
+          armR,
+          legL,
+          legR,
+          crownGroup,
+          nameSprite,
+          shadowDisc,
+          costumeKey,
+          playerName
+        };
+      }
+
+      function updateRemoteBeanVisualStyle(visual, costumeKey, playerName) {
+        if (visual.costumeKey !== costumeKey) {
+          const cfg = COSTUMES[costumeKey] || COSTUMES.pineapple;
+          visual.bodyMat.map = cfg.useTex ? pineappleTexture : null;
+          visual.bodyMat.color.setHex(cfg.color);
+          visual.bodyMat.needsUpdate = true;
+          visual.limbMat.color.setHex(cfg.limbColor);
+          visual.crownGroup.visible = cfg.crown;
+          visual.costumeKey = costumeKey;
+        }
+        if (visual.playerName !== playerName) {
+          visual.root.remove(visual.nameSprite);
+          if (visual.nameSprite.material.map) visual.nameSprite.material.map.dispose();
+          visual.nameSprite.material.dispose();
+          visual.nameSprite = createNameTagSprite(playerName);
+          visual.root.add(visual.nameSprite);
+          visual.playerName = playerName;
+        }
+      }
+
+      function disposeRemoteBeanVisual(visual) {
+        if (!visual) return;
+        scene.remove(visual.root);
+        scene.remove(visual.shadowDisc);
+        if (visual.nameSprite && visual.nameSprite.material) {
+          if (visual.nameSprite.material.map) visual.nameSprite.material.map.dispose();
+          visual.nameSprite.material.dispose();
+        }
+        visual.bodyMat.dispose();
+        visual.limbMat.dispose();
+        visual.shadowDisc.material.dispose();
+      }
+
       // =========================================================================
       // 6. PARTICLES (IMPACT SPARKS, DUST PUFFS, SLIME SPLASH, CONFETTI)
       // =========================================================================
@@ -2887,6 +3595,1171 @@
         upperHitCooldown: 0,
         runCycle: 0
       };
+
+      // =========================================================================
+      // 7B. ONLINE MULTIPLAYER (FIREBASE FIRESTORE)
+      // =========================================================================
+      const ROOM_COLLECTION = 'jump_showdown_rooms';
+      const MAX_ROOM_PLAYERS = 8;
+
+      const online = {
+        active: false,
+        isHost: false,
+        roomCode: null,
+        roomData: null,
+        myId: (() => {
+          try {
+            let saved = sessionStorage.getItem('fg_js_uid');
+            if (!saved) {
+              saved = 'p_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+              sessionStorage.setItem('fg_js_uid', saved);
+            }
+            return saved;
+          } catch (_) {
+            return 'p_' + Math.random().toString(36).slice(2, 11);
+          }
+        })(),
+        myName: (() => {
+          try {
+            return localStorage.getItem('fg_js_name') || ('ビーン' + Math.floor(100 + Math.random() * 900));
+          } catch (_) {
+            return 'ビーン' + Math.floor(100 + Math.random() * 900);
+          }
+        })(),
+        mySlot: 0,
+        playersMap: new Map(),
+        unsubRoom: null,
+        unsubPlayers: null,
+        lastRoundHandled: 0,
+        lastSyncSent: 0,
+        lastHostBarSync: 0,
+        spectating: false,
+        spectateTargetId: null,
+        rngState: 123456789,
+        matchPlayerCount: 1,
+        matchResultShown: false,
+        finishingMatch: false,
+        busy: false
+      };
+
+      function seedMatchRng(seed) {
+        online.rngState = (Number(seed) || 123456789) >>> 0;
+        if (online.rngState === 0) online.rngState = 123456789;
+      }
+
+      function nextMatchRand() {
+        let t = (online.rngState += 0x6d2b79f5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      }
+
+      function getSpawnForSlot(slot) {
+        const ang = (slot % ARENA.TILE_COUNT) * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
+        const x = Math.cos(ang) * 8.5;
+        const z = Math.sin(ang) * 8.5;
+        const facing = Math.atan2(-x, -z);
+        const camYaw = Math.atan2(x, z);
+        return { x, z, facing, camYaw };
+      }
+
+      function getPlayerActionState() {
+        if (online.spectating || gameState.phase === 'eliminated') return 'eliminated';
+        if (player.tumbleTimer > 0) return 'tumble';
+        if (player.diveActive) return 'dive';
+        if (player.diveRecoveryTimer > 0) return 'recover';
+        if (!player.grounded) return 'jump';
+        if (Math.hypot(player.vx, player.vz) > 0.45) return 'run';
+        return 'stand';
+      }
+
+      function waitForFirebase(timeoutMs = 6000) {
+        if (window.__JS_FIREBASE__) return Promise.resolve(window.__JS_FIREBASE__);
+        return new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            reject(new Error('Firebaseの読み込みがタイムアウトしました。通信環境を確認してください。'));
+          }, timeoutMs);
+          window.addEventListener('js-firebase-ready', () => {
+            clearTimeout(timer);
+            resolve(window.__JS_FIREBASE__);
+          }, { once: true });
+        });
+      }
+
+      function generateRoomCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 4; i++) {
+          code += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return code;
+      }
+
+      function showOnlineMessage(text, isInfo = false) {
+        const el = document.getElementById('online-msg');
+        if (!el) return;
+        if (!text) {
+          el.classList.remove('visible', 'info');
+          el.textContent = '';
+          return;
+        }
+        el.textContent = text;
+        el.classList.toggle('info', isInfo);
+        el.classList.add('visible');
+      }
+
+      function setOnlineButtonsDisabled(disabled) {
+        online.busy = disabled;
+        ['btn-online-quick', 'btn-online-create', 'btn-online-join', 'btn-lobby-start'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.disabled = disabled;
+        });
+      }
+
+      function getSanitizedName() {
+        const input = document.getElementById('online-name-input');
+        const raw = (input ? input.value : online.myName).trim().slice(0, 12);
+        const finalName = raw || ('ビーン' + Math.floor(100 + Math.random() * 900));
+        online.myName = finalName;
+        if (input) input.value = finalName;
+        try {
+          localStorage.setItem('fg_js_name', finalName);
+        } catch (_) {}
+        return finalName;
+      }
+
+      function getCostumeSwatchCss(key) {
+        if (key === 'pink') return 'linear-gradient(135deg,#f0469b,#c9126d)';
+        if (key === 'blue') return 'linear-gradient(135deg,#25a0e0,#0165a3)';
+        if (key === 'lemon') return 'linear-gradient(135deg,#f5cc38,#d98a0b)';
+        return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
+      }
+
+      function clearRemotePlayers() {
+        for (const rp of remotePlayers.values()) {
+          disposeRemoteBeanVisual(rp.visual);
+        }
+        remotePlayers.clear();
+      }
+
+      function getFreshPlayersList() {
+        const now = Date.now();
+        const list = [];
+        for (const p of online.playersMap.values()) {
+          if (!p.lastSeen || now - p.lastSeen < 22000) {
+            list.push(p);
+          }
+        }
+        list.sort((a, b) => (a.slot || 0) - (b.slot || 0));
+        return list;
+      }
+
+      function updateOnlineHud() {
+        const pill = document.getElementById('hud-online-pill');
+        if (!pill) return;
+        if (!online.active) {
+          pill.style.display = 'none';
+          return;
+        }
+        pill.style.display = 'flex';
+        const list = getFreshPlayersList();
+        const total = Math.max(list.length, 1);
+        const alive = list.filter((p) => p.alive !== false).length;
+        document.getElementById('hud-online-alive').textContent = alive;
+        document.getElementById('hud-online-total').textContent = total;
+        document.getElementById('hud-online-code').textContent = online.roomCode || '----';
+      }
+
+      function renderLobbyUI() {
+        const entryView = document.getElementById('online-entry-view');
+        const lobbyView = document.getElementById('online-lobby-view');
+        if (!online.active) {
+          entryView.style.display = 'block';
+          lobbyView.style.display = 'none';
+          return;
+        }
+        entryView.style.display = 'none';
+        lobbyView.style.display = 'block';
+
+        document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
+
+        const list = getFreshPlayersList();
+        document.getElementById('lobby-player-count').textContent = `${list.length} / ${MAX_ROOM_PLAYERS}`;
+
+        const listEl = document.getElementById('lobby-player-list');
+        listEl.innerHTML = '';
+        list.forEach((p) => {
+          const row = document.createElement('div');
+          row.className = 'lobby-player-item';
+
+          const left = document.createElement('div');
+          left.className = 'lobby-player-left';
+
+          const dot = document.createElement('span');
+          dot.className = 'lobby-dot';
+          dot.style.background = getCostumeSwatchCss(p.costume);
+
+          const nameSpan = document.createElement('span');
+          nameSpan.textContent = p.name || 'ビーン';
+          left.appendChild(dot);
+          left.appendChild(nameSpan);
+
+          const right = document.createElement('div');
+          right.style.display = 'flex';
+          right.style.gap = '4px';
+          if (online.roomData && online.roomData.hostId === p.id) {
+            const hostBadge = document.createElement('span');
+            hostBadge.className = 'lobby-badge';
+            hostBadge.textContent = '👑 ホスト';
+            right.appendChild(hostBadge);
+          }
+          if (p.id === online.myId) {
+            const meBadge = document.createElement('span');
+            meBadge.className = 'lobby-badge me';
+            meBadge.textContent = 'あなた';
+            right.appendChild(meBadge);
+          }
+
+          row.appendChild(left);
+          row.appendChild(right);
+          listEl.appendChild(row);
+        });
+
+        const tileFallOn = online.roomData ? online.roomData.tileFallEnabled !== false : true;
+        document.querySelectorAll('#lobby-rule-picker .mode-btn').forEach((btn) => {
+          const isOn = btn.dataset.fall === 'on';
+          btn.classList.toggle('active', isOn === tileFallOn);
+          btn.disabled = !online.isHost;
+        });
+
+        const ownerHint = document.getElementById('lobby-rule-owner-hint');
+        ownerHint.textContent = online.isHost ? 'ホスト操作中' : 'ホストのみ変更可';
+
+        const btnStart = document.getElementById('btn-lobby-start');
+        const waitMsg = document.getElementById('lobby-wait-msg');
+        if (online.isHost) {
+          btnStart.style.display = 'block';
+          btnStart.disabled = online.busy;
+          btnStart.textContent = list.length >= 2 ? `対戦スタート！（${list.length}人）` : '対戦スタート！（テスト開始可）';
+          waitMsg.style.display = 'none';
+        } else {
+          btnStart.style.display = 'none';
+          waitMsg.style.display = 'block';
+        }
+      }
+
+      async function createOnlineRoom(isPublic) {
+        if (online.busy) return;
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage('ルームを作成中...', true);
+        try {
+          const fb = await waitForFirebase();
+          const name = getSanitizedName();
+          let code = generateRoomCode();
+          for (let tries = 0; tries < 5; tries++) {
+            const existing = await fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code));
+            if (!existing.exists()) break;
+            code = generateRoomCode();
+          }
+
+          const now = Date.now();
+          const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
+          await fb.setDoc(roomRef, {
+            code,
+            hostId: online.myId,
+            isPublic: Boolean(isPublic),
+            status: 'lobby',
+            tileFallEnabled: gameState.tileFallEnabled,
+            round: 0,
+            seed: Math.floor(Math.random() * 2147483647),
+            winnerId: null,
+            winnerName: null,
+            hostElapsed: 0,
+            hostLowerAngle: 0,
+            hostUpperAngle: Math.PI * 0.22,
+            createdAt: now,
+            updatedAt: now
+          });
+
+          const spawn = getSpawnForSlot(0);
+          await fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+            id: online.myId,
+            name,
+            costume: gameState.selectedCostume,
+            slot: 0,
+            x: Number(spawn.x.toFixed(2)),
+            y: 0,
+            z: Number(spawn.z.toFixed(2)),
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            facing: Number(spawn.facing.toFixed(2)),
+            state: 'stand',
+            alive: true,
+            eliminatedAt: null,
+            lastSeen: now
+          });
+
+          online.mySlot = 0;
+          attachRoomListeners(fb, code);
+          showOnlineMessage('');
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'ルーム作成に失敗しました。');
+        } finally {
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      async function joinOnlineRoomByCode(rawCode) {
+        if (online.busy) return;
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (code.length < 3) {
+          showOnlineMessage('ルームコードを入力してください。');
+          return;
+        }
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage(`ルーム ${code} に接続中...`, true);
+        try {
+          const fb = await waitForFirebase();
+          const name = getSanitizedName();
+          const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
+          const roomSnap = await fb.getDoc(roomRef);
+          if (!roomSnap.exists()) {
+            throw new Error(`ルーム「${code}」が見つかりません。`);
+          }
+          const rData = roomSnap.data();
+          if (rData.status !== 'lobby') {
+            throw new Error('このルームは現在対戦中です。終了後に参加できます。');
+          }
+
+          const playersSnap = await fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players'));
+          const now = Date.now();
+          const usedSlots = new Set();
+          let activeCount = 0;
+          playersSnap.forEach((docSnap) => {
+            const p = docSnap.data();
+            if (p.id !== online.myId && (!p.lastSeen || now - p.lastSeen < 22000)) {
+              activeCount++;
+              if (typeof p.slot === 'number') usedSlots.add(p.slot);
+            }
+          });
+          if (activeCount >= MAX_ROOM_PLAYERS) {
+            throw new Error('このルームは満員（8人）です。');
+          }
+
+          let slot = 0;
+          while (usedSlots.has(slot) && slot < MAX_ROOM_PLAYERS) slot++;
+
+          const spawn = getSpawnForSlot(slot);
+          await fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+            id: online.myId,
+            name,
+            costume: gameState.selectedCostume,
+            slot,
+            x: Number(spawn.x.toFixed(2)),
+            y: 0,
+            z: Number(spawn.z.toFixed(2)),
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            facing: Number(spawn.facing.toFixed(2)),
+            state: 'stand',
+            alive: true,
+            eliminatedAt: null,
+            lastSeen: now
+          });
+
+          online.mySlot = slot;
+          attachRoomListeners(fb, code);
+          showOnlineMessage('');
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'ルーム参加に失敗しました。');
+        } finally {
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      async function quickMatchOnline() {
+        if (online.busy) return;
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage('公開ルームを検索中...', true);
+        try {
+          const fb = await waitForFirebase();
+          const q = fb.query(
+            fb.collection(fb.db, ROOM_COLLECTION),
+            fb.where('status', '==', 'lobby')
+          );
+          const snap = await fb.getDocs(q);
+          const now = Date.now();
+          const candidates = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data.isPublic && now - (data.updatedAt || 0) < 180000) {
+              candidates.push(data);
+            }
+          });
+          candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+          for (const cand of candidates) {
+            const pSnap = await fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players'));
+            let activeCount = 0;
+            pSnap.forEach((pd) => {
+              const p = pd.data();
+              if (!p.lastSeen || now - p.lastSeen < 22000) activeCount++;
+            });
+            if (activeCount > 0 && activeCount < MAX_ROOM_PLAYERS) {
+              setOnlineButtonsDisabled(false);
+              await joinOnlineRoomByCode(cand.code);
+              return;
+            }
+          }
+
+          setOnlineButtonsDisabled(false);
+          await createOnlineRoom(true);
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'クイックマッチに失敗しました。');
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      function attachRoomListeners(fb, code) {
+        detachRoomListeners();
+        online.active = true;
+        online.roomCode = code;
+        online.lastRoundHandled = 0;
+        online.matchResultShown = false;
+        online.finishingMatch = false;
+        online.spectating = false;
+        online.spectateTargetId = null;
+
+        const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
+        const playersCol = fb.collection(fb.db, ROOM_COLLECTION, code, 'players');
+
+        online.unsubRoom = fb.onSnapshot(roomRef, (snap) => {
+          if (!online.active) return;
+          if (!snap.exists()) {
+            leaveOnlineRoom(false);
+            showOnlineMessage('ルームが閉じられました。');
+            return;
+          }
+          const data = snap.data();
+          online.roomData = data;
+          online.isHost = data.hostId === online.myId;
+          gameState.tileFallEnabled = data.tileFallEnabled !== false;
+
+          if (data.status === 'lobby') {
+            online.matchResultShown = false;
+            online.finishingMatch = false;
+            online.spectating = false;
+            document.getElementById('spectator-banner').classList.remove('visible');
+            if (gameState.phase !== 'menu') {
+              document.getElementById('result-overlay').classList.add('hidden');
+              document.getElementById('pause-overlay').classList.add('hidden');
+              document.getElementById('online-overlay').classList.remove('hidden');
+              gameState.paused = false;
+              resetArenaAndPlayer();
+              gameState.phase = 'menu';
+              updatePauseButtonVisibility();
+              sfx.setBGMMood('menu');
+            }
+            renderLobbyUI();
+          } else if (data.status === 'countdown' || data.status === 'playing') {
+            if (data.round && data.round !== online.lastRoundHandled) {
+              online.lastRoundHandled = data.round;
+              startOnlineMatchLocal(data);
+            } else if (
+              !online.isHost &&
+              data.status === 'playing' &&
+              (gameState.phase === 'playing' || gameState.phase === 'spectating') &&
+              typeof data.hostElapsed === 'number'
+            ) {
+              const diff = data.hostElapsed - gameState.elapsed;
+              if (Math.abs(diff) > 0.38) {
+                gameState.elapsed = data.hostElapsed;
+                if (typeof data.hostLowerAngle === 'number') gameState.lowerAngle = data.hostLowerAngle;
+                if (typeof data.hostUpperAngle === 'number') gameState.upperAngle = data.hostUpperAngle;
+              }
+            }
+          } else if (data.status === 'finished') {
+            if (!online.matchResultShown) {
+              handleOnlineMatchFinished(data);
+            }
+          }
+          updateOnlineHud();
+        }, (err) => {
+          console.error('Room listener error:', err);
+          showOnlineMessage('接続エラーが発生しました。');
+        });
+
+        online.unsubPlayers = fb.onSnapshot(playersCol, (snap) => {
+          if (!online.active) return;
+          const seenIds = new Set();
+          snap.forEach((docSnap) => {
+            const p = docSnap.data();
+            seenIds.add(p.id);
+            online.playersMap.set(p.id, p);
+
+            if (p.id === online.myId) {
+              if (typeof p.slot === 'number') online.mySlot = p.slot;
+              return;
+            }
+
+            let rp = remotePlayers.get(p.id);
+            if (!rp) {
+              const visual = createRemoteBeanVisual(p.costume || 'pineapple', p.name || 'ビーン');
+              rp = {
+                id: p.id,
+                name: p.name || 'ビーン',
+                costume: p.costume || 'pineapple',
+                slot: p.slot || 0,
+                alive: p.alive !== false,
+                eliminatedAt: p.eliminatedAt || null,
+                x: p.x || 0,
+                y: p.y || 0,
+                z: p.z || 8.5,
+                vx: p.vx || 0,
+                vy: p.vy || 0,
+                vz: p.vz || 0,
+                facing: p.facing || Math.PI,
+                targetX: p.x || 0,
+                targetY: p.y || 0,
+                targetZ: p.z || 8.5,
+                targetVx: p.vx || 0,
+                targetVy: p.vy || 0,
+                targetVz: p.vz || 0,
+                targetFacing: p.facing || Math.PI,
+                targetState: p.state || 'stand',
+                lastNetUpdate: performance.now(),
+                runCycle: 0,
+                visual
+              };
+              remotePlayers.set(p.id, rp);
+            } else {
+              rp.name = p.name || 'ビーン';
+              rp.costume = p.costume || 'pineapple';
+              rp.slot = p.slot || 0;
+              rp.alive = p.alive !== false;
+              rp.eliminatedAt = p.eliminatedAt || null;
+              rp.targetX = p.x || 0;
+              rp.targetY = p.y || 0;
+              rp.targetZ = p.z || 8.5;
+              rp.targetVx = p.vx || 0;
+              rp.targetVy = p.vy || 0;
+              rp.targetVz = p.vz || 0;
+              rp.targetFacing = typeof p.facing === 'number' ? p.facing : rp.targetFacing;
+              rp.targetState = p.state || 'stand';
+              rp.lastNetUpdate = performance.now();
+              updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name);
+            }
+          });
+
+          for (const id of Array.from(online.playersMap.keys())) {
+            if (!seenIds.has(id)) {
+              online.playersMap.delete(id);
+            }
+          }
+          for (const [id, rp] of Array.from(remotePlayers.entries())) {
+            if (!seenIds.has(id)) {
+              disposeRemoteBeanVisual(rp.visual);
+              remotePlayers.delete(id);
+            }
+          }
+
+          maybeMigrateHost(fb);
+          if (online.roomData && online.roomData.status === 'lobby') {
+            renderLobbyUI();
+          }
+          updateOnlineHud();
+          if (online.spectating) {
+            ensureValidSpectateTarget();
+          }
+          checkOnlineWinCondition(fb);
+        });
+      }
+
+      function detachRoomListeners() {
+        if (online.unsubRoom) {
+          online.unsubRoom();
+          online.unsubRoom = null;
+        }
+        if (online.unsubPlayers) {
+          online.unsubPlayers();
+          online.unsubPlayers = null;
+        }
+      }
+
+      function maybeMigrateHost(fb) {
+        if (!online.active || !online.roomData || online.isHost) return;
+        const fresh = getFreshPlayersList();
+        const hostStillHere = fresh.some((p) => p.id === online.roomData.hostId);
+        if (!hostStillHere && fresh.length > 0) {
+          const sortedById = [...fresh].sort((a, b) => a.id.localeCompare(b.id));
+          if (sortedById[0].id === online.myId) {
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              hostId: online.myId,
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+        }
+      }
+
+      async function hostToggleRoomTileFall(enabled) {
+        if (!online.active || !online.isHost || !online.roomCode) return;
+        const fb = window.__JS_FIREBASE__;
+        if (!fb) return;
+        try {
+          await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            tileFallEnabled: Boolean(enabled),
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function hostStartOnlineMatch() {
+        if (!online.active || !online.isHost || !online.roomCode || online.busy) return;
+        const fb = window.__JS_FIREBASE__;
+        if (!fb) return;
+        setOnlineButtonsDisabled(true);
+        try {
+          const fresh = getFreshPlayersList();
+          const now = Date.now();
+          for (const p of online.playersMap.values()) {
+            if (p.lastSeen && now - p.lastSeen >= 22000 && p.id !== online.myId) {
+              fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', p.id)).catch(() => {});
+            }
+          }
+
+          const nextRound = (online.roomData && online.roomData.round ? online.roomData.round : 0) + 1;
+          const seed = Math.floor(1 + Math.random() * 2147483640);
+          await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            status: 'countdown',
+            round: nextRound,
+            seed,
+            matchPlayerCount: Math.max(fresh.length, 1),
+            winnerId: null,
+            winnerName: null,
+            hostElapsed: 0,
+            hostLowerAngle: 0,
+            hostUpperAngle: Math.PI * 0.22,
+            updatedAt: now
+          });
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage('試合の開始に失敗しました。');
+        } finally {
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      function startOnlineMatchLocal(roomData) {
+        sfx.unlock();
+        online.matchResultShown = false;
+        online.finishingMatch = false;
+        online.spectating = false;
+        online.spectateTargetId = null;
+        online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
+
+        gameState.paused = false;
+        gameState.tileFallEnabled = roomData.tileFallEnabled !== false;
+        clearAllInputs();
+
+        document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('customize-overlay').classList.add('hidden');
+        document.getElementById('online-overlay').classList.add('hidden');
+        document.getElementById('pause-overlay').classList.add('hidden');
+        document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
+
+        seedMatchRng(roomData.seed);
+        resetArenaAndPlayer();
+
+        // Mark all remote players alive at round start visually
+        for (const rp of remotePlayers.values()) {
+          rp.alive = true;
+          const sp = getSpawnForSlot(rp.slot);
+          rp.x = sp.x;
+          rp.y = 0;
+          rp.z = sp.z;
+          rp.targetX = sp.x;
+          rp.targetY = 0;
+          rp.targetZ = sp.z;
+          rp.facing = sp.facing;
+          rp.targetFacing = sp.facing;
+          rp.targetState = 'stand';
+          rp.visual.root.visible = true;
+        }
+
+        sendMyOnlineState(true, true);
+
+        gameState.phase = 'countdown';
+        gameState.countdownTimer = 2.7;
+        gameState.lastCountdownInt = 4;
+        updatePauseButtonVisibility();
+        updateOnlineHud();
+        sfx.resumeBGM();
+        sfx.setBGMMood('playing');
+      }
+
+      function sendMyOnlineState(force = false, resetAlive = false) {
+        if (!online.active || !online.roomCode) return;
+        const fb = window.__JS_FIREBASE__;
+        if (!fb) return;
+
+        const now = performance.now();
+        const interval = (gameState.phase === 'playing') ? 90 : 3200;
+        if (!force && now - online.lastSyncSent < interval) return;
+        online.lastSyncSent = now;
+
+        const payload = {
+          id: online.myId,
+          name: online.myName,
+          costume: gameState.selectedCostume,
+          slot: online.mySlot,
+          x: Number(player.x.toFixed(2)),
+          y: Number(player.y.toFixed(2)),
+          z: Number(player.z.toFixed(2)),
+          vx: Number(player.vx.toFixed(2)),
+          vy: Number(player.vy.toFixed(2)),
+          vz: Number(player.vz.toFixed(2)),
+          facing: Number(player.facing.toFixed(2)),
+          state: getPlayerActionState(),
+          lastSeen: Date.now()
+        };
+
+        if (resetAlive) {
+          payload.alive = true;
+          payload.eliminatedAt = null;
+        }
+
+        fb.setDoc(
+          fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId),
+          payload,
+          { merge: true }
+        ).catch(() => {});
+      }
+
+      function updateOnlineSync(dt) {
+        if (!online.active || !online.roomCode) return;
+        const fb = window.__JS_FIREBASE__;
+        if (!fb) return;
+
+        sendMyOnlineState(false, false);
+
+        if (online.isHost && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+          const now = performance.now();
+          if (online.roomData && online.roomData.status === 'countdown' && gameState.phase === 'playing') {
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              status: 'playing',
+              updatedAt: Date.now()
+            }).catch(() => {});
+          } else if (now - online.lastHostBarSync > 1400) {
+            online.lastHostBarSync = now;
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              hostElapsed: Number(gameState.elapsed.toFixed(2)),
+              hostLowerAngle: Number(gameState.lowerAngle.toFixed(4)),
+              hostUpperAngle: Number(gameState.upperAngle.toFixed(4)),
+              updatedAt: Date.now()
+            }).catch(() => {});
+          }
+        }
+      }
+
+      function updateRemotePlayers(dt) {
+        if (!online.active) return;
+        const now = performance.now();
+        for (const rp of remotePlayers.values()) {
+          const vis = rp.visual;
+          if (!rp.alive && rp.y <= ARENA.SLIME_Y + 0.15) {
+            vis.root.visible = false;
+            vis.shadowDisc.visible = false;
+            continue;
+          }
+          vis.root.visible = true;
+
+          const extraSec = Math.min((now - rp.lastNetUpdate) / 1000, 0.10);
+          const predX = rp.targetX + rp.targetVx * extraSec;
+          const predY = rp.targetY + rp.targetVy * extraSec * 0.5;
+          const predZ = rp.targetZ + rp.targetVz * extraSec;
+
+          const posSmooth = Math.min(1, dt * 15);
+          rp.x = THREE.MathUtils.lerp(rp.x, predX, posSmooth);
+          rp.y = THREE.MathUtils.lerp(rp.y, predY, posSmooth);
+          rp.z = THREE.MathUtils.lerp(rp.z, predZ, posSmooth);
+
+          let angDiff = rp.targetFacing - rp.facing;
+          while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+          while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+          rp.facing += angDiff * Math.min(1, dt * 14);
+
+          vis.root.position.set(rp.x, rp.y, rp.z);
+          vis.root.rotation.y = rp.facing;
+
+          const pivot = vis.tiltPivot;
+          const st = rp.targetState;
+          const spd = Math.hypot(rp.targetVx, rp.targetVz);
+
+          if (st === 'tumble') {
+            pivot.position.y = 0.65;
+            pivot.rotation.x += 7.5 * dt;
+            pivot.rotation.z += 6.0 * dt;
+            vis.armL.rotation.x = -1.6;
+            vis.armR.rotation.x = -1.6;
+          } else if (st === 'dive') {
+            pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.45, Math.min(1, dt * 14));
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 1.42, Math.min(1, dt * 14));
+            pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 12));
+            vis.armL.rotation.x = -2.35;
+            vis.armR.rotation.x = -2.35;
+            vis.legL.rotation.x = 0.9;
+            vis.legR.rotation.x = 0.9;
+          } else if (st === 'recover') {
+            pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.2, Math.min(1, dt * 12));
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0.65, Math.min(1, dt * 12));
+            pivot.rotation.z = 0;
+          } else if (st === 'jump') {
+            pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0, Math.min(1, dt * 12));
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, -0.1, Math.min(1, dt * 10));
+            pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 10));
+            vis.armL.rotation.x = THREE.MathUtils.lerp(vis.armL.rotation.x, -2.1, Math.min(1, dt * 12));
+            vis.armR.rotation.x = THREE.MathUtils.lerp(vis.armR.rotation.x, -2.1, Math.min(1, dt * 12));
+            vis.legL.rotation.x = 0.35;
+            vis.legR.rotation.x = -0.35;
+          } else if (st === 'run' || spd > 0.6) {
+            rp.runCycle += dt * (7.5 + spd * 1.1);
+            const swing = Math.sin(rp.runCycle);
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, Math.min(0.22, spd * 0.025), Math.min(1, dt * 12));
+            pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, swing * 0.12, Math.min(1, dt * 12));
+            pivot.position.y = Math.abs(swing) * 0.08;
+            vis.armL.rotation.x = swing * 0.85;
+            vis.armR.rotation.x = -swing * 0.85;
+            vis.legL.rotation.x = -swing * 0.9;
+            vis.legR.rotation.x = swing * 0.9;
+          } else {
+            pivot.position.y = Math.sin(gameState.envTime * 4.0 + rp.slot) * 0.03;
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0, Math.min(1, dt * 10));
+            pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 10));
+            vis.armL.rotation.x = THREE.MathUtils.lerp(vis.armL.rotation.x, 0, Math.min(1, dt * 10));
+            vis.armR.rotation.x = THREE.MathUtils.lerp(vis.armR.rotation.x, 0, Math.min(1, dt * 10));
+            vis.legL.rotation.x = THREE.MathUtils.lerp(vis.legL.rotation.x, 0, Math.min(1, dt * 10));
+            vis.legR.rotation.x = THREE.MathUtils.lerp(vis.legR.rotation.x, 0, Math.min(1, dt * 10));
+          }
+
+          const gY = getSupportingTileHeight(rp.x, rp.z);
+          if (gY !== null && rp.y >= gY - 0.15) {
+            const hAbove = Math.max(0, rp.y - gY);
+            vis.shadowDisc.visible = true;
+            vis.shadowDisc.position.set(rp.x, gY + 0.035, rp.z);
+            vis.shadowDisc.scale.setScalar(THREE.MathUtils.clamp(1.0 - hAbove * 0.11, 0.35, 1.0));
+            vis.shadowDisc.material.opacity = THREE.MathUtils.clamp(0.85 - hAbove * 0.14, 0.14, 0.85);
+          } else {
+            vis.shadowDisc.visible = false;
+          }
+        }
+      }
+
+      function getAliveRemotePlayers() {
+        const alive = [];
+        for (const rp of remotePlayers.values()) {
+          if (rp.alive) alive.push(rp);
+        }
+        return alive;
+      }
+
+      function getSpectateTarget() {
+        if (!online.spectateTargetId) return null;
+        const rp = remotePlayers.get(online.spectateTargetId);
+        if (rp && rp.alive) return rp;
+        return null;
+      }
+
+      function ensureValidSpectateTarget() {
+        const alive = getAliveRemotePlayers();
+        if (alive.length === 0) {
+          online.spectateTargetId = null;
+          document.getElementById('spectate-target-name').textContent = '試合終了待ち...';
+          return;
+        }
+        const cur = getSpectateTarget();
+        if (!cur) {
+          online.spectateTargetId = alive[0].id;
+        }
+        const target = getSpectateTarget();
+        document.getElementById('spectate-target-name').textContent = target ? target.name : '---';
+      }
+
+      function cycleSpectateTarget(dir = 1) {
+        const alive = getAliveRemotePlayers();
+        if (alive.length === 0) return;
+        const idx = alive.findIndex((p) => p.id === online.spectateTargetId);
+        const nextIdx = (idx + dir + alive.length) % alive.length;
+        online.spectateTargetId = alive[nextIdx].id;
+        document.getElementById('spectate-target-name').textContent = alive[nextIdx].name;
+      }
+
+      function handleOnlineLocalEliminated() {
+        sfx.playSlimeSplash();
+        spawnBurst(
+          new THREE.Vector3(player.x, ARENA.SLIME_Y + 0.35, player.z),
+          28,
+          [0xff5ca8, 0xff94ca, 0xffffff],
+          3.0,
+          9.5,
+          6.5
+        );
+
+        const fb = window.__JS_FIREBASE__;
+        if (fb && online.roomCode) {
+          fb.setDoc(
+            fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId),
+            {
+              alive: false,
+              state: 'eliminated',
+              eliminatedAt: Number(gameState.elapsed.toFixed(2)),
+              y: ARENA.SLIME_Y,
+              lastSeen: Date.now()
+            },
+            { merge: true }
+          ).catch(() => {});
+        }
+
+        const localEntry = online.playersMap.get(online.myId);
+        if (localEntry) {
+          localEntry.alive = false;
+          localEntry.eliminatedAt = Number(gameState.elapsed.toFixed(2));
+        }
+
+        const aliveRemotes = getAliveRemotePlayers();
+        if (online.matchPlayerCount >= 2 && aliveRemotes.length >= 1) {
+          online.spectating = true;
+          gameState.phase = 'spectating';
+          playerMesh.root.visible = false;
+          playerMesh.shadowDisc.visible = false;
+          ensureValidSpectateTarget();
+          document.getElementById('spectator-banner').classList.add('visible');
+          updatePauseButtonVisibility();
+        } else {
+          gameState.phase = 'eliminated';
+          updatePauseButtonVisibility();
+        }
+
+        if (fb) checkOnlineWinCondition(fb);
+      }
+
+      function handleOnlineTimeout() {
+        const fb = window.__JS_FIREBASE__;
+        if (online.isHost && fb && online.roomCode && !online.finishingMatch) {
+          online.finishingMatch = true;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            status: 'finished',
+            winnerId: 'timeout',
+            winnerName: 'タイムアウト優勝者',
+            updatedAt: Date.now()
+          }).catch(() => {
+            online.finishingMatch = false;
+          });
+        }
+      }
+
+      function checkOnlineWinCondition(fb) {
+        if (!online.active || !online.isHost || !online.roomData || online.finishingMatch) return;
+        if (online.roomData.status !== 'playing' && online.roomData.status !== 'countdown') return;
+        if (gameState.phase !== 'playing' && gameState.phase !== 'spectating' && gameState.phase !== 'eliminated') return;
+
+        const fresh = getFreshPlayersList();
+        const aliveList = fresh.filter((p) => p.alive !== false);
+
+        if (online.matchPlayerCount >= 2 && aliveList.length <= 1) {
+          online.finishingMatch = true;
+          const winner = aliveList[0] || null;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            status: 'finished',
+            winnerId: winner ? winner.id : null,
+            winnerName: winner ? winner.name : null,
+            updatedAt: Date.now()
+          }).catch(() => {
+            online.finishingMatch = false;
+          });
+        } else if (online.matchPlayerCount <= 1 && aliveList.length === 0) {
+          online.finishingMatch = true;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            status: 'finished',
+            winnerId: null,
+            winnerName: null,
+            updatedAt: Date.now()
+          }).catch(() => {
+            online.finishingMatch = false;
+          });
+        }
+      }
+
+      function handleOnlineMatchFinished(roomData) {
+        online.matchResultShown = true;
+        online.spectating = false;
+        gameState.paused = false;
+        document.getElementById('pause-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
+
+        const myDoc = online.playersMap.get(online.myId);
+        const amAlive = myDoc ? myDoc.alive !== false : (gameState.phase === 'playing');
+        const isVictory =
+          roomData.winnerId === online.myId ||
+          (roomData.winnerId === 'timeout' && amAlive);
+
+        gameState.phase = isVictory ? 'victory' : 'eliminated';
+        updatePauseButtonVisibility();
+        sfx.setBGMMood('result');
+
+        if (isVictory) {
+          sfx.playVictory();
+          spawnBurst(
+            new THREE.Vector3(player.x, player.y + 3.2, player.z),
+            55,
+            [0xff2e93, 0xffca28, 0x29b6f6, 0x4cd964, 0xffffff],
+            2.0,
+            8.5,
+            5.5,
+            true
+          );
+        }
+
+        const mySurviveTime = (myDoc && typeof myDoc.eliminatedAt === 'number') ? myDoc.eliminatedAt : gameState.elapsed;
+        const prevElapsed = gameState.elapsed;
+        gameState.elapsed = mySurviveTime;
+        const isNewBest = saveBestIfHigher();
+        gameState.elapsed = prevElapsed;
+
+        populateResultUI(isVictory, isNewBest);
+
+        // Customize banner & ranking for online match
+        const en = document.getElementById('result-en');
+        const jp = document.getElementById('result-jp');
+        if (isVictory) {
+          en.textContent = 'CROWN!';
+          jp.textContent = roomData.winnerId === 'timeout'
+            ? '5分間耐え抜いた！オンライン優勝！'
+            : '最後まで生き残った！オンライン優勝！';
+        } else {
+          en.textContent = 'ELIMINATED!';
+          jp.textContent = roomData.winnerName
+            ? `優勝: ${roomData.winnerName}`
+            : 'スライムに落ちてしまった！';
+        }
+        document.getElementById('res-time').textContent = formatTime(mySurviveTime);
+
+        const rankBox = document.getElementById('online-ranking-box');
+        const list = getFreshPlayersList().sort((a, b) => {
+          const aAlive = a.alive !== false ? 1 : 0;
+          const bAlive = b.alive !== false ? 1 : 0;
+          if (aAlive !== bAlive) return bAlive - aAlive;
+          return (b.eliminatedAt || 0) - (a.eliminatedAt || 0);
+        });
+        rankBox.innerHTML = '<div class="online-ranking-title">🏆 オンライン結果</div>';
+        list.forEach((p, idx) => {
+          const row = document.createElement('div');
+          const isWin = p.id === roomData.winnerId || (roomData.winnerId === 'timeout' && p.alive !== false);
+          row.className = 'online-rank-row' + (isWin ? ' winner' : '');
+          const left = document.createElement('span');
+          left.textContent = `${idx + 1}位 ${p.name}${p.id === online.myId ? ' (あなた)' : ''}`;
+          const right = document.createElement('span');
+          right.textContent = p.alive !== false ? '👑 生存' : formatTime(p.eliminatedAt || 0);
+          row.appendChild(left);
+          row.appendChild(right);
+          rankBox.appendChild(row);
+        });
+        rankBox.style.display = 'block';
+
+        document.getElementById('btn-retry').style.display = 'none';
+        const btnLobby = document.getElementById('btn-to-lobby');
+        btnLobby.style.display = 'block';
+        btnLobby.textContent = online.isHost ? 'ロビーへ戻す' : 'ロビーへ戻る';
+      }
+
+      async function returnToOnlineLobby() {
+        if (!online.active || !online.roomCode) {
+          returnToTitle();
+          return;
+        }
+        const fb = window.__JS_FIREBASE__;
+        document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('pause-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
+        document.getElementById('online-overlay').classList.remove('hidden');
+
+        online.spectating = false;
+        gameState.paused = false;
+        resetArenaAndPlayer();
+        gameState.phase = 'menu';
+        updatePauseButtonVisibility();
+        sfx.setBGMMood('menu');
+
+        if (online.isHost && fb) {
+          try {
+            await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              status: 'lobby',
+              updatedAt: Date.now()
+            });
+          } catch (_) {}
+        }
+        sendMyOnlineState(true, true);
+        renderLobbyUI();
+      }
+
+      async function leaveOnlineRoom(showStartOverlay = false) {
+        const fb = window.__JS_FIREBASE__;
+        const oldCode = online.roomCode;
+        const wasHost = online.isHost;
+        const remainingOthers = getFreshPlayersList().filter((p) => p.id !== online.myId);
+
+        detachRoomListeners();
+        clearRemotePlayers();
+
+        online.active = false;
+        online.isHost = false;
+        online.roomCode = null;
+        online.roomData = null;
+        online.playersMap.clear();
+        online.spectating = false;
+        online.spectateTargetId = null;
+        online.matchResultShown = false;
+        online.finishingMatch = false;
+
+        document.getElementById('spectator-banner').classList.remove('visible');
+        document.getElementById('hud-online-pill').style.display = 'none';
+        document.getElementById('online-ranking-box').style.display = 'none';
+        document.getElementById('btn-to-lobby').style.display = 'none';
+        document.getElementById('btn-retry').style.display = 'block';
+
+        // Restore solo customize rule choice
+        const activeRuleBtn = document.querySelector('#tile-fall-picker .mode-btn.active');
+        if (activeRuleBtn) {
+          gameState.tileFallEnabled = activeRuleBtn.dataset.fall === 'on';
+        }
+
+        renderLobbyUI();
+        if (showStartOverlay) {
+          document.getElementById('online-overlay').classList.add('hidden');
+          document.getElementById('start-overlay').classList.remove('hidden');
+        }
+
+        if (fb && oldCode) {
+          try {
+            await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
+            if (remainingOthers.length === 0) {
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
+            } else if (wasHost) {
+              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
+                hostId: remainingOthers[0].id,
+                updatedAt: Date.now()
+              });
+            }
+          } catch (_) {}
+        }
+      }
 
       // =========================================================================
       // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, AUTO-ENABLED LEFT-TAP JOYSTICK)
@@ -3006,13 +4879,20 @@
 
         // Keyboard controls
         window.addEventListener('keydown', (e) => {
+          if (
+            document.activeElement &&
+            (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')
+          ) {
+            return;
+          }
+
           const code = e.code;
           if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
             e.preventDefault();
           }
 
           if ((code === 'Escape' || code === 'KeyP') && !e.repeat) {
-            if (gameState.phase === 'playing') {
+            if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
               togglePause();
               return;
             }
@@ -3020,11 +4900,20 @@
 
           if (gameState.paused) return;
 
+          if (gameState.phase === 'spectating') {
+            if (!keys[code]) {
+              if (code === 'Space' || code === 'ArrowRight' || code === 'KeyD') cycleSpectateTarget(1);
+              if (code === 'ArrowLeft' || code === 'KeyA') cycleSpectateTarget(-1);
+            }
+            keys[code] = true;
+            return;
+          }
+
           if (!keys[code]) {
             if (code === 'Space') {
               if (gameState.phase === 'playing') {
                 triggerJumpInput();
-              } else if (gameState.phase === 'eliminated' || gameState.phase === 'victory') {
+              } else if (!online.active && (gameState.phase === 'eliminated' || gameState.phase === 'victory')) {
                 startGame();
               }
             }
@@ -3039,7 +4928,7 @@
               if (gameState.phase === 'playing') triggerDiveInput();
             }
             if (code === 'KeyR') {
-              if (gameState.phase !== 'menu') startGame();
+              if (!online.active && gameState.phase !== 'menu') startGame();
             }
           }
           keys[code] = true;
@@ -3455,18 +5344,20 @@
       }
 
       function updateFallingTiles(dt) {
-        if (gameState.phase === 'playing' && gameState.tileFallEnabled) {
+        if ((gameState.phase === 'playing' || gameState.phase === 'spectating') && gameState.tileFallEnabled) {
           const solidTiles = tiles.filter((t) => t.state === 'solid');
           const activeCount = tiles.filter((t) => t.state === 'solid' || t.state === 'shaking').length;
 
           if (activeCount > ARENA.MIN_REMAINING_TILES && solidTiles.length > 0) {
             gameState.nextDropTimer -= dt;
             if (gameState.nextDropTimer <= 0) {
-              const chosen = solidTiles[Math.floor(Math.random() * solidTiles.length)];
+              const randPick = online.active ? nextMatchRand() : Math.random();
+              const randWait = online.active ? nextMatchRand() : Math.random();
+              const chosen = solidTiles[Math.floor(randPick * solidTiles.length)];
               chosen.state = 'shaking';
               chosen.stateTimer = 3.6;
               chosen.warnTickAccum = 0;
-              gameState.nextDropTimer = 10.0 + Math.random() * 2.8;
+              gameState.nextDropTimer = 10.0 + randWait * 2.8;
               updateRadarVisuals();
             }
           }
@@ -3542,11 +5433,15 @@
         if (keys['KeyQ']) gameState.camYaw += 2.1 * dt;
         if (keys['KeyE']) gameState.camYaw -= 2.1 * dt;
 
-        if (gameState.phase === 'playing') {
+        if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
           gameState.elapsed += dt;
 
           if (gameState.elapsed >= ARENA.TIMEOUT_GOAL) {
-            triggerVictory();
+            if (online.active) {
+              handleOnlineTimeout();
+            } else if (gameState.phase === 'playing') {
+              triggerVictory();
+            }
             return;
           }
 
@@ -3702,6 +5597,30 @@
             }
           }
 
+          // 6B) Gentle bean-to-bean bump collision with online rivals
+          if (online.active && !online.spectating) {
+            const minBeanDist = PLAYER_CFG.RADIUS * 1.9;
+            for (const rp of remotePlayers.values()) {
+              if (!rp.alive) continue;
+              if (Math.abs(player.y - rp.y) > 1.35) continue;
+              const bx = player.x - rp.x;
+              const bz = player.z - rp.z;
+              const bDist = Math.hypot(bx, bz);
+              if (bDist > 1e-4 && bDist < minBeanDist) {
+                const nx = bx / bDist;
+                const nz = bz / bDist;
+                const push = (minBeanDist - bDist) * 0.48;
+                player.x += nx * push;
+                player.z += nz * push;
+                const relVn = (player.vx - rp.targetVx) * nx + (player.vz - rp.targetVz) * nz;
+                if (relVn < 0) {
+                  player.vx -= relVn * nx * 0.45;
+                  player.vz -= relVn * nz * 0.45;
+                }
+              }
+            }
+          }
+
           // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
           const supportY = getSupportingTileHeight(player.x, player.z);
           if (supportY !== null && player.y <= supportY && player.y >= supportY - 0.65 && player.vy <= 0.1) {
@@ -3782,8 +5701,14 @@
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
-        const horizSpeed = Math.hypot(player.vx, player.vz);
-        updatePlayerVisuals(dt, horizSpeed);
+        if (online.spectating) {
+          playerMesh.root.visible = false;
+          playerMesh.shadowDisc.visible = false;
+        } else {
+          playerMesh.root.visible = true;
+          const horizSpeed = Math.hypot(player.vx, player.vz);
+          updatePlayerVisuals(dt, horizSpeed);
+        }
       }
 
       function updatePlayerVisuals(dt, horizSpeed) {
@@ -3951,9 +5876,14 @@
         const pitch = gameState.camPitch;
         const yaw = gameState.camYaw;
 
-        const targetX = player.x;
-        const targetY = Math.max(ARENA.SLIME_Y + 1.5, player.y + 1.35);
-        const targetZ = player.z;
+        const spec = online.active && online.spectating ? getSpectateTarget() : null;
+        const focusX = spec ? spec.x : player.x;
+        const focusY = spec ? spec.y : player.y;
+        const focusZ = spec ? spec.z : player.z;
+
+        const targetX = focusX;
+        const targetY = Math.max(ARENA.SLIME_Y + 1.5, focusY + 1.35);
+        const targetZ = focusZ;
 
         const desiredX = targetX + Math.sin(yaw) * Math.cos(pitch) * dist;
         const desiredY = Math.max(ARENA.SLIME_Y + 1.8, targetY + Math.sin(pitch) * dist);
@@ -4076,35 +6006,47 @@
 
       function updatePauseButtonVisibility() {
         const btnPause = document.getElementById('btn-pause');
-        btnPause.classList.toggle('visible', gameState.phase === 'playing');
+        const activePlay = gameState.phase === 'playing' || gameState.phase === 'spectating';
+        btnPause.classList.toggle('visible', activePlay);
+        btnPause.textContent = online.active ? '☰ メニュー' : '⏸ ポーズ';
       }
 
       function setPaused(shouldPause) {
-        if (shouldPause && gameState.phase !== 'playing') return;
+        if (shouldPause && gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
         if (gameState.paused === shouldPause) return;
 
         gameState.paused = shouldPause;
         clearAllInputs();
         document.getElementById('pause-overlay').classList.toggle('hidden', !shouldPause);
+        document.getElementById('btn-pause-restart').style.display = online.active ? 'none' : 'block';
+        document.getElementById('pause-online-note').style.display = online.active ? 'block' : 'none';
         updatePauseButtonVisibility();
 
-        if (shouldPause) {
-          sfx.pauseBGM();
-        } else {
-          sfx.resumeBGM();
+        if (!online.active) {
+          if (shouldPause) {
+            sfx.pauseBGM();
+          } else {
+            sfx.resumeBGM();
+          }
         }
       }
 
       function togglePause() {
-        if (gameState.phase !== 'playing') return;
+        if (gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
         setPaused(!gameState.paused);
       }
 
       function returnToTitle() {
+        if (online.active) {
+          leaveOnlineRoom(false);
+        }
         gameState.paused = false;
         clearAllInputs();
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('customize-overlay').classList.add('hidden');
+        document.getElementById('online-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
         document.getElementById('start-overlay').classList.remove('hidden');
         resetArenaAndPlayer();
         gameState.phase = 'menu';
@@ -4132,13 +6074,17 @@
         document.getElementById('hud-tiles').textContent = ARENA.TILE_COUNT;
         updateRadarVisuals();
 
-        player.x = 0;
+        const spawn = online.active
+          ? getSpawnForSlot(online.mySlot)
+          : { x: 0, z: 8.5, facing: Math.PI, camYaw: 0 };
+        player.x = spawn.x;
         player.y = 0;
-        player.z = 8.5;
+        player.z = spawn.z;
         player.vx = 0;
         player.vy = 0;
         player.vz = 0;
-        player.facing = Math.PI;
+        player.facing = spawn.facing;
+        playerMesh.root.visible = true;
         player.grounded = true;
         player.airTime = 0;
         player.coyoteTimer = 0;
@@ -4165,12 +6111,14 @@
         gameState.jumpsCount = 0;
         gameState.maxSpeedMult = 1.0;
         gameState.nextDropTimer = 10.5;
-        gameState.camYaw = 0;
+        gameState.camYaw = spawn.camYaw;
         gameState.camPitch = 0.34;
         gameState.camShake = 0;
 
-        camera.position.set(0, 4.8, 17.8);
-        camera.lookAt(0, 1.35, 8.5);
+        const initCamX = spawn.x + Math.sin(spawn.camYaw) * 9.3;
+        const initCamZ = spawn.z + Math.cos(spawn.camYaw) * 9.3;
+        camera.position.set(initCamX, 4.8, initCamZ);
+        camera.lookAt(spawn.x, 1.35, spawn.z);
       }
 
       function showCountdownPop(text) {
@@ -4186,8 +6134,14 @@
         gameState.paused = false;
         clearAllInputs();
         document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('customize-overlay').classList.add('hidden');
+        document.getElementById('online-overlay').classList.add('hidden');
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
+        document.getElementById('online-ranking-box').style.display = 'none';
+        document.getElementById('btn-to-lobby').style.display = 'none';
+        document.getElementById('btn-retry').style.display = 'block';
         resetArenaAndPlayer();
 
         gameState.phase = 'countdown';
@@ -4253,6 +6207,10 @@
 
       function triggerElimination() {
         if (gameState.phase !== 'playing') return;
+        if (online.active) {
+          handleOnlineLocalEliminated();
+          return;
+        }
         gameState.phase = 'eliminated';
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
@@ -4277,6 +6235,10 @@
 
       function triggerVictory() {
         if (gameState.phase !== 'playing') return;
+        if (online.active) {
+          handleOnlineTimeout();
+          return;
+        }
         gameState.phase = 'victory';
         updatePauseButtonVisibility();
         gameState.elapsed = ARENA.TIMEOUT_GOAL;
@@ -4309,13 +6271,110 @@
           });
         });
 
+        function syncRuleSummaryUI() {
+          const summary = document.getElementById('title-rule-summary');
+          if (summary) {
+            summary.textContent = gameState.tileFallEnabled ? 'タイルの落下あり' : 'タイルの落下なし';
+          }
+        }
+        syncRuleSummaryUI();
+
         document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
             document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             gameState.tileFallEnabled = btn.dataset.fall === 'on';
+            syncRuleSummaryUI();
           });
+        });
+
+        // Customize overlay open/close
+        document.getElementById('btn-open-customize').addEventListener('click', () => {
+          sfx.unlock();
+          document.getElementById('start-overlay').classList.add('hidden');
+          document.getElementById('customize-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-customize').addEventListener('click', () => {
+          document.getElementById('customize-overlay').classList.add('hidden');
+          document.getElementById('start-overlay').classList.remove('hidden');
+        });
+
+        // Online overlay controls
+        const nameInput = document.getElementById('online-name-input');
+        nameInput.value = online.myName;
+        nameInput.addEventListener('change', getSanitizedName);
+
+        document.getElementById('btn-open-online').addEventListener('click', () => {
+          sfx.unlock();
+          showOnlineMessage('');
+          renderLobbyUI();
+          document.getElementById('start-overlay').classList.add('hidden');
+          document.getElementById('online-overlay').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-online-back').addEventListener('click', () => {
+          document.getElementById('online-overlay').classList.add('hidden');
+          document.getElementById('start-overlay').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-online-quick').addEventListener('click', () => {
+          sfx.unlock();
+          quickMatchOnline();
+        });
+
+        document.getElementById('btn-online-create').addEventListener('click', () => {
+          sfx.unlock();
+          createOnlineRoom(false);
+        });
+
+        document.getElementById('btn-online-join').addEventListener('click', () => {
+          sfx.unlock();
+          joinOnlineRoomByCode(document.getElementById('online-code-input').value);
+        });
+
+        document.getElementById('online-code-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            joinOnlineRoomByCode(e.target.value);
+          }
+        });
+
+        document.getElementById('btn-copy-code').addEventListener('click', () => {
+          if (!online.roomCode) return;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(online.roomCode).then(() => {
+              showOnlineMessage(`ルームコード「${online.roomCode}」をコピーしました！`, true);
+            }).catch(() => {});
+          }
+        });
+
+        document.querySelectorAll('#lobby-rule-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!online.isHost) return;
+            sfx.unlock();
+            hostToggleRoomTileFall(btn.dataset.fall === 'on');
+          });
+        });
+
+        document.getElementById('btn-lobby-start').addEventListener('click', () => {
+          sfx.unlock();
+          hostStartOnlineMatch();
+        });
+
+        document.getElementById('btn-lobby-leave').addEventListener('click', () => {
+          leaveOnlineRoom(false);
+          showOnlineMessage('');
+        });
+
+        document.getElementById('btn-to-lobby').addEventListener('click', returnToOnlineLobby);
+        document.getElementById('btn-spectate-next').addEventListener('click', () => cycleSpectateTarget(1));
+        document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
+
+        window.addEventListener('beforeunload', () => {
+          if (online.active && online.roomCode && window.__JS_FIREBASE__) {
+            const fb = window.__JS_FIREBASE__;
+            fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId)).catch(() => {});
+          }
         });
 
         document.getElementById('btn-start').addEventListener('click', startGame);
@@ -4351,8 +6410,8 @@
         const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
         lastFrameTime = now;
 
-        // While paused, completely freeze simulation/timers/animations & render frozen scene
-        if (gameState.paused) {
+        // While paused in solo mode, completely freeze simulation/timers/animations & render frozen scene
+        if (gameState.paused && !online.active) {
           renderer.render(scene, camera);
           return;
         }
@@ -4362,6 +6421,8 @@
         updateCountdown(dt);
         updateFallingTiles(dt);
         updateGameplay(dt);
+        updateRemotePlayers(dt);
+        updateOnlineSync(dt);
         updateParticles(dt);
         updateEnvironment(gameState.envTime, dt);
         updateCamera(dt);
