@@ -1670,6 +1670,10 @@
         GRAVITY: -29.5,
         JUMP_VEL: 11.4,
         DIVE_FWD_VEL: 10.6,
+        DIVE_INERTIA_KEEP: 0.58,     // Carry over damped horizontal inertia when diving
+        DIVE_IMPULSE: 5.4,           // Forward dive impulse added onto damped inertia
+        DIVE_MAX_HORIZ_VEL: 11.2,    // Cap combined dive horizontal speed so it never overshoots
+        DIVE_AIR_DRAG: 1.25,         // Stronger air drag during dive so momentum decays naturally
         DIVE_UP_VEL: 5.2,            // Lowered slightly further for a tighter, lower dive arc
         DIVE_MAX_UP_VEL: 8.0,        // Lowered mid-air dive vertical cap
         DIVE_UP_CARRYOVER: 0.28,     // Slightly lower upward velocity carryover when diving mid-air
@@ -5381,8 +5385,17 @@
 
         const dirX = Math.sin(player.facing);
         const dirZ = Math.cos(player.facing);
-        player.vx = dirX * PLAYER_CFG.DIVE_FWD_VEL;
-        player.vz = dirZ * PLAYER_CFG.DIVE_FWD_VEL;
+        // Preserve damped horizontal inertia and add forward dive impulse
+        let nextVx = player.vx * PLAYER_CFG.DIVE_INERTIA_KEEP + dirX * PLAYER_CFG.DIVE_IMPULSE;
+        let nextVz = player.vz * PLAYER_CFG.DIVE_INERTIA_KEEP + dirZ * PLAYER_CFG.DIVE_IMPULSE;
+        const nextHoriz = Math.hypot(nextVx, nextVz);
+        if (nextHoriz > PLAYER_CFG.DIVE_MAX_HORIZ_VEL) {
+          const scale = PLAYER_CFG.DIVE_MAX_HORIZ_VEL / nextHoriz;
+          nextVx *= scale;
+          nextVz *= scale;
+        }
+        player.vx = nextVx;
+        player.vz = nextVz;
         player.vy = Math.min(
           PLAYER_CFG.DIVE_MAX_UP_VEL,
           Math.max(player.vy * PLAYER_CFG.DIVE_UP_CARRYOVER, 0) + PLAYER_CFG.DIVE_UP_VEL
@@ -5546,15 +5559,26 @@
         const impactSpeed = relVx * _normal.x + relVy * _normal.y + relVz * _normal.z;
         const cooldownKey = isUpper ? 'upperHitCooldown' : 'lowerHitCooldown';
 
-        // Grazing/stepping cleanly on top edge of lower bar gives a small upward pop
-        if (!isUpper && _normal.y > 0.62) {
-          player.vy = Math.max(player.vy, 3.6);
-          player.vx += (vBarX - player.vx) * 0.28;
-          player.vz += (vBarZ - player.vz) * 0.28;
-          if (player[cooldownKey] <= 0) {
+        // Stepping/landing on top of the lower bar acts as a jumpable footing (Fall Guys bar-jump)
+        if (!isUpper && _normal.y > 0.55) {
+          const wasAirborne = !player.grounded && (player.airTime > 0.06 || player.vy < -2.0);
+          player.vy = Math.max(player.vy, 0.0);
+          player.grounded = true;
+          player.airTime = 0;
+          player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
+          player.vx += (vBarX - player.vx) * 0.34;
+          player.vz += (vBarZ - player.vz) * 0.34;
+
+          if (player.diveActive) {
+            player.diveActive = false;
+            player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
+            player.jumpBuffer = 0;
+            sfx.playLandFuta(1.05);
+            spawnBurst(_hitPos, 7, 0xfff59d, 1.4, 3.4, 1.1);
+          } else if (wasAirborne && player[cooldownKey] <= 0) {
             player[cooldownKey] = 0.16;
-            sfx.playBarHit(Math.max(3.5, Math.abs(impactSpeed)));
-            spawnBurst(_hitPos, 5, 0xfff59d, 1.5, 4.0, 2.0);
+            sfx.playLandFuta(0.92);
+            spawnBurst(_hitPos, 5, 0xfff59d, 1.2, 3.2, 1.2);
           }
           return;
         }
@@ -5635,7 +5659,7 @@
           const idx = Math.floor(shifted / tileStep) % ARENA.TILE_COUNT;
           const tile = tiles[idx];
 
-          if (tile && (tile.state === 'solid' || tile.state === 'shaking' || (tile.state === 'falling' && tile.y > -1.2))) {
+          if (tile && tile.state !== 'gone' && tile.y > ARENA.SLIME_Y) {
             if (highestY === null || tile.y > highestY) {
               highestY = tile.y;
             }
@@ -5808,7 +5832,7 @@
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
             player.diveAirTime += subDt;
-            const airDrag = 0.55;
+            const airDrag = PLAYER_CFG.DIVE_AIR_DRAG;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
           } else if (player.diveRecoveryTimer > 0) {
@@ -5924,7 +5948,7 @@
 
           // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
           const supportY = getSupportingTileHeight(player.x, player.z);
-          if (supportY !== null && player.y <= supportY && player.y >= supportY - 0.65 && player.vy <= 0.1) {
+          if (supportY !== null && player.y <= supportY + 0.04 && player.y >= supportY - 0.85 && player.vy <= 0.25) {
             const impactVy = player.vy;
             const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
 
