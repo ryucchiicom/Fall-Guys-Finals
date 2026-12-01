@@ -330,7 +330,9 @@
     }
 
     .overlay.hidden {
+      display: none !important;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
 
@@ -1431,9 +1433,10 @@
 
     .title-stats-row {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
+      align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
 
@@ -1445,84 +1448,100 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: #e8f7ff;
-      border: 3px solid #81d4fa;
+      background: #e6f7ff;
+      border: 3px solid #6ec6ff;
       border-radius: 999px;
       padding: 4px 14px;
       font-size: 0.84rem;
       font-weight: 900;
       color: #01579b;
-      box-shadow: 0 3px 0 rgba(2, 136, 209, 0.22);
+      box-shadow: 0 3px 0 rgba(2, 119, 189, 0.2);
     }
 
-    .skin-preview-box {
+    .skin-preview-wrap {
       width: 100%;
       height: 168px;
       border-radius: 18px;
       overflow: hidden;
-      border: 3px solid #c9d8fa;
-      background: linear-gradient(180deg, #1b8ad6 0%, #58b8eb 65%, #f58ec0 100%);
+      border: 3px solid #dce6ff;
+      background: linear-gradient(180deg, #0d78c7 0%, #3ea0d6 70%, #d192b8 100%);
       margin-bottom: 10px;
       position: relative;
-      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.14);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.16);
     }
 
-    .skin-preview-box canvas {
-      width: 100% !important;
-      height: 100% !important;
+    #skin-preview-canvas {
+      width: 100%;
+      height: 100%;
       display: block;
-      cursor: default;
     }
 
     .skin-preview-label {
       position: absolute;
       left: 10px;
-      bottom: 8px;
-      background: rgba(34, 20, 58, 0.72);
+      top: 8px;
+      background: rgba(34, 20, 58, 0.68);
       color: #fff;
-      font-size: 0.72rem;
-      font-weight: 900;
-      padding: 3px 10px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 10px;
       border-radius: 999px;
-      border: 2px solid rgba(255, 255, 255, 0.85);
       pointer-events: none;
     }
 
     .costume-btn.locked {
-      opacity: 0.55;
+      opacity: 0.52;
       filter: grayscale(0.5);
-      position: relative;
+      cursor: not-allowed;
     }
 
     .costume-lock-sub {
       font-size: 0.62rem;
       font-weight: 900;
-      color: #c9146c;
+      color: #b50d55;
       line-height: 1.1;
     }
 
-    .lobby-wins-badge {
+    .lobby-win-badge {
       font-size: 0.7rem;
       font-weight: 900;
       padding: 2px 7px;
       border-radius: 999px;
-      background: #fff3cd;
-      color: #8a5300;
+      background: #fff6d6;
+      color: #7c4700;
       border: 1.5px solid #ffd54f;
       flex-shrink: 0;
     }
 
-    .host-transfer-select {
+    .host-transfer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 6px;
+    }
+
+    .host-transfer-btn {
       width: 100%;
-      border: 3px solid #c9d8fa;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff;
+      border: 2.5px solid #c9d8fa;
       border-radius: 14px;
       padding: 9px 12px;
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       color: var(--fg-dark);
-      background: #fff;
-      margin-bottom: 10px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .host-transfer-btn:hover {
+      background: #e6f7ff;
+      border-color: var(--fg-blue);
     }
   </style>
 </head>
@@ -1655,10 +1674,11 @@
         <div class="option-group">
           <div class="option-title">
             <span>スキン選択</span>
-            <span id="pineapple-unlock-hint" style="font-size:0.7rem; color:#8674a6;">3Dプレビュー</span>
+            <span style="font-size:0.72rem; color:#8674a6;">3Dリアルタイムプレビュー</span>
           </div>
-          <div class="skin-preview-box" id="skin-preview-box">
-            <span class="skin-preview-label" id="skin-preview-label">プレビュー</span>
+          <div class="skin-preview-wrap">
+            <canvas id="skin-preview-canvas" width="380" height="168"></canvas>
+            <span class="skin-preview-label">3D PREVIEW</span>
           </div>
           <div class="costume-grid" id="costume-picker">
             <button class="costume-btn" data-costume="pink">
@@ -1676,7 +1696,7 @@
             <button class="costume-btn" data-costume="pineapple" id="btn-costume-pineapple">
               <span class="swatch pineapple"></span>
               <span>パイナップル</span>
-              <span class="costume-lock-sub" id="pineapple-lock-sub"></span>
+              <span class="costume-lock-sub" id="pineapple-lock-label"></span>
             </button>
           </div>
         </div>
@@ -1806,6 +1826,10 @@
       <!-- Entry View -->
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
+          <div style="margin-bottom:10px;">
+            <span class="title-wins-pill">⚡ クイックマッチ合計勝利: <span id="online-quick-wins">0勝</span></span>
+          </div>
+
           <div class="option-group">
             <div class="option-title">
               <span>プレイヤー名</span>
@@ -1877,31 +1901,29 @@
     </div>
   </div>
 
-  <!-- ================= HOST LEAVE CHOICE OVERLAY ================= -->
+  <!-- ================= HOST LEAVE / TRANSFER OVERLAY ================= -->
   <div class="overlay hidden" id="host-leave-overlay">
     <div class="fg-card" style="max-width:420px;">
-      <div class="modal-banner customize">
-        <div class="modal-en">HOST LEAVE</div>
+      <div class="modal-banner">
+        <div class="modal-en">LEAVE ROOM</div>
         <div class="modal-jp">ホストの退出方法を選択</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group">
+        <div class="option-group" style="margin-bottom:4px;">
           <div class="option-title">
-            <span>指定した人にホストを渡す</span>
+            <span>指定した人にホストを渡して退出</span>
           </div>
-          <select id="host-transfer-select" class="host-transfer-select"></select>
-          <button class="fg-online-btn" id="btn-host-pass-selected" style="width:100%;">👑 この人に渡して退出</button>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="fg-custom-btn" id="btn-host-pass-random" style="width:100%;">🎲 ランダムな人に渡して退出</button>
-          <button class="fg-danger-btn" id="btn-host-disband">💥 ルームを解散する</button>
+          <div class="host-transfer-list" id="host-transfer-list"></div>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
+        <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ランダムな人に渡して退出</button>
+        <div class="title-sub-actions" style="margin-top:0;">
+          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 ルーム解散</button>
+          <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3151,7 +3173,7 @@
       // =========================================================================
       // 4. THREE.JS SCENE SETUP & ENVIRONMENT
       // =========================================================================
-      let scene, camera, renderer;
+      let scene, camera, previewCamera, renderer;
       let slimeMesh, slimeBasePositions;
       let clouds = [];
       let flags = [];
@@ -3168,6 +3190,7 @@
         scene.fog = new THREE.FogExp2(0x3a9bd1, 0.0042);
 
         camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
+        previewCamera = new THREE.PerspectiveCamera(40, 380 / 168, 0.1, 160);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3826,183 +3849,6 @@
         playerMesh.pineappleCrown.visible = cfg.crown;
       }
 
-      // =========================================================================
-      // 5B. REAL 3D SKIN PREVIEW RENDERER (INSIDE SETTINGS MODAL)
-      // =========================================================================
-      const skinPreview = {
-        initialized: false,
-        scene: null,
-        camera: null,
-        renderer: null,
-        beanRoot: null,
-        bodyMat: null,
-        limbMat: null,
-        crownGroup: null,
-        angle: 0
-      };
-
-      function initSkinPreview3D() {
-        if (skinPreview.initialized) return;
-        const container = document.getElementById('skin-preview-box');
-        if (!container) return;
-
-        const w = Math.max(container.clientWidth || 340, 200);
-        const h = Math.max(container.clientHeight || 168, 120);
-
-        const pScene = new THREE.Scene();
-        const pCam = new THREE.PerspectiveCamera(36, w / h, 0.1, 40);
-        pCam.position.set(0, 1.35, 3.65);
-        pCam.lookAt(0, 0.98, 0);
-
-        const pRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        pRenderer.setSize(w, h);
-        pRenderer.outputEncoding = THREE.sRGBEncoding;
-        container.insertBefore(pRenderer.domElement, container.firstChild);
-
-        const pHemi = new THREE.HemisphereLight(0xd8f0ff, 0xe87ab0, 0.85);
-        pScene.add(pHemi);
-        const pDir = new THREE.DirectionalLight(0xfff5e0, 0.95);
-        pDir.position.set(3, 5, 4);
-        pScene.add(pDir);
-
-        // Mini podium disc
-        const pod = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.95, 1.08, 0.22, 24),
-          new THREE.MeshPhongMaterial({ color: 0x1295db, shininess: 40 })
-        );
-        pod.position.y = -0.11;
-        pScene.add(pod);
-
-        const root = new THREE.Group();
-        const bodyMat = new THREE.MeshPhongMaterial({ color: 0xe62984, shininess: 48 });
-        const limbMat = new THREE.MeshPhongMaterial({ color: 0xc21069, shininess: 42 });
-        const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
-        const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
-
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
-        cyl.position.y = 0.86;
-        root.add(cyl);
-
-        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
-        topDome.position.y = 1.22;
-        root.add(topDome);
-
-        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
-        botDome.position.y = 0.50;
-        root.add(botDome);
-
-        const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), faceMat);
-        face.scale.set(0.95, 1.05, 0.55);
-        face.position.set(0, 1.18, 0.34);
-        root.add(face);
-
-        [-0.10, 0.10].forEach((ex) => {
-          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
-          eye.scale.set(0.8, 1.75, 0.6);
-          eye.position.set(ex, 1.21, 0.51);
-          root.add(eye);
-        });
-
-        const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
-        armGeo.translate(0, -0.18, 0);
-        const armL = new THREE.Mesh(armGeo, limbMat);
-        armL.position.set(-0.52, 1.05, 0);
-        armL.rotation.z = 0.28;
-        root.add(armL);
-
-        const armR = new THREE.Mesh(armGeo, limbMat);
-        armR.position.set(0.52, 1.05, 0);
-        armR.rotation.z = -0.28;
-        root.add(armR);
-
-        const legGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.32, 10);
-        legGeo.translate(0, -0.16, 0);
-        const footGeo = new THREE.SphereGeometry(0.15, 10, 8);
-        footGeo.scale(1.0, 0.65, 1.35);
-        [-0.22, 0.22].forEach((lx) => {
-          const lg = new THREE.Group();
-          lg.position.set(lx, 0.34, 0);
-          lg.add(new THREE.Mesh(legGeo, limbMat));
-          const ft = new THREE.Mesh(footGeo, limbMat);
-          ft.position.set(0, -0.28, 0.05);
-          lg.add(ft);
-          root.add(lg);
-        });
-
-        const crownGroup = new THREE.Group();
-        crownGroup.position.set(0, 1.66, 0);
-        const leafMat = new THREE.MeshPhongMaterial({ color: 0x1ea330, shininess: 35 });
-        for (let i = 0; i < 6; i++) {
-          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), leafMat);
-          const a = (i / 6) * Math.PI * 2;
-          leaf.position.set(Math.cos(a) * 0.08, 0.12, Math.sin(a) * 0.08);
-          leaf.rotation.z = -Math.cos(a) * 0.42;
-          leaf.rotation.x = Math.sin(a) * 0.42;
-          crownGroup.add(leaf);
-        }
-        const centerLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.44, 6), leafMat);
-        centerLeaf.position.y = 0.18;
-        crownGroup.add(centerLeaf);
-        root.add(crownGroup);
-
-        pScene.add(root);
-
-        skinPreview.initialized = true;
-        skinPreview.scene = pScene;
-        skinPreview.camera = pCam;
-        skinPreview.renderer = pRenderer;
-        skinPreview.beanRoot = root;
-        skinPreview.bodyMat = bodyMat;
-        skinPreview.limbMat = limbMat;
-        skinPreview.crownGroup = crownGroup;
-
-        updateSkinPreviewCostume(gameState.selectedCostume);
-      }
-
-      const COSTUME_NAMES = {
-        pink: 'ピンク',
-        blue: 'スカイブルー',
-        lemon: 'レモン',
-        pineapple: 'パイナップル'
-      };
-
-      function updateSkinPreviewCostume(key) {
-        const label = document.getElementById('skin-preview-label');
-        if (label) label.textContent = COSTUME_NAMES[key] || key;
-        if (!skinPreview.initialized) return;
-        const cfg = COSTUMES[key] || COSTUMES.pink;
-        skinPreview.bodyMat.map = cfg.useTex ? pineappleTexture : null;
-        skinPreview.bodyMat.color.setHex(cfg.color);
-        skinPreview.bodyMat.needsUpdate = true;
-        skinPreview.limbMat.color.setHex(cfg.limbColor);
-        skinPreview.crownGroup.visible = cfg.crown;
-      }
-
-      function renderSkinPreview(dt) {
-        const overlay = document.getElementById('settings-overlay');
-        if (!overlay || overlay.classList.contains('hidden')) return;
-        if (!skinPreview.initialized) initSkinPreview3D();
-        if (!skinPreview.initialized) return;
-
-        const box = document.getElementById('skin-preview-box');
-        if (box && box.clientWidth > 0 && box.clientHeight > 0) {
-          const curW = skinPreview.renderer.domElement.width;
-          const curH = skinPreview.renderer.domElement.height;
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (Math.abs(curW - Math.round(box.clientWidth * dpr)) > 4 || Math.abs(curH - Math.round(box.clientHeight * dpr)) > 4) {
-            skinPreview.camera.aspect = box.clientWidth / box.clientHeight;
-            skinPreview.camera.updateProjectionMatrix();
-            skinPreview.renderer.setSize(box.clientWidth, box.clientHeight);
-          }
-        }
-
-        skinPreview.angle += dt * 1.15;
-        skinPreview.beanRoot.rotation.y = skinPreview.angle;
-        skinPreview.beanRoot.position.y = Math.sin(skinPreview.angle * 2.2) * 0.04;
-        skinPreview.renderer.render(skinPreview.scene, skinPreview.camera);
-      }
-
       const remotePlayers = new Map();
       const sharedShadowTex = createShadowDiscTexture();
 
@@ -4330,27 +4176,24 @@
         grabEnabled: initialSettings.grabEnabled,
         knockbackMult: initialSettings.knockbackMult,
         customizeSource: 'title', // 'title' | 'lobby'
-        quickMatchWins: (() => {
+        quickWins: (() => {
           try {
-            const w = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
-            return Number.isFinite(w) && w > 0 ? w : 0;
+            const v = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
+            return Number.isFinite(v) && v > 0 ? v : 0;
           } catch (_) {
             return 0;
           }
         })(),
         selectedCostume: (() => {
-          const starters = ['pink', 'blue', 'lemon'];
+          const starterList = ['pink', 'blue', 'lemon'];
+          const randomStarter = () => starterList[Math.floor(Math.random() * starterList.length)];
           try {
             const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
             const c = localStorage.getItem('fg_js_costume');
-            if (c && COSTUMES[c] && (c !== 'pineapple' || wins >= 3)) {
-              return c;
-            }
-            const rnd = starters[Math.floor(Math.random() * starters.length)];
-            localStorage.setItem('fg_js_costume', rnd);
-            return rnd;
+            if (c === 'pineapple' && wins < 3) return randomStarter();
+            return COSTUMES[c] ? c : randomStarter();
           } catch (_) {
-            return starters[Math.floor(Math.random() * starters.length)];
+            return randomStarter();
           }
         })(),
         elapsed: 0,
@@ -4369,10 +4212,11 @@
         remainingTiles: 8,
 
         camYaw: 0,
-        camPitch: 0.34,
-        camDist: 10.2,
+        camPitch: 0.44,
+        camDist: 7.8,
         camShake: 0,
-        menuOrbitAngle: 0
+        menuOrbitAngle: 0,
+        previewOrbitAngle: 0
       };
 
       const player = {
@@ -4398,7 +4242,6 @@
         runCycle: 0,
         grabbing: false,
         grabTargetId: null,
-        lastSentGrabTargetId: null,
         isGrabbed: false,
         touchGrabHeld: false
       };
@@ -4467,12 +4310,34 @@
       }
 
       function getSpawnForSlot(slot) {
-        const ang = (slot % ARENA.TILE_COUNT) * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
+        const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
+        const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
         const x = Math.cos(ang) * 8.5;
         const z = Math.sin(ang) * 8.5;
         const facing = Math.atan2(-x, -z);
         const camYaw = Math.atan2(x, z);
         return { x, z, facing, camYaw };
+      }
+
+      function pickRandomFreeSlot(usedSlots) {
+        const free = [];
+        for (let i = 0; i < ARENA.TILE_COUNT; i++) {
+          if (!usedSlots || !usedSlots.has(i)) free.push(i);
+        }
+        if (free.length === 0) return Math.floor(Math.random() * ARENA.TILE_COUNT);
+        return free[Math.floor(Math.random() * free.length)];
+      }
+
+      function withTimeout(promise, ms, timeoutMessage) {
+        let timerId = null;
+        const timeoutPromise = new Promise((_, reject) => {
+          timerId = setTimeout(() => {
+            reject(new Error(timeoutMessage || '通信がタイムアウトしました。もう一度お試しください。'));
+          }, ms);
+        });
+        return Promise.race([promise, timeoutPromise]).finally(() => {
+          if (timerId) clearTimeout(timerId);
+        });
       }
 
       function getPlayerActionState() {
@@ -4486,23 +4351,7 @@
         return 'stand';
       }
 
-      function withTimeout(promise, ms = 10000, msg = 'サーバーへの接続がタイムアウトしました。もう一度お試しください。') {
-        return new Promise((resolve, reject) => {
-          const id = setTimeout(() => reject(new Error(msg)), ms);
-          promise.then(
-            (val) => {
-              clearTimeout(id);
-              resolve(val);
-            },
-            (err) => {
-              clearTimeout(id);
-              reject(err);
-            }
-          );
-        });
-      }
-
-      function waitForFirebase(timeoutMs = 7000) {
+      function waitForFirebase(timeoutMs = 6000) {
         if (window.__JS_FIREBASE__) return Promise.resolve(window.__JS_FIREBASE__);
         return new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
@@ -4645,10 +4494,10 @@
           right.style.alignItems = 'center';
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
           if (!isQuickRoom) {
-            const winsBadge = document.createElement('span');
-            winsBadge.className = 'lobby-wins-badge';
-            winsBadge.textContent = `🏆 ${p.wins || 0}勝`;
-            right.appendChild(winsBadge);
+            const winBadge = document.createElement('span');
+            winBadge.className = 'lobby-win-badge';
+            winBadge.textContent = `🏆 ${p.wins || 0}勝`;
+            right.appendChild(winBadge);
           }
           if (!isQuickRoom && online.roomData && online.roomData.hostId === p.id) {
             const hostBadge = document.createElement('span');
@@ -4732,15 +4581,18 @@
 
       async function createOnlineRoom(isPublic) {
         if (online.busy) return;
-        detachRoomListeners();
         setOnlineButtonsDisabled(true);
         showOnlineMessage('ルームを作成中...', true);
         try {
-          const fb = await waitForFirebase();
+          const fb = await waitForFirebase(8000);
           const name = getSanitizedName();
           let code = generateRoomCode();
           for (let tries = 0; tries < 5; tries++) {
-            const existing = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)), 8000);
+            const existing = await withTimeout(
+              fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)),
+              7000,
+              'ルーム作成の確認がタイムアウトしました。もう一度お試しください。'
+            );
             if (!existing.exists()) break;
             code = generateRoomCode();
           }
@@ -4753,55 +4605,63 @@
           const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
           const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
 
-          await withTimeout(fb.setDoc(roomRef, {
-            code,
-            hostId: online.myId,
-            isPublic: Boolean(isPublic),
-            status: 'lobby',
-            tileFallEnabled: roomTileFall,
-            endlessMode: roomEndless,
-            playerCollision: roomCollision,
-            grabEnabled: roomGrab,
-            knockbackMult: roomKb,
-            quickStartAt: null,
-            round: 0,
-            seed: Math.floor(Math.random() * 2147483647),
-            winnerId: null,
-            winnerName: null,
-            hostElapsed: 0,
-            hostLowerAngle: 0,
-            hostUpperAngle: Math.PI * 0.22,
-            createdAt: now,
-            updatedAt: now
-          }), 10000);
+          await withTimeout(
+            fb.setDoc(roomRef, {
+              code,
+              hostId: online.myId,
+              isPublic: Boolean(isPublic),
+              status: 'lobby',
+              tileFallEnabled: roomTileFall,
+              endlessMode: roomEndless,
+              playerCollision: roomCollision,
+              grabEnabled: roomGrab,
+              knockbackMult: roomKb,
+              quickStartAt: null,
+              round: 0,
+              seed: Math.floor(Math.random() * 2147483647),
+              winnerId: null,
+              winnerName: null,
+              hostElapsed: 0,
+              hostLowerAngle: 0,
+              hostUpperAngle: Math.PI * 0.22,
+              createdAt: now,
+              updatedAt: now
+            }),
+            7000,
+            'ルームの作成がタイムアウトしました。もう一度お試しください。'
+          );
 
-          const slot = Math.floor(Math.random() * MAX_ROOM_PLAYERS);
-          const spawn = getSpawnForSlot(slot);
-          await withTimeout(fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
-            id: online.myId,
-            name,
-            costume: gameState.selectedCostume,
-            slot,
-            wins: 0,
-            x: Number(spawn.x.toFixed(2)),
-            y: 0,
-            z: Number(spawn.z.toFixed(2)),
-            vx: 0,
-            vy: 0,
-            vz: 0,
-            facing: Number(spawn.facing.toFixed(2)),
-            state: 'stand',
-            alive: true,
-            eliminatedAt: null,
-            lastSeen: now
-          }), 10000);
+          const myRandomSlot = pickRandomFreeSlot(null);
+          const spawn = getSpawnForSlot(myRandomSlot);
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+              id: online.myId,
+              name,
+              costume: gameState.selectedCostume,
+              slot: myRandomSlot,
+              wins: 0,
+              x: Number(spawn.x.toFixed(2)),
+              y: 0,
+              z: Number(spawn.z.toFixed(2)),
+              vx: 0,
+              vy: 0,
+              vz: 0,
+              facing: Number(spawn.facing.toFixed(2)),
+              state: 'stand',
+              alive: true,
+              eliminatedAt: null,
+              lastSeen: now
+            }),
+            7000,
+            'プレイヤー登録がタイムアウトしました。もう一度お試しください。'
+          );
 
-          online.mySlot = slot;
+          online.mySlot = myRandomSlot;
           attachRoomListeners(fb, code);
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          showOnlineMessage(err.message || 'ルーム作成に失敗しました。もう一度お試しください。');
+          showOnlineMessage(err.message || 'ルーム作成に失敗しました。');
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -4814,14 +4674,17 @@
           showOnlineMessage('ルームコードを入力してください。');
           return;
         }
-        detachRoomListeners();
         setOnlineButtonsDisabled(true);
         showOnlineMessage(`ルーム ${code} に接続中...`, true);
         try {
-          const fb = await waitForFirebase();
+          const fb = await waitForFirebase(8000);
           const name = getSanitizedName();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const roomSnap = await withTimeout(fb.getDoc(roomRef), 10000);
+          const roomSnap = await withTimeout(
+            fb.getDoc(roomRef),
+            7000,
+            'ルーム情報の取得がタイムアウトしました。もう一度お試しください。'
+          );
           if (!roomSnap.exists()) {
             throw new Error(`ルーム「${code}」が見つかりません。`);
           }
@@ -4830,7 +4693,11 @@
             throw new Error('このルームは現在対戦中です。終了後に参加できます。');
           }
 
-          const playersSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')), 10000);
+          const playersSnap = await withTimeout(
+            fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')),
+            7000,
+            '参加者情報の取得がタイムアウトしました。もう一度お試しください。'
+          );
           const now = Date.now();
           const usedSlots = new Set();
           let activeCount = 0;
@@ -4845,40 +4712,37 @@
             throw new Error('このルームは満員（8人）です。');
           }
 
-          const freeSlots = [];
-          for (let i = 0; i < MAX_ROOM_PLAYERS; i++) {
-            if (!usedSlots.has(i)) freeSlots.push(i);
-          }
-          const slot = freeSlots.length > 0
-            ? freeSlots[Math.floor(Math.random() * freeSlots.length)]
-            : Math.floor(Math.random() * MAX_ROOM_PLAYERS);
-
+          const slot = pickRandomFreeSlot(usedSlots);
           const spawn = getSpawnForSlot(slot);
-          await withTimeout(fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
-            id: online.myId,
-            name,
-            costume: gameState.selectedCostume,
-            slot,
-            wins: 0,
-            x: Number(spawn.x.toFixed(2)),
-            y: 0,
-            z: Number(spawn.z.toFixed(2)),
-            vx: 0,
-            vy: 0,
-            vz: 0,
-            facing: Number(spawn.facing.toFixed(2)),
-            state: 'stand',
-            alive: true,
-            eliminatedAt: null,
-            lastSeen: now
-          }), 10000);
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+              id: online.myId,
+              name,
+              costume: gameState.selectedCostume,
+              slot,
+              wins: 0,
+              x: Number(spawn.x.toFixed(2)),
+              y: 0,
+              z: Number(spawn.z.toFixed(2)),
+              vx: 0,
+              vy: 0,
+              vz: 0,
+              facing: Number(spawn.facing.toFixed(2)),
+              state: 'stand',
+              alive: true,
+              eliminatedAt: null,
+              lastSeen: now
+            }),
+            7000,
+            'ルーム参加の登録がタイムアウトしました。もう一度お試しください。'
+          );
 
           online.mySlot = slot;
           attachRoomListeners(fb, code);
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          showOnlineMessage(err.message || 'ルーム参加に失敗しました。もう一度お試しください。');
+          showOnlineMessage(err.message || 'ルーム参加に失敗しました。');
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -4886,16 +4750,19 @@
 
       async function quickMatchOnline() {
         if (online.busy) return;
-        detachRoomListeners();
         setOnlineButtonsDisabled(true);
         showOnlineMessage('公開ルームを検索中...', true);
         try {
-          const fb = await waitForFirebase();
+          const fb = await waitForFirebase(8000);
           const q = fb.query(
             fb.collection(fb.db, ROOM_COLLECTION),
             fb.where('status', '==', 'lobby')
           );
-          const snap = await withTimeout(fb.getDocs(q), 10000);
+          const snap = await withTimeout(
+            fb.getDocs(q),
+            7000,
+            '公開ルームの検索がタイムアウトしました。もう一度お試しください。'
+          );
           const now = Date.now();
           const candidates = [];
           snap.forEach((d) => {
@@ -4907,7 +4774,11 @@
           candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
           for (const cand of candidates) {
-            const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')), 8000);
+            const pSnap = await withTimeout(
+              fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
+              6000,
+              '公開ルームの確認がタイムアウトしました。'
+            );
             let activeCount = 0;
             pSnap.forEach((pd) => {
               const p = pd.data();
@@ -4924,7 +4795,7 @@
           await createOnlineRoom(true);
         } catch (err) {
           console.error(err);
-          showOnlineMessage(err.message || 'クイックマッチに失敗しました。もう一度お試しください。');
+          showOnlineMessage(err.message || 'クイックマッチに失敗しました。');
           setOnlineButtonsDisabled(false);
         }
       }
@@ -5698,6 +5569,14 @@
             online.finishingMatch = true;
             const ranked = [...fresh].sort((a, b) => (b.eliminatedAt || 0) - (a.eliminatedAt || 0));
             const top = online.matchPlayerCount >= 2 ? (ranked[0] || null) : null;
+            if (top) {
+              const nextWins = (top.wins || 0) + 1;
+              fb.setDoc(
+                fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', top.id),
+                { wins: nextWins },
+                { merge: true }
+              ).catch(() => {});
+            }
             fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
               status: 'finished',
               winnerId: top ? top.id : null,
@@ -5713,6 +5592,14 @@
         if (online.matchPlayerCount >= 2 && aliveList.length <= 1) {
           online.finishingMatch = true;
           const winner = aliveList[0] || null;
+          if (winner) {
+            const nextWins = (winner.wins || 0) + 1;
+            fb.setDoc(
+              fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', winner.id),
+              { wins: nextWins },
+              { merge: true }
+            ).catch(() => {});
+          }
           fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
             status: 'finished',
             winnerId: winner ? winner.id : null,
@@ -5754,6 +5641,13 @@
         sfx.setBGMMood('result');
 
         if (isVictory) {
+          if (roomData.isPublic) {
+            gameState.quickWins = (gameState.quickWins || 0) + 1;
+            try {
+              localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins));
+            } catch (_) {}
+            syncQuickWinsAndCostumeLocks();
+          }
           sfx.playVictory();
           spawnBurst(
             new THREE.Vector3(player.x, player.y + 3.2, player.z),
@@ -5764,27 +5658,6 @@
             5.5,
             true
           );
-
-          // Increment room win count (for private/custom rooms)
-          const fb = window.__JS_FIREBASE__;
-          if (!roomData.isPublic && fb && online.roomCode) {
-            const nextRoomWins = ((myDoc && myDoc.wins) || 0) + 1;
-            if (myDoc) myDoc.wins = nextRoomWins;
-            fb.setDoc(
-              fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId),
-              { wins: nextRoomWins },
-              { merge: true }
-            ).catch(() => {});
-          }
-
-          // Increment Quick Match total wins & check Pineapple unlock (3 wins)
-          if (roomData.isPublic) {
-            gameState.quickMatchWins = (gameState.quickMatchWins || 0) + 1;
-            try {
-              localStorage.setItem('fg_js_quick_wins', String(gameState.quickMatchWins));
-            } catch (_) {}
-            syncQuickWinsUI();
-          }
         }
 
         const mySurviveTime = (myDoc && typeof myDoc.eliminatedAt === 'number') ? myDoc.eliminatedAt : gameState.elapsed;
@@ -5841,12 +5714,21 @@
         document.getElementById('btn-retry').style.display = 'none';
         const btnLobby = document.getElementById('btn-to-lobby');
         if (roomData.isPublic) {
-          // Quick match disbands automatically after every match
-          btnLobby.style.display = 'none';
-          leaveOnlineRoom(false);
+          // Quick match: disband after every match
+          btnLobby.style.display = 'block';
+          btnLobby.textContent = 'オンライン画面へ（解散）';
+          btnLobby.dataset.disband = '1';
+          if (online.isHost && window.__JS_FIREBASE__ && online.roomCode) {
+            const fb = window.__JS_FIREBASE__;
+            const codeToClean = online.roomCode;
+            setTimeout(() => {
+              fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, codeToClean)).catch(() => {});
+            }, 3500);
+          }
         } else {
           btnLobby.style.display = 'block';
           btnLobby.textContent = online.isHost ? 'ロビーへ戻す' : 'ロビーへ戻る';
+          btnLobby.dataset.disband = '0';
         }
       }
 
@@ -5881,13 +5763,11 @@
         renderLobbyUI();
       }
 
-      async function leaveOnlineRoom(showStartOverlay = false, options = {}) {
+      async function leaveOnlineRoom(showStartOverlay = false, hostLeaveOption = null) {
         const fb = window.__JS_FIREBASE__;
         const oldCode = online.roomCode;
         const wasHost = online.isHost;
         const remainingOthers = getFreshPlayersList().filter((p) => p.id !== online.myId);
-        const disbandAll = Boolean(options.disband);
-        const targetHostId = options.nextHostId || null;
 
         detachRoomListeners();
         clearRemotePlayers();
@@ -5902,6 +5782,7 @@
         online.matchResultShown = false;
         online.finishingMatch = false;
 
+        document.getElementById('host-leave-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
         document.getElementById('hud-online-pill').style.display = 'none';
         document.getElementById('online-ranking-box').style.display = 'none';
@@ -5926,32 +5807,56 @@
 
         if (fb && oldCode) {
           try {
-            if (disbandAll && wasHost) {
-              await Promise.all(
-                [online.myId, ...remainingOthers.map((p) => p.id)].map((pid) =>
-                  fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', pid)).catch(() => {})
-                )
-              );
-              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
-            } else {
+            if (hostLeaveOption === 'disband') {
               await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
-              if (remainingOthers.length === 0) {
-                await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
-              } else if (wasHost) {
-                let nextHost = remainingOthers[0].id;
-                if (targetHostId && remainingOthers.some((p) => p.id === targetHostId)) {
-                  nextHost = targetHostId;
-                } else if (options.randomHost) {
-                  nextHost = remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
-                }
-                await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
-                  hostId: nextHost,
-                  updatedAt: Date.now()
-                });
+              for (const other of remainingOthers) {
+                fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', other.id)).catch(() => {});
               }
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
+              return;
+            }
+
+            await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
+            if (remainingOthers.length === 0) {
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
+            } else if (wasHost) {
+              let nextHostId = remainingOthers[0].id;
+              if (hostLeaveOption === 'random') {
+                nextHostId = remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
+              } else if (typeof hostLeaveOption === 'string' && remainingOthers.some((p) => p.id === hostLeaveOption)) {
+                nextHostId = hostLeaveOption;
+              }
+              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
+                hostId: nextHostId,
+                updatedAt: Date.now()
+              });
             }
           } catch (_) {}
         }
+      }
+
+      function openHostLeaveModal() {
+        const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
+        const listEl = document.getElementById('host-transfer-list');
+        listEl.innerHTML = '';
+        others.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.className = 'host-transfer-btn';
+          const left = document.createElement('span');
+          left.textContent = p.name || 'ビーン';
+          const right = document.createElement('span');
+          right.style.fontSize = '0.76rem';
+          right.style.color = '#0277bd';
+          right.textContent = '👑 渡して退出';
+          btn.appendChild(left);
+          btn.appendChild(right);
+          btn.addEventListener('click', () => {
+            leaveOnlineRoom(false, p.id);
+            showOnlineMessage('');
+          });
+          listEl.appendChild(btn);
+        });
+        document.getElementById('host-leave-overlay').classList.remove('hidden');
       }
 
       // =========================================================================
@@ -6763,7 +6668,7 @@
             player.vx *= Math.max(0, 1 - slideDrag * subDt);
             player.vz *= Math.max(0, 1 - slideDrag * subDt);
           } else {
-            // Grab input & grabbed-by-rival debuff (online + collision ON + grab ON)
+            // Grab input & grabbed-by-rival (online + collision ON + grab ON)
             const canGrab = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled;
             const grabInputHeld = canGrab && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld);
             player.grabbing = Boolean(grabInputHeld);
@@ -6772,29 +6677,28 @@
 
             let speedScale = 1.0;
             if (player.grabbing) {
-              speedScale *= 0.72;
+              speedScale *= 0.75;
               const fwdX = Math.sin(player.facing);
               const fwdZ = Math.cos(player.facing);
-              let bestDist = 2.15;
+              let bestDist = 2.25;
               let bestRp = null;
               for (const rp of remotePlayers.values()) {
                 if (!rp.alive) continue;
-                if (Math.abs(player.y - rp.y) > 1.5) continue;
+                if (Math.abs(player.y - rp.y) > 1.4) continue;
                 const dx = rp.x - player.x;
                 const dz = rp.z - player.z;
                 const d = Math.hypot(dx, dz);
-                if (d < bestDist) {
-                  const dot = d > 1e-4 ? (dx * fwdX + dz * fwdZ) / d : 1.0;
-                  // Must be within facing cone (or overlapping very closely)
-                  if (dot >= 0.25 || d < 0.95) {
-                    bestDist = d;
-                    bestRp = rp;
-                  }
+                if (d < 1e-4 || d >= bestDist) continue;
+                // Check if rival is within the player's forward facing cone
+                const dot = (dx / d) * fwdX + (dz / d) * fwdZ;
+                if (dot >= 0.32) {
+                  bestDist = d;
+                  bestRp = rp;
                 }
               }
               if (bestRp) {
                 player.grabTargetId = bestRp.id;
-                speedScale *= 0.75;
+                speedScale *= 0.78;
               }
             }
 
@@ -6804,21 +6708,16 @@
                 const gx = rp.x - player.x;
                 const gz = rp.z - player.z;
                 const gDist = Math.hypot(gx, gz);
-                if (gDist < 2.35 && Math.abs(player.y - rp.y) < 1.5) {
+                if (gDist < 2.45 && Math.abs(player.y - rp.y) < 1.45) {
                   player.isGrabbed = true;
-                  // Grabbed victim: move speed 1/10 (and jump force 1/10 below)
-                  speedScale = 0.1;
-                  if (gDist > 0.85) {
-                    player.vx += (gx / gDist) * 4.5 * subDt;
-                    player.vz += (gz / gDist) * 4.5 * subDt;
+                  speedScale = 0.1; // 1/10 movement speed while grabbed
+                  if (gDist > 0.95) {
+                    player.vx += (gx / gDist) * 3.5 * subDt;
+                    player.vz += (gz / gDist) * 3.5 * subDt;
                   }
+                  break;
                 }
               }
-            }
-
-            if (player.grabTargetId !== player.lastSentGrabTargetId) {
-              player.lastSentGrabTargetId = player.grabTargetId;
-              sendMyOnlineState(true, false);
             }
 
             const targetVx = wishX * PLAYER_CFG.MOVE_SPEED * speedScale;
@@ -6857,7 +6756,7 @@
             !player.diveActive &&
             player.diveRecoveryTimer <= 0
           ) {
-            player.vy = player.isGrabbed ? (PLAYER_CFG.JUMP_VEL * 0.1) : PLAYER_CFG.JUMP_VEL;
+            player.vy = player.isGrabbed ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
             player.grounded = false;
             player.coyoteTimer = 0;
             player.jumpBuffer = 0;
@@ -7397,10 +7296,9 @@
         player.vy = 0;
         player.vz = 0;
         player.facing = spawn.facing;
-        player.isGrabbed = false;
         player.grabbing = false;
         player.grabTargetId = null;
-        player.lastSentGrabTargetId = null;
+        player.isGrabbed = false;
         playerMesh.root.visible = true;
         player.grounded = true;
         player.airTime = 0;
@@ -7430,14 +7328,14 @@
         gameState.nextDropTimer = 10.5;
         gameState.camYaw = spawn.camYaw;
         gameState.camPitch = 0.44;
-        gameState.camDist = 7.6;
+        gameState.camDist = 7.8;
         gameState.camShake = 0;
 
-        // Place initial camera cleanly inside the outer guardrail (radius < 17.0)
-        const initHoriz = Math.cos(gameState.camPitch) * gameState.camDist;
-        const initCamX = spawn.x + Math.sin(spawn.camYaw) * initHoriz;
-        const initCamY = 1.35 + Math.sin(gameState.camPitch) * gameState.camDist;
-        const initCamZ = spawn.z + Math.cos(spawn.camYaw) * initHoriz;
+        const initDist = gameState.camDist;
+        const initPitch = gameState.camPitch;
+        const initCamX = spawn.x + Math.sin(spawn.camYaw) * Math.cos(initPitch) * initDist;
+        const initCamY = 1.35 + Math.sin(initPitch) * initDist;
+        const initCamZ = spawn.z + Math.cos(spawn.camYaw) * Math.cos(initPitch) * initDist;
         camera.position.set(initCamX, initCamY, initCamZ);
         camera.lookAt(spawn.x, 1.35, spawn.z);
       }
@@ -7586,39 +7484,40 @@
       }
 
       function setupUIListeners() {
-        function syncQuickWinsUI() {
-          const wins = gameState.quickMatchWins || 0;
-          const el = document.getElementById('title-quick-wins');
-          if (el) el.textContent = `${wins}勝`;
+        function syncQuickWinsAndCostumeLocks() {
+          const wins = gameState.quickWins || 0;
+          const titleWinsEl = document.getElementById('title-quick-wins');
+          if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
+          const onlineWinsEl = document.getElementById('online-quick-wins');
+          if (onlineWinsEl) onlineWinsEl.textContent = `${wins}勝`;
 
-          const unlocked = wins >= 3;
           const pineBtn = document.getElementById('btn-costume-pineapple');
-          const pineSub = document.getElementById('pineapple-lock-sub');
-          const hint = document.getElementById('pineapple-unlock-hint');
-          if (pineBtn) pineBtn.classList.toggle('locked', !unlocked);
-          if (pineSub) pineSub.textContent = unlocked ? '' : `🔒 ${wins}/3勝`;
-          if (hint) hint.textContent = unlocked ? '3Dプレビュー' : `パイナップル: クイック3勝で解放 (${wins}/3)`;
+          const pineLock = document.getElementById('pineapple-lock-label');
+          const unlocked = wins >= 3;
+          if (pineBtn) {
+            pineBtn.classList.toggle('locked', !unlocked);
+          }
+          if (pineLock) {
+            pineLock.textContent = unlocked ? '' : `🔒 ${wins}/3勝`;
+          }
         }
-        window.syncQuickWinsUI = syncQuickWinsUI;
-        syncQuickWinsUI();
+        window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
+        syncQuickWinsAndCostumeLocks();
 
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.costume === gameState.selectedCostume);
           btn.addEventListener('click', () => {
-            sfx.unlock();
-            const chosen = btn.dataset.costume;
-            if (chosen === 'pineapple' && (gameState.quickMatchWins || 0) < 3) {
-              updateSkinPreviewCostume('pineapple');
+            if (btn.dataset.costume === 'pineapple' && (gameState.quickWins || 0) < 3) {
               return;
             }
+            sfx.unlock();
             document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
-            gameState.selectedCostume = chosen;
+            gameState.selectedCostume = btn.dataset.costume;
             try {
               localStorage.setItem('fg_js_costume', gameState.selectedCostume);
             } catch (_) {}
             applyCostume(gameState.selectedCostume);
-            updateSkinPreviewCostume(gameState.selectedCostume);
             sfx.playJump();
           });
         });
@@ -7667,11 +7566,8 @@
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           sfx.unlock();
           syncBestTimeDisplays();
-          syncQuickWinsUI();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('settings-overlay').classList.remove('hidden');
-          initSkinPreview3D();
-          updateSkinPreviewCostume(gameState.selectedCostume);
         });
 
         document.getElementById('btn-close-settings').addEventListener('click', () => {
@@ -7869,7 +7765,9 @@
 
         document.getElementById('btn-open-online').addEventListener('click', () => {
           sfx.unlock();
+          setOnlineButtonsDisabled(false);
           showOnlineMessage('');
+          syncQuickWinsAndCostumeLocks();
           renderLobbyUI();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('online-overlay').classList.remove('hidden');
@@ -7920,51 +7818,40 @@
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
           const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
           if (online.isHost && !isQuickRoom && others.length > 0) {
-            const sel = document.getElementById('host-transfer-select');
-            sel.innerHTML = '';
-            others.forEach((p) => {
-              const opt = document.createElement('option');
-              opt.value = p.id;
-              opt.textContent = p.name || 'ビーン';
-              sel.appendChild(opt);
-            });
-            document.getElementById('online-overlay').classList.add('hidden');
-            document.getElementById('host-leave-overlay').classList.remove('hidden');
+            openHostLeaveModal();
             return;
           }
           leaveOnlineRoom(false);
           showOnlineMessage('');
         });
 
-        document.getElementById('btn-host-pass-selected').addEventListener('click', () => {
-          const sel = document.getElementById('host-transfer-select');
-          const nextId = sel ? sel.value : null;
-          document.getElementById('host-leave-overlay').classList.add('hidden');
-          document.getElementById('online-overlay').classList.remove('hidden');
-          leaveOnlineRoom(false, { nextHostId: nextId });
+        document.getElementById('btn-host-leave-random').addEventListener('click', () => {
+          leaveOnlineRoom(false, 'random');
           showOnlineMessage('');
         });
-
-        document.getElementById('btn-host-pass-random').addEventListener('click', () => {
-          document.getElementById('host-leave-overlay').classList.add('hidden');
-          document.getElementById('online-overlay').classList.remove('hidden');
-          leaveOnlineRoom(false, { randomHost: true });
-          showOnlineMessage('');
-        });
-
-        document.getElementById('btn-host-disband').addEventListener('click', () => {
-          document.getElementById('host-leave-overlay').classList.add('hidden');
-          document.getElementById('online-overlay').classList.remove('hidden');
-          leaveOnlineRoom(false, { disband: true });
+        document.getElementById('btn-host-leave-disband').addEventListener('click', () => {
+          leaveOnlineRoom(false, 'disband');
           showOnlineMessage('ルームを解散しました。', true);
         });
-
         document.getElementById('btn-host-leave-cancel').addEventListener('click', () => {
           document.getElementById('host-leave-overlay').classList.add('hidden');
-          document.getElementById('online-overlay').classList.remove('hidden');
         });
 
-        document.getElementById('btn-to-lobby').addEventListener('click', returnToOnlineLobby);
+        document.getElementById('btn-to-lobby').addEventListener('click', () => {
+          const btnLobby = document.getElementById('btn-to-lobby');
+          if (btnLobby && btnLobby.dataset.disband === '1') {
+            document.getElementById('result-overlay').classList.add('hidden');
+            leaveOnlineRoom(false);
+            resetArenaAndPlayer();
+            gameState.phase = 'menu';
+            updatePauseButtonVisibility();
+            sfx.setBGMMood('menu');
+            document.getElementById('online-overlay').classList.remove('hidden');
+            showOnlineMessage('クイックマッチが終了し、ルームを解散しました。', true);
+            return;
+          }
+          returnToOnlineLobby();
+        });
         document.getElementById('btn-spectate-next').addEventListener('click', () => cycleSpectateTarget(1));
         document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
 
@@ -8015,8 +7902,8 @@
           if (gameState.paused) return;
           const angleToHub = Math.atan2(player.x, player.z);
           gameState.camYaw = angleToHub;
-          gameState.camPitch = 0.34;
-          gameState.camDist = 10.2;
+          gameState.camPitch = 0.44;
+          gameState.camDist = 7.8;
         });
       }
 
@@ -8049,7 +7936,44 @@
         updateEnvironment(gameState.envTime, dt);
         updateCamera(dt);
         updateHUD(dt);
-        renderSkinPreview(dt);
+
+        const settingsOverlay = document.getElementById('settings-overlay');
+        if (settingsOverlay && !settingsOverlay.classList.contains('hidden')) {
+          const prevCanvas = document.getElementById('skin-preview-canvas');
+          if (prevCanvas && playerMesh.root) {
+            gameState.previewOrbitAngle += dt * 0.9;
+            const pPos = playerMesh.root.position;
+            const orbitAng = player.facing + Math.sin(gameState.previewOrbitAngle) * 0.65;
+            const pDist = 3.2;
+            previewCamera.aspect = prevCanvas.width / prevCanvas.height;
+            previewCamera.updateProjectionMatrix();
+            previewCamera.position.set(
+              pPos.x + Math.sin(orbitAng) * pDist,
+              pPos.y + 1.45,
+              pPos.z + Math.cos(orbitAng) * pDist
+            );
+            previewCamera.lookAt(pPos.x, pPos.y + 0.95, pPos.z);
+
+            renderer.render(scene, previewCamera);
+            const pCtx = prevCanvas.getContext('2d');
+            if (pCtx) {
+              const srcW = renderer.domElement.width;
+              const srcH = renderer.domElement.height;
+              const targetRatio = prevCanvas.width / prevCanvas.height;
+              const srcRatio = srcW / srcH;
+              let sx = 0, sy = 0, sw = srcW, sh = srcH;
+              if (srcRatio > targetRatio) {
+                sw = srcH * targetRatio;
+                sx = (srcW - sw) * 0.5;
+              } else {
+                sh = srcW / targetRatio;
+                sy = (srcH - sh) * 0.5;
+              }
+              pCtx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
+              pCtx.drawImage(renderer.domElement, sx, sy, sw, sh, 0, 0, prevCanvas.width, prevCanvas.height);
+            }
+          }
+        }
 
         renderer.render(scene, camera);
       }
