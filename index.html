@@ -1429,85 +1429,93 @@
       transform: translateY(2px);
     }
 
-    .title-stats-row {
+    .title-pills-row {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 12px;
     }
 
-    .title-stats-row .title-best-pill {
+    .title-pills-row .title-best-pill {
       margin-bottom: 0;
     }
 
-    .title-wins-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    .quick-wins-pill {
       background: #e6f7ff;
-      border: 3px solid #64c8ff;
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-size: 0.84rem;
-      font-weight: 900;
+      border-color: #81d4fa;
       color: #01579b;
-      box-shadow: 0 3px 0 rgba(2, 119, 189, 0.2);
+      box-shadow: 0 3px 0 rgba(2, 136, 209, 0.22);
     }
 
-    .skin-preview-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #e4f2ff 100%);
-      border: 3px solid #c9e2ff;
-      border-radius: 20px;
-      padding: 10px 12px 8px;
+    #skin-preview-box {
+      width: 100%;
+      height: 165px;
+      border-radius: 18px;
+      border: 3px solid #dce6ff;
+      background: linear-gradient(180deg, #1b8ad6 0%, #5cb9eb 62%, #e88ec0 100%);
+      overflow: hidden;
       margin-bottom: 10px;
+      position: relative;
+      box-shadow: inset 0 4px 14px rgba(15, 25, 65, 0.18);
     }
 
     #skin-preview-canvas {
-      width: 128px;
-      height: 128px;
+      width: 100%;
+      height: 100%;
       display: block;
+      cursor: default;
     }
 
-    #skin-preview-name {
-      font-size: 0.84rem;
-      font-weight: 900;
-      color: var(--fg-purple);
-      margin-top: 2px;
+    .skin-preview-badge {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      background: rgba(34, 20, 58, 0.72);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.8);
+      pointer-events: none;
     }
 
     .costume-btn.locked {
-      opacity: 0.55;
-      filter: grayscale(0.5);
+      opacity: 0.56;
+      filter: grayscale(0.45);
       position: relative;
     }
 
-    .costume-lock-tag {
+    .costume-lock-note {
       font-size: 0.62rem;
       font-weight: 900;
-      color: #c9146c;
+      color: #b50d55;
       line-height: 1.1;
     }
 
-    .lobby-win-badge {
-      font-size: 0.7rem;
+    .lobby-badge.wins {
+      background: #fff0f7;
+      color: #c9146c;
+      border: 1.5px solid #ffb3d9;
+    }
+
+    .lobby-wait-footer {
+      margin-bottom: 8px;
+      padding: 7px 12px;
+      border-radius: 14px;
+      background: #e6f7ff;
+      border: 2px solid #9edcff;
+      font-size: 0.84rem;
       font-weight: 900;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #fff0c2;
-      color: #8a4b00;
-      flex-shrink: 0;
+      color: #01579b;
     }
 
     .host-transfer-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 7px;
+      margin-top: 6px;
     }
 
     .host-transfer-btn {
@@ -1515,21 +1523,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border: 3px solid #c9d8fa;
-      border-radius: 14px;
       background: #fff;
-      padding: 9px 12px;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 14px;
+      padding: 8px 12px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 800;
       color: var(--fg-dark);
       cursor: pointer;
-      transition: background 0.12s, border-color 0.12s;
+      transition: border-color 0.12s, background 0.12s, transform 0.1s;
     }
 
     .host-transfer-btn:hover {
-      background: #eef7ff;
       border-color: var(--fg-blue);
+      background: #eef8ff;
+      transform: translateY(-1px);
     }
   </style>
 </head>
@@ -1622,12 +1631,12 @@
         <h1 class="game-title">ジャンプ・ショーダウン</h1>
         <p class="game-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
 
-        <div class="title-stats-row">
+        <div class="title-pills-row">
           <div class="title-best-pill">
-            <span>👑 BEST:</span>
+            <span>👑 BEST TIME:</span>
             <span id="title-best">--:--.-</span>
           </div>
-          <div class="title-wins-pill">
+          <div class="title-best-pill quick-wins-pill">
             <span>⚡ クイック勝利:</span>
             <span id="title-quick-wins">0勝</span>
           </div>
@@ -1662,18 +1671,13 @@
         <div class="option-group">
           <div class="option-title">
             <span>スキン選択</span>
-            <span id="pineapple-unlock-hint" style="font-size:0.7rem; color:#8674a6;">プレビュー表示中</span>
+            <span id="pineapple-unlock-hint" style="font-size:0.72rem; color:#8674a6;">3Dプレビュー</span>
           </div>
-          <div class="skin-preview-box">
-            <canvas id="skin-preview-canvas" width="160" height="160"></canvas>
-            <div id="skin-preview-name">ピンク</div>
+          <div id="skin-preview-box">
+            <span class="skin-preview-badge">3D PREVIEW</span>
+            <canvas id="skin-preview-canvas"></canvas>
           </div>
           <div class="costume-grid" id="costume-picker">
-            <button class="costume-btn" data-costume="pineapple">
-              <span class="swatch pineapple"></span>
-              <span>パイナップル</span>
-              <span class="costume-lock-tag" id="pineapple-lock-tag">🔒 3勝で解放</span>
-            </button>
             <button class="costume-btn" data-costume="pink">
               <span class="swatch" style="background:linear-gradient(135deg,#f0469b,#c9126d);"></span>
               <span>ピンク</span>
@@ -1685,6 +1689,11 @@
             <button class="costume-btn" data-costume="lemon">
               <span class="swatch" style="background:linear-gradient(135deg,#f5cc38,#d98a0b);"></span>
               <span>レモン</span>
+            </button>
+            <button class="costume-btn" data-costume="pineapple" id="btn-costume-pineapple">
+              <span class="swatch pineapple"></span>
+              <span>パイナップル</span>
+              <span class="costume-lock-note" id="pineapple-lock-note"></span>
             </button>
           </div>
         </div>
@@ -1814,6 +1823,11 @@
       <!-- Entry View -->
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
+          <div class="title-best-pill quick-wins-pill" style="margin-bottom:10px;">
+            <span>⚡ クイックマッチ合計勝利数:</span>
+            <span id="online-quick-wins">0勝</span>
+          </div>
+
           <div class="option-group">
             <div class="option-title">
               <span>プレイヤー名</span>
@@ -1872,7 +1886,7 @@
         </div>
 
         <div class="fg-card-footer">
-          <div id="lobby-wait-msg" style="display:none; margin-bottom:8px; font-size:0.86rem; font-weight:900; color:#0277bd;">
+          <div id="lobby-wait-msg" class="lobby-wait-footer" style="display:none;">
             ホストが対戦を開始するのを待っています...
           </div>
           <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
@@ -1885,18 +1899,19 @@
     </div>
   </div>
 
-  <!-- ================= HOST LEAVE CHOICE OVERLAY ================= -->
+  <!-- ================= HOST LEAVE MODAL ================= -->
   <div class="overlay hidden" id="host-leave-overlay">
     <div class="fg-card" style="max-width:420px;">
       <div class="modal-banner">
-        <div class="modal-en">LEAVE ROOM</div>
+        <div class="modal-en">HOST LEAVE</div>
         <div class="modal-jp">ホストの退出方法を選択</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group" style="margin-bottom:6px;">
+        <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title">
-            <span>指定した人にホストを渡して退出</span>
+            <span>ホストを渡す相手を選択</span>
+            <span style="font-size:0.72rem; color:#8674a6;">クリックで委譲して退出</span>
           </div>
           <div class="host-transfer-list" id="host-transfer-list"></div>
         </div>
@@ -1905,7 +1920,7 @@
       <div class="fg-card-footer">
         <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ランダムな人に渡して退出</button>
         <div class="title-sub-actions" style="margin-top:0;">
-          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 ルームを解散</button>
+          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 ルーム解散</button>
           <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
         </div>
       </div>
@@ -3832,6 +3847,171 @@
         playerMesh.pineappleCrown.visible = cfg.crown;
       }
 
+      // Dedicated real-3D skin preview inside Settings overlay
+      const skinPreview = {
+        renderer: null,
+        scene: null,
+        camera: null,
+        root: null,
+        tiltPivot: null,
+        bodyMat: null,
+        limbMat: null,
+        crown: null,
+        angle: 0.35
+      };
+
+      function initSkinPreview() {
+        const canvas = document.getElementById('skin-preview-canvas');
+        if (!canvas || skinPreview.renderer) return;
+        try {
+          const pRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+          pRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          pRenderer.outputEncoding = THREE.sRGBEncoding;
+
+          const pScene = new THREE.Scene();
+          const pCam = new THREE.PerspectiveCamera(38, 2.2, 0.1, 30);
+          pCam.position.set(0, 1.35, 3.6);
+          pCam.lookAt(0, 0.96, 0);
+
+          const hemi = new THREE.HemisphereLight(0xd9f0ff, 0xf2a7cc, 0.92);
+          pScene.add(hemi);
+          const dir = new THREE.DirectionalLight(0xfff6e5, 0.95);
+          dir.position.set(3.5, 5.5, 4.5);
+          pScene.add(dir);
+
+          const floor = new THREE.Mesh(
+            new THREE.CylinderGeometry(1.18, 1.25, 0.24, 24),
+            new THREE.MeshPhongMaterial({ color: 0x1295db, shininess: 35 })
+          );
+          floor.position.y = -0.12;
+          pScene.add(floor);
+
+          const root = new THREE.Group();
+          const tiltPivot = new THREE.Group();
+          root.add(tiltPivot);
+
+          const bodyMat = new THREE.MeshPhongMaterial({ color: 0xe62984, shininess: 48 });
+          const limbMat = new THREE.MeshPhongMaterial({ color: 0xc21069, shininess: 42 });
+          const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
+          const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
+
+          const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
+          cyl.position.y = 0.86;
+          tiltPivot.add(cyl);
+
+          const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
+          topDome.position.y = 1.22;
+          tiltPivot.add(topDome);
+
+          const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
+          botDome.position.y = 0.50;
+          tiltPivot.add(botDome);
+
+          const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), faceMat);
+          face.scale.set(0.95, 1.05, 0.55);
+          face.position.set(0, 1.18, 0.34);
+          tiltPivot.add(face);
+
+          [-0.10, 0.10].forEach((ex) => {
+            const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
+            eye.scale.set(0.8, 1.75, 0.6);
+            eye.position.set(ex, 1.21, 0.51);
+            tiltPivot.add(eye);
+          });
+
+          const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
+          armGeo.translate(0, -0.18, 0);
+          const armL = new THREE.Mesh(armGeo, limbMat);
+          armL.position.set(-0.52, 1.05, 0);
+          armL.rotation.z = 0.28;
+          tiltPivot.add(armL);
+
+          const armR = new THREE.Mesh(armGeo, limbMat);
+          armR.position.set(0.52, 1.05, 0);
+          armR.rotation.z = -0.28;
+          tiltPivot.add(armR);
+
+          const legGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.32, 10);
+          legGeo.translate(0, -0.16, 0);
+          const footGeo = new THREE.SphereGeometry(0.15, 10, 8);
+          footGeo.scale(1.0, 0.65, 1.35);
+
+          [-0.22, 0.22].forEach((lx) => {
+            const leg = new THREE.Group();
+            leg.position.set(lx, 0.34, 0);
+            const lm = new THREE.Mesh(legGeo, limbMat);
+            const fm = new THREE.Mesh(footGeo, limbMat);
+            fm.position.set(0, -0.28, 0.05);
+            leg.add(lm, fm);
+            tiltPivot.add(leg);
+          });
+
+          const crownGroup = new THREE.Group();
+          crownGroup.position.set(0, 1.66, 0);
+          const leafMat = new THREE.MeshPhongMaterial({ color: 0x1ea330, shininess: 35 });
+          for (let i = 0; i < 6; i++) {
+            const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), leafMat);
+            const a = (i / 6) * Math.PI * 2;
+            leaf.position.set(Math.cos(a) * 0.08, 0.12, Math.sin(a) * 0.08);
+            leaf.rotation.z = -Math.cos(a) * 0.42;
+            leaf.rotation.x = Math.sin(a) * 0.42;
+            crownGroup.add(leaf);
+          }
+          const centerLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.44, 6), leafMat);
+          centerLeaf.position.y = 0.18;
+          crownGroup.add(centerLeaf);
+          tiltPivot.add(crownGroup);
+
+          pScene.add(root);
+
+          skinPreview.renderer = pRenderer;
+          skinPreview.scene = pScene;
+          skinPreview.camera = pCam;
+          skinPreview.root = root;
+          skinPreview.tiltPivot = tiltPivot;
+          skinPreview.bodyMat = bodyMat;
+          skinPreview.limbMat = limbMat;
+          skinPreview.crown = crownGroup;
+
+          updateSkinPreviewCostume(gameState.selectedCostume);
+        } catch (err) {
+          console.warn('Skin preview init skipped:', err);
+        }
+      }
+
+      function updateSkinPreviewCostume(key) {
+        if (!skinPreview.bodyMat) return;
+        const cfg = COSTUMES[key] || COSTUMES.pink;
+        skinPreview.bodyMat.map = cfg.useTex ? pineappleTexture : null;
+        skinPreview.bodyMat.color.setHex(cfg.color);
+        skinPreview.bodyMat.needsUpdate = true;
+        skinPreview.limbMat.color.setHex(cfg.limbColor);
+        skinPreview.crown.visible = cfg.crown;
+      }
+
+      function renderSkinPreview(dt) {
+        const overlay = document.getElementById('settings-overlay');
+        if (!overlay || overlay.classList.contains('hidden')) return;
+        if (!skinPreview.renderer) initSkinPreview();
+        if (!skinPreview.renderer) return;
+
+        const box = document.getElementById('skin-preview-box');
+        if (box) {
+          const w = Math.max(120, Math.floor(box.clientWidth));
+          const h = Math.max(100, Math.floor(box.clientHeight));
+          if (skinPreview.renderer.domElement.width !== w || skinPreview.renderer.domElement.height !== h) {
+            skinPreview.renderer.setSize(w, h, false);
+            skinPreview.camera.aspect = w / h;
+            skinPreview.camera.updateProjectionMatrix();
+          }
+        }
+
+        skinPreview.angle += dt * 1.15;
+        skinPreview.root.rotation.y = skinPreview.angle;
+        skinPreview.tiltPivot.position.y = Math.abs(Math.sin(skinPreview.angle * 1.8)) * 0.08;
+        skinPreview.renderer.render(skinPreview.scene, skinPreview.camera);
+      }
+
       const remotePlayers = new Map();
       const sharedShadowTex = createShadowDiscTexture();
 
@@ -4161,27 +4341,22 @@
         customizeSource: 'title', // 'title' | 'lobby'
         quickWins: (() => {
           try {
-            const w = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
-            return Number.isFinite(w) && w > 0 ? w : 0;
+            const v = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
+            return Number.isFinite(v) && v >= 0 ? v : 0;
           } catch (_) {
             return 0;
           }
         })(),
         selectedCostume: (() => {
-          const starterSkins = ['pink', 'blue', 'lemon'];
-          let wins = 0;
+          const starters = ['pink', 'blue', 'lemon'];
           try {
-            wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
+            const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
             const c = localStorage.getItem('fg_js_costume');
             if (c && COSTUMES[c] && (c !== 'pineapple' || wins >= 3)) {
               return c;
             }
           } catch (_) {}
-          const picked = starterSkins[Math.floor(Math.random() * starterSkins.length)];
-          try {
-            localStorage.setItem('fg_js_costume', picked);
-          } catch (_) {}
-          return picked;
+          return starters[Math.floor(Math.random() * starters.length)];
         })(),
         elapsed: 0,
         countdownTimer: 0,
@@ -4199,8 +4374,8 @@
         remainingTiles: 8,
 
         camYaw: 0,
-        camPitch: 0.42,
-        camDist: 7.8,
+        camPitch: 0.34,
+        camDist: 10.2,
         camShake: 0,
         menuOrbitAngle: 0
       };
@@ -4228,7 +4403,7 @@
         runCycle: 0,
         grabbing: false,
         grabTargetId: null,
-        isGrabbedByRival: false,
+        isGrabbed: false,
         touchGrabHeld: false
       };
 
@@ -4304,39 +4479,26 @@
         return { x, z, facing, camYaw };
       }
 
-      function getShuffledSlotForRound(baseSlot, seed) {
-        const perm = [0, 1, 2, 3, 4, 5, 6, 7];
-        let s = (Number(seed) || 123456789) >>> 0;
-        for (let i = perm.length - 1; i > 0; i--) {
-          s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-          const j = s % (i + 1);
-          const tmp = perm[i];
-          perm[i] = perm[j];
-          perm[j] = tmp;
-        }
-        return perm[((baseSlot || 0) % 8 + 8) % 8];
+      function getPlayerActionState() {
+        if (online.spectating || gameState.phase === 'eliminated') return 'eliminated';
+        if (player.tumbleTimer > 0) return 'tumble';
+        if (player.diveActive) return 'dive';
+        if (player.diveRecoveryTimer > 0) return 'recover';
+        if (player.grabbing) return 'grab';
+        if (!player.grounded) return 'jump';
+        if (Math.hypot(player.vx, player.vz) > 0.45) return 'run';
+        return 'stand';
       }
 
-      function pickRandomAvailableSlot(usedSlots) {
-        const avail = [];
-        for (let i = 0; i < MAX_ROOM_PLAYERS; i++) {
-          if (!usedSlots.has(i)) avail.push(i);
-        }
-        if (avail.length === 0) return Math.floor(Math.random() * MAX_ROOM_PLAYERS);
-        return avail[Math.floor(Math.random() * avail.length)];
-      }
-
-      function withTimeout(promise, ms, errMsg) {
-        return new Promise((resolve, reject) => {
-          const t = setTimeout(() => reject(new Error(errMsg || '接続がタイムアウトしました。もう一度お試しください。')), ms);
-          promise.then(
-            (v) => { clearTimeout(t); resolve(v); },
-            (e) => { clearTimeout(t); reject(e); }
-          );
+      function withTimeout(promise, ms = 10000, errMsg = '通信がタイムアウトしました。もう一度お試しください。') {
+        let timerId;
+        const timeoutPromise = new Promise((_, reject) => {
+          timerId = setTimeout(() => reject(new Error(errMsg)), ms);
         });
+        return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timerId));
       }
 
-      function resetOnlineConnectionState() {
+      function resetOnlineBeforeConnect() {
         detachRoomListeners();
         clearRemotePlayers();
         online.active = false;
@@ -4351,18 +4513,7 @@
         online.finishingMatch = false;
       }
 
-      function getPlayerActionState() {
-        if (online.spectating || gameState.phase === 'eliminated') return 'eliminated';
-        if (player.tumbleTimer > 0) return 'tumble';
-        if (player.diveActive) return 'dive';
-        if (player.diveRecoveryTimer > 0) return 'recover';
-        if (player.grabbing) return 'grab';
-        if (!player.grounded) return 'jump';
-        if (Math.hypot(player.vx, player.vz) > 0.45) return 'run';
-        return 'stand';
-      }
-
-      function waitForFirebase(timeoutMs = 6000) {
+      function waitForFirebase(timeoutMs = 7000) {
         if (window.__JS_FIREBASE__) return Promise.resolve(window.__JS_FIREBASE__);
         return new Promise((resolve, reject) => {
           const timer = setTimeout(() => {
@@ -4503,14 +4654,13 @@
           right.style.display = 'flex';
           right.style.gap = '4px';
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-          if (!isQuickRoom && online.roomData && online.roomData.roomWins) {
-            const wCount = Number(online.roomData.roomWins[p.id] || 0);
-            if (wCount > 0) {
-              const winBadge = document.createElement('span');
-              winBadge.className = 'lobby-win-badge';
-              winBadge.textContent = `🏆 ${wCount}勝`;
-              right.appendChild(winBadge);
-            }
+          if (!isQuickRoom) {
+            const roomWinsMap = (online.roomData && online.roomData.roomWins) ? online.roomData.roomWins : {};
+            const wCount = Number(roomWinsMap[p.id] || 0);
+            const winBadge = document.createElement('span');
+            winBadge.className = 'lobby-badge wins';
+            winBadge.textContent = `🏆 ${wCount}勝`;
+            right.appendChild(winBadge);
           }
           if (!isQuickRoom && online.roomData && online.roomData.hostId === p.id) {
             const hostBadge = document.createElement('span');
@@ -4594,19 +4744,15 @@
 
       async function createOnlineRoom(isPublic) {
         if (online.busy) return;
-        resetOnlineConnectionState();
         setOnlineButtonsDisabled(true);
+        resetOnlineBeforeConnect();
         showOnlineMessage('ルームを作成中...', true);
         try {
           const fb = await waitForFirebase();
           const name = getSanitizedName();
           let code = generateRoomCode();
           for (let tries = 0; tries < 5; tries++) {
-            const existing = await withTimeout(
-              fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)),
-              8000,
-              '接続がタイムアウトしました。もう一度お試しください。'
-            );
+            const existing = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)), 9000);
             if (!existing.exists()) break;
             code = generateRoomCode();
           }
@@ -4619,64 +4765,56 @@
           const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
           const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
 
-          await withTimeout(
-            fb.setDoc(roomRef, {
-              code,
-              hostId: online.myId,
-              isPublic: Boolean(isPublic),
-              status: 'lobby',
-              tileFallEnabled: roomTileFall,
-              endlessMode: roomEndless,
-              playerCollision: roomCollision,
-              grabEnabled: roomGrab,
-              knockbackMult: roomKb,
-              roomWins: {},
-              quickStartAt: null,
-              round: 0,
-              seed: Math.floor(Math.random() * 2147483647),
-              winnerId: null,
-              winnerName: null,
-              hostElapsed: 0,
-              hostLowerAngle: 0,
-              hostUpperAngle: Math.PI * 0.22,
-              createdAt: now,
-              updatedAt: now
-            }),
-            8000,
-            'ルーム作成がタイムアウトしました。'
-          );
+          await withTimeout(fb.setDoc(roomRef, {
+            code,
+            hostId: online.myId,
+            isPublic: Boolean(isPublic),
+            status: 'lobby',
+            tileFallEnabled: roomTileFall,
+            endlessMode: roomEndless,
+            playerCollision: roomCollision,
+            grabEnabled: roomGrab,
+            knockbackMult: roomKb,
+            roomWins: {},
+            quickStartAt: null,
+            round: 0,
+            seed: Math.floor(Math.random() * 2147483647),
+            winnerId: null,
+            winnerName: null,
+            hostElapsed: 0,
+            hostLowerAngle: 0,
+            hostUpperAngle: Math.PI * 0.22,
+            createdAt: now,
+            updatedAt: now
+          }), 9000);
 
-          const slot = pickRandomAvailableSlot(new Set());
-          const spawn = getSpawnForSlot(slot);
-          await withTimeout(
-            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
-              id: online.myId,
-              name,
-              costume: gameState.selectedCostume,
-              slot,
-              x: Number(spawn.x.toFixed(2)),
-              y: 0,
-              z: Number(spawn.z.toFixed(2)),
-              vx: 0,
-              vy: 0,
-              vz: 0,
-              facing: Number(spawn.facing.toFixed(2)),
-              state: 'stand',
-              alive: true,
-              eliminatedAt: null,
-              lastSeen: now
-            }),
-            8000,
-            'プレイヤー登録がタイムアウトしました。'
-          );
+          const initSlot = Math.floor(Math.random() * MAX_ROOM_PLAYERS);
+          const spawn = getSpawnForSlot(initSlot);
+          await withTimeout(fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+            id: online.myId,
+            name,
+            costume: gameState.selectedCostume,
+            slot: initSlot,
+            x: Number(spawn.x.toFixed(2)),
+            y: 0,
+            z: Number(spawn.z.toFixed(2)),
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            facing: Number(spawn.facing.toFixed(2)),
+            state: 'stand',
+            alive: true,
+            eliminatedAt: null,
+            lastSeen: now
+          }), 9000);
 
-          online.mySlot = slot;
+          online.mySlot = initSlot;
           attachRoomListeners(fb, code);
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          resetOnlineConnectionState();
-          showOnlineMessage(err.message || 'ルーム作成に失敗しました。');
+          resetOnlineBeforeConnect();
+          showOnlineMessage(err.message || 'ルーム作成に失敗しました。もう一度お試しください。');
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -4689,18 +4827,14 @@
           showOnlineMessage('ルームコードを入力してください。');
           return;
         }
-        resetOnlineConnectionState();
         setOnlineButtonsDisabled(true);
+        resetOnlineBeforeConnect();
         showOnlineMessage(`ルーム ${code} に接続中...`, true);
         try {
           const fb = await waitForFirebase();
           const name = getSanitizedName();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const roomSnap = await withTimeout(
-            fb.getDoc(roomRef),
-            8000,
-            'ルーム検索がタイムアウトしました。'
-          );
+          const roomSnap = await withTimeout(fb.getDoc(roomRef), 9000);
           if (!roomSnap.exists()) {
             throw new Error(`ルーム「${code}」が見つかりません。`);
           }
@@ -4709,11 +4843,7 @@
             throw new Error('このルームは現在対戦中です。終了後に参加できます。');
           }
 
-          const playersSnap = await withTimeout(
-            fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')),
-            8000,
-            'プレイヤー一覧の取得がタイムアウトしました。'
-          );
+          const playersSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')), 9000);
           const now = Date.now();
           const usedSlots = new Set();
           let activeCount = 0;
@@ -4728,37 +4858,40 @@
             throw new Error('このルームは満員（8人）です。');
           }
 
-          const slot = pickRandomAvailableSlot(usedSlots);
+          const freeSlots = [];
+          for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
+            if (!usedSlots.has(s)) freeSlots.push(s);
+          }
+          const slot = freeSlots.length > 0
+            ? freeSlots[Math.floor(Math.random() * freeSlots.length)]
+            : Math.floor(Math.random() * MAX_ROOM_PLAYERS);
+
           const spawn = getSpawnForSlot(slot);
-          await withTimeout(
-            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
-              id: online.myId,
-              name,
-              costume: gameState.selectedCostume,
-              slot,
-              x: Number(spawn.x.toFixed(2)),
-              y: 0,
-              z: Number(spawn.z.toFixed(2)),
-              vx: 0,
-              vy: 0,
-              vz: 0,
-              facing: Number(spawn.facing.toFixed(2)),
-              state: 'stand',
-              alive: true,
-              eliminatedAt: null,
-              lastSeen: now
-            }),
-            8000,
-            'ルーム参加がタイムアウトしました。'
-          );
+          await withTimeout(fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+            id: online.myId,
+            name,
+            costume: gameState.selectedCostume,
+            slot,
+            x: Number(spawn.x.toFixed(2)),
+            y: 0,
+            z: Number(spawn.z.toFixed(2)),
+            vx: 0,
+            vy: 0,
+            vz: 0,
+            facing: Number(spawn.facing.toFixed(2)),
+            state: 'stand',
+            alive: true,
+            eliminatedAt: null,
+            lastSeen: now
+          }), 9000);
 
           online.mySlot = slot;
           attachRoomListeners(fb, code);
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          resetOnlineConnectionState();
-          showOnlineMessage(err.message || 'ルーム参加に失敗しました。');
+          resetOnlineBeforeConnect();
+          showOnlineMessage(err.message || 'ルーム参加に失敗しました。もう一度お試しください。');
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -4766,8 +4899,8 @@
 
       async function quickMatchOnline() {
         if (online.busy) return;
-        resetOnlineConnectionState();
         setOnlineButtonsDisabled(true);
+        resetOnlineBeforeConnect();
         showOnlineMessage('公開ルームを検索中...', true);
         try {
           const fb = await waitForFirebase();
@@ -4775,11 +4908,7 @@
             fb.collection(fb.db, ROOM_COLLECTION),
             fb.where('status', '==', 'lobby')
           );
-          const snap = await withTimeout(
-            fb.getDocs(q),
-            8000,
-            '公開ルームの検索がタイムアウトしました。'
-          );
+          const snap = await withTimeout(fb.getDocs(q), 9000);
           const now = Date.now();
           const candidates = [];
           snap.forEach((d) => {
@@ -4791,11 +4920,7 @@
           candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
           for (const cand of candidates) {
-            const pSnap = await withTimeout(
-              fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
-              6000,
-              'ルーム情報の取得がタイムアウトしました。'
-            );
+            const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')), 9000);
             let activeCount = 0;
             pSnap.forEach((pd) => {
               const p = pd.data();
@@ -4812,8 +4937,8 @@
           await createOnlineRoom(true);
         } catch (err) {
           console.error(err);
-          resetOnlineConnectionState();
-          showOnlineMessage(err.message || 'クイックマッチに失敗しました。');
+          resetOnlineBeforeConnect();
+          showOnlineMessage(err.message || 'クイックマッチに失敗しました。もう一度お試しください。');
           setOnlineButtonsDisabled(false);
         }
       }
@@ -5143,11 +5268,10 @@
         seedMatchRng(roomData.seed);
         resetArenaAndPlayer();
 
-        // Mark all remote players alive at round start visually (using round-shuffled 8 slots)
+        // Mark all remote players alive at round start visually
         for (const rp of remotePlayers.values()) {
           rp.alive = true;
-          const shuffledRpSlot = getShuffledSlotForRound(rp.slot, roomData.seed);
-          const sp = getSpawnForSlot(shuffledRpSlot);
+          const sp = getSpawnForSlot(rp.slot);
           rp.x = sp.x;
           rp.y = 0;
           rp.z = sp.z;
@@ -5583,17 +5707,18 @@
         const isEndless = Boolean(online.roomData.endlessMode);
 
         const buildWinUpdate = (winner) => {
-          const nextWins = { ...(online.roomData.roomWins || {}) };
-          if (!online.roomData.isPublic && winner && winner.id) {
-            nextWins[winner.id] = (Number(nextWins[winner.id]) || 0) + 1;
-          }
-          return {
+          const updatePayload = {
             status: 'finished',
             winnerId: winner ? winner.id : null,
             winnerName: winner ? winner.name : null,
-            roomWins: nextWins,
             updatedAt: Date.now()
           };
+          if (winner && !online.roomData.isPublic) {
+            const nextRoomWins = { ...(online.roomData.roomWins || {}) };
+            nextRoomWins[winner.id] = Number(nextRoomWins[winner.id] || 0) + 1;
+            updatePayload.roomWins = nextRoomWins;
+          }
+          return updatePayload;
         };
 
         if (isEndless) {
@@ -5642,20 +5767,7 @@
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
 
-        let unlockedPineappleNow = false;
         if (isVictory) {
-          if (roomData.isPublic) {
-            const prevWins = gameState.quickWins;
-            gameState.quickWins = prevWins + 1;
-            try {
-              localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins));
-            } catch (_) {}
-            if (prevWins < 3 && gameState.quickWins >= 3) {
-              unlockedPineappleNow = true;
-            }
-            syncBestTimeDisplays();
-            if (window.syncSkinLockUI) window.syncSkinLockUI();
-          }
           sfx.playVictory();
           spawnBurst(
             new THREE.Vector3(player.x, player.y + 3.2, player.z),
@@ -5681,11 +5793,9 @@
         const jp = document.getElementById('result-jp');
         if (isVictory) {
           en.textContent = 'CROWN!';
-          jp.textContent = unlockedPineappleNow
-            ? '🍍 クイック3勝達成！パイナップル解放！'
-            : (roomData.winnerId === 'timeout'
-              ? '5分間耐え抜いた！オンライン優勝！'
-              : '最後まで生き残った！オンライン優勝！');
+          jp.textContent = roomData.winnerId === 'timeout'
+            ? '5分間耐え抜いた！オンライン優勝！'
+            : '最後まで生き残った！オンライン優勝！';
         } else {
           en.textContent = 'ELIMINATED!';
           const myForfeit = myDoc && myDoc.forfeitReason ? `（${myDoc.forfeitReason}）` : '';
@@ -5708,9 +5818,7 @@
           const isWin = p.id === roomData.winnerId || (roomData.winnerId === 'timeout' && p.alive !== false);
           row.className = 'online-rank-row' + (isWin ? ' winner' : '');
           const left = document.createElement('span');
-          const roomWinNum = (!roomData.isPublic && roomData.roomWins) ? Number(roomData.roomWins[p.id] || 0) : 0;
-          const roomWinTxt = roomWinNum > 0 ? ` [${roomWinNum}勝]` : '';
-          left.textContent = `${idx + 1}位 ${p.name}${p.id === online.myId ? ' (あなた)' : ''}${roomWinTxt}`;
+          left.textContent = `${idx + 1}位 ${p.name}${p.id === online.myId ? ' (あなた)' : ''}`;
           const right = document.createElement('span');
           if (p.alive !== false) {
             right.textContent = '👑 生存';
@@ -5723,13 +5831,30 @@
         });
         rankBox.style.display = 'block';
 
+        // Record Quick Match total wins & Pineapple unlock at 3 wins
+        let unlockedPineappleNow = false;
+        if (roomData.isPublic && isVictory) {
+          gameState.quickWins = (gameState.quickWins || 0) + 1;
+          try {
+            localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins));
+          } catch (_) {}
+          syncQuickWinsDisplays();
+          if (gameState.quickWins === 3) {
+            unlockedPineappleNow = true;
+          }
+        }
+
+        if (unlockedPineappleNow) {
+          const jpEl = document.getElementById('result-jp');
+          if (jpEl) jpEl.textContent = '🍍 クイック3勝達成！パイナップルスキン解放！';
+        }
+
         document.getElementById('btn-retry').style.display = 'none';
         const btnLobby = document.getElementById('btn-to-lobby');
         if (roomData.isPublic) {
-          // Quick match disbands after every match
+          // Quick match disbands automatically after every match
           btnLobby.style.display = 'none';
-          const isHostClosing = online.isHost;
-          leaveOnlineRoom(false, isHostClosing);
+          leaveOnlineRoom(false, { keepResultUI: true });
         } else {
           btnLobby.style.display = 'block';
           btnLobby.textContent = online.isHost ? 'ロビーへ戻す' : 'ロビーへ戻る';
@@ -5767,11 +5892,14 @@
         renderLobbyUI();
       }
 
-      async function leaveOnlineRoom(showStartOverlay = false, disbandRoom = false, transferHostId = null) {
+      async function leaveOnlineRoom(showStartOverlay = false, options = {}) {
         const fb = window.__JS_FIREBASE__;
         const oldCode = online.roomCode;
         const wasHost = online.isHost;
         const remainingOthers = getFreshPlayersList().filter((p) => p.id !== online.myId);
+        const keepResultUI = Boolean(options && options.keepResultUI);
+        const disbandRoom = Boolean(options && options.disbandRoom);
+        const transferHostToId = options && options.transferHostToId ? options.transferHostToId : null;
 
         detachRoomListeners();
         clearRemotePlayers();
@@ -5781,6 +5909,7 @@
         online.roomCode = null;
         online.roomData = null;
         online.playersMap.clear();
+        online.playerLastHeard.clear();
         online.spectating = false;
         online.spectateTargetId = null;
         online.matchResultShown = false;
@@ -5788,9 +5917,12 @@
 
         document.getElementById('spectator-banner').classList.remove('visible');
         document.getElementById('hud-online-pill').style.display = 'none';
-        document.getElementById('online-ranking-box').style.display = 'none';
-        document.getElementById('btn-to-lobby').style.display = 'none';
-        document.getElementById('btn-retry').style.display = 'block';
+        document.getElementById('host-leave-overlay').classList.add('hidden');
+        if (!keepResultUI) {
+          document.getElementById('online-ranking-box').style.display = 'none';
+          document.getElementById('btn-to-lobby').style.display = 'none';
+          document.getElementById('btn-retry').style.display = 'block';
+        }
 
         // Restore saved local settings
         const saved = loadSavedSettings();
@@ -5810,17 +5942,21 @@
 
         if (fb && oldCode) {
           try {
-            await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
-            if (disbandRoom || remainingOthers.length === 0) {
+            if (disbandRoom && wasHost) {
               await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
-            } else if (wasHost) {
-              const nextHostId = transferHostId && remainingOthers.some((p) => p.id === transferHostId)
-                ? transferHostId
-                : remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
-              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
-                hostId: nextHostId,
-                updatedAt: Date.now()
-              });
+            } else {
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
+              if (remainingOthers.length === 0) {
+                await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
+              } else if (wasHost) {
+                const nextHostId = (transferHostToId && remainingOthers.some((p) => p.id === transferHostToId))
+                  ? transferHostToId
+                  : remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
+                await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
+                  hostId: nextHostId,
+                  updatedAt: Date.now()
+                });
+              }
             }
           } catch (_) {}
         }
@@ -5828,21 +5964,22 @@
 
       function openHostLeaveModal() {
         const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
-        const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-        if (!online.active || !online.isHost || isQuickRoom || others.length === 0) {
-          leaveOnlineRoom(false, false, null);
-          showOnlineMessage('');
-          return;
-        }
         const listEl = document.getElementById('host-transfer-list');
+        if (!listEl) return;
         listEl.innerHTML = '';
         others.forEach((p) => {
           const btn = document.createElement('button');
           btn.className = 'host-transfer-btn';
-          btn.innerHTML = `<span>👑 ${p.name || 'ビーン'}</span><span style="font-size:0.75rem; color:#0277bd;">ホストを渡す →</span>`;
+          const left = document.createElement('span');
+          left.textContent = p.name || 'ビーン';
+          const right = document.createElement('span');
+          right.style.color = '#0277bd';
+          right.style.fontSize = '0.76rem';
+          right.textContent = '👑 渡して退出';
+          btn.appendChild(left);
+          btn.appendChild(right);
           btn.addEventListener('click', () => {
-            document.getElementById('host-leave-overlay').classList.add('hidden');
-            leaveOnlineRoom(false, false, p.id);
+            leaveOnlineRoom(false, { transferHostToId: p.id });
             showOnlineMessage('');
           });
           listEl.appendChild(btn);
@@ -6662,30 +6799,30 @@
             // Grab input & grabbed-by-rival slowdown (online + collision ON + grab ON)
             const canGrab = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled;
             const grabInputHeld = canGrab && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld);
-            const prevGrabTarget = player.grabTargetId;
+            const prevGrabTargetId = player.grabTargetId;
             player.grabbing = Boolean(grabInputHeld && player.grounded);
             player.grabTargetId = null;
-            player.isGrabbedByRival = false;
+            player.isGrabbed = false;
 
             let speedScale = 1.0;
             if (player.grabbing) {
-              speedScale *= 0.75;
-              const fwdX = Math.sin(player.facing);
-              const fwdZ = Math.cos(player.facing);
-              let bestScore = Infinity;
+              speedScale *= 0.72;
+              const fDirX = Math.sin(player.facing);
+              const fDirZ = Math.cos(player.facing);
+              let bestDist = 2.25;
               let bestRp = null;
               for (const rp of remotePlayers.values()) {
                 if (!rp.alive) continue;
-                if (Math.abs(player.y - rp.y) > 1.5) continue;
+                if (Math.abs(player.y - rp.y) > 1.45) continue;
                 const dx = rp.x - player.x;
                 const dz = rp.z - player.z;
                 const d = Math.hypot(dx, dz);
-                if (d > 2.25) continue;
-                // Check that enemy is within the player's facing direction cone
-                const dot = d > 1e-4 ? (dx * fwdX + dz * fwdZ) / d : 1.0;
-                if (dot >= 0.30 && d < bestScore) {
-                  bestScore = d;
-                  bestRp = rp;
+                if (d > 1e-4 && d < bestDist) {
+                  const dot = (dx / d) * fDirX + (dz / d) * fDirZ;
+                  if (dot >= 0.35) {
+                    bestDist = d;
+                    bestRp = rp;
+                  }
                 }
               }
               if (bestRp) {
@@ -6694,7 +6831,7 @@
               }
             }
 
-            if (prevGrabTarget !== player.grabTargetId && online.active) {
+            if (player.grabTargetId !== prevGrabTargetId) {
               sendMyOnlineState(true, false);
             }
 
@@ -6704,9 +6841,13 @@
                 const gx = rp.x - player.x;
                 const gz = rp.z - player.z;
                 const gDist = Math.hypot(gx, gz);
-                if (gDist < 2.45 && Math.abs(player.y - rp.y) < 1.6) {
-                  player.isGrabbedByRival = true;
-                  speedScale = 0.1; // 1/10 movement speed while grabbed
+                if (gDist < 2.6 && Math.abs(player.y - rp.y) < 1.55) {
+                  player.isGrabbed = true;
+                  speedScale *= 0.1;
+                  if (gDist > 0.9) {
+                    player.vx += (gx / gDist) * 3.5 * subDt;
+                    player.vz += (gz / gDist) * 3.5 * subDt;
+                  }
                   break;
                 }
               }
@@ -6740,7 +6881,7 @@
             }
           }
 
-          // 3) Execute buffered jump (blocked during dive & 0.25s landing recovery; 1/10 jump power if grabbed)
+          // 3) Execute buffered jump (blocked during dive & 0.25s landing recovery)
           if (
             player.jumpBuffer > 0 &&
             (player.grounded || player.coyoteTimer > 0) &&
@@ -6748,7 +6889,7 @@
             !player.diveActive &&
             player.diveRecoveryTimer <= 0
           ) {
-            player.vy = player.isGrabbedByRival ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
+            player.vy = player.isGrabbed ? (PLAYER_CFG.JUMP_VEL * 0.1) : PLAYER_CFG.JUMP_VEL;
             player.grounded = false;
             player.coyoteTimer = 0;
             player.jumpBuffer = 0;
@@ -7188,8 +7329,23 @@
         document.getElementById('title-best').textContent = bestStr;
         const settingsBest = document.getElementById('settings-best-display');
         if (settingsBest) settingsBest.textContent = bestStr;
-        const winsEl = document.getElementById('title-quick-wins');
-        if (winsEl) winsEl.textContent = `${gameState.quickWins}勝`;
+      }
+
+      function syncQuickWinsDisplays() {
+        const wins = gameState.quickWins || 0;
+        const txt = `${wins}勝`;
+        const titleEl = document.getElementById('title-quick-wins');
+        if (titleEl) titleEl.textContent = txt;
+        const onlineEl = document.getElementById('online-quick-wins');
+        if (onlineEl) onlineEl.textContent = txt;
+
+        const unlocked = wins >= 3;
+        const pineBtn = document.getElementById('btn-costume-pineapple');
+        const pineNote = document.getElementById('pineapple-lock-note');
+        const pineHint = document.getElementById('pineapple-unlock-hint');
+        if (pineBtn) pineBtn.classList.toggle('locked', !unlocked);
+        if (pineNote) pineNote.textContent = unlocked ? '' : `🔒 ${wins}/3勝`;
+        if (pineHint) pineHint.textContent = unlocked ? '3Dプレビュー（全解放）' : `🍍 クイック3勝で解放 (${wins}/3)`;
       }
 
       function updateHUD(dt) {
@@ -7279,10 +7435,8 @@
         document.getElementById('hud-tiles').textContent = ARENA.TILE_COUNT;
         updateRadarVisuals();
 
-        const myEffectiveSlot = online.active
-          ? getShuffledSlotForRound(online.mySlot, online.roomData ? online.roomData.seed : 0)
-          : Math.floor(Math.random() * ARENA.TILE_COUNT);
-        const spawn = getSpawnForSlot(myEffectiveSlot);
+        const spawnSlot = online.active ? online.mySlot : Math.floor(Math.random() * ARENA.TILE_COUNT);
+        const spawn = getSpawnForSlot(spawnSlot);
         player.x = spawn.x;
         player.y = 0;
         player.z = spawn.z;
@@ -7290,7 +7444,7 @@
         player.vy = 0;
         player.vz = 0;
         player.facing = spawn.facing;
-        player.isGrabbedByRival = false;
+        player.isGrabbed = false;
         playerMesh.root.visible = true;
         player.grounded = true;
         player.airTime = 0;
@@ -7320,13 +7474,12 @@
         gameState.nextDropTimer = 10.5;
         gameState.camYaw = spawn.camYaw;
         gameState.camPitch = 0.42;
-        gameState.camDist = 7.8;
+        gameState.camDist = 8.6;
         gameState.camShake = 0;
 
-        const initHoriz = gameState.camDist * Math.cos(gameState.camPitch);
-        const initCamX = spawn.x + Math.sin(spawn.camYaw) * initHoriz;
+        const initCamX = spawn.x + Math.sin(spawn.camYaw) * Math.cos(gameState.camPitch) * gameState.camDist;
         const initCamY = 1.35 + Math.sin(gameState.camPitch) * gameState.camDist;
-        const initCamZ = spawn.z + Math.cos(spawn.camYaw) * initHoriz;
+        const initCamZ = spawn.z + Math.cos(spawn.camYaw) * Math.cos(gameState.camPitch) * gameState.camDist;
         camera.position.set(initCamX, initCamY, initCamZ);
         camera.lookAt(spawn.x, 1.35, spawn.z);
       }
@@ -7475,139 +7628,21 @@
       }
 
       function setupUIListeners() {
-        const SKIN_LABELS = {
-          pineapple: 'パイナップル',
-          pink: 'ピンク',
-          blue: 'スカイブルー',
-          lemon: 'レモン'
-        };
-
-        function drawSkinPreview(costumeKey) {
-          const canvas = document.getElementById('skin-preview-canvas');
-          const nameEl = document.getElementById('skin-preview-name');
-          if (nameEl) nameEl.textContent = SKIN_LABELS[costumeKey] || costumeKey;
-          if (!canvas) return;
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0, 0, 160, 160);
-
-          // Ground shadow
-          ctx.fillStyle = 'rgba(34, 20, 58, 0.14)';
-          ctx.beginPath();
-          ctx.ellipse(80, 142, 34, 9, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          const bodyColors = {
-            pineapple: ['#f5b818', '#e65800', '#4ca324'],
-            pink: ['#ff5ca8', '#c9126d', '#b5105e'],
-            blue: ['#42c6ff', '#0277bd', '#0165a3'],
-            lemon: ['#ffe054', '#d98a0b', '#c77c06']
-          }[costumeKey] || ['#ff5ca8', '#c9126d', '#b5105e'];
-
-          // Legs
-          ctx.fillStyle = bodyColors[2];
-          ctx.beginPath();
-          ctx.roundRect(57, 118, 16, 20, 8);
-          ctx.roundRect(87, 118, 16, 20, 8);
-          ctx.fill();
-
-          // Arms
-          ctx.beginPath();
-          ctx.ellipse(38, 92, 10, 20, 0.35, 0, Math.PI * 2);
-          ctx.ellipse(122, 92, 10, 20, -0.35, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Bean body
-          const grad = ctx.createLinearGradient(45, 36, 115, 130);
-          grad.addColorStop(0, bodyColors[0]);
-          grad.addColorStop(1, bodyColors[1]);
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.roundRect(44, 38, 72, 90, 36);
-          ctx.fill();
-
-          // Pineapple lattice & crown
-          if (costumeKey === 'pineapple') {
-            ctx.save();
-            ctx.beginPath();
-            ctx.roundRect(44, 38, 72, 90, 36);
-            ctx.clip();
-            ctx.strokeStyle = 'rgba(153, 46, 0, 0.45)';
-            ctx.lineWidth = 3;
-            for (let i = -80; i < 180; i += 18) {
-              ctx.beginPath();
-              ctx.moveTo(i, 36);
-              ctx.lineTo(i + 90, 130);
-              ctx.stroke();
-              ctx.beginPath();
-              ctx.moveTo(i + 90, 36);
-              ctx.lineTo(i, 130);
-              ctx.stroke();
-            }
-            ctx.restore();
-
-            ctx.fillStyle = '#1ea330';
-            const leaves = [[-14, 24, -0.45], [-6, 18, -0.2], [0, 12, 0], [6, 18, 0.2], [14, 24, 0.45]];
-            leaves.forEach(([ox, topY, rot]) => {
-              ctx.save();
-              ctx.translate(80 + ox, 40);
-              ctx.rotate(rot);
-              ctx.beginPath();
-              ctx.moveTo(0, topY - 40);
-              ctx.lineTo(-7, 4);
-              ctx.lineTo(7, 4);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
-            });
-          }
-
-          // Face plate
-          ctx.fillStyle = '#f2e8df';
-          ctx.beginPath();
-          ctx.ellipse(80, 74, 22, 18, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Eyes
-          ctx.fillStyle = '#160f26';
-          ctx.beginPath();
-          ctx.ellipse(72, 73, 4.2, 7.5, 0, 0, Math.PI * 2);
-          ctx.ellipse(88, 73, 4.2, 7.5, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Highlight
-          ctx.fillStyle = 'rgba(255,255,255,0.32)';
-          ctx.beginPath();
-          ctx.ellipse(62, 52, 8, 5, -0.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        function syncSkinLockUI() {
-          const unlocked = gameState.quickWins >= 3;
-          const pineBtn = document.querySelector('#costume-picker .costume-btn[data-costume="pineapple"]');
-          const lockTag = document.getElementById('pineapple-lock-tag');
-          const hintEl = document.getElementById('pineapple-unlock-hint');
-          if (pineBtn) pineBtn.classList.toggle('locked', !unlocked);
-          if (lockTag) {
-            lockTag.style.display = unlocked ? 'none' : 'inline';
-            lockTag.textContent = `🔒 ${gameState.quickWins}/3勝`;
-          }
-          if (hintEl) {
-            hintEl.textContent = unlocked ? '全スキン解放済み！' : `🍍はクイック3勝で解放 (${gameState.quickWins}/3)`;
-          }
-        }
-        window.syncSkinLockUI = syncSkinLockUI;
-        syncSkinLockUI();
-        drawSkinPreview(gameState.selectedCostume);
+        syncQuickWinsDisplays();
 
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.costume === gameState.selectedCostume);
           btn.addEventListener('click', () => {
             sfx.unlock();
             const chosen = btn.dataset.costume;
-            if (chosen === 'pineapple' && gameState.quickWins < 3) {
-              drawSkinPreview('pineapple');
-              const nameEl = document.getElementById('skin-preview-name');
-              if (nameEl) nameEl.textContent = `パイナップル（🔒 クイック3勝で解放: 現在 ${gameState.quickWins}/3勝）`;
+            if (chosen === 'pineapple' && (gameState.quickWins || 0) < 3) {
+              const toastEl = document.getElementById('impact-toast');
+              if (toastEl) {
+                toastEl.textContent = `🍍 クイックマッチで3回勝つと解放！（現在 ${gameState.quickWins || 0}/3勝）`;
+                toastEl.style.background = 'linear-gradient(135deg, #ff6b35, #e62e7b)';
+                toastEl.classList.add('show');
+                impactToastTimer = 2.0;
+              }
               return;
             }
             document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
@@ -7617,7 +7652,7 @@
               localStorage.setItem('fg_js_costume', gameState.selectedCostume);
             } catch (_) {}
             applyCostume(gameState.selectedCostume);
-            drawSkinPreview(gameState.selectedCostume);
+            updateSkinPreviewCostume(gameState.selectedCostume);
             sfx.playJump();
           });
         });
@@ -7666,6 +7701,9 @@
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           sfx.unlock();
           syncBestTimeDisplays();
+          syncQuickWinsDisplays();
+          initSkinPreview();
+          updateSkinPreviewCostume(gameState.selectedCostume);
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('settings-overlay').classList.remove('hidden');
         });
@@ -7865,9 +7903,6 @@
 
         document.getElementById('btn-open-online').addEventListener('click', () => {
           sfx.unlock();
-          if (!online.active) {
-            setOnlineButtonsDisabled(false);
-          }
           showOnlineMessage('');
           renderLobbyUI();
           document.getElementById('start-overlay').classList.add('hidden');
@@ -7916,19 +7951,24 @@
         });
 
         document.getElementById('btn-lobby-leave').addEventListener('click', () => {
-          openHostLeaveModal();
+          const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
+          const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
+          if (!isQuickRoom && online.isHost && others.length > 0) {
+            openHostLeaveModal();
+            return;
+          }
+          leaveOnlineRoom(false);
+          showOnlineMessage('');
         });
 
         document.getElementById('btn-host-leave-random').addEventListener('click', () => {
-          document.getElementById('host-leave-overlay').classList.add('hidden');
-          leaveOnlineRoom(false, false, null);
+          leaveOnlineRoom(false);
           showOnlineMessage('');
         });
 
         document.getElementById('btn-host-leave-disband').addEventListener('click', () => {
-          document.getElementById('host-leave-overlay').classList.add('hidden');
-          leaveOnlineRoom(false, true, null);
-          showOnlineMessage('');
+          leaveOnlineRoom(false, { disbandRoom: true });
+          showOnlineMessage('ルームを解散しました。', true);
         });
 
         document.getElementById('btn-host-leave-cancel').addEventListener('click', () => {
@@ -8020,6 +8060,7 @@
         updateEnvironment(gameState.envTime, dt);
         updateCamera(dt);
         updateHUD(dt);
+        renderSkinPreview(dt);
 
         renderer.render(scene, camera);
       }
