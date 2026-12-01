@@ -1237,6 +1237,103 @@
       background: #fff6d6;
       color: #7c4700;
     }
+
+    .option-group.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+      filter: grayscale(0.45);
+    }
+
+    .online-only-badge {
+      display: inline-block;
+      background: #e1f5fe;
+      color: #0277bd;
+      border: 1.5px solid #81d4fa;
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 0.66rem;
+      font-weight: 900;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .option-desc {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #6b5b8a;
+      margin: -4px 0 8px;
+      line-height: 1.35;
+    }
+
+    .fg-reset-btn {
+      width: 100%;
+      margin-top: 8px;
+      border: 2.5px dashed #d4b8e8;
+      border-radius: 16px;
+      background: #faf5ff;
+      color: #7a3e9d;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .fg-reset-btn:hover {
+      background: #f3e6ff;
+      border-color: #b47ee0;
+    }
+
+    .fg-reset-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lobby-rule-summary-box {
+      background: #f0f4ff;
+      border: 3px solid #dce6ff;
+      border-radius: 18px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .lobby-rule-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      margin-bottom: 8px;
+    }
+
+    .lobby-rule-chip {
+      background: #fff;
+      border: 2px solid #c9d8fa;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #3c2a5e;
+    }
+
+    #btn-touch-grab {
+      display: none;
+      width: 62px;
+      height: 62px;
+      font-size: 0.8rem;
+      background: linear-gradient(180deg, #ffca28, #ef6c00);
+    }
+
+    #btn-touch-grab.visible {
+      display: flex;
+    }
+
+    #btn-touch-grab.grabbing {
+      transform: scale(0.92);
+      filter: brightness(1.15);
+      box-shadow: 0 0 0 5px rgba(255, 202, 40, 0.45), 0 3px 0 rgba(0, 0, 0, 0.28);
+    }
   </style>
 </head>
 <body>
@@ -1376,23 +1473,59 @@
 
   <!-- ================= CUSTOMIZE OVERLAY (RULES) ================= -->
   <div class="overlay hidden" id="customize-overlay">
-    <div class="fg-card" style="max-width:440px;">
+    <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner customize">
         <div class="modal-en">CUSTOMIZE</div>
-        <div class="modal-jp">ルール設定</div>
+        <div class="modal-jp" id="customize-subtitle">ルール設定</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group" style="margin-bottom:2px;">
+        <div class="option-group" id="opt-group-tile-fall">
           <div class="option-title">
             <span>足場落下ルール</span>
-            <span style="font-size:0.72rem; color:#8674a6;">ソロプレイに適用</span>
+            <span id="customize-scope-hint" style="font-size:0.72rem; color:#8674a6;">ソロ・オンライン共通</span>
           </div>
           <div class="toggle-row" id="tile-fall-picker">
             <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
             <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
           </div>
         </div>
+
+        <div class="option-group" id="opt-group-endless">
+          <div class="option-title">
+            <span>エンドレスモード<span class="online-only-badge">オンラインのみ</span></span>
+          </div>
+          <div class="option-desc">残り1人になっても試合が続き、記録を更新可能になります</div>
+          <div class="toggle-row" id="endless-picker">
+            <button class="mode-btn" data-val="on">♾️ ON</button>
+            <button class="mode-btn active" data-val="off">🏆 OFF（通常）</button>
+          </div>
+        </div>
+
+        <div class="option-group" id="opt-group-collision">
+          <div class="option-title">
+            <span>当たり判定<span class="online-only-badge">オンラインのみ</span></span>
+          </div>
+          <div class="option-desc">プレイヤー同士がぶつかり合うかどうかを設定します</div>
+          <div class="toggle-row" id="collision-picker">
+            <button class="mode-btn active" data-val="on">💥 ON</button>
+            <button class="mode-btn" data-val="off">👻 OFF</button>
+          </div>
+        </div>
+
+        <div class="option-group" id="opt-group-grab">
+          <div class="option-title">
+            <span>掴み<span class="online-only-badge">オンラインのみ</span></span>
+            <span style="font-size:0.7rem; color:#8674a6;">G / C キー長押し</span>
+          </div>
+          <div class="option-desc">当たり判定がONのときのみ設定可能（相手を掴んで減速）</div>
+          <div class="toggle-row" id="grab-picker">
+            <button class="mode-btn" data-val="on">🙌 ON</button>
+            <button class="mode-btn active" data-val="off">🚫 OFF</button>
+          </div>
+        </div>
+
+        <button class="fg-reset-btn" id="btn-reset-settings">🔄 設定をリセット</button>
       </div>
 
       <div class="fg-card-footer">
@@ -1454,15 +1587,13 @@
             <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
 
-          <div class="option-group" style="margin-bottom:10px;">
-            <div class="option-title">
-              <span>ルームの足場落下ルール</span>
+          <div class="lobby-rule-summary-box">
+            <div class="option-title" style="margin-bottom:2px;">
+              <span>ルームのルール設定</span>
               <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
             </div>
-            <div class="toggle-row" id="lobby-rule-picker">
-              <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
-              <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
-            </div>
+            <div class="lobby-rule-chips" id="lobby-rule-chips"></div>
+            <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%; padding:8px 12px; font-size:0.86rem;">⚙️ カスタマイズ（ルール設定）</button>
           </div>
 
           <div class="option-group" style="margin-bottom:4px;">
@@ -1563,6 +1694,7 @@
       <div id="joystick-knob"></div>
     </div>
     <div class="touch-btns">
+      <button class="touch-action-btn" id="btn-touch-grab">掴み</button>
       <button class="touch-action-btn" id="btn-touch-dive">ダイブ</button>
       <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
     </div>
@@ -3668,11 +3800,53 @@
       // =========================================================================
       // 7. GAME STATE & PLAYER PHYSICS STATE
       // =========================================================================
+      const SETTINGS_STORAGE_KEY = 'fg_js_settings_v1';
+      const DEFAULT_SETTINGS = {
+        tileFallEnabled: true,
+        endlessMode: false,
+        playerCollision: true,
+        grabEnabled: false
+      };
+
+      function loadSavedSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          const parsed = JSON.parse(raw);
+          const col = typeof parsed.playerCollision === 'boolean' ? parsed.playerCollision : DEFAULT_SETTINGS.playerCollision;
+          return {
+            tileFallEnabled: typeof parsed.tileFallEnabled === 'boolean' ? parsed.tileFallEnabled : DEFAULT_SETTINGS.tileFallEnabled,
+            endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
+            playerCollision: col,
+            grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false
+          };
+        } catch (_) {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveLocalSettings() {
+        try {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+            tileFallEnabled: gameState.tileFallEnabled,
+            endlessMode: gameState.endlessMode,
+            playerCollision: gameState.playerCollision,
+            grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false
+          }));
+        } catch (_) {}
+      }
+
+      const initialSettings = loadSavedSettings();
+
       const gameState = {
         phase: 'menu', // 'menu' | 'countdown' | 'playing' | 'eliminated' | 'victory'
         paused: false,
         envTime: 0,    // Accumulated animation clock (freezes cleanly when paused)
-        tileFallEnabled: true,
+        tileFallEnabled: initialSettings.tileFallEnabled,
+        endlessMode: initialSettings.endlessMode,
+        playerCollision: initialSettings.playerCollision,
+        grabEnabled: initialSettings.grabEnabled,
+        customizeSource: 'title', // 'title' | 'lobby'
         selectedCostume: 'pineapple',
         elapsed: 0,
         countdownTimer: 0,
@@ -3716,7 +3890,10 @@
         tumbleSpinZ: 0,
         lowerHitCooldown: 0,
         upperHitCooldown: 0,
-        runCycle: 0
+        runCycle: 0,
+        grabbing: false,
+        grabTargetId: null,
+        touchGrabHeld: false
       };
 
       // =========================================================================
@@ -3796,6 +3973,7 @@
         if (player.tumbleTimer > 0) return 'tumble';
         if (player.diveActive) return 'dive';
         if (player.diveRecoveryTimer > 0) return 'recover';
+        if (player.grabbing) return 'grab';
         if (!player.grounded) return 'jump';
         if (Math.hypot(player.vx, player.vz) > 0.45) return 'run';
         return 'stand';
@@ -3959,15 +4137,35 @@
           listEl.appendChild(row);
         });
 
-        const tileFallOn = online.roomData ? online.roomData.tileFallEnabled !== false : true;
-        document.querySelectorAll('#lobby-rule-picker .mode-btn').forEach((btn) => {
-          const isOn = btn.dataset.fall === 'on';
-          btn.classList.toggle('active', isOn === tileFallOn);
-          btn.disabled = !online.isHost;
-        });
+        const tileFallOn = online.roomData ? online.roomData.tileFallEnabled !== false : gameState.tileFallEnabled;
+        const endlessOn = online.roomData ? Boolean(online.roomData.endlessMode) : gameState.endlessMode;
+        const collisionOn = online.roomData ? online.roomData.playerCollision !== false : gameState.playerCollision;
+        const grabOn = collisionOn && (online.roomData ? Boolean(online.roomData.grabEnabled) : gameState.grabEnabled);
+
+        const chipsEl = document.getElementById('lobby-rule-chips');
+        if (chipsEl) {
+          chipsEl.innerHTML = '';
+          const labels = [
+            tileFallOn ? '🔥 タイルの落下あり' : '🎯 タイルの落下なし',
+            endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+            collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+            grabOn ? '🙌 掴み ON' : '🚫 掴み OFF'
+          ];
+          labels.forEach((txt) => {
+            const chip = document.createElement('span');
+            chip.className = 'lobby-rule-chip';
+            chip.textContent = txt;
+            chipsEl.appendChild(chip);
+          });
+        }
 
         const ownerHint = document.getElementById('lobby-rule-owner-hint');
-        ownerHint.textContent = online.isHost ? 'ホスト操作中' : 'ホストのみ変更可';
+        ownerHint.textContent = online.isHost ? 'ホスト操作中' : 'ホストのみ変更可（閲覧可）';
+
+        const btnLobbyCust = document.getElementById('btn-lobby-customize');
+        if (btnLobbyCust) {
+          btnLobbyCust.textContent = online.isHost ? '⚙️ カスタマイズ（ルール設定）' : '⚙️ ルール設定を確認';
+        }
 
         const btnStart = document.getElementById('btn-lobby-start');
         const waitMsg = document.getElementById('lobby-wait-msg');
@@ -4004,6 +4202,9 @@
             isPublic: Boolean(isPublic),
             status: 'lobby',
             tileFallEnabled: gameState.tileFallEnabled,
+            endlessMode: gameState.endlessMode,
+            playerCollision: gameState.playerCollision,
+            grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
             round: 0,
             seed: Math.floor(Math.random() * 2147483647),
             winnerId: null,
@@ -4194,6 +4395,10 @@
           online.roomData = data;
           online.isHost = data.hostId === online.myId;
           gameState.tileFallEnabled = data.tileFallEnabled !== false;
+          gameState.endlessMode = Boolean(data.endlessMode);
+          gameState.playerCollision = data.playerCollision !== false;
+          gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
+          syncCustomizeUI();
 
           if (data.status === 'lobby') {
             online.matchResultShown = false;
@@ -4299,6 +4504,7 @@
                 targetVz: p.vz || 0,
                 targetFacing: p.facing || Math.PI,
                 targetState: p.state || 'stand',
+                grabTargetId: p.grabTargetId || null,
                 lastNetUpdate: performance.now(),
                 runCycle: 0,
                 visual
@@ -4318,6 +4524,7 @@
               rp.targetVz = p.vz || 0;
               rp.targetFacing = typeof p.facing === 'number' ? p.facing : rp.targetFacing;
               rp.targetState = p.state || 'stand';
+              rp.grabTargetId = p.grabTargetId || null;
               rp.lastNetUpdate = performance.now();
               updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name);
             }
@@ -4396,13 +4603,16 @@
         }
       }
 
-      async function hostToggleRoomTileFall(enabled) {
+      async function hostSyncRoomSettings() {
         if (!online.active || !online.isHost || !online.roomCode) return;
         const fb = window.__JS_FIREBASE__;
         if (!fb) return;
         try {
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            tileFallEnabled: Boolean(enabled),
+            tileFallEnabled: Boolean(gameState.tileFallEnabled),
+            endlessMode: Boolean(gameState.endlessMode),
+            playerCollision: Boolean(gameState.playerCollision),
+            grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
             updatedAt: Date.now()
           });
         } catch (err) {
@@ -4456,7 +4666,11 @@
 
         gameState.paused = false;
         gameState.tileFallEnabled = roomData.tileFallEnabled !== false;
+        gameState.endlessMode = Boolean(roomData.endlessMode);
+        gameState.playerCollision = roomData.playerCollision !== false;
+        gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
         clearAllInputs();
+        updateTouchGrabVisibility();
 
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
@@ -4528,6 +4742,7 @@
           vz: Number(player.vz.toFixed(2)),
           facing: Number(player.facing.toFixed(2)),
           state: getPlayerActionState(),
+          grabTargetId: player.grabbing ? player.grabTargetId : null,
           lastSeen: Date.now()
         };
 
@@ -4660,6 +4875,12 @@
             pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0.2, Math.min(1, dt * 12));
             pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0.65, Math.min(1, dt * 12));
             pivot.rotation.z = 0;
+          } else if (st === 'grab') {
+            pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0, Math.min(1, dt * 12));
+            pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, 0.16, Math.min(1, dt * 12));
+            pivot.rotation.z = THREE.MathUtils.lerp(pivot.rotation.z, 0, Math.min(1, dt * 12));
+            vis.armL.rotation.x = THREE.MathUtils.lerp(vis.armL.rotation.x, -1.45, Math.min(1, dt * 16));
+            vis.armR.rotation.x = THREE.MathUtils.lerp(vis.armR.rotation.x, -1.45, Math.min(1, dt * 16));
           } else if (st === 'jump') {
             pivot.position.y = THREE.MathUtils.lerp(pivot.position.y, 0, Math.min(1, dt * 12));
             pivot.rotation.x = THREE.MathUtils.lerp(pivot.rotation.x, -0.1, Math.min(1, dt * 10));
@@ -4872,6 +5093,25 @@
 
         const fresh = getFreshPlayersList();
         const aliveList = fresh.filter((p) => p.alive !== false);
+        const isEndless = Boolean(online.roomData.endlessMode);
+
+        if (isEndless) {
+          // Endless mode: continue even when 1 player remains until everyone falls (or 5min timeout)
+          if (aliveList.length === 0) {
+            online.finishingMatch = true;
+            const ranked = [...fresh].sort((a, b) => (b.eliminatedAt || 0) - (a.eliminatedAt || 0));
+            const top = ranked[0] || null;
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              status: 'finished',
+              winnerId: top ? top.id : null,
+              winnerName: top ? top.name : null,
+              updatedAt: Date.now()
+            }).catch(() => {
+              online.finishingMatch = false;
+            });
+          }
+          return;
+        }
 
         if (online.matchPlayerCount >= 2 && aliveList.length <= 1) {
           online.finishingMatch = true;
@@ -5039,11 +5279,14 @@
         document.getElementById('btn-to-lobby').style.display = 'none';
         document.getElementById('btn-retry').style.display = 'block';
 
-        // Restore solo customize rule choice
-        const activeRuleBtn = document.querySelector('#tile-fall-picker .mode-btn.active');
-        if (activeRuleBtn) {
-          gameState.tileFallEnabled = activeRuleBtn.dataset.fall === 'on';
-        }
+        // Restore saved local settings
+        const saved = loadSavedSettings();
+        gameState.tileFallEnabled = saved.tileFallEnabled;
+        gameState.endlessMode = saved.endlessMode;
+        gameState.playerCollision = saved.playerCollision;
+        gameState.grabEnabled = saved.grabEnabled;
+        syncCustomizeUI();
+        updateTouchGrabVisibility();
 
         renderLobbyUI();
         if (showStartOverlay) {
@@ -5092,6 +5335,11 @@
         for (const k in keys) {
           keys[k] = false;
         }
+        player.touchGrabHeld = false;
+        player.grabbing = false;
+        player.grabTargetId = null;
+        const btnGrab = document.getElementById('btn-touch-grab');
+        if (btnGrab) btnGrab.classList.remove('grabbing');
         isMouseDragging = false;
         touchInput.camTouchId = null;
         if (resetFloatingJoyFn) {
@@ -5366,6 +5614,33 @@
           if (gameState.phase === 'playing' && !gameState.paused) triggerDiveInput();
         });
       }
+
+        const btnGrab = document.getElementById('btn-touch-grab');
+        if (btnGrab) {
+          const setTouchGrab = (held) => {
+            player.touchGrabHeld = held;
+            btnGrab.classList.toggle('grabbing', held);
+          };
+          btnGrab.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            sfx.unlock();
+            if (gameState.phase === 'playing' && !gameState.paused) setTouchGrab(true);
+          }, { passive: false });
+          btnGrab.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setTouchGrab(false);
+          }, { passive: false });
+          btnGrab.addEventListener('touchcancel', () => setTouchGrab(false));
+          btnGrab.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+            if (gameState.phase === 'playing' && !gameState.paused) setTouchGrab(true);
+          });
+          window.addEventListener('mouseup', () => {
+            if (player.touchGrabHeld) setTouchGrab(false);
+          });
+        }
 
       function triggerJumpInput() {
         // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
@@ -5842,8 +6117,50 @@
             player.vx *= Math.max(0, 1 - slideDrag * subDt);
             player.vz *= Math.max(0, 1 - slideDrag * subDt);
           } else {
-            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED;
-            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED;
+            // Grab input & grabbed-by-rival slowdown (online + collision ON + grab ON)
+            const canGrab = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled;
+            const grabInputHeld = canGrab && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld);
+            player.grabbing = Boolean(grabInputHeld && player.grounded);
+            player.grabTargetId = null;
+
+            let speedScale = 1.0;
+            if (player.grabbing) {
+              speedScale *= 0.72;
+              let bestDist = 1.48;
+              let bestRp = null;
+              for (const rp of remotePlayers.values()) {
+                if (!rp.alive) continue;
+                if (Math.abs(player.y - rp.y) > 1.25) continue;
+                const d = Math.hypot(rp.x - player.x, rp.z - player.z);
+                if (d < bestDist) {
+                  bestDist = d;
+                  bestRp = rp;
+                }
+              }
+              if (bestRp) {
+                player.grabTargetId = bestRp.id;
+                speedScale *= 0.80;
+              }
+            }
+
+            if (canGrab) {
+              for (const rp of remotePlayers.values()) {
+                if (!rp.alive || rp.grabTargetId !== online.myId) continue;
+                const gx = rp.x - player.x;
+                const gz = rp.z - player.z;
+                const gDist = Math.hypot(gx, gz);
+                if (gDist < 1.65 && Math.abs(player.y - rp.y) < 1.25) {
+                  speedScale *= 0.48;
+                  if (gDist > 0.85) {
+                    player.vx += (gx / gDist) * 4.2 * subDt;
+                    player.vz += (gz / gDist) * 4.2 * subDt;
+                  }
+                }
+              }
+            }
+
+            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED * speedScale;
+            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED * speedScale;
 
             const accel = player.grounded
               ? (inMag > 0.05 ? PLAYER_CFG.ACCEL_GROUND : PLAYER_CFG.DECEL_GROUND)
@@ -5922,8 +6239,8 @@
             }
           }
 
-          // 6B) Gentle bean-to-bean bump collision with online rivals
-          if (online.active && !online.spectating) {
+          // 6B) Gentle bean-to-bean bump collision with online rivals (when enabled)
+          if (online.active && !online.spectating && gameState.playerCollision) {
             const minBeanDist = PLAYER_CFG.RADIUS * 1.9;
             for (const rp of remotePlayers.values()) {
               if (!rp.alive) continue;
@@ -6164,6 +6481,11 @@
             playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, 0, Math.min(1, dt * 10));
             playerMesh.legL.rotation.x = THREE.MathUtils.lerp(playerMesh.legL.rotation.x, 0, Math.min(1, dt * 10));
             playerMesh.legR.rotation.x = THREE.MathUtils.lerp(playerMesh.legR.rotation.x, 0, Math.min(1, dt * 10));
+          }
+
+          if (player.grabbing) {
+            playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, -1.48, Math.min(1, dt * 18));
+            playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, -1.48, Math.min(1, dt * 18));
           }
         }
 
@@ -6467,6 +6789,7 @@
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
         document.getElementById('btn-retry').style.display = 'block';
+        updateTouchGrabVisibility();
         resetArenaAndPlayer();
 
         gameState.phase = 'countdown';
@@ -6595,33 +6918,162 @@
           });
         });
 
+        function updateTouchGrabVisibility() {
+          const btnGrab = document.getElementById('btn-touch-grab');
+          if (!btnGrab) return;
+          const show = online.active && gameState.playerCollision && gameState.grabEnabled;
+          btnGrab.classList.toggle('visible', show);
+          if (!show) {
+            player.touchGrabHeld = false;
+            btnGrab.classList.remove('grabbing');
+          }
+        }
+        window.updateTouchGrabVisibility = updateTouchGrabVisibility;
+
         function syncRuleSummaryUI() {
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
             summary.textContent = gameState.tileFallEnabled ? 'タイルの落下あり' : 'タイルの落下なし';
           }
         }
-        syncRuleSummaryUI();
+
+        function syncCustomizeUI() {
+          const readOnly = gameState.customizeSource === 'lobby' && online.active && !online.isHost;
+
+          const subtitle = document.getElementById('customize-subtitle');
+          if (subtitle) {
+            if (gameState.customizeSource === 'lobby') {
+              subtitle.textContent = online.isHost ? 'オンラインルーム設定（ホスト）' : 'オンラインルーム設定（閲覧のみ）';
+            } else {
+              subtitle.textContent = 'ルール設定';
+            }
+          }
+
+          document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.fall === 'on') === gameState.tileFallEnabled);
+            b.disabled = readOnly;
+          });
+          document.querySelectorAll('#endless-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === gameState.endlessMode);
+            b.disabled = readOnly;
+          });
+          document.querySelectorAll('#collision-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === gameState.playerCollision);
+            b.disabled = readOnly;
+          });
+
+          const grabGroup = document.getElementById('opt-group-grab');
+          const grabDisabled = readOnly || !gameState.playerCollision;
+          if (grabGroup) {
+            grabGroup.classList.toggle('is-disabled', grabDisabled);
+          }
+          document.querySelectorAll('#grab-picker .mode-btn').forEach((b) => {
+            const effectiveGrab = gameState.playerCollision && gameState.grabEnabled;
+            b.classList.toggle('active', (b.dataset.val === 'on') === effectiveGrab);
+            b.disabled = grabDisabled;
+          });
+
+          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('is-disabled', readOnly);
+          });
+
+          const resetBtn = document.getElementById('btn-reset-settings');
+          if (resetBtn) resetBtn.disabled = readOnly;
+
+          syncRuleSummaryUI();
+          if (online.active) renderLobbyUI();
+        }
+        window.syncCustomizeUI = syncCustomizeUI;
+        syncCustomizeUI();
+        updateTouchGrabVisibility();
+
+        function applySettingChange() {
+          if (!gameState.playerCollision) {
+            gameState.grabEnabled = false;
+          }
+          saveLocalSettings();
+          syncCustomizeUI();
+          if (gameState.customizeSource === 'lobby' && online.active && online.isHost) {
+            hostSyncRoomSettings();
+          }
+        }
 
         document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             sfx.unlock();
-            document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
             gameState.tileFallEnabled = btn.dataset.fall === 'on';
-            syncRuleSummaryUI();
+            applySettingChange();
           });
         });
 
-        // Customize overlay open/close
+        document.querySelectorAll('#endless-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.endlessMode = btn.dataset.val === 'on';
+            applySettingChange();
+          });
+        });
+
+        document.querySelectorAll('#collision-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.playerCollision = btn.dataset.val === 'on';
+            if (!gameState.playerCollision) {
+              gameState.grabEnabled = false;
+            }
+            applySettingChange();
+          });
+        });
+
+        document.querySelectorAll('#grab-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (!gameState.playerCollision) return;
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.grabEnabled = btn.dataset.val === 'on';
+            applySettingChange();
+          });
+        });
+
+        document.getElementById('btn-reset-settings').addEventListener('click', () => {
+          if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+          sfx.unlock();
+          gameState.tileFallEnabled = DEFAULT_SETTINGS.tileFallEnabled;
+          gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
+          gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
+          gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
+          applySettingChange();
+        });
+
+        // Customize overlay open/close (from title or online lobby)
         document.getElementById('btn-open-customize').addEventListener('click', () => {
           sfx.unlock();
+          gameState.customizeSource = 'title';
+          syncCustomizeUI();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('customize-overlay').classList.remove('hidden');
         });
+
+        document.getElementById('btn-lobby-customize').addEventListener('click', () => {
+          sfx.unlock();
+          gameState.customizeSource = 'lobby';
+          syncCustomizeUI();
+          document.getElementById('online-overlay').classList.add('hidden');
+          document.getElementById('customize-overlay').classList.remove('hidden');
+        });
+
         document.getElementById('btn-close-customize').addEventListener('click', () => {
           document.getElementById('customize-overlay').classList.add('hidden');
-          document.getElementById('start-overlay').classList.remove('hidden');
+          if (gameState.customizeSource === 'lobby' && online.active) {
+            renderLobbyUI();
+            document.getElementById('online-overlay').classList.remove('hidden');
+          } else {
+            document.getElementById('start-overlay').classList.remove('hidden');
+          }
         });
 
         // Online overlay controls
@@ -6672,13 +7124,6 @@
           }
         });
 
-        document.querySelectorAll('#lobby-rule-picker .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (!online.isHost) return;
-            sfx.unlock();
-            hostToggleRoomTileFall(btn.dataset.fall === 'on');
-          });
-        });
 
         document.getElementById('btn-lobby-start').addEventListener('click', () => {
           sfx.unlock();
