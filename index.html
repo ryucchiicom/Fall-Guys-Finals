@@ -886,6 +886,11 @@
       height: 84px;
       font-size: 0.95rem;
       background: linear-gradient(180deg, #ff4ca6, #d91474);
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    #btn-touch-jump.air-dive-mode {
+      background: linear-gradient(180deg, #29b6f6, #0277bd);
     }
 
     #btn-touch-dive {
@@ -893,6 +898,16 @@
       height: 68px;
       font-size: 0.84rem;
       background: linear-gradient(180deg, #29b6f6, #0277bd);
+    }
+
+    #btn-touch-dive.hidden-by-setting {
+      display: none !important;
+    }
+
+    .gp-focus {
+      outline: 4px solid #ffca28 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 6px rgba(255, 202, 40, 0.35) !important;
     }
 
     .touch-action-btn:active {
@@ -1474,6 +1489,12 @@
       width: 100%;
       height: 100%;
       display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #skin-preview-canvas:active {
+      cursor: grabbing;
     }
 
     .skin-preview-label {
@@ -1674,7 +1695,7 @@
         <div class="option-group">
           <div class="option-title">
             <span>スキン選択</span>
-            <span style="font-size:0.72rem; color:#8674a6;">3Dリアルタイムプレビュー</span>
+            <span style="font-size:0.7rem; color:#8674a6;">ドラッグ / A・D / Rスティックで回転</span>
           </div>
           <div class="skin-preview-wrap">
             <canvas id="skin-preview-canvas" width="380" height="168"></canvas>
@@ -1703,23 +1724,35 @@
 
         <div class="option-group">
           <div class="option-title">
-            <span>🎵 BGM 音量</span>
-            <span style="font-size:0.72rem; color:#8674a6;">0 〜 100</span>
+            <span>🦘 ダブルジャンプでダイブ</span>
+            <span style="font-size:0.7rem; color:#8674a6;">空中ジャンプでダイブ</span>
           </div>
-          <div class="slider-row">
-            <input type="range" id="bgm-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
-            <span class="slider-val-badge" id="bgm-volume-val">100</span>
+          <div class="option-desc">ONにするとスマホのダイブボタンが消え、空中のみジャンプボタンがダイブに変化します</div>
+          <div class="toggle-row" id="double-jump-dive-picker">
+            <button class="mode-btn" data-val="on">✨ ON</button>
+            <button class="mode-btn active" data-val="off">🚫 OFF</button>
           </div>
         </div>
 
         <div class="option-group">
           <div class="option-title">
-            <span>🔊 効果音 音量</span>
+            <span>🔊 サウンド設定</span>
             <span style="font-size:0.72rem; color:#8674a6;">0 〜 100</span>
           </div>
-          <div class="slider-row">
+          <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-top:2px;">🎵 BGM 音量</div>
+          <div class="slider-row" style="margin-bottom:8px;">
+            <input type="range" id="bgm-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
+            <span class="slider-val-badge" id="bgm-volume-val">100</span>
+          </div>
+          <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">💥 効果音 音量</div>
+          <div class="slider-row" style="margin-bottom:10px;">
             <input type="range" id="sfx-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
             <span class="slider-val-badge" id="sfx-volume-val">100</span>
+          </div>
+          <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-bottom:4px;">🔕 マナーモードでも音を鳴らす</div>
+          <div class="toggle-row" id="silent-mode-audio-picker">
+            <button class="mode-btn active" data-val="on">🔊 ON（鳴らす）</button>
+            <button class="mode-btn" data-val="off">🔇 OFF（端末に従う）</button>
           </div>
         </div>
 
@@ -1750,7 +1783,7 @@
         <div class="option-group" id="opt-group-tile-fall">
           <div class="option-title">
             <span>足場落下ルール</span>
-            <span id="customize-scope-hint" style="font-size:0.72rem; color:#8674a6;">ソロ・オンライン共通</span>
+            <span id="customize-scope-hint" style="font-size:0.7rem; color:#8674a6;">落下なしは記録更新なし</span>
           </div>
           <div class="toggle-row" id="tile-fall-picker">
             <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
@@ -1799,7 +1832,7 @@
           </div>
           <div class="option-desc">バーに当たったときの吹っ飛びの強さを変更します</div>
           <div class="slider-row">
-            <input type="range" id="knockback-slider" class="fg-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
+            <input type="range" id="knockback-slider" class="fg-slider" min="1.0" max="10.0" step="0.5" value="1.0" />
             <span class="slider-val-badge" id="knockback-val">1.0x</span>
           </div>
         </div>
@@ -2164,45 +2197,54 @@
           this.bgmTimerId = null;
           this.bgmStep = 0;
           this.bgmNextTime = 0;
-          this.bgmMood = 'menu'; // 'menu' | 'playing' | 'result'
-          this.bgmTempo = 136;   // Upbeat bouncy game-show BPM
-          this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step (~0.1103s)
+          this.playInSilentMode = (() => {
+            try {
+              const v = localStorage.getItem('fg_js_silent_audio');
+              return v === null ? true : v === '1';
+            } catch (_) {
+              return true;
+            }
+          })();
 
-          // 64-step (4-bar) joyful bouncy Fall Guys-style game-show composition (MIDI notes, 0 = rest)
+          this.bgmMood = 'menu'; // 'menu' | 'playing' | 'result'
+          this.bgmTempo = 122;   // Tense, steady "Final Battle" showdown tempo
+          this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step
+
+          // 64-step (4-bar) dramatic D-minor "Final Battle" composition (not pop, tense & heroic)
           this.leadPattern = [
-            // Bar 1 (C major - bright cheerful bounce)
-            72, 0, 76, 0, 79, 0, 76, 81, 0, 79, 76, 0, 74, 0, 72, 0,
-            // Bar 2 (G major - cheeky upbeat hop)
-            74, 0, 79, 0, 83, 0, 79, 81, 0, 79, 74, 0, 76, 0, 74, 0,
-            // Bar 3 (A minor -> F major - soaring game-show phrase)
-            76, 0, 81, 0, 84, 0, 81, 79, 0, 76, 77, 0, 81, 0, 84, 0,
-            // Bar 4 (F -> G -> C turnaround fanfare)
-            86, 0, 84, 81, 0, 79, 81, 0, 83, 0, 79, 0, 84, 0, 79, 0
+            // Bar 1 (Dm - solemn rising tension)
+            62, 0, 0, 65, 69, 0, 0, 67, 65, 0, 62, 0, 64, 0, 65, 0,
+            // Bar 2 (Bb -> C - resolute climb)
+            70, 0, 0, 69, 65, 0, 62, 0, 67, 0, 0, 69, 72, 0, 70, 0,
+            // Bar 3 (Dm -> Gm - dramatic climax motif)
+            74, 0, 0, 72, 69, 0, 65, 0, 67, 0, 70, 0, 74, 0, 72, 0,
+            // Bar 4 (Bb -> A7 - tense final-round turnaround)
+            70, 0, 69, 0, 67, 0, 65, 0, 69, 0, 0, 67, 64, 0, 61, 0
           ];
 
           this.bassPattern = [
-            // Bar 1 (C)
-            48, 0, 60, 0, 48, 0, 55, 60, 48, 0, 60, 0, 52, 0, 55, 0,
-            // Bar 2 (G)
-            43, 0, 55, 0, 43, 0, 50, 55, 43, 0, 55, 0, 47, 0, 50, 0,
-            // Bar 3 (Am -> F)
-            45, 0, 57, 0, 45, 0, 52, 57, 41, 0, 53, 0, 41, 0, 48, 53,
-            // Bar 4 (Dm7 -> G7 bounce)
-            50, 0, 62, 0, 48, 0, 55, 0, 43, 0, 55, 47, 50, 0, 55, 0
+            // Bar 1 (Dm)
+            38, 0, 38, 0, 50, 0, 38, 0, 38, 0, 45, 0, 50, 0, 45, 0,
+            // Bar 2 (Bb -> C)
+            34, 0, 34, 0, 46, 0, 34, 0, 36, 0, 36, 0, 48, 0, 43, 0,
+            // Bar 3 (Dm -> Gm)
+            38, 0, 38, 0, 50, 0, 45, 0, 43, 0, 43, 0, 55, 0, 50, 0,
+            // Bar 4 (Bb -> A7)
+            34, 0, 34, 0, 46, 0, 34, 0, 33, 0, 33, 0, 45, 0, 40, 0
           ];
 
-          // Playful chord stabs on offbeats & accents
+          // Tense minor / dramatic orchestral synth pads
           this.chordByBar = [
-            [64, 67, 72], // C
-            [62, 67, 71], // G
-            [64, 69, 72], // Am (first half)
-            [65, 69, 74]  // F/Dm7 -> G
+            [50, 53, 57], // Dm
+            [46, 50, 53], // Bb
+            [50, 53, 57], // Dm
+            [46, 50, 53]  // Bb
           ];
           this.chordSecondHalfBar = [
-            [64, 67, 72], // C
-            [62, 67, 71], // G
-            [65, 69, 72], // F
-            [62, 65, 67, 71] // G7
+            [50, 53, 57], // Dm
+            [48, 52, 55], // C
+            [43, 46, 50], // Gm
+            [45, 49, 52, 55] // A7
           ];
         }
 
@@ -2210,7 +2252,24 @@
           return 440 * Math.pow(2, (midi - 69) / 12);
         }
 
+        applySilentModeSession() {
+          try {
+            if (navigator && navigator.audioSession) {
+              navigator.audioSession.type = this.playInSilentMode ? 'playback' : 'ambient';
+            }
+          } catch (_) {}
+        }
+
+        setPlayInSilentMode(enabled) {
+          this.playInSilentMode = Boolean(enabled);
+          try {
+            localStorage.setItem('fg_js_silent_audio', this.playInSilentMode ? '1' : '0');
+          } catch (_) {}
+          this.applySilentModeSession();
+        }
+
         ensureContext() {
+          this.applySilentModeSession();
           if (!this.ctx) {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
@@ -2539,19 +2598,19 @@
           const filter = ctx.createBiquadFilter();
           const gain = ctx.createGain();
 
-          osc1.type = 'square';
+          osc1.type = 'sawtooth';
           osc1.frequency.setValueAtTime(freq, time);
           osc2.type = 'triangle';
-          osc2.frequency.setValueAtTime(freq * 1.004, time);
+          osc2.frequency.setValueAtTime(freq * 0.5, time);
 
           filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(3400, time);
-          filter.frequency.exponentialRampToValueAtTime(1450, time + dur);
-          filter.Q.setValueAtTime(1.8, time);
+          filter.frequency.setValueAtTime(1900, time);
+          filter.frequency.exponentialRampToValueAtTime(760, time + dur);
+          filter.Q.setValueAtTime(1.4, time);
 
           gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(0.18, time + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+          gain.gain.linearRampToValueAtTime(0.15, time + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + dur * 1.25);
 
           osc1.connect(filter);
           osc2.connect(filter);
@@ -3173,7 +3232,8 @@
       // =========================================================================
       // 4. THREE.JS SCENE SETUP & ENVIRONMENT
       // =========================================================================
-      let scene, camera, previewCamera, renderer;
+      let scene, camera, renderer;
+      let previewScene, previewCamera, previewBean;
       let slimeMesh, slimeBasePositions;
       let clouds = [];
       let flags = [];
@@ -3190,7 +3250,6 @@
         scene.fog = new THREE.FogExp2(0x3a9bd1, 0.0042);
 
         camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
-        previewCamera = new THREE.PerspectiveCamera(40, 380 / 168, 0.1, 160);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -3234,7 +3293,120 @@
         buildRingTiles();
         buildCentralTowerAndBars();
         buildPlayerBean();
+        initSkinPreviewScene();
         buildMiniRadarSVG();
+      }
+
+      function initSkinPreviewScene() {
+        previewScene = new THREE.Scene();
+        previewScene.background = new THREE.Color(0x1f6fb8);
+
+        previewCamera = new THREE.PerspectiveCamera(36, 380 / 168, 0.1, 40);
+        previewCamera.position.set(0, 1.38, 3.65);
+        previewCamera.lookAt(0, 0.96, 0);
+
+        const pHemi = new THREE.HemisphereLight(0xdaf0ff, 0xe87ab3, 0.85);
+        previewScene.add(pHemi);
+
+        const pDir = new THREE.DirectionalLight(0xfff5e4, 0.95);
+        pDir.position.set(3.5, 6.0, 5.0);
+        previewScene.add(pDir);
+
+        const pRim = new THREE.DirectionalLight(0x90d8ff, 0.35);
+        pRim.position.set(-4.0, 3.0, -3.5);
+        previewScene.add(pRim);
+
+        // Clean studio pedestal (no bars or obstacles can ever intrude)
+        const ped = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.12, 1.28, 0.28, 32),
+          new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 40 })
+        );
+        ped.position.y = -0.14;
+        previewScene.add(ped);
+
+        const pedTop = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.02, 1.02, 0.06, 32),
+          new THREE.MeshPhongMaterial({ color: 0x29b6f6, shininess: 35 })
+        );
+        pedTop.position.y = 0.01;
+        previewScene.add(pedTop);
+
+        const root = new THREE.Group();
+        const bodyMat = new THREE.MeshPhongMaterial({ color: 0xe62984, shininess: 48 });
+        const limbMat = new THREE.MeshPhongMaterial({ color: 0xc21069, shininess: 42 });
+        const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
+        const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
+
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
+        cyl.position.y = 0.86;
+        root.add(cyl);
+
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
+        topDome.position.y = 1.22;
+        root.add(topDome);
+
+        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
+        botDome.position.y = 0.50;
+        root.add(botDome);
+
+        const face = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), faceMat);
+        face.scale.set(0.95, 1.05, 0.55);
+        face.position.set(0, 1.18, 0.34);
+        root.add(face);
+
+        [-0.10, 0.10].forEach((ex) => {
+          const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeMat);
+          eye.scale.set(0.8, 1.75, 0.6);
+          eye.position.set(ex, 1.21, 0.51);
+          root.add(eye);
+        });
+
+        const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
+        armGeo.translate(0, -0.18, 0);
+        const armL = new THREE.Mesh(armGeo, limbMat);
+        armL.position.set(-0.52, 1.05, 0);
+        armL.rotation.z = 0.28;
+        root.add(armL);
+
+        const armR = new THREE.Mesh(armGeo, limbMat);
+        armR.position.set(0.52, 1.05, 0);
+        armR.rotation.z = -0.28;
+        root.add(armR);
+
+        const legGeo = new THREE.CylinderGeometry(0.13, 0.14, 0.32, 10);
+        legGeo.translate(0, -0.16, 0);
+        const footGeo = new THREE.SphereGeometry(0.15, 10, 8);
+        footGeo.scale(1.0, 0.65, 1.35);
+
+        [-0.22, 0.22].forEach((lx) => {
+          const lg = new THREE.Group();
+          lg.position.set(lx, 0.34, 0);
+          const lm = new THREE.Mesh(legGeo, limbMat);
+          const ft = new THREE.Mesh(footGeo, limbMat);
+          ft.position.set(0, -0.28, 0.05);
+          lg.add(lm, ft);
+          root.add(lg);
+        });
+
+        const crownGroup = new THREE.Group();
+        crownGroup.position.set(0, 1.66, 0);
+        const leafMat = new THREE.MeshPhongMaterial({ color: 0x1ea330, shininess: 35 });
+        for (let i = 0; i < 6; i++) {
+          const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.36, 6), leafMat);
+          const a = (i / 6) * Math.PI * 2;
+          leaf.position.set(Math.cos(a) * 0.08, 0.12, Math.sin(a) * 0.08);
+          leaf.rotation.z = -Math.cos(a) * 0.42;
+          leaf.rotation.x = Math.sin(a) * 0.42;
+          crownGroup.add(leaf);
+        }
+        const centerLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.44, 6), leafMat);
+        centerLeaf.position.y = 0.18;
+        crownGroup.add(centerLeaf);
+        root.add(crownGroup);
+
+        root.position.y = 0.04;
+        previewScene.add(root);
+        previewBean = { root, bodyMat, limbMat, crownGroup };
       }
 
       function buildSkyAndHorizon() {
@@ -3847,6 +4019,14 @@
         playerMesh.bodyMat.needsUpdate = true;
         playerMesh.limbMat.color.setHex(cfg.limbColor);
         playerMesh.pineappleCrown.visible = cfg.crown;
+
+        if (previewBean) {
+          previewBean.bodyMat.map = cfg.useTex ? pineappleTexture : null;
+          previewBean.bodyMat.color.setHex(cfg.color);
+          previewBean.bodyMat.needsUpdate = true;
+          previewBean.limbMat.color.setHex(cfg.limbColor);
+          previewBean.crownGroup.visible = cfg.crown;
+        }
       }
 
       const remotePlayers = new Map();
@@ -3885,8 +4065,14 @@
         ctx.fillText(String(name || 'ビーン').slice(0, 12), 128, 33);
 
         const tex = new THREE.CanvasTexture(canvas);
-        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false
+        });
         const sprite = new THREE.Sprite(mat);
+        sprite.renderOrder = 999;
         sprite.scale.set(2.2, 0.55, 1);
         sprite.position.set(0, 2.38, 0);
         return sprite;
@@ -4138,7 +4324,7 @@
           const parsed = JSON.parse(raw);
           const col = typeof parsed.playerCollision === 'boolean' ? parsed.playerCollision : DEFAULT_SETTINGS.playerCollision;
           const kb = typeof parsed.knockbackMult === 'number' && Number.isFinite(parsed.knockbackMult)
-            ? THREE.MathUtils.clamp(Math.round(parsed.knockbackMult * 2) / 2, 0.5, 5.0)
+            ? THREE.MathUtils.clamp(Math.round(parsed.knockbackMult * 2) / 2, 1.0, 10.0)
             : DEFAULT_SETTINGS.knockbackMult;
           return {
             tileFallEnabled: typeof parsed.tileFallEnabled === 'boolean' ? parsed.tileFallEnabled : DEFAULT_SETTINGS.tileFallEnabled,
@@ -4216,7 +4402,14 @@
         camDist: 7.8,
         camShake: 0,
         menuOrbitAngle: 0,
-        previewOrbitAngle: 0
+        previewYaw: 0,
+        doubleJumpDive: (() => {
+          try {
+            return localStorage.getItem('fg_js_double_jump_dive') === '1';
+          } catch (_) {
+            return false;
+          }
+        })()
       };
 
       const player = {
@@ -5880,6 +6073,17 @@
       let lastMouseY = 0;
       let resetFloatingJoyFn = null;
 
+      const gamepadInput = {
+        moveX: 0,
+        moveY: 0,
+        camX: 0,
+        camY: 0,
+        grabHeld: false,
+        prevButtons: [],
+        uiRepeatTimer: 0,
+        focusedEl: null
+      };
+
       function clearAllInputs() {
         for (const k in keys) {
           keys[k] = false;
@@ -6194,6 +6398,11 @@
       function triggerJumpInput() {
         // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
         if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
+        // Double-jump-to-dive: pressing jump while airborne triggers dive
+        if (gameState.doubleJumpDive && !player.grounded && player.coyoteTimer <= 0) {
+          triggerDiveInput();
+          return;
+        }
         player.jumpBuffer = PLAYER_CFG.JUMP_BUFFER;
       }
 
@@ -6621,6 +6830,8 @@
             inX += touchInput.moveX;
             inZ += touchInput.moveY;
           }
+          inX += gamepadInput.moveX;
+          inZ += gamepadInput.moveY;
         }
         const inMag = Math.hypot(inX, inZ);
         if (inMag > 1) {
@@ -6667,7 +6878,7 @@
           } else {
             // Grab input & grabbed-by-rival (online + collision ON + grab ON)
             const canGrab = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled;
-            const grabInputHeld = canGrab && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld);
+            const grabInputHeld = canGrab && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld || gamepadInput.grabHeld);
             player.grabbing = Boolean(grabInputHeld);
             player.grabTargetId = null;
             player.isGrabbed = false;
@@ -7566,6 +7777,68 @@
           document.getElementById('settings-overlay').classList.remove('hidden');
         });
 
+        // Double-jump-to-dive setting
+        function syncDoubleJumpDiveUI() {
+          document.querySelectorAll('#double-jump-dive-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === gameState.doubleJumpDive);
+          });
+          const btnDive = document.getElementById('btn-touch-dive');
+          if (btnDive) {
+            btnDive.classList.toggle('hidden-by-setting', gameState.doubleJumpDive);
+          }
+        }
+        syncDoubleJumpDiveUI();
+
+        document.querySelectorAll('#double-jump-dive-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            gameState.doubleJumpDive = btn.dataset.val === 'on';
+            try {
+              localStorage.setItem('fg_js_double_jump_dive', gameState.doubleJumpDive ? '1' : '0');
+            } catch (_) {}
+            syncDoubleJumpDiveUI();
+          });
+        });
+
+        // Silent mode audio setting
+        function syncSilentModeUI() {
+          document.querySelectorAll('#silent-mode-audio-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === sfx.playInSilentMode);
+          });
+        }
+        syncSilentModeUI();
+
+        document.querySelectorAll('#silent-mode-audio-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            sfx.setPlayInSilentMode(btn.dataset.val === 'on');
+            syncSilentModeUI();
+          });
+        });
+
+        // 3D Skin Preview drag/swipe rotation
+        const prevCanvas = document.getElementById('skin-preview-canvas');
+        if (prevCanvas) {
+          let prevDragging = false;
+          let prevLastX = 0;
+          prevCanvas.addEventListener('pointerdown', (e) => {
+            prevDragging = true;
+            prevLastX = e.clientX;
+            if (prevCanvas.setPointerCapture) prevCanvas.setPointerCapture(e.pointerId);
+          });
+          prevCanvas.addEventListener('pointermove', (e) => {
+            if (!prevDragging) return;
+            const dx = e.clientX - prevLastX;
+            prevLastX = e.clientX;
+            gameState.previewYaw += dx * 0.014;
+          });
+          const stopPrevDrag = () => {
+            prevDragging = false;
+          };
+          prevCanvas.addEventListener('pointerup', stopPrevDrag);
+          prevCanvas.addEventListener('pointercancel', stopPrevDrag);
+        }
+
         document.getElementById('btn-close-settings').addEventListener('click', () => {
           document.getElementById('settings-overlay').classList.add('hidden');
           document.getElementById('start-overlay').classList.remove('hidden');
@@ -7904,6 +8177,172 @@
       }
 
       // =========================================================================
+      // 13B. GAMEPAD (CONTROLLER) SUPPORT FOR UI & GAMEPLAY
+      // =========================================================================
+      function getActiveOverlayElement() {
+        const ids = [
+          'host-leave-overlay',
+          'pause-overlay',
+          'result-overlay',
+          'settings-overlay',
+          'customize-overlay',
+          'online-overlay',
+          'start-overlay'
+        ];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) return el;
+        }
+        return null;
+      }
+
+      function getFocusableUIElements(overlayEl) {
+        if (!overlayEl) return [];
+        const nodes = overlayEl.querySelectorAll('button:not(:disabled), input[type="range"]:not(:disabled)');
+        return Array.from(nodes).filter((el) => {
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') return false;
+          if (el.offsetParent === null) return false;
+          if (el.closest('.is-disabled')) return false;
+          return true;
+        });
+      }
+
+      function setGamepadFocus(el) {
+        if (gamepadInput.focusedEl && gamepadInput.focusedEl !== el) {
+          gamepadInput.focusedEl.classList.remove('gp-focus');
+        }
+        gamepadInput.focusedEl = el || null;
+        if (el) {
+          el.classList.add('gp-focus');
+          try {
+            el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          } catch (_) {}
+        }
+      }
+
+      function updateGamepad(dt) {
+        if (!navigator.getGamepads) return;
+        const pads = navigator.getGamepads();
+        let gp = null;
+        for (let i = 0; i < pads.length; i++) {
+          if (pads[i] && pads[i].connected) {
+            gp = pads[i];
+            break;
+          }
+        }
+        if (!gp) {
+          gamepadInput.moveX = 0;
+          gamepadInput.moveY = 0;
+          gamepadInput.camX = 0;
+          gamepadInput.camY = 0;
+          gamepadInput.grabHeld = false;
+          return;
+        }
+
+        const btnPressed = (idx) => Boolean(gp.buttons[idx] && gp.buttons[idx].pressed);
+        const btnJustPressed = (idx) => btnPressed(idx) && !gamepadInput.prevButtons[idx];
+
+        const deadzone = (v, dz = 0.22) => (Math.abs(v) < dz ? 0 : (v - Math.sign(v) * dz) / (1 - dz));
+        const lx = deadzone(gp.axes[0] || 0);
+        const ly = deadzone(gp.axes[1] || 0);
+        const rx = deadzone(gp.axes[2] || 0);
+        const ry = deadzone(gp.axes[3] || 0);
+
+        const activeOverlay = getActiveOverlayElement();
+
+        if (btnJustPressed(9)) {
+          if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
+            togglePause();
+          }
+        }
+
+        if (activeOverlay) {
+          gamepadInput.moveX = 0;
+          gamepadInput.moveY = 0;
+          gamepadInput.grabHeld = false;
+
+          // Rotate 3D preview with R-stick while Settings overlay is open
+          if (activeOverlay.id === 'settings-overlay' && Math.abs(rx) > 0.05) {
+            gameState.previewYaw += rx * 2.6 * dt;
+          }
+
+          const items = getFocusableUIElements(activeOverlay);
+          if (items.length > 0) {
+            let idx = items.indexOf(gamepadInput.focusedEl);
+            if (idx === -1) {
+              idx = 0;
+              setGamepadFocus(items[0]);
+            }
+
+            if (gamepadInput.uiRepeatTimer > 0) gamepadInput.uiRepeatTimer -= dt;
+            const navUp = btnPressed(12) || ly < -0.55;
+            const navDown = btnPressed(13) || ly > 0.55;
+            const navLeft = btnPressed(14) || lx < -0.55;
+            const navRight = btnPressed(15) || lx > 0.55;
+
+            const curEl = items[idx];
+            const isRange = curEl && curEl.tagName === 'INPUT' && curEl.type === 'range';
+
+            if (gamepadInput.uiRepeatTimer <= 0) {
+              if (navDown || (!isRange && navRight)) {
+                setGamepadFocus(items[(idx + 1) % items.length]);
+                gamepadInput.uiRepeatTimer = 0.18;
+              } else if (navUp || (!isRange && navLeft)) {
+                setGamepadFocus(items[(idx - 1 + items.length) % items.length]);
+                gamepadInput.uiRepeatTimer = 0.18;
+              } else if (isRange && (navLeft || navRight)) {
+                const step = parseFloat(curEl.step) || 1;
+                const min = parseFloat(curEl.min);
+                const max = parseFloat(curEl.max);
+                const delta = (navRight ? 1 : -1) * (step < 1 ? step : step * 5);
+                const nextVal = THREE.MathUtils.clamp((parseFloat(curEl.value) || 0) + delta, min, max);
+                curEl.value = String(Number(nextVal.toFixed(2)));
+                curEl.dispatchEvent(new Event('input', { bubbles: true }));
+                gamepadInput.uiRepeatTimer = 0.12;
+              }
+            }
+
+            if (btnJustPressed(0) && curEl && curEl.tagName === 'BUTTON') {
+              sfx.unlock();
+              curEl.click();
+            }
+
+            if (btnJustPressed(1)) {
+              if (activeOverlay.id === 'pause-overlay') setPaused(false);
+              else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
+              else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
+              else if (activeOverlay.id === 'host-leave-overlay') document.getElementById('btn-host-leave-cancel').click();
+              else if (activeOverlay.id === 'online-overlay' && !online.active) document.getElementById('btn-online-back').click();
+            }
+          }
+        } else {
+          if (gamepadInput.focusedEl) setGamepadFocus(null);
+
+          if (gameState.phase === 'playing') {
+            gamepadInput.moveX = lx;
+            gamepadInput.moveY = ly;
+            gameState.camYaw -= rx * 2.5 * dt;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt, 0.12, 1.05);
+
+            if (btnJustPressed(0)) triggerJumpInput();
+            if (btnJustPressed(2) || btnJustPressed(1)) triggerDiveInput();
+            gamepadInput.grabHeld = btnPressed(7) || btnPressed(6) || btnPressed(5) || btnPressed(4);
+          } else if (gameState.phase === 'spectating') {
+            gamepadInput.moveX = 0;
+            gamepadInput.moveY = 0;
+            gamepadInput.grabHeld = false;
+            gameState.camYaw -= rx * 2.5 * dt;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt, 0.12, 1.05);
+            if (btnJustPressed(5) || btnJustPressed(15)) cycleSpectateTarget(1);
+            if (btnJustPressed(4) || btnJustPressed(14)) cycleSpectateTarget(-1);
+          }
+        }
+
+        gamepadInput.prevButtons = gp.buttons.map((b) => Boolean(b && b.pressed));
+      }
+
+      // =========================================================================
       // 14. MAIN ANIMATION LOOP & RESIZE HANDLING
       // =========================================================================
       let lastFrameTime = 0;
@@ -7914,6 +8353,8 @@
         if (!lastFrameTime) lastFrameTime = now;
         const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
         lastFrameTime = now;
+
+        updateGamepad(dt);
 
         // While paused in solo mode, completely freeze simulation/timers/animations & render frozen scene
         if (gameState.paused && !online.active) {
@@ -7933,40 +8374,60 @@
         updateCamera(dt);
         updateHUD(dt);
 
-        const settingsOverlay = document.getElementById('settings-overlay');
-        if (settingsOverlay && !settingsOverlay.classList.contains('hidden')) {
-          const prevCanvas = document.getElementById('skin-preview-canvas');
-          if (prevCanvas && playerMesh.root) {
-            gameState.previewOrbitAngle += dt * 0.9;
-            const pPos = playerMesh.root.position;
-            const orbitAng = player.facing + Math.sin(gameState.previewOrbitAngle) * 0.65;
-            const pDist = 3.2;
-            previewCamera.aspect = prevCanvas.width / prevCanvas.height;
-            previewCamera.updateProjectionMatrix();
-            previewCamera.position.set(
-              pPos.x + Math.sin(orbitAng) * pDist,
-              pPos.y + 1.45,
-              pPos.z + Math.cos(orbitAng) * pDist
-            );
-            previewCamera.lookAt(pPos.x, pPos.y + 0.95, pPos.z);
+        // Update mobile Jump button to Dive appearance while airborne when doubleJumpDive is ON
+        if (touchInput.enabled) {
+          const btnJump = document.getElementById('btn-touch-jump');
+          if (btnJump) {
+            const isAirDive = gameState.doubleJumpDive &&
+              gameState.phase === 'playing' &&
+              !player.grounded &&
+              player.coyoteTimer <= 0 &&
+              !player.diveActive &&
+              player.diveRecoveryTimer <= 0;
+            btnJump.classList.toggle('air-dive-mode', isAirDive);
+            btnJump.textContent = isAirDive ? 'ダイブ' : 'ジャンプ';
+          }
+        }
 
-            renderer.render(scene, previewCamera);
+        // Dedicated 3D Skin Preview rendering (isolated studio scene, fixed camera, user-rotatable bean)
+        const settingsOverlay = document.getElementById('settings-overlay');
+        if (settingsOverlay && !settingsOverlay.classList.contains('hidden') && previewScene && previewBean) {
+          if (keys['KeyA'] || keys['ArrowLeft']) gameState.previewYaw -= 2.4 * dt;
+          if (keys['KeyD'] || keys['ArrowRight']) gameState.previewYaw += 2.4 * dt;
+
+          const prevCanvas = document.getElementById('skin-preview-canvas');
+          if (prevCanvas) {
+            const rect = prevCanvas.getBoundingClientRect();
+            const cw = Math.max(120, Math.round(rect.width || 380));
+            const ch = Math.max(80, Math.round(rect.height || 168));
+            if (prevCanvas.width !== cw || prevCanvas.height !== ch) {
+              prevCanvas.width = cw;
+              prevCanvas.height = ch;
+            }
+
+            previewBean.root.rotation.y = gameState.previewYaw;
+            previewBean.root.position.y = 0.04 + Math.sin(gameState.envTime * 3.0) * 0.025;
+
+            const mainW = renderer.domElement.width;
+            const mainH = renderer.domElement.height;
+            previewCamera.aspect = mainW / mainH;
+            previewCamera.updateProjectionMatrix();
+            renderer.render(previewScene, previewCamera);
+
             const pCtx = prevCanvas.getContext('2d');
             if (pCtx) {
-              const srcW = renderer.domElement.width;
-              const srcH = renderer.domElement.height;
-              const targetRatio = prevCanvas.width / prevCanvas.height;
-              const srcRatio = srcW / srcH;
-              let sx = 0, sy = 0, sw = srcW, sh = srcH;
+              const targetRatio = cw / ch;
+              const srcRatio = mainW / mainH;
+              let sx = 0, sy = 0, sw = mainW, sh = mainH;
               if (srcRatio > targetRatio) {
-                sw = srcH * targetRatio;
-                sx = (srcW - sw) * 0.5;
+                sw = mainH * targetRatio;
+                sx = (mainW - sw) * 0.5;
               } else {
-                sh = srcW / targetRatio;
-                sy = (srcH - sh) * 0.5;
+                sh = mainW / targetRatio;
+                sy = (mainH - sh) * 0.5;
               }
-              pCtx.clearRect(0, 0, prevCanvas.width, prevCanvas.height);
-              pCtx.drawImage(renderer.domElement, sx, sy, sw, sh, 0, 0, prevCanvas.width, prevCanvas.height);
+              pCtx.clearRect(0, 0, cw, ch);
+              pCtx.drawImage(renderer.domElement, sx, sy, sw, sh, 0, 0, cw, ch);
             }
           }
         }
