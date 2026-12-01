@@ -1592,7 +1592,7 @@
               <span>ルームのルール設定</span>
               <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
             </div>
-            <div class="lobby-rule-chips" id="lobby-rule-chips" style="margin-bottom:2px;"></div>
+            <div class="lobby-rule-chips" id="lobby-rule-chips" style="margin-bottom:0;"></div>
           </div>
 
           <div class="option-group" style="margin-bottom:4px;">
@@ -1609,10 +1609,10 @@
         </div>
 
         <div class="fg-card-footer">
-          <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:12px 16px;">対戦スタート！</button>
-          <div class="title-sub-actions" id="lobby-footer-sub" style="margin-top:10px;">
-            <button class="fg-custom-btn" id="btn-lobby-customize">⚙️ カスタマイズ</button>
+          <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
+          <div class="title-sub-actions">
             <button class="fg-secondary-btn" id="btn-lobby-leave" style="width:100%;">退出</button>
+            <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ カスタマイズ</button>
           </div>
         </div>
       </div>
@@ -2691,7 +2691,7 @@
         return tex;
       }
 
-      // Deeper, richer high-contrast gold reflection map (non-emissive, light & crisp)
+      // Soft sky-and-slime studio reflection map for Fall Guys satin padded vinyl bars
       function createLightweightGoldEnvMap(targetRenderer) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -2699,43 +2699,21 @@
         const ctx = canvas.getContext('2d');
 
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.00, '#edd699');
-        grad.addColorStop(0.15, '#deb649');
-        grad.addColorStop(0.30, '#c78c18');
-        grad.addColorStop(0.40, '#f0dea2');
-        grad.addColorStop(0.49, '#823603');
-        grad.addColorStop(0.60, '#a64d07');
-        grad.addColorStop(0.75, '#c27e10');
-        grad.addColorStop(0.87, '#dcc06d');
-        grad.addColorStop(1.00, '#7c3203');
+        grad.addColorStop(0.00, '#fff7db');
+        grad.addColorStop(0.28, '#ffe7a8');
+        grad.addColorStop(0.50, '#f2b872');
+        grad.addColorStop(0.76, '#e58e58');
+        grad.addColorStop(1.00, '#d97a6c');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        const hotspots = [
-          [72, 42, 76, 18, 'rgba(255,238,186,0.68)'],
-          [208, 36, 86, 20, 'rgba(255,232,175,0.64)'],
-          [358, 48, 76, 18, 'rgba(255,238,186,0.66)'],
-          [468, 40, 58, 16, 'rgba(255,232,175,0.62)'],
-          [140, 96, 62, 9, 'rgba(255,228,162,0.56)'],
-          [316, 96, 70, 9, 'rgba(255,228,162,0.56)']
-        ];
-        hotspots.forEach(([cx, cy, rx, ry, col]) => {
-          const rg = ctx.createRadialGradient(cx, cy, 2, cx, cy, rx);
-          rg.addColorStop(0.0, col);
-          rg.addColorStop(0.48, 'rgba(222,178,66,0.42)');
-          rg.addColorStop(1.0, 'rgba(198,148,38,0.0)');
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.scale(1, ry / rx);
-          ctx.fillStyle = rg;
-          ctx.beginPath();
-          ctx.arc(0, 0, rx, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        });
-
-        ctx.fillStyle = 'rgba(128, 46, 2, 0.50)';
-        ctx.fillRect(0, 118, 512, 20);
+        // Soft diffused overhead skylight band (no harsh oily chrome streaks)
+        const skyBand = ctx.createLinearGradient(0, 24, 0, 92);
+        skyBand.addColorStop(0.0, 'rgba(255, 252, 235, 0.0)');
+        skyBand.addColorStop(0.5, 'rgba(255, 250, 224, 0.55)');
+        skyBand.addColorStop(1.0, 'rgba(255, 252, 235, 0.0)');
+        ctx.fillStyle = skyBand;
+        ctx.fillRect(0, 24, 512, 68);
 
         const equirectTex = new THREE.CanvasTexture(canvas);
         equirectTex.mapping = THREE.EquirectangularReflectionMapping;
@@ -2753,35 +2731,34 @@
         }
       }
 
-      // Soft matte-satin padded foam/vinyl bar texture matching Fall Guys aesthetic
+      // Soft warm yellow-peach padded vinyl bar texture (matching Fall Guys inflatable foam look)
       function createLightweightGoldBarTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
 
-        // Smooth warm caramel-tan foam base (no harsh metallic banding)
+        // Smooth warm golden-peach vinyl base without metallic brown banding
         const grad = ctx.createLinearGradient(0, 0, 512, 0);
-        grad.addColorStop(0.00, '#e39e62');
-        grad.addColorStop(0.25, '#eab074');
-        grad.addColorStop(0.50, '#df985c');
-        grad.addColorStop(0.75, '#eab074');
-        grad.addColorStop(1.00, '#e39e62');
+        grad.addColorStop(0.00, '#e59a4e');
+        grad.addColorStop(0.25, '#f2bc68');
+        grad.addColorStop(0.50, '#e8a254');
+        grad.addColorStop(0.75, '#f2bc68');
+        grad.addColorStop(1.00, '#e59a4e');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Subtle soft end-seam shading like inflatable/padded vinyl
+        // Very subtle soft vinyl end-tuck shading & gentle seam crease
         const endGrad = ctx.createLinearGradient(0, 0, 0, 256);
-        endGrad.addColorStop(0.00, 'rgba(166, 92, 42, 0.34)');
-        endGrad.addColorStop(0.06, 'rgba(255, 234, 204, 0.16)');
-        endGrad.addColorStop(0.50, 'rgba(255, 236, 210, 0.03)');
-        endGrad.addColorStop(0.94, 'rgba(255, 234, 204, 0.16)');
-        endGrad.addColorStop(1.00, 'rgba(166, 92, 42, 0.34)');
+        endGrad.addColorStop(0.00, 'rgba(182, 92, 32, 0.24)');
+        endGrad.addColorStop(0.07, 'rgba(255, 236, 184, 0.14)');
+        endGrad.addColorStop(0.50, 'rgba(255, 240, 200, 0.03)');
+        endGrad.addColorStop(0.93, 'rgba(255, 236, 184, 0.14)');
+        endGrad.addColorStop(1.00, 'rgba(182, 92, 32, 0.24)');
         ctx.fillStyle = endGrad;
         ctx.fillRect(0, 0, 512, 256);
 
-        // Soft vinyl seam lines near both ends
-        ctx.fillStyle = 'rgba(150, 82, 36, 0.28)';
+        ctx.fillStyle = 'rgba(170, 86, 30, 0.22)';
         ctx.fillRect(0, 12, 512, 3);
         ctx.fillRect(0, 241, 512, 3);
 
@@ -3217,30 +3194,43 @@
           envMapIntensity: 0.72
         });
 
-        // Soft matte-satin padded vinyl/foam finish (non-oily, Fall Guys style)
-        const barGoldMat = new THREE.MeshStandardMaterial({
+        const barGoldMat = new THREE.MeshPhysicalMaterial({
           map: goldBarTex,
-          color: 0xf2b578,
-          emissive: 0x000000,
-          emissiveIntensity: 0.0,
-          metalness: 0.04,
-          roughness: 0.48
-        });
-
-        const barCapGoldMat = new THREE.MeshStandardMaterial({
-          color: 0xe5a264,
-          emissive: 0x000000,
-          emissiveIntensity: 0.0,
-          metalness: 0.04,
-          roughness: 0.50
-        });
-
-        const barCollarMat = new THREE.MeshStandardMaterial({
-          color: 0xc98349,
-          emissive: 0x000000,
-          emissiveIntensity: 0.0,
+          color: 0xffd280,
+          emissive: 0x3b1804,
+          emissiveIntensity: 0.08,
           metalness: 0.05,
-          roughness: 0.56
+          roughness: 0.42,
+          clearcoat: 0.22,
+          clearcoatRoughness: 0.48,
+          reflectivity: 0.42,
+          envMap: goldEnvMap,
+          envMapIntensity: 0.38
+        });
+
+        const barCapGoldMat = new THREE.MeshPhysicalMaterial({
+          color: 0xf2b563,
+          emissive: 0x3b1804,
+          emissiveIntensity: 0.08,
+          metalness: 0.05,
+          roughness: 0.44,
+          clearcoat: 0.20,
+          clearcoatRoughness: 0.50,
+          reflectivity: 0.40,
+          envMap: goldEnvMap,
+          envMapIntensity: 0.36
+        });
+
+        const barCollarMat = new THREE.MeshPhysicalMaterial({
+          color: 0xd68942,
+          emissive: 0x000000,
+          emissiveIntensity: 0.0,
+          metalness: 0.04,
+          roughness: 0.52,
+          clearcoat: 0.14,
+          clearcoatRoughness: 0.55,
+          envMap: goldEnvMap,
+          envMapIntensity: 0.28
         });
 
         const basePedestal = new THREE.Mesh(
@@ -4074,7 +4064,6 @@
 
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
 
-        const isQuick = Boolean(online.roomData && online.roomData.isPublic);
         const list = getFreshPlayersList();
         document.getElementById('lobby-player-count').textContent = `${list.length} / ${MAX_ROOM_PLAYERS}`;
 
@@ -4099,7 +4088,8 @@
           const right = document.createElement('div');
           right.style.display = 'flex';
           right.style.gap = '4px';
-          if (!isQuick && online.roomData && online.roomData.hostId === p.id) {
+          const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
+          if (!isQuickRoom && online.roomData && online.roomData.hostId === p.id) {
             const hostBadge = document.createElement('span');
             hostBadge.className = 'lobby-badge';
             hostBadge.textContent = '👑 ホスト';
@@ -4139,49 +4129,39 @@
           });
         }
 
+        const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
         const ownerHint = document.getElementById('lobby-rule-owner-hint');
+        ownerHint.textContent = isQuickRoom
+          ? 'クイックマッチ固定ルール'
+          : (online.isHost ? 'ホスト操作中' : 'ホストのみ変更可（閲覧可）');
+
         const btnLobbyCust = document.getElementById('btn-lobby-customize');
-        const footerSub = document.getElementById('lobby-footer-sub');
+        if (btnLobbyCust) {
+          btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ カスタマイズ' : '⚙️ ルール確認';
+        }
+
         const btnStart = document.getElementById('btn-lobby-start');
         const waitMsg = document.getElementById('lobby-wait-msg');
-
-        if (isQuick) {
-          ownerHint.textContent = 'クイックマッチ固定ルール';
+        if (isQuickRoom) {
           btnStart.style.display = 'none';
-          if (btnLobbyCust) btnLobbyCust.style.display = 'none';
-          if (footerSub) {
-            footerSub.style.gridTemplateColumns = '1fr';
-            footerSub.style.marginTop = '0';
-          }
           waitMsg.style.display = 'block';
           if (list.length < 2) {
-            waitMsg.textContent = '対戦相手を待っています...（2人目が参加すると15秒後に自動開始）';
-          } else if (online.roomData && online.roomData.autoStartAt) {
-            const secLeft = Math.max(0, Math.ceil((online.roomData.autoStartAt - Date.now()) / 1000));
-            waitMsg.textContent = `⚡ 対戦開始まで あと ${secLeft} 秒！`;
+            waitMsg.textContent = '他のプレイヤーを待っています...（2人以上で15秒後に自動開始）';
+          } else if (online.roomData && online.roomData.quickStartAt) {
+            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - Date.now()) / 1000));
+            waitMsg.textContent = `⚡ クイックマッチ開始まで あと ${remain} 秒！`;
           } else {
-            waitMsg.textContent = '⚡ 15秒カウントダウンを準備中...';
+            waitMsg.textContent = '⚡ まもなく15秒カウントダウンを開始します...';
           }
+        } else if (online.isHost) {
+          btnStart.style.display = 'block';
+          btnStart.disabled = online.busy;
+          btnStart.textContent = list.length >= 2 ? `対戦スタート！（${list.length}人）` : '対戦スタート！（テスト開始可）';
+          waitMsg.style.display = 'none';
         } else {
-          ownerHint.textContent = online.isHost ? 'ホスト操作中' : 'ホストのみ変更可（閲覧可）';
-          if (btnLobbyCust) {
-            btnLobbyCust.style.display = 'block';
-            btnLobbyCust.textContent = online.isHost ? '⚙️ カスタマイズ' : '⚙️ ルール確認';
-          }
-          if (footerSub) {
-            footerSub.style.gridTemplateColumns = '1fr 1fr';
-            footerSub.style.marginTop = online.isHost ? '10px' : '0';
-          }
-          if (online.isHost) {
-            btnStart.style.display = 'block';
-            btnStart.disabled = online.busy;
-            btnStart.textContent = list.length >= 2 ? `対戦スタート！（${list.length}人）` : '対戦スタート！（テスト開始可）';
-            waitMsg.style.display = 'none';
-          } else {
-            btnStart.style.display = 'none';
-            waitMsg.style.display = 'block';
-            waitMsg.textContent = 'ホストが対戦を開始するのを待っています...';
-          }
+          btnStart.style.display = 'none';
+          waitMsg.style.display = 'block';
+          waitMsg.textContent = 'ホストが対戦を開始するのを待っています...';
         }
       }
 
@@ -4201,17 +4181,21 @@
 
           const now = Date.now();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const isQuick = Boolean(isPublic);
+          const roomTileFall = isPublic ? true : gameState.tileFallEnabled;
+          const roomEndless = isPublic ? false : gameState.endlessMode;
+          const roomCollision = isPublic ? true : gameState.playerCollision;
+          const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
+
           await fb.setDoc(roomRef, {
             code,
             hostId: online.myId,
-            isPublic: isQuick,
+            isPublic: Boolean(isPublic),
             status: 'lobby',
-            tileFallEnabled: isQuick ? true : gameState.tileFallEnabled,
-            endlessMode: isQuick ? false : gameState.endlessMode,
-            playerCollision: isQuick ? true : gameState.playerCollision,
-            grabEnabled: isQuick ? true : (gameState.playerCollision ? gameState.grabEnabled : false),
-            autoStartAt: null,
+            tileFallEnabled: roomTileFall,
+            endlessMode: roomEndless,
+            playerCollision: roomCollision,
+            grabEnabled: roomGrab,
+            quickStartAt: null,
             round: 0,
             seed: Math.floor(Math.random() * 2147483647),
             winnerId: null,
@@ -4384,13 +4368,9 @@
         online.heartbeatTimerId = setInterval(() => {
           if (!online.active || !online.roomCode) return;
           if (gameState.phase !== 'playing') {
-            sendMyOnlineState(false, false);
+            sendMyOnlineState(true, false);
           }
-          if (online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby') {
-            renderLobbyUI();
-            checkQuickMatchAutoStart();
-          }
-        }, 500);
+        }, 2000);
 
         const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
         const playersCol = fb.collection(fb.db, ROOM_COLLECTION, code, 'players');
@@ -4556,7 +4536,6 @@
 
           maybeMigrateHost(fb, snap);
           if (online.roomData && online.roomData.status === 'lobby') {
-            checkQuickMatchAutoStart();
             renderLobbyUI();
           }
           updateOnlineHud();
@@ -4629,34 +4608,6 @@
           });
         } catch (err) {
           console.error(err);
-        }
-      }
-
-      function checkQuickMatchAutoStart() {
-        if (!online.active || !online.isHost || !online.roomData || !online.roomData.isPublic) return;
-        if (online.roomData.status !== 'lobby') return;
-        const fb = window.__JS_FIREBASE__;
-        if (!fb) return;
-
-        const fresh = getFreshPlayersList();
-        const now = Date.now();
-        if (fresh.length >= 2) {
-          if (!online.roomData.autoStartAt) {
-            const targetTime = now + 15000;
-            online.roomData.autoStartAt = targetTime;
-            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-              autoStartAt: targetTime,
-              updatedAt: now
-            }).catch(() => {});
-          } else if (now >= online.roomData.autoStartAt && !online.busy) {
-            hostStartOnlineMatch();
-          }
-        } else if (online.roomData.autoStartAt) {
-          online.roomData.autoStartAt = null;
-          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            autoStartAt: null,
-            updatedAt: now
-          }).catch(() => {});
         }
       }
 
@@ -4805,6 +4756,31 @@
         if (!fb) return;
 
         sendMyOnlineState(false, false);
+
+        // Quick match: auto-countdown 15s once 2+ players are in lobby
+        if (online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby') {
+          const fresh = getFreshPlayersList();
+          const waitMsg = document.getElementById('lobby-wait-msg');
+          if (fresh.length >= 2 && online.roomData.quickStartAt) {
+            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - Date.now()) / 1000));
+            if (waitMsg) waitMsg.textContent = `⚡ クイックマッチ開始まで あと ${remain} 秒！`;
+            if (online.isHost && Date.now() >= online.roomData.quickStartAt && !online.busy) {
+              hostStartOnlineMatch();
+            }
+          } else if (online.isHost) {
+            if (fresh.length >= 2 && !online.roomData.quickStartAt) {
+              fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+                quickStartAt: Date.now() + 15000,
+                updatedAt: Date.now()
+              }).catch(() => {});
+            } else if (fresh.length < 2 && online.roomData.quickStartAt) {
+              fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+                quickStartAt: null,
+                updatedAt: Date.now()
+              }).catch(() => {});
+            }
+          }
+        }
 
         if (online.isHost && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
           const now = performance.now();
@@ -5186,10 +5162,11 @@
 
         const myDoc = online.playersMap.get(online.myId);
         const amAlive = myDoc ? myDoc.alive !== false : (gameState.phase === 'playing');
-        const isSoloTest = online.matchPlayerCount <= 1;
-        const isVictory =
-          (roomData.winnerId === 'timeout' && amAlive) ||
-          (!isSoloTest && roomData.winnerId === online.myId);
+        const isSoloTestFail = online.matchPlayerCount <= 1 && !amAlive;
+        const isVictory = !isSoloTestFail && (
+          roomData.winnerId === online.myId ||
+          (roomData.winnerId === 'timeout' && amAlive)
+        );
 
         gameState.phase = isVictory ? 'victory' : 'eliminated';
         updatePauseButtonVisibility();
@@ -5287,7 +5264,7 @@
           try {
             await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
               status: 'lobby',
-              autoStartAt: null,
+              quickStartAt: null,
               updatedAt: Date.now()
             });
           } catch (_) {}
@@ -6980,12 +6957,15 @@
         }
 
         function syncCustomizeUI() {
-          const readOnly = gameState.customizeSource === 'lobby' && online.active && !online.isHost;
+          const isQuickLobby = gameState.customizeSource === 'lobby' && online.active && Boolean(online.roomData && online.roomData.isPublic);
+          const readOnly = gameState.customizeSource === 'lobby' && online.active && (isQuickLobby || !online.isHost);
 
           const subtitle = document.getElementById('customize-subtitle');
           if (subtitle) {
             if (gameState.customizeSource === 'lobby') {
-              subtitle.textContent = online.isHost ? 'オンラインルーム設定（ホスト）' : 'オンラインルーム設定（閲覧のみ）';
+              subtitle.textContent = isQuickLobby
+                ? 'クイックマッチ（固定ルール）'
+                : (online.isHost ? 'オンラインルーム設定（ホスト）' : 'オンラインルーム設定（閲覧のみ）');
             } else {
               subtitle.textContent = 'ルール設定';
             }
