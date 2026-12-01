@@ -180,23 +180,25 @@
       to { fill: #ffffff; opacity: 0.7; }
     }
 
-    /* Fall Guys-styled Pause button in top-right (visible during gameplay) */
+    /* Fall Guys-styled Menu/Pause button in top-right (unified ≡) */
     #btn-pause {
       display: none;
       background: linear-gradient(180deg, #ff4ba3 0%, #d91474 100%);
       border: 3px solid rgba(255, 255, 255, 0.96);
-      border-radius: 18px;
+      border-radius: 16px;
       color: #fff;
-      padding: 10px 18px;
+      width: 48px;
+      height: 46px;
+      padding: 0;
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 1.55rem;
       font-weight: 900;
+      line-height: 1;
       cursor: pointer;
       box-shadow: 0 5px 0 #9e0c54, 0 8px 18px rgba(0, 0, 0, 0.25);
       transition: transform 0.1s, filter 0.15s, box-shadow 0.1s;
       align-items: center;
-      gap: 7px;
-      letter-spacing: 0.5px;
+      justify-content: center;
     }
 
     #btn-pause.visible {
@@ -912,8 +914,10 @@
         font-size: 1.05rem;
       }
       #btn-pause {
-        padding: 8px 13px;
-        font-size: 0.84rem;
+        width: 42px;
+        height: 40px;
+        padding: 0;
+        font-size: 1.35rem;
       }
     }
 
@@ -1334,6 +1338,96 @@
       filter: brightness(1.15);
       box-shadow: 0 0 0 5px rgba(255, 202, 40, 0.45), 0 3px 0 rgba(0, 0, 0, 0.28);
     }
+
+    .title-sub-actions-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .title-sub-actions-3 > button {
+      font-size: 0.84rem;
+      padding: 10px 6px;
+      white-space: nowrap;
+    }
+
+    .fg-settings-btn {
+      border: 3px solid #d5dff7;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f3ecff 100%);
+      color: var(--fg-purple);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      padding: 10px 8px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c7d4f2;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    .fg-settings-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .fg-settings-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #c7d4f2;
+    }
+
+    .modal-banner.settings {
+      background: linear-gradient(135deg, #ff6b35 0%, #e62e7b 100%);
+      box-shadow: 0 6px 16px rgba(230, 46, 123, 0.3);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .fg-slider {
+      flex: 1;
+      accent-color: var(--fg-pink);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .slider-val-badge {
+      min-width: 54px;
+      text-align: center;
+      background: #fff;
+      border: 2px solid #c9d8fa;
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--fg-purple);
+    }
+
+    .fg-danger-btn {
+      width: 100%;
+      border: 2.5px solid #ffb3cf;
+      border-radius: 16px;
+      background: #fff0f5;
+      color: #c9146c;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 900;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .fg-danger-btn:hover {
+      background: #ffe0ec;
+    }
+
+    .fg-danger-btn:active {
+      transform: translateY(2px);
+    }
   </style>
 </head>
 <body>
@@ -1379,9 +1473,9 @@
         </div>
       </div>
 
-      <!-- Top-Right: Pause Button ONLY (no sound toggle, no touch toggle) -->
+      <!-- Top-Right: Unified Menu/Pause Button (≡) -->
       <div class="hud-top-right">
-        <button id="btn-pause" title="一時停止 (Esc / P)">⏸ ポーズ</button>
+        <button id="btn-pause" title="メニュー / 一時停止 (Esc / P)">≡</button>
       </div>
     </div>
 
@@ -1430,9 +1524,35 @@
           <span id="title-best">--:--.-</span>
         </div>
 
+        <div class="rule-summary-tag" style="margin-bottom:2px;">
+          <span>⚙️ 現在のルール:</span>
+          <span id="title-rule-summary">タイルの落下あり</span>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-start">スタート！</button>
+        <div class="title-sub-actions-3">
+          <button class="fg-online-btn" id="btn-open-online">🌐 オンライン</button>
+          <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
+          <button class="fg-settings-btn" id="btn-open-settings">🔧 設定</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PERSONAL SETTINGS OVERLAY ================= -->
+  <div class="overlay hidden" id="settings-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner settings">
+        <div class="modal-en">SETTINGS</div>
+        <div class="modal-jp">個人設定</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
         <div class="option-group">
           <div class="option-title">
-            <span>コスチューム選択</span>
+            <span>スキン選択</span>
             <span style="font-size:0.72rem; color:#8674a6;">リアルタイム反映</span>
           </div>
           <div class="costume-grid" id="costume-picker">
@@ -1455,18 +1575,39 @@
           </div>
         </div>
 
-        <div class="rule-summary-tag" style="margin-bottom:2px;">
-          <span>⚙️ 現在のルール:</span>
-          <span id="title-rule-summary">タイルの落下あり</span>
+        <div class="option-group">
+          <div class="option-title">
+            <span>🎵 BGM 音量</span>
+            <span style="font-size:0.72rem; color:#8674a6;">0 〜 100</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="bgm-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
+            <span class="slider-val-badge" id="bgm-volume-val">100</span>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">
+            <span>🔊 効果音 音量</span>
+            <span style="font-size:0.72rem; color:#8674a6;">0 〜 100</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="sfx-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
+            <span class="slider-val-badge" id="sfx-volume-val">100</span>
+          </div>
+        </div>
+
+        <div class="option-group" style="margin-bottom:2px;">
+          <div class="option-title">
+            <span>👑 ベスト記録</span>
+            <span id="settings-best-display" style="font-size:0.78rem; color:#7c4700;">--:--.-</span>
+          </div>
+          <button class="fg-danger-btn" id="btn-delete-best">🗑️ ベスト記録を削除</button>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-primary-btn" id="btn-start">スタート！</button>
-        <div class="title-sub-actions">
-          <button class="fg-online-btn" id="btn-open-online">🌐 オンライン対戦</button>
-          <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
-        </div>
+        <button class="fg-primary-btn" id="btn-close-settings" style="font-size:1.1rem; padding:12px 20px;">閉じて戻る</button>
       </div>
     </div>
   </div>
@@ -1522,6 +1663,18 @@
           <div class="toggle-row" id="grab-picker">
             <button class="mode-btn" data-val="on">🙌 ON</button>
             <button class="mode-btn active" data-val="off">🚫 OFF</button>
+          </div>
+        </div>
+
+        <div class="option-group" id="opt-group-knockback">
+          <div class="option-title">
+            <span>💥 吹っ飛び倍率（ネタ枠）</span>
+            <span style="font-size:0.7rem; color:#8674a6;">1.0x以外は記録更新なし</span>
+          </div>
+          <div class="option-desc">バーに当たったときの吹っ飛びの強さを変更します</div>
+          <div class="slider-row">
+            <input type="range" id="knockback-slider" class="fg-slider" min="0.5" max="5.0" step="0.5" value="1.0" />
+            <span class="slider-val-badge" id="knockback-val">1.0x</span>
           </div>
         </div>
 
@@ -1831,6 +1984,24 @@
           this.sfxGain = null;
           this.noiseBuffer = null;
 
+          // User volume controls (0..100 persisted in localStorage)
+          this.bgmVolume = (() => {
+            try {
+              const v = parseInt(localStorage.getItem('fg_js_bgm_vol'), 10);
+              return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1.0;
+            } catch (_) {
+              return 1.0;
+            }
+          })();
+          this.sfxVolume = (() => {
+            try {
+              const v = parseInt(localStorage.getItem('fg_js_sfx_vol'), 10);
+              return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1.0;
+            } catch (_) {
+              return 1.0;
+            }
+          })();
+
           // BGM Lookahead Scheduler state
           this.bgmRunning = false;
           this.bgmPaused = false;
@@ -1903,7 +2074,7 @@
             this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), this.ctx.currentTime);
 
             this.sfxGain = this.ctx.createGain();
-            this.sfxGain.gain.setValueAtTime(0.95, this.ctx.currentTime);
+            this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, this.ctx.currentTime);
 
             this.bgmGain.connect(this.compressor);
             this.sfxGain.connect(this.compressor);
@@ -1925,9 +2096,34 @@
         }
 
         getMoodVolume() {
-          if (this.bgmMood === 'playing') return 0.25;
-          if (this.bgmMood === 'result') return 0.10;
-          return 0.12;
+          const base = this.bgmMood === 'playing' ? 0.25 : (this.bgmMood === 'result' ? 0.10 : 0.12);
+          return base * this.bgmVolume;
+        }
+
+        setBgmVolume(pct) {
+          const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+          this.bgmVolume = clamped / 100;
+          try {
+            localStorage.setItem('fg_js_bgm_vol', String(clamped));
+          } catch (_) {}
+          if (this.ctx && this.bgmGain && !this.bgmPaused) {
+            const now = this.ctx.currentTime;
+            this.bgmGain.gain.cancelScheduledValues(now);
+            this.bgmGain.gain.setTargetAtTime(this.getMoodVolume(), now, 0.04);
+          }
+        }
+
+        setSfxVolume(pct) {
+          const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+          this.sfxVolume = clamped / 100;
+          try {
+            localStorage.setItem('fg_js_sfx_vol', String(clamped));
+          } catch (_) {}
+          if (this.ctx && this.sfxGain) {
+            const now = this.ctx.currentTime;
+            this.sfxGain.gain.cancelScheduledValues(now);
+            this.sfxGain.gain.setTargetAtTime(0.95 * this.sfxVolume, now, 0.03);
+          }
         }
 
         unlock() {
@@ -2019,7 +2215,7 @@
             } catch (_) {}
           }
           this.sfxGain = ctx.createGain();
-          this.sfxGain.gain.setValueAtTime(0.95, now);
+          this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, now);
           this.sfxGain.connect(this.compressor);
 
           // Cut off any scheduled BGM notes and restart cleanly from step 0
@@ -3774,7 +3970,8 @@
         tileFallEnabled: true,
         endlessMode: false,
         playerCollision: true,
-        grabEnabled: false
+        grabEnabled: false,
+        knockbackMult: 1.0
       };
 
       function loadSavedSettings() {
@@ -3783,11 +3980,15 @@
           if (!raw) return { ...DEFAULT_SETTINGS };
           const parsed = JSON.parse(raw);
           const col = typeof parsed.playerCollision === 'boolean' ? parsed.playerCollision : DEFAULT_SETTINGS.playerCollision;
+          const kb = typeof parsed.knockbackMult === 'number' && Number.isFinite(parsed.knockbackMult)
+            ? THREE.MathUtils.clamp(Math.round(parsed.knockbackMult * 2) / 2, 0.5, 5.0)
+            : DEFAULT_SETTINGS.knockbackMult;
           return {
             tileFallEnabled: typeof parsed.tileFallEnabled === 'boolean' ? parsed.tileFallEnabled : DEFAULT_SETTINGS.tileFallEnabled,
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
-            grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false
+            grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false,
+            knockbackMult: kb
           };
         } catch (_) {
           return { ...DEFAULT_SETTINGS };
@@ -3800,7 +4001,8 @@
             tileFallEnabled: gameState.tileFallEnabled,
             endlessMode: gameState.endlessMode,
             playerCollision: gameState.playerCollision,
-            grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false
+            grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
+            knockbackMult: gameState.knockbackMult
           }));
         } catch (_) {}
       }
@@ -3815,8 +4017,16 @@
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
+        knockbackMult: initialSettings.knockbackMult,
         customizeSource: 'title', // 'title' | 'lobby'
-        selectedCostume: 'pineapple',
+        selectedCostume: (() => {
+          try {
+            const c = localStorage.getItem('fg_js_costume');
+            return COSTUMES[c] ? c : 'pineapple';
+          } catch (_) {
+            return 'pineapple';
+          }
+        })(),
         elapsed: 0,
         countdownTimer: 0,
         lastCountdownInt: 4,
@@ -4111,6 +4321,9 @@
         const endlessOn = online.roomData ? Boolean(online.roomData.endlessMode) : gameState.endlessMode;
         const collisionOn = online.roomData ? online.roomData.playerCollision !== false : gameState.playerCollision;
         const grabOn = collisionOn && (online.roomData ? Boolean(online.roomData.grabEnabled) : gameState.grabEnabled);
+        const kbMult = online.roomData && typeof online.roomData.knockbackMult === 'number'
+          ? online.roomData.knockbackMult
+          : gameState.knockbackMult;
 
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
@@ -4119,7 +4332,8 @@
             tileFallOn ? '🔥 タイルの落下あり' : '🎯 タイルの落下なし',
             endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
             collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
-            grabOn ? '🙌 掴み ON' : '🚫 掴み OFF'
+            grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+            `💥 吹っ飛び ${kbMult.toFixed(1)}x`
           ];
           labels.forEach((txt) => {
             const chip = document.createElement('span');
@@ -4185,6 +4399,7 @@
           const roomEndless = isPublic ? false : gameState.endlessMode;
           const roomCollision = isPublic ? true : gameState.playerCollision;
           const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
+          const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
 
           await fb.setDoc(roomRef, {
             code,
@@ -4195,6 +4410,7 @@
             endlessMode: roomEndless,
             playerCollision: roomCollision,
             grabEnabled: roomGrab,
+            knockbackMult: roomKb,
             quickStartAt: null,
             round: 0,
             seed: Math.floor(Math.random() * 2147483647),
@@ -4389,6 +4605,7 @@
           gameState.endlessMode = Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
+          gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           syncCustomizeUI();
 
           if (data.status === 'lobby') {
@@ -4604,6 +4821,7 @@
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
+            knockbackMult: Number((gameState.knockbackMult || 1.0).toFixed(1)),
             updatedAt: Date.now()
           });
         } catch (err) {
@@ -4660,6 +4878,7 @@
         gameState.endlessMode = Boolean(roomData.endlessMode);
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
+        gameState.knockbackMult = typeof roomData.knockbackMult === 'number' ? roomData.knockbackMult : 1.0;
         clearAllInputs();
         updateTouchGrabVisibility();
 
@@ -5304,6 +5523,7 @@
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
+        gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
         updateTouchGrabVisibility();
 
@@ -5877,41 +6097,42 @@
           return;
         }
 
-        // 3) Momentum transfer proportional to relative velocity
+        // 3) Momentum transfer proportional to relative velocity × knockbackMult
         if (impactSpeed > 0.35 && player[cooldownKey] <= 0) {
           player[cooldownKey] = 0.14;
+          const kbMult = gameState.knockbackMult || 1.0;
 
           const restitution = THREE.MathUtils.clamp(0.42 + impactSpeed * 0.022, 0.42, 0.88);
-          const normalImpulse = impactSpeed * (1.0 + restitution);
+          const normalImpulse = impactSpeed * (1.0 + restitution) * kbMult;
 
           player.vx += _normal.x * normalImpulse * 0.72;
           player.vy += _normal.y * normalImpulse * 0.55;
           player.vz += _normal.z * normalImpulse * 0.72;
 
           const tangFactor = THREE.MathUtils.clamp(0.32 + impactSpeed * 0.026, 0.32, 0.82);
-          player.vx += (vBarX - player.vx) * tangFactor * 0.55;
-          player.vz += (vBarZ - player.vz) * tangFactor * 0.55;
+          player.vx += (vBarX - player.vx) * tangFactor * 0.55 * kbMult;
+          player.vz += (vBarZ - player.vz) * tangFactor * 0.55 * kbMult;
 
           if (isUpper) {
             if (_normal.y < -0.15) {
-              player.vy = Math.min(player.vy, -2.5 - impactSpeed * 0.25);
+              player.vy = Math.min(player.vy, (-2.5 - impactSpeed * 0.25) * kbMult);
             } else {
-              player.vy += Math.min(impactSpeed * 0.15, 2.8);
+              player.vy += Math.min(impactSpeed * 0.15, 2.8) * kbMult;
             }
           } else {
-            const lift = THREE.MathUtils.clamp((impactSpeed - 3.5) * 0.32, 0.6, 8.2);
+            const lift = THREE.MathUtils.clamp((impactSpeed - 3.5) * 0.32, 0.6, 8.2) * kbMult;
             player.vy = Math.max(player.vy, lift);
           }
 
-          if (impactSpeed >= 5.8) {
+          if (impactSpeed * kbMult >= 5.8) {
             player.grounded = false;
             player.diveActive = false;
             player.diveRecoveryTimer = 0;
-            player.tumbleTimer = THREE.MathUtils.clamp(0.45 + (impactSpeed - 5.5) * 0.032, 0.48, 1.05);
-            player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * (5 + impactSpeed * 0.45);
-            player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * (4 + impactSpeed * 0.38);
-          } else if (impactSpeed >= 3.2) {
-            player.vy = Math.max(player.vy, 2.2);
+            player.tumbleTimer = THREE.MathUtils.clamp(0.45 + (impactSpeed * kbMult - 5.5) * 0.032, 0.48, 1.35);
+            player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * (5 + impactSpeed * 0.45 * kbMult);
+            player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * (4 + impactSpeed * 0.38 * kbMult);
+          } else if (impactSpeed * kbMult >= 3.2) {
+            player.vy = Math.max(player.vy, 2.2 * kbMult);
           }
 
           gameState.camShake = Math.min(0.65, impactSpeed * 0.025);
@@ -6652,6 +6873,8 @@
         const bestStr = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
         document.getElementById('hud-best').textContent = bestStr;
         document.getElementById('title-best').textContent = bestStr;
+        const settingsBest = document.getElementById('settings-best-display');
+        if (settingsBest) settingsBest.textContent = bestStr;
       }
 
       function updateHUD(dt) {
@@ -6674,7 +6897,7 @@
         const btnPause = document.getElementById('btn-pause');
         const activePlay = gameState.phase === 'playing' || gameState.phase === 'spectating';
         btnPause.classList.toggle('visible', activePlay);
-        btnPause.textContent = online.active ? '☰ メニュー' : '⏸ ポーズ';
+        btnPause.textContent = '≡';
       }
 
       function setPaused(shouldPause) {
@@ -6711,6 +6934,7 @@
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
+        document.getElementById('settings-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
         document.getElementById('start-overlay').classList.remove('hidden');
@@ -6836,6 +7060,11 @@
       }
 
       function saveBestIfHigher() {
+        // No best record update if tile fall is OFF or knockback multiplier is not 1.0x
+        if (!gameState.tileFallEnabled || Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
+          syncBestTimeDisplays();
+          return false;
+        }
         let isNewBest = false;
         if (gameState.elapsed > gameState.bestTime) {
           gameState.bestTime = gameState.elapsed;
@@ -6927,14 +7156,71 @@
 
       function setupUIListeners() {
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.costume === gameState.selectedCostume);
           btn.addEventListener('click', () => {
             sfx.unlock();
             document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
             btn.classList.add('active');
             gameState.selectedCostume = btn.dataset.costume;
+            try {
+              localStorage.setItem('fg_js_costume', gameState.selectedCostume);
+            } catch (_) {}
             applyCostume(gameState.selectedCostume);
             sfx.playJump();
           });
+        });
+
+        // Personal Settings overlay (Skin, BGM/SFX volume 0-100, Delete Best Record)
+        const bgmSlider = document.getElementById('bgm-volume-slider');
+        const bgmValEl = document.getElementById('bgm-volume-val');
+        const sfxSlider = document.getElementById('sfx-volume-slider');
+        const sfxValEl = document.getElementById('sfx-volume-val');
+
+        const initBgmPct = Math.round(sfx.bgmVolume * 100);
+        const initSfxPct = Math.round(sfx.sfxVolume * 100);
+        bgmSlider.value = String(initBgmPct);
+        bgmValEl.textContent = String(initBgmPct);
+        sfxSlider.value = String(initSfxPct);
+        sfxValEl.textContent = String(initSfxPct);
+
+        bgmSlider.addEventListener('input', () => {
+          sfx.unlock();
+          bgmValEl.textContent = bgmSlider.value;
+          sfx.setBgmVolume(Number(bgmSlider.value));
+        });
+
+        sfxSlider.addEventListener('input', () => {
+          sfx.unlock();
+          sfxValEl.textContent = sfxSlider.value;
+          sfx.setSfxVolume(Number(sfxSlider.value));
+        });
+
+        sfxSlider.addEventListener('change', () => {
+          sfx.unlock();
+          if (Number(sfxSlider.value) > 0) sfx.playJump();
+        });
+
+        document.getElementById('btn-delete-best').addEventListener('click', () => {
+          sfx.unlock();
+          if (gameState.bestTime <= 0) return;
+          if (!window.confirm('ベスト記録を削除しますか？')) return;
+          gameState.bestTime = 0;
+          try {
+            localStorage.removeItem('fg_js_best_time');
+          } catch (_) {}
+          syncBestTimeDisplays();
+        });
+
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+          sfx.unlock();
+          syncBestTimeDisplays();
+          document.getElementById('start-overlay').classList.add('hidden');
+          document.getElementById('settings-overlay').classList.remove('hidden');
+        });
+
+        document.getElementById('btn-close-settings').addEventListener('click', () => {
+          document.getElementById('settings-overlay').classList.add('hidden');
+          document.getElementById('start-overlay').classList.remove('hidden');
         });
 
         function updateTouchGrabVisibility() {
@@ -6952,7 +7238,11 @@
         function syncRuleSummaryUI() {
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
-            summary.textContent = gameState.tileFallEnabled ? 'タイルの落下あり' : 'タイルの落下なし';
+            const tileTxt = gameState.tileFallEnabled ? 'タイルの落下あり' : 'タイルの落下なし';
+            const kbTxt = Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
+              ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
+              : '';
+            summary.textContent = tileTxt + kbTxt;
           }
         }
 
@@ -6995,7 +7285,15 @@
             b.disabled = grabDisabled;
           });
 
-          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision'].forEach((id) => {
+          const kbSlider = document.getElementById('knockback-slider');
+          const kbValEl = document.getElementById('knockback-val');
+          if (kbSlider && kbValEl) {
+            kbSlider.value = String((gameState.knockbackMult || 1.0).toFixed(1));
+            kbValEl.textContent = `${(gameState.knockbackMult || 1.0).toFixed(1)}x`;
+            kbSlider.disabled = readOnly;
+          }
+
+          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision', 'opt-group-knockback'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
@@ -7061,6 +7359,15 @@
           });
         });
 
+        const knockbackSlider = document.getElementById('knockback-slider');
+        if (knockbackSlider) {
+          knockbackSlider.addEventListener('input', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            gameState.knockbackMult = parseFloat(knockbackSlider.value) || 1.0;
+            applySettingChange();
+          });
+        }
+
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
@@ -7068,6 +7375,7 @@
           gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
           gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
           gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
+          gameState.knockbackMult = DEFAULT_SETTINGS.knockbackMult;
           applySettingChange();
         });
 
