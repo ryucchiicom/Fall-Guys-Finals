@@ -1782,12 +1782,13 @@
       <div class="fg-card-body after-banner">
         <div class="option-group" id="opt-group-tile-fall">
           <div class="option-title">
-            <span>足場落下ルール</span>
-            <span id="customize-scope-hint" style="font-size:0.7rem; color:#8674a6;">落下なしは記録更新なし</span>
+            <span>🧱 タイルの最終的な残る枚数</span>
+            <span id="customize-scope-hint" style="font-size:0.7rem; color:#8674a6;">3枚以上は記録更新なし</span>
           </div>
-          <div class="toggle-row" id="tile-fall-picker">
-            <button class="mode-btn active" data-fall="on">🔥 タイルの落下あり</button>
-            <button class="mode-btn" data-fall="off">🎯 タイルの落下なし</button>
+          <div class="option-desc">最後に何枚の足場を残すか設定します（標準: 2枚 / 8枚で落下なし）</div>
+          <div class="slider-row">
+            <input type="range" id="min-tiles-slider" class="fg-slider" min="0" max="8" step="1" value="2" />
+            <span class="slider-val-badge" id="min-tiles-val">2枚</span>
           </div>
         </div>
 
@@ -2207,44 +2208,44 @@
           })();
 
           this.bgmMood = 'menu'; // 'menu' | 'playing' | 'result'
-          this.bgmTempo = 122;   // Tense, steady "Final Battle" showdown tempo
+          this.bgmTempo = 134;   // Energetic, competitive "Final Fall" showdown tempo
           this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step
 
-          // 64-step (4-bar) dramatic D-minor "Final Battle" composition (not pop, tense & heroic)
+          // 64-step (4-bar) Final-Round Showdown motif (energetic, tense yet competitive, Final Fall vibe)
           this.leadPattern = [
-            // Bar 1 (Dm - solemn rising tension)
-            62, 0, 0, 65, 69, 0, 0, 67, 65, 0, 62, 0, 64, 0, 65, 0,
-            // Bar 2 (Bb -> C - resolute climb)
-            70, 0, 0, 69, 65, 0, 62, 0, 67, 0, 0, 69, 72, 0, 70, 0,
-            // Bar 3 (Dm -> Gm - dramatic climax motif)
-            74, 0, 0, 72, 69, 0, 65, 0, 67, 0, 70, 0, 74, 0, 72, 0,
-            // Bar 4 (Bb -> A7 - tense final-round turnaround)
-            70, 0, 69, 0, 67, 0, 65, 0, 69, 0, 0, 67, 64, 0, 61, 0
+            // Bar 1 (Em7 - punchy competitive showdown riff)
+            76, 0, 79, 0, 83, 0, 79, 0, 76, 74, 0, 71, 74, 0, 76, 0,
+            // Bar 2 (C -> D - rising final-round momentum)
+            72, 0, 76, 0, 79, 0, 81, 0, 83, 0, 81, 79, 74, 0, 79, 0,
+            // Bar 3 (Em7 -> G - high-stakes rival clash)
+            83, 0, 86, 0, 88, 0, 86, 83, 79, 0, 83, 0, 86, 0, 83, 0,
+            // Bar 4 (C -> D -> B7/Em turnaround)
+            81, 0, 79, 0, 76, 79, 81, 0, 83, 0, 79, 0, 74, 76, 79, 0
           ];
 
           this.bassPattern = [
-            // Bar 1 (Dm)
-            38, 0, 38, 0, 50, 0, 38, 0, 38, 0, 45, 0, 50, 0, 45, 0,
-            // Bar 2 (Bb -> C)
-            34, 0, 34, 0, 46, 0, 34, 0, 36, 0, 36, 0, 48, 0, 43, 0,
-            // Bar 3 (Dm -> Gm)
-            38, 0, 38, 0, 50, 0, 45, 0, 43, 0, 43, 0, 55, 0, 50, 0,
-            // Bar 4 (Bb -> A7)
-            34, 0, 34, 0, 46, 0, 34, 0, 33, 0, 33, 0, 45, 0, 40, 0
+            // Bar 1 (E driving octave groove)
+            40, 0, 52, 40, 0, 52, 43, 0, 40, 0, 52, 40, 47, 0, 50, 0,
+            // Bar 2 (C -> D)
+            48, 0, 60, 48, 0, 55, 48, 0, 50, 0, 62, 50, 0, 57, 50, 0,
+            // Bar 3 (E -> G)
+            40, 0, 52, 40, 0, 52, 47, 0, 43, 0, 55, 43, 0, 50, 47, 0,
+            // Bar 4 (C -> D -> E pickup)
+            48, 0, 60, 48, 0, 55, 48, 0, 50, 0, 62, 50, 47, 0, 50, 52
           ];
 
-          // Tense minor / dramatic orchestral synth pads
+          // Crisp competitive synth-brass chords
           this.chordByBar = [
-            [50, 53, 57], // Dm
-            [46, 50, 53], // Bb
-            [50, 53, 57], // Dm
-            [46, 50, 53]  // Bb
+            [64, 67, 71], // Em
+            [60, 64, 67], // C
+            [64, 67, 71], // Em
+            [60, 64, 67]  // C
           ];
           this.chordSecondHalfBar = [
-            [50, 53, 57], // Dm
-            [48, 52, 55], // C
-            [43, 46, 50], // Gm
-            [45, 49, 52, 55] // A7
+            [64, 67, 71], // Em
+            [62, 66, 69], // D
+            [67, 71, 74], // G
+            [62, 66, 69]  // D
           ];
         }
 
@@ -3301,9 +3302,9 @@
         previewScene = new THREE.Scene();
         previewScene.background = new THREE.Color(0x1f6fb8);
 
-        previewCamera = new THREE.PerspectiveCamera(36, 380 / 168, 0.1, 40);
-        previewCamera.position.set(0, 1.38, 3.65);
-        previewCamera.lookAt(0, 0.96, 0);
+        previewCamera = new THREE.PerspectiveCamera(38, 380 / 168, 0.1, 40);
+        previewCamera.position.set(0, 1.55, 5.6);
+        previewCamera.lookAt(0, 0.92, 0);
 
         const pHemi = new THREE.HemisphereLight(0xdaf0ff, 0xe87ab3, 0.85);
         previewScene.add(pHemi);
@@ -4310,7 +4311,7 @@
       // =========================================================================
       const SETTINGS_STORAGE_KEY = 'fg_js_settings_v1';
       const DEFAULT_SETTINGS = {
-        tileFallEnabled: true,
+        minRemainingTiles: 2,
         endlessMode: false,
         playerCollision: true,
         grabEnabled: false,
@@ -4326,8 +4327,14 @@
           const kb = typeof parsed.knockbackMult === 'number' && Number.isFinite(parsed.knockbackMult)
             ? THREE.MathUtils.clamp(Math.round(parsed.knockbackMult * 2) / 2, 1.0, 10.0)
             : DEFAULT_SETTINGS.knockbackMult;
+          let minTiles = DEFAULT_SETTINGS.minRemainingTiles;
+          if (typeof parsed.minRemainingTiles === 'number' && Number.isFinite(parsed.minRemainingTiles)) {
+            minTiles = THREE.MathUtils.clamp(Math.round(parsed.minRemainingTiles), 0, ARENA.TILE_COUNT);
+          } else if (typeof parsed.tileFallEnabled === 'boolean') {
+            minTiles = parsed.tileFallEnabled ? 2 : ARENA.TILE_COUNT;
+          }
           return {
-            tileFallEnabled: typeof parsed.tileFallEnabled === 'boolean' ? parsed.tileFallEnabled : DEFAULT_SETTINGS.tileFallEnabled,
+            minRemainingTiles: minTiles,
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
             grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false,
@@ -4341,7 +4348,7 @@
       function saveLocalSettings() {
         try {
           localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
-            tileFallEnabled: gameState.tileFallEnabled,
+            minRemainingTiles: gameState.minRemainingTiles,
             endlessMode: gameState.endlessMode,
             playerCollision: gameState.playerCollision,
             grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
@@ -4356,7 +4363,7 @@
         phase: 'menu', // 'menu' | 'countdown' | 'playing' | 'eliminated' | 'victory'
         paused: false,
         envTime: 0,    // Accumulated animation clock (freezes cleanly when paused)
-        tileFallEnabled: initialSettings.tileFallEnabled,
+        minRemainingTiles: initialSettings.minRemainingTiles,
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
@@ -4709,7 +4716,9 @@
           listEl.appendChild(row);
         });
 
-        const tileFallOn = online.roomData ? online.roomData.tileFallEnabled !== false : gameState.tileFallEnabled;
+        const minTiles = online.roomData && typeof online.roomData.minRemainingTiles === 'number'
+          ? online.roomData.minRemainingTiles
+          : gameState.minRemainingTiles;
         const endlessOn = online.roomData ? Boolean(online.roomData.endlessMode) : gameState.endlessMode;
         const collisionOn = online.roomData ? online.roomData.playerCollision !== false : gameState.playerCollision;
         const grabOn = collisionOn && (online.roomData ? Boolean(online.roomData.grabEnabled) : gameState.grabEnabled);
@@ -4721,7 +4730,7 @@
         if (chipsEl) {
           chipsEl.innerHTML = '';
           const labels = [
-            tileFallOn ? '🔥 タイルの落下あり' : '🎯 タイルの落下なし',
+            minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
             endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
             collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
             grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
@@ -4791,7 +4800,7 @@
 
           const now = Date.now();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const roomTileFall = isPublic ? true : gameState.tileFallEnabled;
+          const roomMinTiles = isPublic ? 2 : gameState.minRemainingTiles;
           const roomEndless = isPublic ? false : gameState.endlessMode;
           const roomCollision = isPublic ? true : gameState.playerCollision;
           const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
@@ -4803,7 +4812,7 @@
               hostId: online.myId,
               isPublic: Boolean(isPublic),
               status: 'lobby',
-              tileFallEnabled: roomTileFall,
+              minRemainingTiles: roomMinTiles,
               endlessMode: roomEndless,
               playerCollision: roomCollision,
               grabEnabled: roomGrab,
@@ -5026,7 +5035,9 @@
           const data = snap.data();
           online.roomData = data;
           online.isHost = data.hostId === online.myId;
-          gameState.tileFallEnabled = data.tileFallEnabled !== false;
+          gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
+            ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
+            : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
           gameState.endlessMode = Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
@@ -5242,7 +5253,7 @@
         if (!fb) return;
         try {
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            tileFallEnabled: Boolean(gameState.tileFallEnabled),
+            minRemainingTiles: THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT),
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
@@ -5299,7 +5310,9 @@
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
         gameState.paused = false;
-        gameState.tileFallEnabled = roomData.tileFallEnabled !== false;
+        gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
+          ? THREE.MathUtils.clamp(Math.round(roomData.minRemainingTiles), 0, ARENA.TILE_COUNT)
+          : (roomData.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
         gameState.endlessMode = Boolean(roomData.endlessMode);
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
@@ -5983,7 +5996,7 @@
 
         // Restore saved local settings
         const saved = loadSavedSettings();
-        gameState.tileFallEnabled = saved.tileFallEnabled;
+        gameState.minRemainingTiles = saved.minRemainingTiles;
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
@@ -6702,11 +6715,14 @@
       }
 
       function updateFallingTiles(dt) {
-        if ((gameState.phase === 'playing' || gameState.phase === 'spectating') && gameState.tileFallEnabled) {
+        const minTiles = typeof gameState.minRemainingTiles === 'number'
+          ? gameState.minRemainingTiles
+          : ARENA.MIN_REMAINING_TILES;
+        if ((gameState.phase === 'playing' || gameState.phase === 'spectating') && minTiles < ARENA.TILE_COUNT) {
           const solidTiles = tiles.filter((t) => t.state === 'solid');
           const activeCount = tiles.filter((t) => t.state === 'solid' || t.state === 'shaking').length;
 
-          if (activeCount > ARENA.MIN_REMAINING_TILES && solidTiles.length > 0) {
+          if (activeCount > minTiles && solidTiles.length > 0) {
             gameState.nextDropTimer -= dt;
             if (gameState.nextDropTimer <= 0) {
               const randPick = online.active ? nextMatchRand() : Math.random();
@@ -7596,8 +7612,8 @@
       }
 
       function saveBestIfHigher() {
-        // No best record update if tile fall is OFF or knockback multiplier is not 1.0x
-        if (!gameState.tileFallEnabled || Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
+        // No best record update if minRemainingTiles > 2 or knockback multiplier is not 1.0x
+        if (gameState.minRemainingTiles > 2 || Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
           syncBestTimeDisplays();
           return false;
         }
@@ -7859,7 +7875,8 @@
         function syncRuleSummaryUI() {
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
-            const tileTxt = gameState.tileFallEnabled ? 'タイルの落下あり' : 'タイルの落下なし';
+            const mt = gameState.minRemainingTiles;
+            const tileTxt = mt >= 8 ? '残り8枚（落下なし）' : `残りタイル ${mt}枚`;
             const kbTxt = Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
@@ -7882,10 +7899,14 @@
             }
           }
 
-          document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', (b.dataset.fall === 'on') === gameState.tileFallEnabled);
-            b.disabled = readOnly;
-          });
+          const minTilesSlider = document.getElementById('min-tiles-slider');
+          const minTilesVal = document.getElementById('min-tiles-val');
+          if (minTilesSlider && minTilesVal) {
+            const mt = THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT);
+            minTilesSlider.value = String(mt);
+            minTilesVal.textContent = mt >= 8 ? '8枚(なし)' : `${mt}枚`;
+            minTilesSlider.disabled = readOnly;
+          }
           document.querySelectorAll('#endless-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.endlessMode);
             b.disabled = readOnly;
@@ -7940,14 +7961,14 @@
           }
         }
 
-        document.querySelectorAll('#tile-fall-picker .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+        const minTilesSlider = document.getElementById('min-tiles-slider');
+        if (minTilesSlider) {
+          minTilesSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            sfx.unlock();
-            gameState.tileFallEnabled = btn.dataset.fall === 'on';
+            gameState.minRemainingTiles = THREE.MathUtils.clamp(parseInt(minTilesSlider.value, 10) || 0, 0, ARENA.TILE_COUNT);
             applySettingChange();
           });
-        });
+        }
 
         document.querySelectorAll('#endless-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -7992,7 +8013,7 @@
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
-          gameState.tileFallEnabled = DEFAULT_SETTINGS.tileFallEnabled;
+          gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
           gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
           gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
           gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
