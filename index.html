@@ -4232,7 +4232,6 @@
         coyoteTimer: 0,
         jumpBuffer: 0,
         diveActive: false,
-        diveAirTime: 0,
         diveRecoveryTimer: 0,
         tumbleTimer: 0,
         tumbleSpinX: 0,
@@ -6203,7 +6202,6 @@
         // Note: Dive activation sound is intentionally omitted per specification
         if (player.tumbleTimer > 0 || player.diveActive || player.diveRecoveryTimer > 0) return;
         player.diveActive = true;
-        player.diveAirTime = 0;
         player.grounded = false;
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
@@ -6657,7 +6655,6 @@
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            player.diveAirTime += subDt;
             const airDrag = PLAYER_CFG.DIVE_AIR_DRAG;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
@@ -7305,7 +7302,6 @@
         player.coyoteTimer = 0;
         player.jumpBuffer = 0;
         player.diveActive = false;
-        player.diveAirTime = 0;
         player.diveRecoveryTimer = 0;
         player.tumbleTimer = 0;
         player.lowerHitCooldown = 0;
