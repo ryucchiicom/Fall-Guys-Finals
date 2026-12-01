@@ -2013,6 +2013,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getFirestore,
+      initializeFirestore,
       collection,
       doc,
       setDoc,
@@ -2042,7 +2043,15 @@
     } catch (e) {
       console.warn('Firebase Analytics skipped:', e);
     }
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        experimentalForceLongPolling: true,
+        useFetchStreams: false
+      });
+    } catch (_) {
+      db = getFirestore(app);
+    }
 
     window.__JS_FIREBASE__ = {
       app,
@@ -4490,7 +4499,7 @@
         return 'stand';
       }
 
-      function withTimeout(promise, ms = 10000, errMsg = '通信がタイムアウトしました。もう一度お試しください。') {
+      function withTimeout(promise, ms = 15000, errMsg = '通信がタイムアウトしました。もう一度お試しください。') {
         let timerId;
         const timeoutPromise = new Promise((_, reject) => {
           timerId = setTimeout(() => reject(new Error(errMsg)), ms);
@@ -4750,12 +4759,7 @@
         try {
           const fb = await waitForFirebase();
           const name = getSanitizedName();
-          let code = generateRoomCode();
-          for (let tries = 0; tries < 5; tries++) {
-            const existing = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)), 9000);
-            if (!existing.exists()) break;
-            code = generateRoomCode();
-          }
+          const code = generateRoomCode();
 
           const now = Date.now();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
@@ -4786,7 +4790,7 @@
             hostUpperAngle: Math.PI * 0.22,
             createdAt: now,
             updatedAt: now
-          }), 9000);
+          }), 15000);
 
           const initSlot = Math.floor(Math.random() * MAX_ROOM_PLAYERS);
           const spawn = getSpawnForSlot(initSlot);
@@ -4806,7 +4810,7 @@
             alive: true,
             eliminatedAt: null,
             lastSeen: now
-          }), 9000);
+          }), 15000);
 
           online.mySlot = initSlot;
           attachRoomListeners(fb, code);
@@ -4834,7 +4838,7 @@
           const fb = await waitForFirebase();
           const name = getSanitizedName();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const roomSnap = await withTimeout(fb.getDoc(roomRef), 9000);
+          const roomSnap = await withTimeout(fb.getDoc(roomRef), 15000);
           if (!roomSnap.exists()) {
             throw new Error(`ルーム「${code}」が見つかりません。`);
           }
@@ -4843,7 +4847,7 @@
             throw new Error('このルームは現在対戦中です。終了後に参加できます。');
           }
 
-          const playersSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')), 9000);
+          const playersSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')), 15000);
           const now = Date.now();
           const usedSlots = new Set();
           let activeCount = 0;
@@ -4883,7 +4887,7 @@
             alive: true,
             eliminatedAt: null,
             lastSeen: now
-          }), 9000);
+          }), 15000);
 
           online.mySlot = slot;
           attachRoomListeners(fb, code);
@@ -4908,7 +4912,7 @@
             fb.collection(fb.db, ROOM_COLLECTION),
             fb.where('status', '==', 'lobby')
           );
-          const snap = await withTimeout(fb.getDocs(q), 9000);
+          const snap = await withTimeout(fb.getDocs(q), 15000);
           const now = Date.now();
           const candidates = [];
           snap.forEach((d) => {
@@ -4920,7 +4924,7 @@
           candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
           for (const cand of candidates) {
-            const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')), 9000);
+            const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')), 15000);
             let activeCount = 0;
             pSnap.forEach((pd) => {
               const p = pd.data();
