@@ -1676,19 +1676,19 @@
         <button class="fg-primary-btn" id="btn-start">スタート！</button>
         <div class="title-sub-actions-3">
           <button class="fg-online-btn" id="btn-open-online">🌐 オンライン</button>
-          <button class="fg-custom-btn" id="btn-open-customize">⚙️ カスタマイズ</button>
-          <button class="fg-settings-btn" id="btn-open-settings">🔧 設定</button>
+          <button class="fg-custom-btn" id="btn-open-customize">⚙️ 設定</button>
+          <button class="fg-settings-btn" id="btn-open-settings">🎨 カスタマイズ</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= PERSONAL SETTINGS OVERLAY ================= -->
+  <!-- ================= PERSONAL CUSTOMIZE OVERLAY ================= -->
   <div class="overlay hidden" id="settings-overlay">
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner settings">
-        <div class="modal-en">SETTINGS</div>
-        <div class="modal-jp">個人設定</div>
+        <div class="modal-en">CUSTOMIZE</div>
+        <div class="modal-jp">個人カスタマイズ</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -1771,11 +1771,11 @@
     </div>
   </div>
 
-  <!-- ================= CUSTOMIZE OVERLAY (RULES) ================= -->
+  <!-- ================= RULE SETTINGS OVERLAY ================= -->
   <div class="overlay hidden" id="customize-overlay">
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner customize">
-        <div class="modal-en">CUSTOMIZE</div>
+        <div class="modal-en">SETTINGS</div>
         <div class="modal-jp" id="customize-subtitle">ルール設定</div>
       </div>
 
@@ -1823,6 +1823,18 @@
           <div class="toggle-row" id="grab-picker">
             <button class="mode-btn" data-val="on">🙌 ON</button>
             <button class="mode-btn active" data-val="off">🚫 OFF</button>
+          </div>
+        </div>
+
+        <div class="option-group" id="opt-group-low-gravity">
+          <div class="option-title">
+            <span>🪶 低重量</span>
+            <span style="font-size:0.7rem; color:#8674a6;">ONは記録更新なし</span>
+          </div>
+          <div class="option-desc">重力が軽くなり、ふわっと高くジャンプできるようになります</div>
+          <div class="toggle-row" id="low-gravity-picker">
+            <button class="mode-btn" data-val="on">🪶 ON</button>
+            <button class="mode-btn active" data-val="off">⚖️ OFF（通常）</button>
           </div>
         </div>
 
@@ -1928,7 +1940,7 @@
           <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
           <div class="title-sub-actions">
             <button class="fg-secondary-btn" id="btn-lobby-leave" style="width:100%;">退出</button>
-            <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ カスタマイズ</button>
+            <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ 設定</button>
           </div>
         </div>
       </div>
@@ -2377,23 +2389,29 @@
         }
 
         pauseBGM() {
-          if (!this.bgmRunning || this.bgmPaused) return;
-          this.bgmPaused = true;
           if (this.bgmTimerId) {
             clearInterval(this.bgmTimerId);
             this.bgmTimerId = null;
           }
-          if (this.ctx && this.bgmGain) {
-            const now = this.ctx.currentTime;
-            this.bgmGain.gain.cancelScheduledValues(now);
-            this.bgmGain.gain.setValueAtTime(this.bgmGain.gain.value, now);
-            this.bgmGain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+          this.bgmPaused = true;
+          if (this.ctx) {
+            if (this.bgmGain) {
+              const now = this.ctx.currentTime;
+              this.bgmGain.gain.cancelScheduledValues(now);
+              this.bgmGain.gain.setValueAtTime(0.0001, now);
+            }
+            if (this.ctx.state === 'running') {
+              this.ctx.suspend().catch(() => {});
+            }
           }
         }
 
         resumeBGM() {
           const ctx = this.ensureContext();
           if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
           if (!this.bgmRunning) {
             this.startBGM();
             return;
@@ -3302,9 +3320,9 @@
         previewScene = new THREE.Scene();
         previewScene.background = new THREE.Color(0x1f6fb8);
 
-        previewCamera = new THREE.PerspectiveCamera(38, 380 / 168, 0.1, 40);
-        previewCamera.position.set(0, 1.55, 5.6);
-        previewCamera.lookAt(0, 0.92, 0);
+        previewCamera = new THREE.PerspectiveCamera(42, 380 / 168, 0.1, 50);
+        previewCamera.position.set(0, 1.65, 8.4);
+        previewCamera.lookAt(0, 0.90, 0);
 
         const pHemi = new THREE.HemisphereLight(0xdaf0ff, 0xe87ab3, 0.85);
         previewScene.add(pHemi);
@@ -4315,6 +4333,7 @@
         endlessMode: false,
         playerCollision: true,
         grabEnabled: false,
+        lowGravity: false,
         knockbackMult: 1.0
       };
 
@@ -4338,6 +4357,7 @@
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
             grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false,
+            lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
             knockbackMult: kb
           };
         } catch (_) {
@@ -4352,6 +4372,7 @@
             endlessMode: gameState.endlessMode,
             playerCollision: gameState.playerCollision,
             grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
+            lowGravity: gameState.lowGravity,
             knockbackMult: gameState.knockbackMult
           }));
         } catch (_) {}
@@ -4367,6 +4388,7 @@
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
+        lowGravity: initialSettings.lowGravity,
         knockbackMult: initialSettings.knockbackMult,
         customizeSource: 'title', // 'title' | 'lobby'
         quickWins: (() => {
@@ -4722,6 +4744,7 @@
         const endlessOn = online.roomData ? Boolean(online.roomData.endlessMode) : gameState.endlessMode;
         const collisionOn = online.roomData ? online.roomData.playerCollision !== false : gameState.playerCollision;
         const grabOn = collisionOn && (online.roomData ? Boolean(online.roomData.grabEnabled) : gameState.grabEnabled);
+        const lowGravOn = online.roomData ? Boolean(online.roomData.lowGravity) : gameState.lowGravity;
         const kbMult = online.roomData && typeof online.roomData.knockbackMult === 'number'
           ? online.roomData.knockbackMult
           : gameState.knockbackMult;
@@ -4734,6 +4757,7 @@
             endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
             collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
             grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+            lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
             `💥 吹っ飛び ${kbMult.toFixed(1)}x`
           ];
           labels.forEach((txt) => {
@@ -4752,7 +4776,7 @@
 
         const btnLobbyCust = document.getElementById('btn-lobby-customize');
         if (btnLobbyCust) {
-          btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ カスタマイズ' : '⚙️ ルール確認';
+          btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ 設定' : '⚙️ ルール確認';
         }
 
         const btnStart = document.getElementById('btn-lobby-start');
@@ -4804,6 +4828,7 @@
           const roomEndless = isPublic ? false : gameState.endlessMode;
           const roomCollision = isPublic ? true : gameState.playerCollision;
           const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
+          const roomLowGrav = isPublic ? false : gameState.lowGravity;
           const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
 
           await withTimeout(
@@ -4816,6 +4841,7 @@
               endlessMode: roomEndless,
               playerCollision: roomCollision,
               grabEnabled: roomGrab,
+              lowGravity: roomLowGrav,
               knockbackMult: roomKb,
               quickStartAt: null,
               round: 0,
@@ -5041,6 +5067,7 @@
           gameState.endlessMode = Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
+          gameState.lowGravity = Boolean(data.lowGravity);
           gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           syncCustomizeUI();
 
@@ -5257,6 +5284,7 @@
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
+            lowGravity: Boolean(gameState.lowGravity),
             knockbackMult: Number((gameState.knockbackMult || 1.0).toFixed(1)),
             updatedAt: Date.now()
           });
@@ -5316,6 +5344,7 @@
         gameState.endlessMode = Boolean(roomData.endlessMode);
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
+        gameState.lowGravity = Boolean(roomData.lowGravity);
         gameState.knockbackMult = typeof roomData.knockbackMult === 'number' ? roomData.knockbackMult : 1.0;
         clearAllInputs();
         updateTouchGrabVisibility();
@@ -6000,6 +6029,7 @@
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
+        gameState.lowGravity = saved.lowGravity;
         gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
         updateTouchGrabVisibility();
@@ -6989,8 +7019,9 @@
             spawnBurst(new THREE.Vector3(player.x, player.y + 0.1, player.z), 5, 0xffffff, 1.0, 2.5, 0.8);
           }
 
-          // 4) Integrate gravity & position
-          player.vy += PLAYER_CFG.GRAVITY * subDt;
+          // 4) Integrate gravity (with optional Low Gravity mode) & position
+          const activeGravity = gameState.lowGravity ? PLAYER_CFG.GRAVITY * 0.42 : PLAYER_CFG.GRAVITY;
+          player.vy += activeGravity * subDt;
           player.x += player.vx * subDt;
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
@@ -7612,8 +7643,12 @@
       }
 
       function saveBestIfHigher() {
-        // No best record update if minRemainingTiles > 2 or knockback multiplier is not 1.0x
-        if (gameState.minRemainingTiles > 2 || Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
+        // No best record update if minRemainingTiles > 2, lowGravity is ON, or knockback multiplier is not 1.0x
+        if (
+          gameState.minRemainingTiles > 2 ||
+          gameState.lowGravity ||
+          Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
+        ) {
           syncBestTimeDisplays();
           return false;
         }
@@ -7877,10 +7912,11 @@
           if (summary) {
             const mt = gameState.minRemainingTiles;
             const tileTxt = mt >= 8 ? '残り8枚（落下なし）' : `残りタイル ${mt}枚`;
+            const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const kbTxt = Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
-            summary.textContent = tileTxt + kbTxt;
+            summary.textContent = tileTxt + lgTxt + kbTxt;
           }
         }
 
@@ -7927,6 +7963,11 @@
             b.disabled = grabDisabled;
           });
 
+          document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === gameState.lowGravity);
+            b.disabled = readOnly;
+          });
+
           const kbSlider = document.getElementById('knockback-slider');
           const kbValEl = document.getElementById('knockback-val');
           if (kbSlider && kbValEl) {
@@ -7935,7 +7976,7 @@
             kbSlider.disabled = readOnly;
           }
 
-          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision', 'opt-group-knockback'].forEach((id) => {
+          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-knockback'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
@@ -8010,6 +8051,15 @@
           });
         }
 
+        document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.lowGravity = btn.dataset.val === 'on';
+            applySettingChange();
+          });
+        });
+
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
@@ -8017,6 +8067,7 @@
           gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
           gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
           gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
+          gameState.lowGravity = DEFAULT_SETTINGS.lowGravity;
           gameState.knockbackMult = DEFAULT_SETTINGS.knockbackMult;
           applySettingChange();
         });
@@ -8146,10 +8197,13 @@
         document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
 
         document.addEventListener('visibilitychange', () => {
-          if (document.hidden && online.active && !online.spectating) {
+          if (!document.hidden) return;
+          if (online.active && !online.spectating) {
             if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
               handleOnlineForfeit('画面を閉じたため脱落');
             }
+          } else if (!online.active && gameState.phase === 'playing' && !gameState.paused) {
+            setPaused(true);
           }
         });
 
