@@ -5714,6 +5714,10 @@
           playerMesh.root.visible = false;
           playerMesh.shadowDisc.visible = false;
           ensureValidSpectateTarget();
+          const btnSpecNext = document.getElementById('btn-spectate-next-match');
+          if (btnSpecNext) {
+            btnSpecNext.style.display = (online.roomData && online.roomData.isPublic) ? 'inline-block' : 'none';
+          }
           document.getElementById('spectator-banner').classList.add('visible');
           updatePauseButtonVisibility();
         } else {
@@ -5773,6 +5777,10 @@
           playerMesh.root.visible = false;
           playerMesh.shadowDisc.visible = false;
           ensureValidSpectateTarget();
+          const btnSpecNext = document.getElementById('btn-spectate-next-match');
+          if (btnSpecNext) {
+            btnSpecNext.style.display = (online.roomData && online.roomData.isPublic) ? 'inline-block' : 'none';
+          }
           document.getElementById('spectator-banner').classList.add('visible');
           updatePauseButtonVisibility();
         } else {
