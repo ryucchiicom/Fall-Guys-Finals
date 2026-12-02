@@ -1688,7 +1688,7 @@
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner settings">
         <div class="modal-en">CUSTOMIZE</div>
-        <div class="modal-jp">個人カスタマイズ</div>
+        <div class="modal-jp">カスタマイズ</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -1829,9 +1829,9 @@
         <div class="option-group" id="opt-group-low-gravity">
           <div class="option-title">
             <span>🪶 低重量</span>
-            <span style="font-size:0.7rem; color:#8674a6;">ONは記録更新なし</span>
+            <span style="font-size:0.7rem; color:#8674a6;">ON時は記録更新なし</span>
           </div>
-          <div class="option-desc">重力が軽くなり、ふわっと高くジャンプできるようになります</div>
+          <div class="option-desc">重力が軽くなり、ジャンプが高くふわっと浮くようになります</div>
           <div class="toggle-row" id="low-gravity-picker">
             <button class="mode-btn" data-val="on">🪶 ON</button>
             <button class="mode-btn active" data-val="off">⚖️ OFF（通常）</button>
@@ -2389,29 +2389,23 @@
         }
 
         pauseBGM() {
+          if (!this.bgmRunning || this.bgmPaused) return;
+          this.bgmPaused = true;
           if (this.bgmTimerId) {
             clearInterval(this.bgmTimerId);
             this.bgmTimerId = null;
           }
-          this.bgmPaused = true;
-          if (this.ctx) {
-            if (this.bgmGain) {
-              const now = this.ctx.currentTime;
-              this.bgmGain.gain.cancelScheduledValues(now);
-              this.bgmGain.gain.setValueAtTime(0.0001, now);
-            }
-            if (this.ctx.state === 'running') {
-              this.ctx.suspend().catch(() => {});
-            }
+          if (this.ctx && this.bgmGain) {
+            const now = this.ctx.currentTime;
+            this.bgmGain.gain.cancelScheduledValues(now);
+            this.bgmGain.gain.setValueAtTime(this.bgmGain.gain.value, now);
+            this.bgmGain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
           }
         }
 
         resumeBGM() {
           const ctx = this.ensureContext();
           if (!ctx) return;
-          if (ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-          }
           if (!this.bgmRunning) {
             this.startBGM();
             return;
@@ -2427,6 +2421,22 @@
 
           if (this.bgmTimerId) clearInterval(this.bgmTimerId);
           this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
+        }
+
+        suspendAll() {
+          this.pauseBGM();
+          if (this.ctx && this.ctx.state === 'running') {
+            this.ctx.suspend().catch(() => {});
+          }
+        }
+
+        resumeAll() {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.bgmRunning) {
+            this.resumeBGM();
+          }
         }
 
         resetAudio(mood = 'playing') {
@@ -3320,9 +3330,9 @@
         previewScene = new THREE.Scene();
         previewScene.background = new THREE.Color(0x1f6fb8);
 
-        previewCamera = new THREE.PerspectiveCamera(42, 380 / 168, 0.1, 50);
-        previewCamera.position.set(0, 1.65, 8.4);
-        previewCamera.lookAt(0, 0.90, 0);
+        previewCamera = new THREE.PerspectiveCamera(38, 380 / 168, 0.1, 40);
+        previewCamera.position.set(0, 1.85, 8.2);
+        previewCamera.lookAt(0, 0.88, 0);
 
         const pHemi = new THREE.HemisphereLight(0xdaf0ff, 0xe87ab3, 0.85);
         previewScene.add(pHemi);
@@ -4776,7 +4786,7 @@
 
         const btnLobbyCust = document.getElementById('btn-lobby-customize');
         if (btnLobbyCust) {
-          btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ 設定' : '⚙️ ルール確認';
+          btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ 設定' : '⚙️ 設定確認';
         }
 
         const btnStart = document.getElementById('btn-lobby-start');
@@ -7019,9 +7029,9 @@
             spawnBurst(new THREE.Vector3(player.x, player.y + 0.1, player.z), 5, 0xffffff, 1.0, 2.5, 0.8);
           }
 
-          // 4) Integrate gravity (with optional Low Gravity mode) & position
-          const activeGravity = gameState.lowGravity ? PLAYER_CFG.GRAVITY * 0.42 : PLAYER_CFG.GRAVITY;
-          player.vy += activeGravity * subDt;
+          // 4) Integrate gravity & position (low gravity mode uses 0.45x gravity)
+          const gravMult = gameState.lowGravity ? 0.45 : 1.0;
+          player.vy += PLAYER_CFG.GRAVITY * gravMult * subDt;
           player.x += player.vx * subDt;
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
@@ -7489,9 +7499,9 @@
 
         if (!online.active) {
           if (shouldPause) {
-            sfx.pauseBGM();
+            sfx.suspendAll();
           } else {
-            sfx.resumeBGM();
+            sfx.resumeAll();
           }
         }
       }
@@ -8042,15 +8052,6 @@
           });
         });
 
-        const knockbackSlider = document.getElementById('knockback-slider');
-        if (knockbackSlider) {
-          knockbackSlider.addEventListener('input', () => {
-            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            gameState.knockbackMult = parseFloat(knockbackSlider.value) || 1.0;
-            applySettingChange();
-          });
-        }
-
         document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
@@ -8059,6 +8060,15 @@
             applySettingChange();
           });
         });
+
+        const knockbackSlider = document.getElementById('knockback-slider');
+        if (knockbackSlider) {
+          knockbackSlider.addEventListener('input', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            gameState.knockbackMult = parseFloat(knockbackSlider.value) || 1.0;
+            applySettingChange();
+          });
+        }
 
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
@@ -8197,13 +8207,19 @@
         document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
 
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) return;
-          if (online.active && !online.spectating) {
-            if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
-              handleOnlineForfeit('画面を閉じたため脱落');
+          if (document.hidden) {
+            sfx.suspendAll();
+            if (online.active && !online.spectating) {
+              if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
+                handleOnlineForfeit('画面を閉じたため脱落');
+              }
+            } else if (!online.active && gameState.phase === 'playing' && !gameState.paused) {
+              setPaused(true);
             }
-          } else if (!online.active && gameState.phase === 'playing' && !gameState.paused) {
-            setPaused(true);
+          } else {
+            if (!gameState.paused) {
+              sfx.resumeAll();
+            }
           }
         });
 
