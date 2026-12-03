@@ -1624,10 +1624,187 @@
       transform: translate(-50%, -50%) scale(1.14);
       box-shadow: 0 6px 18px rgba(230, 22, 123, 0.45);
     }
+
+    /* ================= LOW GRAVITY SCREEN TINT ================= */
+    #low-grav-tint {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      background: radial-gradient(circle at center, rgba(16, 128, 255, 0.14) 0%, rgba(0, 78, 220, 0.34) 100%);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    #low-grav-tint.active {
+      opacity: 1;
+    }
+
+    /* ================= RANKING OVERLAY ================= */
+    .ranking-open-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #ffca28 0%, #f59e0b 100%);
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #5c3300;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #c77c00;
+      transition: transform 0.1s;
+    }
+
+    .ranking-open-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    .ranking-open-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c77c00;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      text-align: left;
+    }
+
+    .ranking-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #dce6ff;
+      border-radius: 14px;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--fg-dark);
+    }
+
+    .ranking-row.top1 {
+      background: #fff6d6;
+      border-color: #ffd54f;
+      color: #7c4700;
+    }
+
+    .ranking-row.me {
+      border-color: var(--fg-pink);
+      box-shadow: 0 0 0 2px rgba(255, 46, 147, 0.18);
+    }
+
+    .ranking-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .ranking-pos {
+      min-width: 28px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 900;
+      color: var(--fg-purple);
+    }
+
+    .ranking-score {
+      font-family: 'Fredoka', monospace;
+      font-weight: 900;
+      color: #0277bd;
+      flex-shrink: 0;
+    }
+
+    /* ================= LANDSCAPE / SHORT-HEIGHT MENU OPTIMIZATION ================= */
+    @media (max-height: 540px) {
+      .overlay {
+        padding: 8px;
+      }
+      .fg-card {
+        max-height: calc(100vh - 14px);
+        max-height: calc(100dvh - 14px);
+        border-width: 4px;
+        border-radius: 22px;
+      }
+      .modal-banner,
+      .pause-banner,
+      .result-banner {
+        margin: -4px -2px 4px;
+        padding: 10px 14px 8px;
+        border-bottom-width: 3px;
+      }
+      .modal-en,
+      .pause-en,
+      .result-en {
+        font-size: 1.3rem;
+      }
+      .modal-jp,
+      .pause-jp,
+      .result-jp {
+        font-size: 0.78rem;
+        margin-top: 2px;
+      }
+      .fg-card-body {
+        padding: 10px 14px 8px;
+      }
+      .fg-card-body.after-banner {
+        padding-top: 4px;
+      }
+      .fg-card-footer {
+        padding: 8px 14px 10px;
+      }
+      .fg-primary-btn {
+        font-size: 1.0rem;
+        padding: 8px 14px !important;
+        border-radius: 16px;
+        box-shadow: 0 4px 0 #a10b54;
+      }
+      .fg-online-btn,
+      .fg-custom-btn,
+      .fg-settings-btn,
+      .fg-secondary-btn,
+      .pause-btn-restart {
+        font-size: 0.82rem;
+        padding: 7px 8px !important;
+        border-radius: 14px;
+      }
+      .title-sub-actions,
+      .title-sub-actions-3 {
+        margin-top: 6px;
+        gap: 6px;
+      }
+      .option-group {
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        border-radius: 16px;
+      }
+      .skin-preview-wrap {
+        height: 118px;
+      }
+      .game-title {
+        font-size: 1.45rem;
+      }
+      .game-subtitle {
+        margin: 3px 0 6px;
+        font-size: 0.74rem;
+      }
+      .title-ribbon {
+        padding: 3px 12px;
+        font-size: 0.68rem;
+        margin-bottom: 5px;
+      }
+    }
   </style>
 </head>
 <body>
   <div id="game-container"></div>
+  <div id="low-grav-tint"></div>
 
   <!-- ================= HUD ================= -->
   <div id="hud">
@@ -1724,13 +1901,14 @@
 
         <div class="title-stats-row">
           <div class="title-best-pill">
-            <span>👑 BEST TIME:</span>
+            <span>👑 BEST:</span>
             <span id="title-best">--:--.-</span>
           </div>
           <div class="title-wins-pill">
             <span>⚡ クイック勝利:</span>
             <span id="title-quick-wins">0勝</span>
           </div>
+          <button class="ranking-open-pill" id="btn-open-ranking">🏆 ランキング</button>
         </div>
 
         <div class="rule-summary-tag" style="margin-bottom:2px;">
@@ -1759,6 +1937,14 @@
       </div>
 
       <div class="fg-card-body after-banner">
+        <div class="option-group">
+          <div class="option-title">
+            <span>プレイヤー名</span>
+            <span style="font-size:0.72rem; color:#8674a6;">対戦・ランキングに表示</span>
+          </div>
+          <input type="text" id="online-name-input" class="online-input" maxlength="12" placeholder="ニックネームを入力" />
+        </div>
+
         <div class="option-group">
           <div class="option-title">
             <span>スキン選択</span>
@@ -1825,8 +2011,8 @@
 
         <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title">
-            <span>👑 ベスト記録</span>
-            <span id="settings-best-display" style="font-size:0.78rem; color:#7c4700;">--:--.-</span>
+            <span>👑 ベスト記録（通常 / 🪶低重力）</span>
+            <span id="settings-best-display" style="font-size:0.74rem; color:#7c4700;">--:--.- / --:--.-</span>
           </div>
           <button class="fg-danger-btn" id="btn-delete-best">🗑️ ベスト記録を削除</button>
         </div>
@@ -1896,9 +2082,9 @@
         <div class="option-group" id="opt-group-low-gravity">
           <div class="option-title">
             <span>🪶 低重量</span>
-            <span style="font-size:0.7rem; color:#8674a6;">ON時は記録更新なし</span>
+            <span style="font-size:0.7rem; color:#0277bd;">低重力ベストとして別保存</span>
           </div>
-          <div class="option-desc">重力が軽くなり、ジャンプが高くふわっと浮くようになります</div>
+          <div class="option-desc">青いエリア内で重力が軽くなり、BGMもスローになります</div>
           <div class="toggle-row" id="low-gravity-picker">
             <button class="mode-btn" data-val="on">🪶 ON</button>
             <button class="mode-btn active" data-val="off">⚖️ OFF（通常）</button>
@@ -1941,14 +2127,6 @@
         <div class="fg-card-body after-banner">
           <div style="margin-bottom:10px;">
             <span class="title-wins-pill">⚡ クイックマッチ合計勝利: <span id="online-quick-wins">0勝</span></span>
-          </div>
-
-          <div class="option-group">
-            <div class="option-title">
-              <span>プレイヤー名</span>
-              <span style="font-size:0.72rem; color:#8674a6;">対戦中に頭上へ表示</span>
-            </div>
-            <input type="text" id="online-name-input" class="online-input" maxlength="12" placeholder="ニックネームを入力" />
           </div>
 
           <div class="option-group" style="margin-bottom:2px;">
@@ -2037,6 +2215,29 @@
           <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 ルーム解散</button>
           <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ONLINE RANKING OVERLAY ================= -->
+  <div class="overlay hidden" id="ranking-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner" style="background:linear-gradient(135deg,#ffb300 0%,#f57c00 100%);">
+        <div class="modal-en">RANKING</div>
+        <div class="modal-jp">オンライン ベストタイム ランキング</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
+          <button class="mode-btn active" data-tab="normal">👑 通常ベスト</button>
+          <button class="mode-btn" data-tab="lowgrav">🪶 低重力ベスト</button>
+        </div>
+        <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
+        <div class="ranking-list" id="ranking-list"></div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-ranking" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
       </div>
     </div>
   </div>
@@ -2288,8 +2489,10 @@
           })();
 
           this.bgmMood = 'menu'; // 'menu' | 'playing' | 'result'
+          this.bgmBaseTempo = 134;
           this.bgmTempo = 134;   // Energetic, competitive "Final Fall" showdown tempo
           this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step
+          this.lowGravBgm = false;
 
           // 64-step (4-bar) Final-Round Showdown motif (energetic, tense yet competitive, Final Fall vibe)
           this.leadPattern = [
@@ -2436,6 +2639,14 @@
           const now = this.ctx.currentTime;
           this.bgmGain.gain.cancelScheduledValues(now);
           this.bgmGain.gain.setTargetAtTime(this.getMoodVolume(), now, 0.12);
+        }
+
+        setLowGravTempo(enabled) {
+          const next = Boolean(enabled);
+          if (this.lowGravBgm === next) return;
+          this.lowGravBgm = next;
+          this.bgmTempo = next ? 96 : this.bgmBaseTempo;
+          this.bgmStepSec = 60 / this.bgmTempo / 4;
         }
 
         startBGM() {
@@ -3412,9 +3623,9 @@
         const group = new THREE.Group();
         const boxGeo = new THREE.BoxGeometry(w, h, w);
         const boxMat = new THREE.MeshBasicMaterial({
-          color: 0x29b6f6,
+          color: 0x006eff,
           transparent: true,
-          opacity: 0.16,
+          opacity: 0.28,
           depthWrite: false,
           side: THREE.DoubleSide
         });
@@ -3425,9 +3636,9 @@
 
         const edgeGeo = new THREE.EdgesGeometry(boxGeo);
         const edgeMat = new THREE.LineBasicMaterial({
-          color: 0x81d4fa,
+          color: 0x33bbff,
           transparent: true,
-          opacity: 0.52
+          opacity: 0.82
         });
         const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
         edgeLines.position.y = centerY;
@@ -4635,6 +4846,8 @@
         jumpsCount: 0,
         maxSpeedMult: 1.0,
         bestTime: parseFloat(localStorage.getItem('fg_js_best_time') || '0'),
+        bestTimeLowGrav: parseFloat(localStorage.getItem('fg_js_best_time_lowgrav') || '0'),
+        rankingTab: 'normal',
 
         lowerAngle: 0,
         upperAngle: Math.PI * 0.22,
@@ -4690,6 +4903,7 @@
       // 7B. ONLINE MULTIPLAYER (FIREBASE FIRESTORE)
       // =========================================================================
       const ROOM_COLLECTION = 'jump_showdown_rooms';
+      const RANKING_COLLECTION = 'jump_showdown_rankings';
       const MAX_ROOM_PLAYERS = 8;
 
       const online = {
@@ -7737,12 +7951,117 @@
         return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
       }
 
+      function getActiveBestTime() {
+        return gameState.lowGravity ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
+      }
+
       function syncBestTimeDisplays() {
-        const bestStr = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
-        document.getElementById('hud-best').textContent = bestStr;
-        document.getElementById('title-best').textContent = bestStr;
+        const activeBest = getActiveBestTime();
+        const activeStr = activeBest > 0 ? formatTime(activeBest) : '--:--.-';
+        const normalStr = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
+        const lgStr = gameState.bestTimeLowGrav > 0 ? formatTime(gameState.bestTimeLowGrav) : '--:--.-';
+        document.getElementById('hud-best').textContent = gameState.lowGravity ? `🪶${lgStr}` : normalStr;
+        document.getElementById('title-best').textContent = gameState.lowGravity ? `🪶 ${lgStr}` : activeStr;
         const settingsBest = document.getElementById('settings-best-display');
-        if (settingsBest) settingsBest.textContent = bestStr;
+        if (settingsBest) settingsBest.textContent = `${normalStr} / 🪶${lgStr}`;
+      }
+
+      async function uploadBestScoreToRanking() {
+        try {
+          const fb = await waitForFirebase(5000);
+          if (!fb) return;
+          const payload = {
+            id: online.myId,
+            name: getSanitizedName(),
+            costume: gameState.selectedCostume,
+            bestNormal: Number((gameState.bestTime || 0).toFixed(2)),
+            bestLowGrav: Number((gameState.bestTimeLowGrav || 0).toFixed(2)),
+            updatedAt: Date.now()
+          };
+          await fb.setDoc(fb.doc(fb.db, RANKING_COLLECTION, online.myId), payload, { merge: true });
+        } catch (_) {}
+      }
+
+      async function loadOnlineRanking(tab) {
+        gameState.rankingTab = tab || gameState.rankingTab || 'normal';
+        document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
+        });
+        const statusEl = document.getElementById('ranking-status');
+        const listEl = document.getElementById('ranking-list');
+        if (!statusEl || !listEl) return;
+
+        statusEl.style.display = 'block';
+        statusEl.textContent = 'ランキングを読み込み中...';
+        listEl.innerHTML = '';
+
+        try {
+          if (gameState.bestTime > 0 || gameState.bestTimeLowGrav > 0) {
+            uploadBestScoreToRanking();
+          }
+          const fb = await waitForFirebase(7000);
+          const snap = await withTimeout(
+            fb.getDocs(fb.collection(fb.db, RANKING_COLLECTION)),
+            7000,
+            'ランキングの取得がタイムアウトしました。'
+          );
+          const field = gameState.rankingTab === 'lowgrav' ? 'bestLowGrav' : 'bestNormal';
+          const entries = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const val = Number(data[field] || 0);
+            if (val > 0) {
+              entries.push({
+                id: data.id || d.id,
+                name: data.name || 'ビーン',
+                costume: data.costume || 'pink',
+                score: val
+              });
+            }
+          });
+          entries.sort((a, b) => b.score - a.score);
+          const topList = entries.slice(0, 30);
+
+          if (topList.length === 0) {
+            statusEl.textContent = 'まだ記録がありません。最初の記録を残そう！';
+            return;
+          }
+          statusEl.style.display = 'none';
+          topList.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'ranking-row' + (idx === 0 ? ' top1' : '') + (item.id === online.myId ? ' me' : '');
+
+            const left = document.createElement('div');
+            left.className = 'ranking-left';
+
+            const pos = document.createElement('span');
+            pos.className = 'ranking-pos';
+            pos.textContent = idx === 0 ? '👑' : `${idx + 1}位`;
+
+            const dot = document.createElement('span');
+            dot.className = 'lobby-dot';
+            dot.style.background = getCostumeSwatchCss(item.costume);
+
+            const nm = document.createElement('span');
+            nm.textContent = item.name + (item.id === online.myId ? ' (あなた)' : '');
+
+            left.appendChild(pos);
+            left.appendChild(dot);
+            left.appendChild(nm);
+
+            const sc = document.createElement('span');
+            sc.className = 'ranking-score';
+            sc.textContent = formatTime(item.score);
+
+            row.appendChild(left);
+            row.appendChild(sc);
+            listEl.appendChild(row);
+          });
+        } catch (err) {
+          console.error(err);
+          statusEl.style.display = 'block';
+          statusEl.textContent = err.message || 'ランキングの取得に失敗しました。';
+        }
       }
 
       function updateHUD(dt) {
@@ -7936,22 +8255,34 @@
       }
 
       function saveBestIfHigher() {
-        // No best record update if minRemainingTiles > 2, lowGravity is ON, or knockback multiplier is not 1.0x
+        // No best record update if minRemainingTiles > 2 or knockback multiplier is not 1.0x
         if (
           gameState.minRemainingTiles > 2 ||
-          gameState.lowGravity ||
           Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
         ) {
           syncBestTimeDisplays();
           return false;
         }
         let isNewBest = false;
-        if (gameState.elapsed > gameState.bestTime) {
-          gameState.bestTime = gameState.elapsed;
-          try {
-            localStorage.setItem('fg_js_best_time', gameState.bestTime.toFixed(2));
-          } catch (_) {}
-          isNewBest = true;
+        if (gameState.lowGravity) {
+          if (gameState.elapsed > gameState.bestTimeLowGrav) {
+            gameState.bestTimeLowGrav = gameState.elapsed;
+            try {
+              localStorage.setItem('fg_js_best_time_lowgrav', gameState.bestTimeLowGrav.toFixed(2));
+            } catch (_) {}
+            isNewBest = true;
+          }
+        } else {
+          if (gameState.elapsed > gameState.bestTime) {
+            gameState.bestTime = gameState.elapsed;
+            try {
+              localStorage.setItem('fg_js_best_time', gameState.bestTime.toFixed(2));
+            } catch (_) {}
+            isNewBest = true;
+          }
+        }
+        if (isNewBest) {
+          uploadBestScoreToRanking();
         }
         syncBestTimeDisplays();
         return isNewBest;
@@ -7974,7 +8305,10 @@
 
         document.getElementById('new-best-wrap').style.display = isNewBest ? 'block' : 'none';
         document.getElementById('res-time').textContent = formatTime(gameState.elapsed);
-        document.getElementById('res-best').textContent = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
+        const activeBestVal = getActiveBestTime();
+        document.getElementById('res-best').textContent = activeBestVal > 0
+          ? (gameState.lowGravity ? `🪶 ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
+          : '--:--.-';
         document.getElementById('res-jumps-speed').textContent = `${gameState.jumpsCount}回 / ${gameState.maxSpeedMult.toFixed(1)}x`;
         document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / 8`;
         document.getElementById('result-overlay').classList.remove('hidden');
@@ -8105,13 +8439,34 @@
 
         document.getElementById('btn-delete-best').addEventListener('click', () => {
           sfx.unlock();
-          if (gameState.bestTime <= 0) return;
-          if (!window.confirm('ベスト記録を削除しますか？')) return;
+          if (gameState.bestTime <= 0 && gameState.bestTimeLowGrav <= 0) return;
+          if (!window.confirm('通常・低重力のベスト記録を削除しますか？')) return;
           gameState.bestTime = 0;
+          gameState.bestTimeLowGrav = 0;
           try {
             localStorage.removeItem('fg_js_best_time');
+            localStorage.removeItem('fg_js_best_time_lowgrav');
           } catch (_) {}
           syncBestTimeDisplays();
+          uploadBestScoreToRanking();
+        });
+
+        // Ranking overlay controls
+        document.getElementById('btn-open-ranking').addEventListener('click', () => {
+          sfx.unlock();
+          document.getElementById('start-overlay').classList.add('hidden');
+          document.getElementById('ranking-overlay').classList.remove('hidden');
+          loadOnlineRanking(gameState.lowGravity ? 'lowgrav' : 'normal');
+        });
+        document.getElementById('btn-close-ranking').addEventListener('click', () => {
+          document.getElementById('ranking-overlay').classList.add('hidden');
+          document.getElementById('start-overlay').classList.remove('hidden');
+        });
+        document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            loadOnlineRanking(btn.dataset.tab);
+          });
         });
 
         document.getElementById('btn-open-settings').addEventListener('click', () => {
@@ -8278,6 +8633,7 @@
           if (resetBtn) resetBtn.disabled = readOnly;
 
           syncRuleSummaryUI();
+          syncBestTimeDisplays();
           if (online.active) renderLobbyUI();
         }
         window.syncCustomizeUI = syncCustomizeUI;
@@ -8706,6 +9062,7 @@
       function getActiveOverlayElement() {
         const ids = [
           'host-leave-overlay',
+          'ranking-overlay',
           'pause-overlay',
           'result-overlay',
           'settings-overlay',
@@ -8841,6 +9198,7 @@
 
             if (btnJustPressed(1)) {
               if (activeOverlay.id === 'pause-overlay') setPaused(false);
+              else if (activeOverlay.id === 'ranking-overlay') document.getElementById('btn-close-ranking').click();
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
               else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
               else if (activeOverlay.id === 'host-leave-overlay') document.getElementById('btn-host-leave-cancel').click();
@@ -8897,6 +9255,14 @@
 
         if (lowGravZoneMesh) {
           lowGravZoneMesh.visible = Boolean(gameState.lowGravity);
+        }
+
+        // Low-gravity zone active effects: slow BGM tempo & blue screen tint
+        const inLowGravNow = gameState.phase === 'playing' && isInLowGravityZone(player.x, player.y, player.z);
+        sfx.setLowGravTempo(inLowGravNow);
+        const lowGravTintEl = document.getElementById('low-grav-tint');
+        if (lowGravTintEl) {
+          lowGravTintEl.classList.toggle('active', inLowGravNow);
         }
 
         if (playerMesh.chatTimer > 0) {
