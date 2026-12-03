@@ -2237,6 +2237,7 @@
       </div>
 
       <div class="fg-card-footer">
+        <button class="fg-online-btn" id="btn-upload-ranking" style="width:100%; margin-bottom:8px; font-size:0.96rem; padding:10px 14px;">📤 通常ベストをアップロード</button>
         <button class="fg-primary-btn" id="btn-close-ranking" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
       </div>
     </div>
@@ -3550,7 +3551,7 @@
       const LOW_GRAV_BOX = {
         HALF_W: 13.8,
         MIN_Y: -6.5,
-        MAX_Y: 5.6
+        MAX_Y: 9.2
       };
       let clouds = [];
       let flags = [];
@@ -5877,6 +5878,7 @@
           facing: Number(player.facing.toFixed(2)),
           state: getPlayerActionState(),
           grabTargetId: player.grabbing ? player.grabTargetId : null,
+          endlessPref: Boolean(loadSavedSettings().endlessMode),
           chatText: online.myChatText || '',
           chatTime: online.myChatTime || 0,
           lastSeen: Date.now()
@@ -6262,7 +6264,58 @@
 
         const fresh = getFreshPlayersList();
         const aliveList = fresh.filter((p) => p.alive !== false);
+        const isQuick = Boolean(online.roomData.isPublic);
         const isEndless = Boolean(online.roomData.endlessMode);
+
+        // Quick match: if 1 survivor remains and that survivor's personal endlessMode is ON, keep playing;
+        // when they eventually fall, they still win!
+        if (isQuick && online.matchPlayerCount >= 2) {
+          if (aliveList.length === 1) {
+            const survivor = aliveList[0];
+            if (survivor.endlessPref) {
+              return;
+            }
+            online.finishingMatch = true;
+            const nextWins = (survivor.wins || 0) + 1;
+            fb.setDoc(
+              fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', survivor.id),
+              { wins: nextWins },
+              { merge: true }
+            ).catch(() => {});
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              status: 'finished',
+              winnerId: survivor.id,
+              winnerName: survivor.name,
+              updatedAt: Date.now()
+            }).catch(() => {
+              online.finishingMatch = false;
+            });
+            return;
+          }
+          if (aliveList.length === 0) {
+            online.finishingMatch = true;
+            const ranked = [...fresh].sort((a, b) => (b.eliminatedAt || 0) - (a.eliminatedAt || 0));
+            const top = ranked[0] || null;
+            if (top) {
+              const nextWins = (top.wins || 0) + 1;
+              fb.setDoc(
+                fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', top.id),
+                { wins: nextWins },
+                { merge: true }
+              ).catch(() => {});
+            }
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+              status: 'finished',
+              winnerId: top ? top.id : null,
+              winnerName: top ? top.name : null,
+              updatedAt: Date.now()
+            }).catch(() => {
+              online.finishingMatch = false;
+            });
+            return;
+          }
+          return;
+        }
 
         if (isEndless) {
           // Endless mode: continue even when 1 player remains until everyone falls (or 5min timeout)
@@ -7408,6 +7461,24 @@
             const airDrag = PLAYER_CFG.DIVE_AIR_DRAG;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
+
+            // Allow gradual steering while diving
+            if (inMag > 0.08) {
+              const targetFacing = Math.atan2(wishX, wishZ);
+              let diff = targetFacing - player.facing;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              const maxTurn = 2.4 * subDt;
+              const turnDelta = THREE.MathUtils.clamp(diff, -maxTurn, maxTurn);
+              player.facing += turnDelta;
+
+              const cosT = Math.cos(turnDelta);
+              const sinT = Math.sin(turnDelta);
+              const rvx = player.vx * cosT + player.vz * sinT;
+              const rvz = -player.vx * sinT + player.vz * cosT;
+              player.vx = rvx;
+              player.vz = rvz;
+            }
           } else if (player.diveRecoveryTimer > 0) {
             player.diveRecoveryTimer = Math.max(0, player.diveRecoveryTimer - subDt);
             player.jumpBuffer = 0;
@@ -7572,9 +7643,73 @@
             }
           }
 
+          // 7A) 3D Tile underside & side-wall collision (prevents clipping through tiles from below/sides)
+          const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
+            ? PLAYER_CFG.HEIGHT_DIVE
+            : PLAYER_CFG.HEIGHT_STAND;
+          const pRad = PLAYER_CFG.RADIUS;
+          const tileStep3D = (Math.PI * 2) / ARENA.TILE_COUNT;
+          for (let ti = 0; ti < tiles.length; ti++) {
+            const tile = tiles[ti];
+            if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
+
+            const topY = tile.y;
+            const botY = tile.y - ARENA.TILE_THICKNESS;
+            // Only collide with side/bottom when player body overlaps the solid slab below top surface
+            if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
+
+            const rP = Math.hypot(player.x, player.z);
+            if (rP < ARENA.INNER_R - pRad || rP > ARENA.OUTER_R + pRad) continue;
+
+            const rawAng = Math.atan2(-player.z, player.x);
+            const shifted = normalizeAngle2Pi(rawAng + tileStep3D * 0.5);
+            const tileIdxAtP = Math.floor(shifted / tileStep3D) % ARENA.TILE_COUNT;
+
+            if (tileIdxAtP === tile.index) {
+              // Underside ceiling hit
+              if (player.vy > 0 && player.y + pCapH - botY < 0.45 && rP >= ARENA.INNER_R - 0.1 && rP <= ARENA.OUTER_R + 0.1) {
+                player.y = botY - pCapH - 0.01;
+                player.vy = -1.2;
+              } else if (rP > ARENA.OUTER_R - 0.35) {
+                // Push outward from outer rim
+                const nx = rP > 1e-4 ? player.x / rP : 1;
+                const nz = rP > 1e-4 ? player.z / rP : 0;
+                player.x = nx * (ARENA.OUTER_R + pRad + 0.01);
+                player.z = nz * (ARENA.OUTER_R + pRad + 0.01);
+                const vn = player.vx * nx + player.vz * nz;
+                if (vn < 0) {
+                  player.vx -= vn * nx * 1.1;
+                  player.vz -= vn * nz * 1.1;
+                }
+              } else if (rP < ARENA.INNER_R + 0.35) {
+                // Push inward from inner rim
+                const nx = rP > 1e-4 ? -player.x / rP : -1;
+                const nz = rP > 1e-4 ? -player.z / rP : 0;
+                player.x = -nx * (ARENA.INNER_R - pRad - 0.01);
+                player.z = -nz * (ARENA.INNER_R - pRad - 0.01);
+                const vn = player.vx * nx + player.vz * nz;
+                if (vn < 0) {
+                  player.vx -= vn * nx * 1.1;
+                  player.vz -= vn * nz * 1.1;
+                }
+              } else {
+                // Push sideways out of the angular seam edge
+                const localAng = shifted - tile.index * tileStep3D;
+                const pushSign = localAng < tileStep3D * 0.5 ? -1 : 1;
+                const edgeAng = tile.index * tileStep3D - tileStep3D * 0.5 + (pushSign < 0 ? 0 : tileStep3D);
+                const padAng = (pRad + 0.02) / Math.max(rP, 1.0);
+                const newAng = edgeAng + pushSign * padAng;
+                player.x = Math.cos(newAng) * rP;
+                player.z = -Math.sin(newAng) * rP;
+                player.vx *= 0.5;
+                player.vz *= 0.5;
+              }
+            }
+          }
+
           // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
           const supportY = getSupportingTileHeight(player.x, player.z);
-          if (supportY !== null && player.y <= supportY + 0.04 && player.y >= supportY - 0.85 && player.vy <= 0.25) {
+          if (supportY !== null && player.y <= supportY + 0.04 && player.y >= supportY - 0.38 && player.vy <= 0.25) {
             const impactVy = player.vy;
             const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
 
@@ -7966,20 +8101,79 @@
         if (settingsBest) settingsBest.textContent = `${normalStr} / 🪶${lgStr}`;
       }
 
-      async function uploadBestScoreToRanking() {
+      function getRankingUid() {
         try {
-          const fb = await waitForFirebase(5000);
-          if (!fb) return;
+          let uid = localStorage.getItem('fg_js_rank_uid');
+          if (!uid) {
+            uid = 'r_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+            localStorage.setItem('fg_js_rank_uid', uid);
+          }
+          return uid;
+        } catch (_) {
+          return online.myId;
+        }
+      }
+
+      function syncUploadRankingButton() {
+        const btn = document.getElementById('btn-upload-ranking');
+        if (!btn) return;
+        const isLg = gameState.rankingTab === 'lowgrav';
+        const val = isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
+        const label = isLg ? '🪶 低重力ベスト' : '👑 通常ベスト';
+        btn.textContent = val > 0
+          ? `📤 ${label}（${formatTime(val)}）をアップロード`
+          : `📤 ${label}（記録なし）`;
+        btn.disabled = val <= 0;
+      }
+
+      async function uploadCurrentTabScoreToRanking() {
+        const statusEl = document.getElementById('ranking-status');
+        const btn = document.getElementById('btn-upload-ranking');
+        const isLg = gameState.rankingTab === 'lowgrav';
+        const scoreVal = isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
+        if (scoreVal <= 0) {
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.textContent = 'アップロードできるベスト記録がまだありません。';
+          }
+          return;
+        }
+
+        if (btn) btn.disabled = true;
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.textContent = '記録をアップロード中...';
+        }
+        try {
+          const fb = await waitForFirebase(8000);
+          const rankUid = getRankingUid();
+          const field = isLg ? 'bestLowGrav' : 'bestNormal';
           const payload = {
-            id: online.myId,
+            id: rankUid,
             name: getSanitizedName(),
             costume: gameState.selectedCostume,
-            bestNormal: Number((gameState.bestTime || 0).toFixed(2)),
-            bestLowGrav: Number((gameState.bestTimeLowGrav || 0).toFixed(2)),
+            [field]: Number(scoreVal.toFixed(2)),
             updatedAt: Date.now()
           };
-          await fb.setDoc(fb.doc(fb.db, RANKING_COLLECTION, online.myId), payload, { merge: true });
-        } catch (_) {}
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, RANKING_COLLECTION, rankUid), payload, { merge: true }),
+            7000,
+            'アップロードがタイムアウトしました。もう一度お試しください。'
+          );
+          await loadOnlineRanking(gameState.rankingTab);
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.textContent = '✅ アップロード完了！';
+          }
+        } catch (err) {
+          console.error('Upload ranking error:', err);
+          if (statusEl) {
+            statusEl.style.display = 'block';
+            statusEl.textContent = 'アップロードに失敗しました: ' + (err.message || err);
+          }
+        } finally {
+          syncUploadRankingButton();
+        }
       }
 
       async function loadOnlineRanking(tab) {
@@ -7987,6 +8181,7 @@
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
         });
+        syncUploadRankingButton();
         const statusEl = document.getElementById('ranking-status');
         const listEl = document.getElementById('ranking-list');
         if (!statusEl || !listEl) return;
@@ -7996,15 +8191,13 @@
         listEl.innerHTML = '';
 
         try {
-          if (gameState.bestTime > 0 || gameState.bestTimeLowGrav > 0) {
-            uploadBestScoreToRanking();
-          }
-          const fb = await waitForFirebase(7000);
+          const fb = await waitForFirebase(8000);
           const snap = await withTimeout(
             fb.getDocs(fb.collection(fb.db, RANKING_COLLECTION)),
             7000,
             'ランキングの取得がタイムアウトしました。'
           );
+          const myRankUid = getRankingUid();
           const field = gameState.rankingTab === 'lowgrav' ? 'bestLowGrav' : 'bestNormal';
           const entries = [];
           snap.forEach((d) => {
@@ -8023,13 +8216,14 @@
           const topList = entries.slice(0, 30);
 
           if (topList.length === 0) {
-            statusEl.textContent = 'まだ記録がありません。最初の記録を残そう！';
+            statusEl.textContent = 'まだ記録がありません。最初の記録をアップロードしよう！';
             return;
           }
           statusEl.style.display = 'none';
           topList.forEach((item, idx) => {
             const row = document.createElement('div');
-            row.className = 'ranking-row' + (idx === 0 ? ' top1' : '') + (item.id === online.myId ? ' me' : '');
+            const isMe = item.id === myRankUid || item.id === online.myId;
+            row.className = 'ranking-row' + (idx === 0 ? ' top1' : '') + (isMe ? ' me' : '');
 
             const left = document.createElement('div');
             left.className = 'ranking-left';
@@ -8043,7 +8237,7 @@
             dot.style.background = getCostumeSwatchCss(item.costume);
 
             const nm = document.createElement('span');
-            nm.textContent = item.name + (item.id === online.myId ? ' (あなた)' : '');
+            nm.textContent = item.name + (isMe ? ' (あなた)' : '');
 
             left.appendChild(pos);
             left.appendChild(dot);
@@ -8281,9 +8475,6 @@
             isNewBest = true;
           }
         }
-        if (isNewBest) {
-          uploadBestScoreToRanking();
-        }
         syncBestTimeDisplays();
         return isNewBest;
       }
@@ -8448,7 +8639,6 @@
             localStorage.removeItem('fg_js_best_time_lowgrav');
           } catch (_) {}
           syncBestTimeDisplays();
-          uploadBestScoreToRanking();
         });
 
         // Ranking overlay controls
@@ -8461,6 +8651,10 @@
         document.getElementById('btn-close-ranking').addEventListener('click', () => {
           document.getElementById('ranking-overlay').classList.add('hidden');
           document.getElementById('start-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-upload-ranking').addEventListener('click', () => {
+          sfx.unlock();
+          uploadCurrentTabScoreToRanking();
         });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
