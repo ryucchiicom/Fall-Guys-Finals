@@ -5848,8 +5848,8 @@
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
         updateOnlineHud();
-        sfx.resumeAll();
         sfx.resetAudio('playing');
+        sfx.resumeAll();
       }
 
       function sendMyOnlineState(force = false, resetAlive = false) {
@@ -7178,7 +7178,6 @@
         // Stepping/landing on top of the lower bar acts as a jumpable footing (Fall Guys bar-jump)
         if (!isUpper && _normal.y > 0.55) {
           if (player.tumbleTimer > 0 && !player.tumbleLanded) {
-            // First landing on top of the lower bar while tumbling: small bounce, then get up after 0.5s
             player.tumbleLanded = true;
             player.tumbleTimer = 0.5;
             player.vy = 4.6;
@@ -7456,7 +7455,7 @@
         const subDt = dt / SUBSTEPS;
 
         for (let s = 0; s < SUBSTEPS; s++) {
-          // 1) Advance rotating bars (reversed rotation direction)
+          // 1) Advance rotating bars (reversed direction; center <<< chevron stays as-is)
           gameState.lowerAngle -= gameState.lowerOmega * subDt;
           gameState.upperAngle -= gameState.upperOmega * subDt;
 
@@ -8444,8 +8443,8 @@
         gameState.countdownTimer = 2.7;
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
-        sfx.resumeAll();
         sfx.resetAudio('playing');
+        sfx.resumeAll();
       }
 
       function updateCountdown(dt) {
@@ -8454,14 +8453,14 @@
         const currentInt = Math.ceil(gameState.countdownTimer);
         if (currentInt < gameState.lastCountdownInt && currentInt >= 1) {
           gameState.lastCountdownInt = currentInt;
-          sfx.resumeAll();
           showCountdownPop(String(currentInt));
+          sfx.resumeAll();
           sfx.playCountdown(false);
         }
         if (gameState.countdownTimer <= 0) {
           gameState.phase = 'playing';
-          sfx.resumeAll();
           showCountdownPop('GO!');
+          sfx.resumeAll();
           sfx.playCountdown(true);
           updatePauseButtonVisibility();
         }
