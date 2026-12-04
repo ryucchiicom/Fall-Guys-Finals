@@ -5848,6 +5848,7 @@
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
         updateOnlineHud();
+        sfx.resumeAll();
         sfx.resetAudio('playing');
       }
 
@@ -7176,6 +7177,21 @@
 
         // Stepping/landing on top of the lower bar acts as a jumpable footing (Fall Guys bar-jump)
         if (!isUpper && _normal.y > 0.55) {
+          if (player.tumbleTimer > 0 && !player.tumbleLanded) {
+            // First landing on top of the lower bar while tumbling: small bounce, then get up after 0.5s
+            player.tumbleLanded = true;
+            player.tumbleTimer = 0.5;
+            player.vy = 4.6;
+            player.grounded = false;
+            player.airTime = 0;
+            player.coyoteTimer = 0;
+            player.vx += (vBarX - player.vx) * 0.34;
+            player.vz += (vBarZ - player.vz) * 0.34;
+            sfx.playLandFuta(1.0);
+            spawnBurst(_hitPos, 7, 0xfff59d, 1.2, 3.2, 1.0);
+            return;
+          }
+
           const wasAirborne = !player.grounded && (player.airTime > 0.06 || player.vy < -2.0);
           player.vy = Math.max(player.vy, 0.0);
           player.grounded = true;
@@ -7440,9 +7456,9 @@
         const subDt = dt / SUBSTEPS;
 
         for (let s = 0; s < SUBSTEPS; s++) {
-          // 1) Advance rotating bars
-          gameState.lowerAngle += gameState.lowerOmega * subDt;
-          gameState.upperAngle += gameState.upperOmega * subDt;
+          // 1) Advance rotating bars (reversed rotation direction)
+          gameState.lowerAngle -= gameState.lowerOmega * subDt;
+          gameState.upperAngle -= gameState.upperOmega * subDt;
 
           if (gameState.phase !== 'playing') continue;
 
@@ -7751,7 +7767,7 @@
           // 8) Velocity-driven rotating bar collisions for ALL 4 BARS with upward full-width hitboxes
           resolveBarCollision(
             gameState.lowerAngle,
-            gameState.lowerOmega,
+            -gameState.lowerOmega,
             BAR_CFG.LOWER_Y,
             BAR_CFG.LOWER_RADIUS,
             BAR_CFG.LOWER_TOP_EXTEND,
@@ -7761,7 +7777,7 @@
           );
           resolveBarCollision(
             gameState.lowerAngle + Math.PI,
-            gameState.lowerOmega,
+            -gameState.lowerOmega,
             BAR_CFG.LOWER_Y,
             BAR_CFG.LOWER_RADIUS,
             BAR_CFG.LOWER_TOP_EXTEND,
@@ -7771,7 +7787,7 @@
           );
           resolveBarCollision(
             gameState.upperAngle,
-            gameState.upperOmega,
+            -gameState.upperOmega,
             BAR_CFG.UPPER_Y,
             BAR_CFG.UPPER_RADIUS,
             BAR_CFG.UPPER_TOP_EXTEND,
@@ -7781,7 +7797,7 @@
           );
           resolveBarCollision(
             gameState.upperAngle + Math.PI,
-            gameState.upperOmega,
+            -gameState.upperOmega,
             BAR_CFG.UPPER_Y,
             BAR_CFG.UPPER_RADIUS,
             BAR_CFG.UPPER_TOP_EXTEND,
@@ -8428,6 +8444,7 @@
         gameState.countdownTimer = 2.7;
         gameState.lastCountdownInt = 4;
         updatePauseButtonVisibility();
+        sfx.resumeAll();
         sfx.resetAudio('playing');
       }
 
@@ -8437,11 +8454,13 @@
         const currentInt = Math.ceil(gameState.countdownTimer);
         if (currentInt < gameState.lastCountdownInt && currentInt >= 1) {
           gameState.lastCountdownInt = currentInt;
+          sfx.resumeAll();
           showCountdownPop(String(currentInt));
           sfx.playCountdown(false);
         }
         if (gameState.countdownTimer <= 0) {
           gameState.phase = 'playing';
+          sfx.resumeAll();
           showCountdownPop('GO!');
           sfx.playCountdown(true);
           updatePauseButtonVisibility();
