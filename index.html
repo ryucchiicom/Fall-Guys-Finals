@@ -1839,6 +1839,44 @@
       margin-top: 2px;
       white-space: nowrap;
     }
+
+    #grab-swipe-hint {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      background: rgba(34, 20, 58, 0.86);
+      border: 2px solid #ffd54f;
+      border-radius: 12px;
+      padding: 4px 10px;
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    #grab-swipe-hint.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #btn-touch-grab.grab-small-text {
+      font-size: 0.46rem;
+      line-height: 1.15;
+      padding: 4px;
+      text-align: center;
+      white-space: normal;
+      word-break: keep-all;
+    }
+
+    #btn-touch-grab.grab-locked {
+      box-shadow: 0 0 0 5px rgba(255, 202, 40, 0.65), 0 4px 0 rgba(0, 0, 0, 0.28);
+      filter: brightness(1.12);
+    }
   </style>
 </head>
 <body>
@@ -2370,6 +2408,7 @@
       <div id="joystick-knob"></div>
     </div>
     <div class="touch-btns">
+      <div id="grab-swipe-hint">上にスワイプで掴みを固定</div>
       <button class="touch-action-btn" id="btn-touch-grab">掴み</button>
       <button class="touch-action-btn" id="btn-touch-dive">ダイブ</button>
       <button class="touch-action-btn" id="btn-touch-jump">ジャンプ</button>
@@ -4994,7 +5033,8 @@
         grabTargetId: null,
         heldBallId: null,
         isGrabbed: false,
-        touchGrabHeld: false
+        touchGrabHeld: false,
+        touchGrabLocked: false
       };
 
       // =========================================================================
@@ -5005,10 +5045,10 @@
         SPAWN_Y: 6.6,          // ~3x bean jump height above each tile's player spawn
         EXPLODE_RADIUS: 5.4,
         EXPLODE_FORCE: 18.5,
-        PHASE1_LOOPS: 3,       // 3 loops of 0.5s flash (red/purple <-> yellow)
-        PHASE1_STEP: 0.5,
-        PHASE2_LOOPS: 5,       // 5 loops of 0.25s flash
-        PHASE2_STEP: 0.25
+        PHASE1_LOOPS: 3,       // 3 loops of 0.25s flash (2x speed)
+        PHASE1_STEP: 0.25,
+        PHASE2_LOOPS: 5,       // 5 loops of 0.125s flash (2x speed)
+        PHASE2_STEP: 0.125
       };
 
       let blastBalls = [];
@@ -7258,10 +7298,14 @@
           keys[k] = false;
         }
         player.touchGrabHeld = false;
+        player.touchGrabLocked = false;
         player.grabbing = false;
         player.grabTargetId = null;
         const btnGrab = document.getElementById('btn-touch-grab');
-        if (btnGrab) btnGrab.classList.remove('grabbing');
+        if (btnGrab) btnGrab.classList.remove('grabbing', 'grab-locked', 'grab-small-text');
+        const grabHint = document.getElementById('grab-swipe-hint');
+        if (grabHint) grabHint.classList.remove('visible');
+        if (window.updateTouchGrabVisibility) window.updateTouchGrabVisibility();
         isMouseDragging = false;
         touchInput.camTouchId = null;
         if (resetFloatingJoyFn) {
@@ -7552,29 +7596,119 @@
       }
 
         const btnGrab = document.getElementById('btn-touch-grab');
+        const grabHint = document.getElementById('grab-swipe-hint');
         if (btnGrab) {
+          const SWIPE_LOCK_THRESHOLD = 42;
+          let grabTouchId = null;
+          let grabStartY = 0;
+          let grabSwipeReady = false;
+
+          const refreshGrabBtnLabel = () => {
+            btnGrab.classList.remove('grab-small-text', 'grab-locked');
+            if (player.touchGrabLocked) {
+              btnGrab.classList.add('grab-small-text', 'grab-locked');
+              btnGrab.textContent = 'タップで固定を解除';
+            } else if (grabSwipeReady) {
+              btnGrab.classList.add('grab-small-text');
+              btnGrab.textContent = '離して掴みを固定';
+            } else {
+              const playerGrabOn = online.active && gameState.playerCollision && gameState.grabEnabled;
+              const blastBallOn = (gameState.blastBallCount || 0) > 0;
+              if (blastBallOn && !playerGrabOn) {
+                btnGrab.innerHTML = '掴み<span class="grab-only-sub">BlastBallOnly</span>';
+              } else {
+                btnGrab.textContent = '掴み';
+              }
+            }
+          };
+          window.refreshGrabBtnLabel = refreshGrabBtnLabel;
+
           const setTouchGrab = (held) => {
             player.touchGrabHeld = held;
             btnGrab.classList.toggle('grabbing', held);
           };
+
           btnGrab.addEventListener('touchstart', (e) => {
             e.preventDefault();
             e.stopPropagation();
             sfx.unlock();
-            if (gameState.phase === 'playing' && !gameState.paused) setTouchGrab(true);
+            if (gameState.phase !== 'playing' || gameState.paused) return;
+
+            // If already locked, tapping unlocks grab
+            if (player.touchGrabLocked) {
+              player.touchGrabLocked = false;
+              grabSwipeReady = false;
+              setTouchGrab(false);
+              if (grabHint) grabHint.classList.remove('visible');
+              refreshGrabBtnLabel();
+              return;
+            }
+
+            const t = e.changedTouches[0];
+            grabTouchId = t ? t.identifier : null;
+            grabStartY = t ? t.clientY : 0;
+            grabSwipeReady = false;
+            setTouchGrab(true);
+            if (grabHint) grabHint.classList.add('visible');
+            refreshGrabBtnLabel();
           }, { passive: false });
-          btnGrab.addEventListener('touchend', (e) => {
+
+          btnGrab.addEventListener('touchmove', (e) => {
+            if (grabTouchId === null || player.touchGrabLocked) return;
+            for (const t of e.changedTouches) {
+              if (t.identifier === grabTouchId) {
+                const dy = grabStartY - t.clientY; // positive when swiping up
+                const nowReady = dy >= SWIPE_LOCK_THRESHOLD;
+                if (nowReady !== grabSwipeReady) {
+                  grabSwipeReady = nowReady;
+                  if (grabHint) grabHint.classList.toggle('visible', !grabSwipeReady);
+                  refreshGrabBtnLabel();
+                }
+                break;
+              }
+            }
+          }, { passive: true });
+
+          const endGrabTouch = (e) => {
+            if (grabTouchId === null) return;
+            let matched = false;
+            for (const t of e.changedTouches) {
+              if (t.identifier === grabTouchId) {
+                matched = true;
+                break;
+              }
+            }
+            if (!matched) return;
             e.preventDefault();
             e.stopPropagation();
-            setTouchGrab(false);
-          }, { passive: false });
-          btnGrab.addEventListener('touchcancel', () => setTouchGrab(false));
+            grabTouchId = null;
+            if (grabHint) grabHint.classList.remove('visible');
+
+            if (grabSwipeReady) {
+              grabSwipeReady = false;
+              player.touchGrabLocked = true;
+              setTouchGrab(true);
+            } else {
+              setTouchGrab(false);
+            }
+            refreshGrabBtnLabel();
+          };
+
+          btnGrab.addEventListener('touchend', endGrabTouch, { passive: false });
+          btnGrab.addEventListener('touchcancel', (e) => {
+            grabTouchId = null;
+            grabSwipeReady = false;
+            if (grabHint) grabHint.classList.remove('visible');
+            if (!player.touchGrabLocked) setTouchGrab(false);
+            refreshGrabBtnLabel();
+          });
+
           btnGrab.addEventListener('mousedown', (e) => {
             e.stopPropagation();
             if (gameState.phase === 'playing' && !gameState.paused) setTouchGrab(true);
           });
           window.addEventListener('mouseup', () => {
-            if (player.touchGrabHeld) setTouchGrab(false);
+            if (player.touchGrabHeld && !player.touchGrabLocked) setTouchGrab(false);
           });
         }
 
@@ -9423,14 +9557,19 @@
           const blastBallOn = (gameState.blastBallCount || 0) > 0;
           const show = playerGrabOn || blastBallOn;
           btnGrab.classList.toggle('visible', show);
-          if (blastBallOn && !playerGrabOn) {
+          if (!show) {
+            player.touchGrabHeld = false;
+            player.touchGrabLocked = false;
+            btnGrab.classList.remove('grabbing', 'grab-locked', 'grab-small-text');
+            const grabHint = document.getElementById('grab-swipe-hint');
+            if (grabHint) grabHint.classList.remove('visible');
+          }
+          if (window.refreshGrabBtnLabel) {
+            window.refreshGrabBtnLabel();
+          } else if (blastBallOn && !playerGrabOn) {
             btnGrab.innerHTML = '掴み<span class="grab-only-sub">BlastBallOnly</span>';
           } else {
             btnGrab.textContent = '掴み';
-          }
-          if (!show) {
-            player.touchGrabHeld = false;
-            btnGrab.classList.remove('grabbing');
           }
         }
         window.updateTouchGrabVisibility = updateTouchGrabVisibility;
