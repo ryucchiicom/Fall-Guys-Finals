@@ -1800,6 +1800,16 @@
         margin-bottom: 5px;
       }
     }
+
+    .ui-icon {
+      display: inline-block;
+      width: 1.3em;
+      height: 1.3em;
+      object-fit: contain;
+      vertical-align: -0.24em;
+      margin-right: 3px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1839,7 +1849,7 @@
 
         <div class="fg-pill online-pill" id="hud-online-pill" style="display:none;">
           <div>
-            <div class="hud-stat-label">🌐 オンライン生存</div>
+            <div class="hud-stat-label"><img class="ui-icon" src="images/internet.PNG" alt="オンライン" />オンライン生存</div>
             <div class="hud-stat-value"><span id="hud-online-alive">1</span> / <span id="hud-online-total">1</span></div>
             <div class="hud-stat-sub" id="hud-online-code-row">ROOM: <span id="hud-online-code">----</span></div>
           </div>
@@ -1901,7 +1911,7 @@
 
         <div class="title-stats-row">
           <div class="title-best-pill">
-            <span>👑 BEST:</span>
+            <span><img class="ui-icon" src="images/best record.PNG" alt="BEST" />BEST:</span>
             <span id="title-best">--:--.-</span>
           </div>
           <div class="title-wins-pill">
@@ -1920,7 +1930,7 @@
       <div class="fg-card-footer">
         <button class="fg-primary-btn" id="btn-start">スタート！</button>
         <div class="title-sub-actions-3">
-          <button class="fg-online-btn" id="btn-open-online">🌐 オンライン</button>
+          <button class="fg-online-btn" id="btn-open-online"><img class="ui-icon" src="images/internet.PNG" alt="" />オンライン</button>
           <button class="fg-custom-btn" id="btn-open-customize">⚙️ 設定</button>
           <button class="fg-settings-btn" id="btn-open-settings">🎨 カスタマイズ</button>
         </div>
@@ -2011,7 +2021,7 @@
 
         <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title">
-            <span>👑 ベスト記録（通常 / 🪶低重力）</span>
+            <span><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）</span>
             <span id="settings-best-display" style="font-size:0.74rem; color:#7c4700;">--:--.- / --:--.-</span>
           </div>
           <button class="fg-danger-btn" id="btn-delete-best">🗑️ ベスト記録を削除</button>
@@ -2229,7 +2239,7 @@
 
       <div class="fg-card-body after-banner">
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
-          <button class="mode-btn active" data-tab="normal">👑 通常ベスト</button>
+          <button class="mode-btn active" data-tab="normal"><img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト</button>
           <button class="mode-btn" data-tab="lowgrav">🪶 低重力ベスト</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
@@ -8134,10 +8144,12 @@
         if (!btn) return;
         const isLg = gameState.rankingTab === 'lowgrav';
         const val = isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
-        const label = isLg ? '🪶 低重力ベスト' : '👑 通常ベスト';
-        btn.textContent = val > 0
-          ? `📤 ${label}（${formatTime(val)}）をアップロード`
-          : `📤 ${label}（記録なし）`;
+        const labelHtml = isLg
+          ? '🪶 低重力ベスト'
+          : '<img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト';
+        btn.innerHTML = val > 0
+          ? `📤 ${labelHtml}（${formatTime(val)}）をアップロード`
+          : `📤 ${labelHtml}（記録なし）`;
         btn.disabled = val <= 0;
       }
 
