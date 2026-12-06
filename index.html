@@ -95,7 +95,7 @@
       flex-shrink: 0;
     }
 
-    #pause-pending-badge {
+    #pause-wait-badge {
       display: none;
       background: rgba(34, 20, 58, 0.86);
       border: 2px solid #ffd54f;
@@ -109,7 +109,7 @@
       pointer-events: none;
     }
 
-    #pause-pending-badge.visible {
+    #pause-wait-badge.visible {
       display: block;
     }
 
@@ -1947,7 +1947,7 @@
       <!-- Top-Right: Unified Menu/Pause Button (≡) -->
       <div class="hud-top-right">
         <button id="btn-pause" title="メニュー / 一時停止 (Esc / P)">≡</button>
-        <div id="pause-pending-badge">ポーズ待機中…</div>
+        <div id="pause-wait-badge">ポーズ待機中…</div>
       </div>
     </div>
 
@@ -2088,10 +2088,10 @@
 
         <div class="option-group">
           <div class="option-title">
-            <span>⏸️ ジャンプでポーズ</span>
-            <span style="font-size:0.7rem; color:#8674a6;">オフライン限定</span>
+            <span>⏸️ ジャンプでポーズ（オフライン限定）</span>
+            <span style="font-size:0.7rem; color:#8674a6;">≡後ジャンプで0.1秒後ポーズ</span>
           </div>
-          <div class="option-desc">ONにすると≡を押したあと、次にジャンプを押したタイミングで一時停止します</div>
+          <div class="option-desc">ONにすると≡を押してもすぐ止まらず、次にジャンプした0.1秒後にポーズします</div>
           <div class="toggle-row" id="pause-on-jump-picker">
             <button class="mode-btn" data-val="on">✨ ON</button>
             <button class="mode-btn active" data-val="off">🚫 OFF</button>
@@ -5049,7 +5049,8 @@
             return false;
           }
         })(),
-        pausePending: false
+        pauseWaitArmed: false,
+        pauseDelayTimer: -1
       };
 
       const player = {
@@ -7781,10 +7782,9 @@
         }
 
       function triggerJumpInput() {
-        if (gameState.pausePending && !online.active && gameState.phase === 'playing') {
-          setPausePending(false);
-          setPaused(true);
-          return;
+        // If offline pause-wait is armed, schedule pause 0.1s after pressing jump
+        if (!online.active && gameState.pauseWaitArmed && gameState.pauseDelayTimer < 0) {
+          gameState.pauseDelayTimer = 0.1;
         }
         // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
         if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
@@ -8285,12 +8285,12 @@
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            // Slightly lower air drag during the latter half (descending phase) of the dive
+            // Slightly lower air drag in the latter (descending) half of the dive
             const airDrag = player.vy < 0 ? PLAYER_CFG.DIVE_AIR_DRAG * 0.72 : PLAYER_CFG.DIVE_AIR_DRAG;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
 
-            // Allow slower gradual steering while diving
+            // Slower, gentler steering while diving
             if (inMag > 0.08) {
               const targetFacing = Math.atan2(wishX, wishZ);
               let diff = targetFacing - player.facing;
@@ -9189,21 +9189,19 @@
         const activePlay = gameState.phase === 'playing' || gameState.phase === 'spectating';
         btnPause.classList.toggle('visible', activePlay);
         btnPause.textContent = '≡';
-      }
 
-      function setPausePending(pending) {
-        gameState.pausePending = Boolean(pending) && !online.active && gameState.phase === 'playing';
-        const badge = document.getElementById('pause-pending-badge');
-        if (badge) {
-          badge.classList.toggle('visible', gameState.pausePending);
+        const waitBadge = document.getElementById('pause-wait-badge');
+        if (waitBadge) {
+          waitBadge.classList.toggle('visible', activePlay && !online.active && gameState.pauseWaitArmed && !gameState.paused);
         }
       }
 
       function setPaused(shouldPause) {
         if (shouldPause && gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
-        setPausePending(false);
         if (gameState.paused === shouldPause) return;
 
+        gameState.pauseWaitArmed = false;
+        gameState.pauseDelayTimer = -1;
         gameState.paused = shouldPause;
         clearAllInputs();
         document.getElementById('pause-overlay').classList.toggle('hidden', !shouldPause);
@@ -9222,8 +9220,12 @@
 
       function togglePause() {
         if (gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
-        if (!gameState.paused && !online.active && gameState.pauseOnJump && gameState.phase === 'playing') {
-          setPausePending(!gameState.pausePending);
+        if (!gameState.paused && !online.active && gameState.phase === 'playing' && gameState.pauseOnJump) {
+          gameState.pauseWaitArmed = !gameState.pauseWaitArmed;
+          if (!gameState.pauseWaitArmed) {
+            gameState.pauseDelayTimer = -1;
+          }
+          updatePauseButtonVisibility();
           return;
         }
         setPaused(!gameState.paused);
@@ -9234,7 +9236,6 @@
           leaveOnlineRoom(false);
         }
         gameState.paused = false;
-        setPausePending(false);
         clearAllInputs();
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
@@ -9306,7 +9307,8 @@
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
-        setPausePending(false);
+        gameState.pauseWaitArmed = false;
+        gameState.pauseDelayTimer = -1;
         gameState.elapsed = 0;
         gameState.jumpsCount = 0;
         gameState.maxSpeedMult = 1.0;
@@ -10472,6 +10474,17 @@
               rp.visual.chatSprite.material.dispose();
               rp.visual.chatSprite = null;
             }
+          }
+        }
+
+        if (!online.active && gameState.phase === 'playing' && gameState.pauseDelayTimer >= 0) {
+          gameState.pauseDelayTimer -= dt;
+          if (gameState.pauseDelayTimer <= 0) {
+            gameState.pauseDelayTimer = -1;
+            gameState.pauseWaitArmed = false;
+            setPaused(true);
+            renderer.render(scene, camera);
+            return;
           }
         }
 
