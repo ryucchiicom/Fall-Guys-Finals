@@ -7622,8 +7622,9 @@
         const btnGrab = document.getElementById('btn-touch-grab');
         const grabHint = document.getElementById('grab-swipe-hint');
         if (btnGrab) {
-          const SWIPE_LOCK_THRESHOLD = 42;
+          const SWIPE_LOCK_THRESHOLD = 62;
           let grabTouchId = null;
+          let grabStartX = 0;
           let grabStartY = 0;
           let grabSwipeReady = false;
 
@@ -7668,6 +7669,7 @@
 
             const t = e.changedTouches[0];
             grabTouchId = t ? t.identifier : null;
+            grabStartX = t ? t.clientX : 0;
             grabStartY = t ? t.clientY : 0;
             grabSwipeReady = false;
             setTouchGrab(true);
@@ -7679,8 +7681,9 @@
             if (grabTouchId === null || player.touchGrabLocked) return;
             for (const t of e.changedTouches) {
               if (t.identifier === grabTouchId) {
+                const dx = Math.abs(t.clientX - grabStartX);
                 const dy = grabStartY - t.clientY; // positive when swiping up
-                const nowReady = dy >= SWIPE_LOCK_THRESHOLD;
+                const nowReady = dy >= SWIPE_LOCK_THRESHOLD && dy > dx * 1.2;
                 if (nowReady !== grabSwipeReady) {
                   grabSwipeReady = nowReady;
                   if (grabHint) grabHint.classList.toggle('visible', !grabSwipeReady);
@@ -7693,24 +7696,29 @@
 
           const endGrabTouch = (e) => {
             if (grabTouchId === null) return;
-            let matched = false;
+            let matchedTouch = null;
             for (const t of e.changedTouches) {
               if (t.identifier === grabTouchId) {
-                matched = true;
+                matchedTouch = t;
                 break;
               }
             }
-            if (!matched) return;
+            if (!matchedTouch) return;
             e.preventDefault();
             e.stopPropagation();
             grabTouchId = null;
             if (grabHint) grabHint.classList.remove('visible');
 
-            if (grabSwipeReady) {
-              grabSwipeReady = false;
+            const finalDx = Math.abs(matchedTouch.clientX - grabStartX);
+            const finalDy = grabStartY - matchedTouch.clientY;
+            const shouldLock = grabSwipeReady && finalDy >= SWIPE_LOCK_THRESHOLD && finalDy > finalDx * 1.2;
+            grabSwipeReady = false;
+
+            if (shouldLock) {
               player.touchGrabLocked = true;
               setTouchGrab(true);
             } else {
+              player.touchGrabLocked = false;
               setTouchGrab(false);
             }
             refreshGrabBtnLabel();
@@ -9305,7 +9313,12 @@
         if (gameState.countdownTimer <= 0) {
           gameState.phase = 'playing';
           showCountdownPop('GO!');
+          sfx.unlock();
           sfx.resumeAll();
+          if (!sfx.bgmRunning) {
+            sfx.startBGM();
+          }
+          sfx.setBGMMood('playing');
           sfx.playCountdown(true);
           updatePauseButtonVisibility();
         }
