@@ -3357,6 +3357,41 @@
           });
         }
 
+        playBlastGrab() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.085);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        playBlastTick(isFastPhase = false, isPurple = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isFastPhase ? 'square' : 'triangle';
+          const baseFreq = isFastPhase ? (isPurple ? 1040 : 920) : (isPurple ? 740 : 660);
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.16, now + 0.055);
+          gain.gain.setValueAtTime(isFastPhase ? 0.14 : 0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        }
+
         playBlastExplosion() {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -5204,6 +5239,7 @@
         ball.holderId = null;
         ball.armed = false;
         ball.fuseTime = 0;
+        ball.lastFlashOn = false;
         ball.explosionCount = 0;
         ball.mesh.root.visible = true;
         ball.mesh.bodyMat.color.setHex(0xffd52e);
@@ -5241,6 +5277,7 @@
             holderId: null,
             armed: false,
             fuseTime: 0,
+            lastFlashOn: false,
             explosionCount: 0,
             mesh
           };
@@ -5348,6 +5385,7 @@
         // Reset to yellow without respawning, increment explosionCount for purple cycle
         ball.armed = false;
         ball.fuseTime = 0;
+        ball.lastFlashOn = false;
         ball.explosionCount += 1;
         ball.mesh.bodyMat.color.setHex(0xffd52e);
         ball.mesh.bodyMat.emissive.setHex(0x000000);
@@ -5355,6 +5393,8 @@
       }
 
       function resolveBallBarCollision(ball, barAngle, barOmega, barCenterY, barRadius, startR, endR) {
+        // Strictly collide with the visible bar cylinder only (never the upper bar's invisible top extension)
+        if (ball.y - BLAST_CFG.RADIUS > barCenterY + barRadius) return;
         const ux = Math.cos(barAngle);
         const uz = -Math.sin(barAngle);
         const sProj = ball.x * ux + ball.z * uz;
@@ -5408,11 +5448,16 @@
               const flashHex = isPurpleCycle ? 0xa855f7 : 0xff2a2a;
               const emissiveHex = isPurpleCycle ? 0x6b21a8 : 0xb91c1c;
               let isFlashOn = false;
-              if (ball.fuseTime < phase1Dur) {
+              const isFastPhase = ball.fuseTime >= phase1Dur;
+              if (!isFastPhase) {
                 isFlashOn = Math.floor(ball.fuseTime / BLAST_CFG.PHASE1_STEP) % 2 === 0;
               } else {
                 isFlashOn = Math.floor((ball.fuseTime - phase1Dur) / BLAST_CFG.PHASE2_STEP) % 2 === 0;
               }
+              if (isFlashOn && !ball.lastFlashOn) {
+                sfx.playBlastTick(isFastPhase, isPurpleCycle);
+              }
+              ball.lastFlashOn = isFlashOn;
               ball.mesh.bodyMat.color.setHex(isFlashOn ? flashHex : 0xffd52e);
               ball.mesh.bodyMat.emissive.setHex(isFlashOn ? emissiveHex : 0x000000);
               ball.mesh.bodyMat.emissiveIntensity = isFlashOn ? 0.55 : 0.0;
@@ -8355,9 +8400,11 @@
                 if (bestBall) {
                   player.heldBallId = bestBall.id;
                   bestBall.holderId = online.myId;
+                  sfx.playBlastGrab();
                   if (!bestBall.armed) {
                     bestBall.armed = true;
                     bestBall.fuseTime = 0;
+                    bestBall.lastFlashOn = false;
                   }
                 }
               }
