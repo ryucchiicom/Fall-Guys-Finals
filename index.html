@@ -7604,21 +7604,19 @@
           let grabSwipeReady = false;
 
           const refreshGrabBtnLabel = () => {
+            const playerGrabOn = online.active && gameState.playerCollision && gameState.grabEnabled;
+            const blastBallOn = (gameState.blastBallCount || 0) > 0;
+            const onlySub = (blastBallOn && !playerGrabOn) ? '<span class="grab-only-sub">BlastBallOnly</span>' : '';
+
             btnGrab.classList.remove('grab-small-text', 'grab-locked');
             if (player.touchGrabLocked) {
               btnGrab.classList.add('grab-small-text', 'grab-locked');
-              btnGrab.textContent = 'タップで固定を解除';
+              btnGrab.innerHTML = '固定を解除' + onlySub;
             } else if (grabSwipeReady) {
               btnGrab.classList.add('grab-small-text');
-              btnGrab.textContent = '離して掴みを固定';
+              btnGrab.innerHTML = '離して掴みを固定' + onlySub;
             } else {
-              const playerGrabOn = online.active && gameState.playerCollision && gameState.grabEnabled;
-              const blastBallOn = (gameState.blastBallCount || 0) > 0;
-              if (blastBallOn && !playerGrabOn) {
-                btnGrab.innerHTML = '掴み<span class="grab-only-sub">BlastBallOnly</span>';
-              } else {
-                btnGrab.textContent = '掴み';
-              }
+              btnGrab.innerHTML = '掴み' + onlySub;
             }
           };
           window.refreshGrabBtnLabel = refreshGrabBtnLabel;
@@ -8199,6 +8197,9 @@
 
           // 2) Update player tumble (stays tumbling until ground hit, small bounce, then 0.5s recovery)
           if (player.tumbleTimer > 0) {
+            if (player.heldBallId !== null) {
+              releaseHeldBlastBall(0.35);
+            }
             if (player.tumbleLanded) {
               player.tumbleTimer = Math.max(0, player.tumbleTimer - subDt);
               if (player.tumbleTimer <= 0) {
