@@ -1838,6 +1838,7 @@
       opacity: 0.95;
       margin-top: 2px;
       white-space: nowrap;
+      pointer-events: none;
     }
 
     #grab-swipe-hint {
@@ -2801,17 +2802,14 @@
         }
 
         resumeAll() {
-          const ctx = this.ensureContext();
-          if (!ctx) return;
+          if (!this.ctx) return;
           const doResumeBgm = () => {
-            if (!this.bgmRunning) {
-              this.startBGM();
-            } else {
+            if (this.bgmRunning) {
               this.resumeBGM();
             }
           };
-          if (ctx.state !== 'running') {
-            ctx.resume().then(doResumeBgm).catch(() => {});
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().then(doResumeBgm).catch(() => {});
           } else {
             doResumeBgm();
           }
@@ -7712,7 +7710,6 @@
               player.touchGrabLocked = true;
               setTouchGrab(true);
             } else {
-              grabSwipeReady = false;
               setTouchGrab(false);
             }
             refreshGrabBtnLabel();
@@ -7734,12 +7731,10 @@
           }, { passive: true });
 
           btnGrab.addEventListener('mousedown', (e) => {
-            if (touchInput.enabled) return;
             e.stopPropagation();
             if (gameState.phase === 'playing' && !gameState.paused) setTouchGrab(true);
           });
           window.addEventListener('mouseup', () => {
-            if (touchInput.enabled) return;
             if (player.touchGrabHeld && !player.touchGrabLocked) setTouchGrab(false);
           });
         }
@@ -9316,7 +9311,6 @@
           gameState.phase = 'playing';
           showCountdownPop('GO!');
           sfx.unlock();
-          sfx.setBGMMood('playing');
           sfx.resumeAll();
           sfx.playCountdown(true);
           updatePauseButtonVisibility();
