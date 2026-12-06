@@ -87,10 +87,30 @@
 
     .hud-top-right {
       display: flex;
-      align-items: flex-start;
-      justify-content: flex-end;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: flex-start;
+      gap: 6px;
       pointer-events: auto;
       flex-shrink: 0;
+    }
+
+    #pause-pending-badge {
+      display: none;
+      background: rgba(34, 20, 58, 0.86);
+      border: 2px solid #ffd54f;
+      border-radius: 12px;
+      padding: 4px 10px;
+      color: #ffe082;
+      font-size: 0.72rem;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    #pause-pending-badge.visible {
+      display: block;
     }
 
     .fg-pill {
@@ -1927,6 +1947,7 @@
       <!-- Top-Right: Unified Menu/Pause Button (≡) -->
       <div class="hud-top-right">
         <button id="btn-pause" title="メニュー / 一時停止 (Esc / P)">≡</button>
+        <div id="pause-pending-badge">ポーズ待機中…</div>
       </div>
     </div>
 
@@ -2060,6 +2081,18 @@
           </div>
           <div class="option-desc">ONにするとスマホのダイブボタンが消え、空中のみジャンプボタンがダイブに変化します</div>
           <div class="toggle-row" id="double-jump-dive-picker">
+            <button class="mode-btn" data-val="on">✨ ON</button>
+            <button class="mode-btn active" data-val="off">🚫 OFF</button>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">
+            <span>⏸️ ジャンプでポーズ</span>
+            <span style="font-size:0.7rem; color:#8674a6;">オフライン限定</span>
+          </div>
+          <div class="option-desc">ONにすると≡を押したあと、次にジャンプを押したタイミングで一時停止します</div>
+          <div class="toggle-row" id="pause-on-jump-picker">
             <button class="mode-btn" data-val="on">✨ ON</button>
             <button class="mode-btn active" data-val="off">🚫 OFF</button>
           </div>
@@ -5008,7 +5041,15 @@
           } catch (_) {
             return false;
           }
-        })()
+        })(),
+        pauseOnJump: (() => {
+          try {
+            return localStorage.getItem('fg_js_pause_on_jump') === '1';
+          } catch (_) {
+            return false;
+          }
+        })(),
+        pausePending: false
       };
 
       const player = {
@@ -7740,6 +7781,11 @@
         }
 
       function triggerJumpInput() {
+        if (gameState.pausePending && !online.active && gameState.phase === 'playing') {
+          setPausePending(false);
+          setPaused(true);
+          return;
+        }
         // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
         if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
         // Double-jump-to-dive: pressing jump while airborne triggers dive
@@ -8239,17 +8285,18 @@
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
           } else if (player.diveActive) {
-            const airDrag = PLAYER_CFG.DIVE_AIR_DRAG;
+            // Slightly lower air drag during the latter half (descending phase) of the dive
+            const airDrag = player.vy < 0 ? PLAYER_CFG.DIVE_AIR_DRAG * 0.72 : PLAYER_CFG.DIVE_AIR_DRAG;
             player.vx *= Math.max(0, 1 - airDrag * subDt);
             player.vz *= Math.max(0, 1 - airDrag * subDt);
 
-            // Allow gradual steering while diving
+            // Allow slower gradual steering while diving
             if (inMag > 0.08) {
               const targetFacing = Math.atan2(wishX, wishZ);
               let diff = targetFacing - player.facing;
               while (diff > Math.PI) diff -= Math.PI * 2;
               while (diff < -Math.PI) diff += Math.PI * 2;
-              const maxTurn = 2.4 * subDt;
+              const maxTurn = 1.35 * subDt;
               const turnDelta = THREE.MathUtils.clamp(diff, -maxTurn, maxTurn);
               player.facing += turnDelta;
 
@@ -9144,8 +9191,17 @@
         btnPause.textContent = '≡';
       }
 
+      function setPausePending(pending) {
+        gameState.pausePending = Boolean(pending) && !online.active && gameState.phase === 'playing';
+        const badge = document.getElementById('pause-pending-badge');
+        if (badge) {
+          badge.classList.toggle('visible', gameState.pausePending);
+        }
+      }
+
       function setPaused(shouldPause) {
         if (shouldPause && gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
+        setPausePending(false);
         if (gameState.paused === shouldPause) return;
 
         gameState.paused = shouldPause;
@@ -9166,6 +9222,10 @@
 
       function togglePause() {
         if (gameState.phase !== 'playing' && gameState.phase !== 'spectating') return;
+        if (!gameState.paused && !online.active && gameState.pauseOnJump && gameState.phase === 'playing') {
+          setPausePending(!gameState.pausePending);
+          return;
+        }
         setPaused(!gameState.paused);
       }
 
@@ -9174,6 +9234,7 @@
           leaveOnlineRoom(false);
         }
         gameState.paused = false;
+        setPausePending(false);
         clearAllInputs();
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
@@ -9245,6 +9306,7 @@
         lowerBarPivot.rotation.y = gameState.lowerAngle;
         upperBarPivot.rotation.y = gameState.upperAngle;
 
+        setPausePending(false);
         gameState.elapsed = 0;
         gameState.jumpsCount = 0;
         gameState.maxSpeedMult = 1.0;
@@ -9570,6 +9632,25 @@
               localStorage.setItem('fg_js_double_jump_dive', gameState.doubleJumpDive ? '1' : '0');
             } catch (_) {}
             syncDoubleJumpDiveUI();
+          });
+        });
+
+        // Pause-on-jump setting (offline only)
+        function syncPauseOnJumpUI() {
+          document.querySelectorAll('#pause-on-jump-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === gameState.pauseOnJump);
+          });
+        }
+        syncPauseOnJumpUI();
+
+        document.querySelectorAll('#pause-on-jump-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            gameState.pauseOnJump = btn.dataset.val === 'on';
+            try {
+              localStorage.setItem('fg_js_pause_on_jump', gameState.pauseOnJump ? '1' : '0');
+            } catch (_) {}
+            syncPauseOnJumpUI();
           });
         });
 
