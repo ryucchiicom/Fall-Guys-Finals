@@ -1955,7 +1955,8 @@
       <div class="controls-hint">
         <span class="key-cap">WASD</span> / <span class="key-cap">↑↓←→</span> 移動　
         <span class="key-cap">Space</span> ジャンプ　
-        <span class="key-cap">Shift</span> / <span class="key-cap">Ctrl</span> / <span class="key-cap">J</span> / <span class="key-cap">右クリック</span> ダイブ<br />
+        <span class="key-cap">Shift</span> / <span class="key-cap">Ctrl</span> / <span class="key-cap">J</span> / <span class="key-cap">右クリック</span> ダイブ　
+        <span class="key-cap">G</span> / <span class="key-cap">C</span> 掴み<br />
         <span class="key-cap">マウスドラッグ</span> / <span class="key-cap">Q E</span> カメラ回転　
         <span class="key-cap">ホイール</span> ズーム　
         <span class="key-cap">Esc</span> / <span class="key-cap">P</span> ポーズ　
@@ -5297,6 +5298,7 @@
         ball.vx = player.vx * 0.65 + dirX * (7.2 * throwBoost);
         ball.vz = player.vz * 0.65 + dirZ * (7.2 * throwBoost);
         ball.vy = Math.max(player.vy * 0.4, 0) + 4.8 * throwBoost;
+        if (online.active) sendMyOnlineState(true, false);
       }
 
       function triggerBlastBallExplosion(ball) {
@@ -6353,6 +6355,7 @@
                 targetFacing: p.facing || Math.PI,
                 targetState: p.state || 'stand',
                 grabTargetId: p.grabTargetId || null,
+                heldBallId: typeof p.heldBallId === 'number' ? p.heldBallId : null,
                 lastChatTime: p.chatTime || 0,
                 chatTimer: 0,
                 lastNetUpdate: performance.now(),
@@ -6361,6 +6364,8 @@
               };
               remotePlayers.set(p.id, rp);
             } else {
+              const prevHeldBallId = rp.heldBallId;
+              const nextHeldBallId = typeof p.heldBallId === 'number' ? p.heldBallId : null;
               rp.name = p.name || 'ビーン';
               rp.costume = p.costume || 'pineapple';
               rp.slot = p.slot || 0;
@@ -6375,6 +6380,34 @@
               rp.targetFacing = typeof p.facing === 'number' ? p.facing : rp.targetFacing;
               rp.targetState = p.state || 'stand';
               rp.grabTargetId = p.grabTargetId || null;
+              rp.heldBallId = nextHeldBallId;
+
+              // Sync remote player's BlastBall pickup & release in real time
+              if (blastBalls.length > 0) {
+                if (nextHeldBallId !== null) {
+                  const heldBall = blastBalls.find((b) => b.id === nextHeldBallId);
+                  if (heldBall && heldBall.holderId !== online.myId) {
+                    heldBall.holderId = rp.id;
+                    if (!heldBall.armed) {
+                      heldBall.armed = true;
+                      heldBall.fuseTime = 0;
+                      heldBall.lastFlashOn = false;
+                    }
+                  }
+                }
+                if (prevHeldBallId !== null && prevHeldBallId !== nextHeldBallId) {
+                  const relBall = blastBalls.find((b) => b.id === prevHeldBallId);
+                  if (relBall && relBall.holderId === rp.id) {
+                    relBall.holderId = null;
+                    const rDirX = Math.sin(rp.targetFacing);
+                    const rDirZ = Math.cos(rp.targetFacing);
+                    relBall.vx = rp.targetVx * 0.65 + rDirX * 7.2;
+                    relBall.vz = rp.targetVz * 0.65 + rDirZ * 7.2;
+                    relBall.vy = Math.max(rp.targetVy * 0.4, 0) + 4.8;
+                  }
+                }
+              }
+
               if (p.chatText && p.chatTime && p.chatTime !== rp.lastChatTime) {
                 rp.lastChatTime = p.chatTime;
                 if (Date.now() - p.chatTime < 5000) {
@@ -6610,6 +6643,7 @@
           facing: Number(player.facing.toFixed(2)),
           state: getPlayerActionState(),
           grabTargetId: player.grabbing ? player.grabTargetId : null,
+          heldBallId: typeof player.heldBallId === 'number' ? player.heldBallId : null,
           endlessPref: Boolean(loadSavedSettings().endlessMode),
           chatText: online.myChatText || '',
           chatTime: online.myChatTime || 0,
@@ -8406,6 +8440,7 @@
                     bestBall.fuseTime = 0;
                     bestBall.lastFlashOn = false;
                   }
+                  if (online.active) sendMyOnlineState(true, false);
                 }
               }
 
@@ -10125,6 +10160,25 @@
 
         window.addEventListener('focus', tryResumeAudioOnReturn);
         window.addEventListener('pageshow', tryResumeAudioOnReturn);
+
+        window.addEventListener('gamepadconnected', () => {
+          const toastEl = document.getElementById('impact-toast');
+          if (toastEl) {
+            toastEl.textContent = '🎮 コントローラーを接続しました！';
+            toastEl.style.background = 'linear-gradient(135deg, #29b6f6, #0288d1)';
+            toastEl.classList.add('show');
+            impactToastTimer = 2.0;
+          }
+        });
+        window.addEventListener('gamepaddisconnected', () => {
+          const toastEl = document.getElementById('impact-toast');
+          if (toastEl) {
+            toastEl.textContent = '🎮 コントローラーが切断されました';
+            toastEl.style.background = 'linear-gradient(135deg, #6a2c91, #431863)';
+            toastEl.classList.add('show');
+            impactToastTimer = 2.0;
+          }
+        });
 
         window.addEventListener('pagehide', () => {
           if (online.active && !online.spectating) {
