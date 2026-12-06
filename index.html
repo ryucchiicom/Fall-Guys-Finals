@@ -2679,7 +2679,7 @@
             }
           }
 
-          if (this.ctx.state === 'suspended') {
+          if (this.ctx.state !== 'running') {
             this.ctx.resume().catch(() => {});
           }
           return this.ctx;
@@ -2801,14 +2801,16 @@
         }
 
         resumeAll() {
-          if (this.ctx && this.ctx.state === 'suspended') {
-            this.ctx.resume().then(() => {
-              if (this.bgmRunning) {
-                this.resumeBGM();
-              }
-            }).catch(() => {});
-          } else if (this.bgmRunning) {
-            this.resumeBGM();
+          if (!this.ctx) return;
+          const doResumeBgm = () => {
+            if (this.bgmRunning) {
+              this.resumeBGM();
+            }
+          };
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().then(doResumeBgm).catch(() => {});
+          } else {
+            doResumeBgm();
           }
         }
 
@@ -5045,7 +5047,7 @@
         SPAWN_Y: 6.6,          // ~3x bean jump height above each tile's player spawn
         EXPLODE_RADIUS: 5.4,
         EXPLODE_FORCE: 18.5,
-        PHASE1_LOOPS: 3,       // 3 loops of 0.25s flash
+        PHASE1_LOOPS: 3,       // 3 loops of 0.25s flash (2x speed)
         PHASE1_STEP: 0.25,
         PHASE2_LOOPS: 3,       // 3 loops of 1/6s flash
         PHASE2_STEP: 1 / 6
@@ -5267,8 +5269,8 @@
           }
         }
 
-        // Chain-react nearby blast balls: same knockback as player + immediately start fast phase (2nd stage)
-        const chainStartFuse = BLAST_CFG.PHASE1_LOOPS * 2 * BLAST_CFG.PHASE1_STEP;
+        // Chain explosion: launch nearby blast balls like players & start their fast 2nd-phase fuse
+        const phase1DurChain = BLAST_CFG.PHASE1_LOOPS * 2 * BLAST_CFG.PHASE1_STEP;
         for (const other of blastBalls) {
           if (other.id === ball.id || !other.active) continue;
           const bx = other.x - ball.x;
@@ -5276,20 +5278,26 @@
           const bz = other.z - ball.z;
           const dist = Math.hypot(bx, by, bz);
           if (dist < BLAST_CFG.EXPLODE_RADIUS) {
-            other.armed = true;
-            if (other.fuseTime < chainStartFuse) {
-              other.fuseTime = chainStartFuse;
+            if (other.holderId === online.myId) {
+              player.heldBallId = null;
             }
-            if (!other.holderId) {
-              const falloff = 1.0 - (dist / BLAST_CFG.EXPLODE_RADIUS) * 0.62;
-              const kbMult = gameState.knockbackMult || 1.0;
-              const force = BLAST_CFG.EXPLODE_FORCE * falloff * kbMult;
-              const hDist = Math.hypot(bx, bz);
-              const nx = hDist > 1e-3 ? bx / hDist : Math.cos(other.id);
-              const nz = hDist > 1e-3 ? bz / hDist : Math.sin(other.id);
-              other.vx += nx * force * 0.88;
-              other.vz += nz * force * 0.88;
-              other.vy = Math.max(other.vy, 5.2 + force * 0.28);
+            other.holderId = null;
+
+            const falloff = 1.0 - (dist / BLAST_CFG.EXPLODE_RADIUS) * 0.62;
+            const kbMult = gameState.knockbackMult || 1.0;
+            const force = BLAST_CFG.EXPLODE_FORCE * falloff * kbMult;
+            const hDist = Math.hypot(bx, bz);
+            const nx = hDist > 1e-3 ? bx / hDist : Math.cos(other.id);
+            const nz = hDist > 1e-3 ? bz / hDist : Math.sin(other.id);
+
+            other.vx += nx * force * 0.88;
+            other.vz += nz * force * 0.88;
+            other.vy = Math.max(other.vy, 5.2 + force * 0.28);
+
+            // Jump straight into fast 2nd-phase animation for chain reaction
+            if (!other.armed || other.fuseTime < phase1DurChain) {
+              other.armed = true;
+              other.fuseTime = phase1DurChain;
             }
           }
         }
@@ -5499,45 +5507,6 @@
                 const imp = -rvn * 0.85;
                 a.vx -= nx * imp; a.vy -= ny * imp; a.vz -= nz * imp;
                 b.vx += nx * imp; b.vy += ny * imp; b.vz += nz * imp;
-              }
-            }
-          }
-        }
-
-        // 5) Player-to-BlastBall collision
-        if (gameState.phase === 'playing' && !online.spectating) {
-          const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
-            ? PLAYER_CFG.HEIGHT_DIVE
-            : PLAYER_CFG.HEIGHT_STAND;
-          const minPB = PLAYER_CFG.RADIUS + BLAST_CFG.RADIUS;
-          for (const b of blastBalls) {
-            if (!b.active || b.holderId === online.myId) continue;
-            if (player.y + pCapH < b.y - BLAST_CFG.RADIUS || player.y > b.y + BLAST_CFG.RADIUS) continue;
-            const dx = b.x - player.x;
-            const dz = b.z - player.z;
-            const d = Math.hypot(dx, dz);
-            if (d > 1e-4 && d < minPB) {
-              const nx = dx / d;
-              const nz = dz / d;
-              const overlap = minPB - d;
-              if (!b.holderId) {
-                player.x -= nx * overlap * 0.35;
-                player.z -= nz * overlap * 0.35;
-                b.x += nx * overlap * 0.65;
-                b.z += nz * overlap * 0.65;
-
-                const relVn = (b.vx - player.vx) * nx + (b.vz - player.vz) * nz;
-                if (relVn < 0) {
-                  const imp = -relVn * 0.75;
-                  player.vx -= nx * imp * 0.35;
-                  player.vz -= nz * imp * 0.35;
-                  b.vx += nx * imp * 0.95;
-                  b.vz += nz * imp * 0.95;
-                  b.vy = Math.max(b.vy, 1.4);
-                }
-              } else {
-                player.x -= nx * overlap;
-                player.z -= nz * overlap;
               }
             }
           }
@@ -7399,9 +7368,12 @@
         const joyKnob = document.getElementById('joystick-knob');
         const maxR = 46;
 
-        // Global first-gesture audio unlock so always-on BGM & SFX work immediately
+        // Global gesture audio unlock & recovery (handles iOS/mobile resume after returning to tab)
         const unlockAudioOnGesture = () => {
           sfx.unlock();
+          if (!gameState.paused) {
+            sfx.resumeAll();
+          }
         };
         window.addEventListener('pointerdown', (e) => {
           unlockAudioOnGesture();
@@ -8482,6 +8454,42 @@
                 if (relVn < 0) {
                   player.vx -= relVn * nx * 0.45;
                   player.vz -= relVn * nz * 0.45;
+                }
+              }
+            }
+          }
+
+          // 6C) Player-to-BlastBall collision
+          if (!online.spectating && blastBalls.length > 0) {
+            const minBallDist = PLAYER_CFG.RADIUS + BLAST_CFG.RADIUS;
+            const pHeight = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
+              ? PLAYER_CFG.HEIGHT_DIVE
+              : PLAYER_CFG.HEIGHT_STAND;
+            for (const b of blastBalls) {
+              if (!b.active || b.holderId === online.myId) continue;
+              if (player.y + pHeight < b.y - BLAST_CFG.RADIUS || player.y > b.y + BLAST_CFG.RADIUS) continue;
+              const dx = player.x - b.x;
+              const dz = player.z - b.z;
+              const d = Math.hypot(dx, dz);
+              if (d > 1e-4 && d < minBallDist) {
+                const nx = dx / d;
+                const nz = dz / d;
+                const overlap = minBallDist - d;
+                if (b.holderId) {
+                  player.x += nx * overlap * 0.6;
+                  player.z += nz * overlap * 0.6;
+                } else {
+                  player.x += nx * overlap * 0.35;
+                  player.z += nz * overlap * 0.35;
+                  b.x -= nx * overlap * 0.65;
+                  b.z -= nz * overlap * 0.65;
+                  const relVn = (player.vx - b.vx) * nx + (player.vz - b.vz) * nz;
+                  if (relVn < 0) {
+                    player.vx -= relVn * nx * 0.32;
+                    player.vz -= relVn * nz * 0.32;
+                    b.vx += relVn * nx * 0.95;
+                    b.vz += relVn * nz * 0.95;
+                  }
                 }
               }
             }
