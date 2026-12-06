@@ -5045,10 +5045,10 @@
         SPAWN_Y: 6.6,          // ~3x bean jump height above each tile's player spawn
         EXPLODE_RADIUS: 5.4,
         EXPLODE_FORCE: 18.5,
-        PHASE1_LOOPS: 3,       // 3 loops of 0.25s flash (2x speed)
+        PHASE1_LOOPS: 3,       // 3 loops of 0.25s flash
         PHASE1_STEP: 0.25,
-        PHASE2_LOOPS: 5,       // 5 loops of 0.125s flash (2x speed)
-        PHASE2_STEP: 0.125
+        PHASE2_LOOPS: 3,       // 3 loops of 1/6s flash
+        PHASE2_STEP: 1 / 6
       };
 
       let blastBalls = [];
@@ -5267,17 +5267,30 @@
           }
         }
 
-        // Push nearby blast balls slightly
+        // Chain-react nearby blast balls: same knockback as player + immediately start fast phase (2nd stage)
+        const chainStartFuse = BLAST_CFG.PHASE1_LOOPS * 2 * BLAST_CFG.PHASE1_STEP;
         for (const other of blastBalls) {
-          if (other.id === ball.id || !other.active || other.holderId) continue;
+          if (other.id === ball.id || !other.active) continue;
           const bx = other.x - ball.x;
+          const by = other.y - ball.y;
           const bz = other.z - ball.z;
-          const bd = Math.hypot(bx, bz);
-          if (bd > 1e-3 && bd < BLAST_CFG.EXPLODE_RADIUS) {
-            const f = (1 - bd / BLAST_CFG.EXPLODE_RADIUS) * 12.0;
-            other.vx += (bx / bd) * f;
-            other.vz += (bz / bd) * f;
-            other.vy = Math.max(other.vy, 4.5);
+          const dist = Math.hypot(bx, by, bz);
+          if (dist < BLAST_CFG.EXPLODE_RADIUS) {
+            other.armed = true;
+            if (other.fuseTime < chainStartFuse) {
+              other.fuseTime = chainStartFuse;
+            }
+            if (!other.holderId) {
+              const falloff = 1.0 - (dist / BLAST_CFG.EXPLODE_RADIUS) * 0.62;
+              const kbMult = gameState.knockbackMult || 1.0;
+              const force = BLAST_CFG.EXPLODE_FORCE * falloff * kbMult;
+              const hDist = Math.hypot(bx, bz);
+              const nx = hDist > 1e-3 ? bx / hDist : Math.cos(other.id);
+              const nz = hDist > 1e-3 ? bz / hDist : Math.sin(other.id);
+              other.vx += nx * force * 0.88;
+              other.vz += nz * force * 0.88;
+              other.vy = Math.max(other.vy, 5.2 + force * 0.28);
+            }
           }
         }
 
@@ -5486,6 +5499,45 @@
                 const imp = -rvn * 0.85;
                 a.vx -= nx * imp; a.vy -= ny * imp; a.vz -= nz * imp;
                 b.vx += nx * imp; b.vy += ny * imp; b.vz += nz * imp;
+              }
+            }
+          }
+        }
+
+        // 5) Player-to-BlastBall collision
+        if (gameState.phase === 'playing' && !online.spectating) {
+          const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
+            ? PLAYER_CFG.HEIGHT_DIVE
+            : PLAYER_CFG.HEIGHT_STAND;
+          const minPB = PLAYER_CFG.RADIUS + BLAST_CFG.RADIUS;
+          for (const b of blastBalls) {
+            if (!b.active || b.holderId === online.myId) continue;
+            if (player.y + pCapH < b.y - BLAST_CFG.RADIUS || player.y > b.y + BLAST_CFG.RADIUS) continue;
+            const dx = b.x - player.x;
+            const dz = b.z - player.z;
+            const d = Math.hypot(dx, dz);
+            if (d > 1e-4 && d < minPB) {
+              const nx = dx / d;
+              const nz = dz / d;
+              const overlap = minPB - d;
+              if (!b.holderId) {
+                player.x -= nx * overlap * 0.35;
+                player.z -= nz * overlap * 0.35;
+                b.x += nx * overlap * 0.65;
+                b.z += nz * overlap * 0.65;
+
+                const relVn = (b.vx - player.vx) * nx + (b.vz - player.vz) * nz;
+                if (relVn < 0) {
+                  const imp = -relVn * 0.75;
+                  player.vx -= nx * imp * 0.35;
+                  player.vz -= nz * imp * 0.35;
+                  b.vx += nx * imp * 0.95;
+                  b.vz += nz * imp * 0.95;
+                  b.vy = Math.max(b.vy, 1.4);
+                }
+              } else {
+                player.x -= nx * overlap;
+                player.z -= nz * overlap;
               }
             }
           }
