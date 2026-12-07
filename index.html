@@ -6213,6 +6213,11 @@
         online.unsubRoom = fb.onSnapshot(roomRef, (snap) => {
           if (!online.active) return;
           if (!snap.exists()) {
+            if (online.matchResultShown) {
+              // Keep the result screen intact so players aren't kicked out while viewing results
+              detachRoomListeners();
+              return;
+            }
             leaveOnlineRoom(false);
             showOnlineMessage('ルームが閉じられました。');
             return;
@@ -7251,17 +7256,10 @@
         const btnLobby = document.getElementById('btn-to-lobby');
         const btnQuickNext = document.getElementById('btn-quick-next');
         if (roomData.isPublic) {
-          // Quick match: disband after every match & offer direct "Next Match" button
+          // Quick match: offer direct "Next Match" button (room cleans up naturally when last player leaves)
           btnLobby.style.display = 'none';
           btnLobby.dataset.disband = '1';
           if (btnQuickNext) btnQuickNext.style.display = 'block';
-          if (online.isHost && window.__JS_FIREBASE__ && online.roomCode) {
-            const fb = window.__JS_FIREBASE__;
-            const codeToClean = online.roomCode;
-            setTimeout(() => {
-              fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, codeToClean)).catch(() => {});
-            }, 3500);
-          }
         } else {
           if (btnQuickNext) btnQuickNext.style.display = 'none';
           btnLobby.style.display = 'block';
