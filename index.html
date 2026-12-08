@@ -8657,10 +8657,10 @@
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
 
-          // 5) Central tower hub cylinder collision
+          // 5) Central tower hub cylinder collision (extended up to match upper bar top hitbox)
           const distCenter = Math.hypot(player.x, player.z);
           const minHubDist = ARENA.HUB_RADIUS + PLAYER_CFG.RADIUS;
-          if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + 1.5 && player.y > -2.0) {
+          if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + BAR_CFG.UPPER_TOP_EXTEND && player.y > -2.0) {
             const nx = distCenter > 1e-4 ? player.x / distCenter : 1;
             const nz = distCenter > 1e-4 ? player.z / distCenter : 0;
             player.x = nx * minHubDist;
