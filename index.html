@@ -2463,6 +2463,7 @@
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
     import {
       getFirestore,
+      initializeFirestore,
       collection,
       doc,
       setDoc,
@@ -2492,7 +2493,15 @@
     } catch (e) {
       console.warn('Firebase Analytics skipped:', e);
     }
-    const db = getFirestore(app);
+    let db;
+    try {
+      db = initializeFirestore(app, {
+        experimentalAutoDetectLongPolling: true,
+        useFetchStreams: false
+      });
+    } catch (_) {
+      db = getFirestore(app);
+    }
 
     window.__JS_FIREBASE__ = {
       app,
@@ -5049,7 +5058,11 @@
             const raw = localStorage.getItem('fg_js_qmp');
             if (raw === null) return 1000;
             const v = parseInt(raw, 10);
-            return Number.isFinite(v) && v >= 0 ? v : 1000;
+            const clamped = Number.isFinite(v) && v >= 1000 ? v : 1000;
+            if (clamped !== v) {
+              localStorage.setItem('fg_js_qmp', String(clamped));
+            }
+            return clamped;
           } catch (_) {
             return 1000;
           }
@@ -5678,7 +5691,10 @@
         heartbeatTimerId: null,
         myChatText: '',
         myChatTime: 0,
-        droppedTiles: []
+        droppedTiles: [],
+        syncDeltaElapsed: 0,
+        syncDeltaLower: 0,
+        syncDeltaUpper: 0
       };
 
       function seedMatchRng(seed) {
@@ -6192,12 +6208,18 @@
           });
           candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
 
-          for (const cand of candidates) {
-            const pSnap = await withTimeout(
-              fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
-              6000,
-              '公開ルームの確認がタイムアウトしました。'
-            );
+          // Check at most 5 newest public rooms so stale rooms never cause timeouts
+          for (const cand of candidates.slice(0, 5)) {
+            let pSnap;
+            try {
+              pSnap = await withTimeout(
+                fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
+                4000,
+                '公開ルームの確認がタイムアウトしました。'
+              );
+            } catch (_) {
+              continue;
+            }
             let activeCount = 0;
             pSnap.forEach((pd) => {
               const p = pd.data();
@@ -6289,19 +6311,35 @@
             }
           }
 
-          // Sync BlastBalls from host when drift exceeds threshold
+          // Sync BlastBalls from host with lag compensation & smooth blending (no sudden teleport)
           if (!online.isHost && Array.isArray(data.hostBalls) && blastBalls.length > 0) {
+            const ballLag = typeof data.hostSyncAt === 'number'
+              ? THREE.MathUtils.clamp((Date.now() - data.hostSyncAt) / 1000, 0, 1.2)
+              : 0;
             for (const hb of data.hostBalls) {
               const b = blastBalls.find((x) => x.id === hb.id);
               if (!b || b.holderId === online.myId) continue;
               b.holderId = hb.h || null;
               b.armed = Boolean(hb.a);
               b.explosionCount = hb.e || 0;
-              if (Math.abs(b.fuseTime - (hb.f || 0)) > 0.35) b.fuseTime = hb.f || 0;
-              const drift = Math.hypot(b.x - hb.x, b.y - hb.y, b.z - hb.z);
-              if (drift > 0.9) {
-                b.x = hb.x; b.y = hb.y; b.z = hb.z;
-                b.vx = hb.vx || 0; b.vy = hb.vy || 0; b.vz = hb.vz || 0;
+              const predFuse = (hb.f || 0) + (b.armed ? ballLag : 0);
+              if (Math.abs(b.fuseTime - predFuse) > 0.25) {
+                b.fuseTime = THREE.MathUtils.lerp(b.fuseTime, predFuse, 0.45);
+              }
+              if (!b.holderId) {
+                const predX = hb.x + (hb.vx || 0) * ballLag;
+                const predY = hb.y + (hb.vy || 0) * ballLag * 0.5;
+                const predZ = hb.z + (hb.vz || 0) * ballLag;
+                const drift = Math.hypot(b.x - predX, b.y - predY, b.z - predZ);
+                if (drift > 0.25) {
+                  const blend = drift > 3.5 ? 0.5 : 0.22;
+                  b.x = THREE.MathUtils.lerp(b.x, predX, blend);
+                  b.y = THREE.MathUtils.lerp(b.y, predY, blend);
+                  b.z = THREE.MathUtils.lerp(b.z, predZ, blend);
+                  b.vx = THREE.MathUtils.lerp(b.vx, hb.vx || 0, 0.35);
+                  b.vy = THREE.MathUtils.lerp(b.vy, hb.vy || 0, 0.35);
+                  b.vz = THREE.MathUtils.lerp(b.vz, hb.vz || 0, 0.35);
+                }
               }
             }
           }
@@ -6332,11 +6370,28 @@
               (gameState.phase === 'playing' || gameState.phase === 'spectating') &&
               typeof data.hostElapsed === 'number'
             ) {
-              const diff = data.hostElapsed - gameState.elapsed;
-              if (Math.abs(diff) > 0.38) {
-                gameState.elapsed = data.hostElapsed;
-                if (typeof data.hostLowerAngle === 'number') gameState.lowerAngle = data.hostLowerAngle;
-                if (typeof data.hostUpperAngle === 'number') gameState.upperAngle = data.hostUpperAngle;
+              // Lag-compensated smooth drift correction (prevents bar teleporting)
+              const lagSec = typeof data.hostSyncAt === 'number'
+                ? THREE.MathUtils.clamp((Date.now() - data.hostSyncAt) / 1000, 0, 1.5)
+                : 0;
+              const targetElapsed = data.hostElapsed + lagSec;
+              const diffElapsed = targetElapsed - gameState.elapsed;
+              if (Math.abs(diffElapsed) > 0.08) {
+                online.syncDeltaElapsed = diffElapsed;
+              }
+              if (typeof data.hostLowerAngle === 'number') {
+                const targetLower = data.hostLowerAngle - gameState.lowerOmega * lagSec;
+                let dL = targetLower - gameState.lowerAngle;
+                while (dL > Math.PI) dL -= Math.PI * 2;
+                while (dL < -Math.PI) dL += Math.PI * 2;
+                online.syncDeltaLower = dL;
+              }
+              if (typeof data.hostUpperAngle === 'number') {
+                const targetUpper = data.hostUpperAngle - gameState.upperOmega * lagSec;
+                let dU = targetUpper - gameState.upperAngle;
+                while (dU > Math.PI) dU -= Math.PI * 2;
+                while (dU < -Math.PI) dU += Math.PI * 2;
+                online.syncDeltaUpper = dU;
               }
             }
           } else if (data.status === 'finished') {
@@ -6611,6 +6666,9 @@
         online.finishingMatch = false;
         online.spectating = false;
         online.droppedTiles = [];
+        online.syncDeltaElapsed = 0;
+        online.syncDeltaLower = 0;
+        online.syncDeltaUpper = 0;
         online.spectateTargetId = null;
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
@@ -6760,13 +6818,15 @@
               status: 'playing',
               updatedAt: Date.now()
             }).catch(() => {});
-          } else if (now - online.lastHostBarSync > 1400) {
+          } else if (now - online.lastHostBarSync > 1100) {
             online.lastHostBarSync = now;
+            const nowMs = Date.now();
             const syncPayload = {
               hostElapsed: Number(gameState.elapsed.toFixed(2)),
               hostLowerAngle: Number(gameState.lowerAngle.toFixed(4)),
               hostUpperAngle: Number(gameState.upperAngle.toFixed(4)),
-              updatedAt: Date.now()
+              hostSyncAt: nowMs,
+              updatedAt: nowMs
             };
             if (blastBalls.length > 0) {
               syncPayload.hostBalls = blastBalls.map((b) => ({
@@ -7246,7 +7306,7 @@
           const rawDelta = isVictory
             ? Math.max(1, Math.round(baseWin * factor))
             : -Math.max(1, Math.round(baseLose / factor));
-          const nextQmp = Math.max(0, oldQmp + rawDelta);
+          const nextQmp = Math.max(1000, oldQmp + rawDelta);
           const actualDelta = nextQmp - oldQmp;
           gameState.qmp = nextQmp;
           try {
@@ -8458,6 +8518,26 @@
 
         const SUBSTEPS = 4;
         const subDt = dt / SUBSTEPS;
+
+        // Smoothly bleed off any online bar/timer sync drift so bars never teleport
+        if (online.active && !online.isHost && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+          const blend = Math.min(1, dt * 3.5);
+          if (Math.abs(online.syncDeltaElapsed) > 0.002) {
+            const stepE = online.syncDeltaElapsed * blend;
+            gameState.elapsed += stepE;
+            online.syncDeltaElapsed -= stepE;
+          }
+          if (Math.abs(online.syncDeltaLower) > 0.001) {
+            const stepL = online.syncDeltaLower * blend;
+            gameState.lowerAngle += stepL;
+            online.syncDeltaLower -= stepL;
+          }
+          if (Math.abs(online.syncDeltaUpper) > 0.001) {
+            const stepU = online.syncDeltaUpper * blend;
+            gameState.upperAngle += stepU;
+            online.syncDeltaUpper -= stepU;
+          }
+        }
 
         for (let s = 0; s < SUBSTEPS; s++) {
           // 1) Advance rotating bars (reversed direction; center <<< chevron stays as-is)
