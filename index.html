@@ -2006,7 +2006,9 @@
             <span id="title-best">--:--.-</span>
           </button>
           <div class="title-wins-pill">
-            <span>⚡ クイック勝利:</span>
+            <span>⚡ XP:</span>
+            <span id="title-quick-xp">1500.0</span>
+            <span style="opacity:0.75;">/</span>
             <span id="title-quick-wins">0勝</span>
           </div>
           <button class="ranking-open-pill" id="btn-open-ranking">🏆 ランキング</button>
@@ -2251,27 +2253,25 @@
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
           <div style="margin-bottom:10px;">
-            <span class="title-wins-pill">⚡ クイックマッチ合計勝利: <span id="online-quick-wins">0勝</span></span>
+            <span class="title-wins-pill">⚡ クイックマッチ XP: <span id="online-quick-xp">1500.0</span>（<span id="online-quick-wins">0勝</span>）</span>
           </div>
 
-          <div class="option-group" style="margin-bottom:10px;">
+          <div class="option-group" style="margin-bottom:2px;">
             <div class="option-title">
-              <span>ルームコードで参加</span>
-              <span style="font-size:0.72rem; color:#8674a6;">4文字のコード</span>
+              <span>プライベートルーム</span>
+              <span style="font-size:0.72rem; color:#8674a6;">作成・コード参加</span>
             </div>
+            <button class="fg-online-btn" id="btn-online-create" style="width:100%; margin-bottom:10px;">🏠 ルーム作成</button>
+            <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-bottom:5px;">ルームコードで参加（4文字）</div>
             <div class="join-row">
               <input type="text" id="online-code-input" class="online-input" maxlength="6" placeholder="ABCD" />
               <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
             </div>
           </div>
-
-          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:2px;">
-            <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.05rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
-            <button class="fg-online-btn" id="btn-online-create" style="width:100%;">🏠 ルーム作成</button>
-          </div>
         </div>
 
         <div class="fg-card-footer">
+          <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.08rem; padding:12px 18px; margin-bottom:8px;">⚡ クイックマッチ（自動参加）</button>
           <button class="fg-secondary-btn" id="btn-online-back" style="width:100%;">タイトルへ</button>
         </div>
       </div>
@@ -2287,7 +2287,7 @@
             <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
 
-          <div class="lobby-rule-summary-box">
+          <div class="lobby-rule-summary-box" id="lobby-rule-summary-box">
             <div class="option-title" style="margin-bottom:2px;">
               <span>ルームのルール設定</span>
               <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
@@ -2327,20 +2327,18 @@
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group" style="margin-bottom:4px;">
+        <div class="option-group" style="margin-bottom:8px;">
           <div class="option-title">
             <span>👑 ホストを指定して譲渡</span>
           </div>
           <div class="host-transfer-list" id="host-transfer-list"></div>
         </div>
+        <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ホストをランダムに譲渡</button>
+        <button class="fg-danger-btn" id="btn-host-leave-disband" style="width:100%;">💥 部屋を解散する</button>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ホストをランダムに譲渡</button>
-        <div class="title-sub-actions" style="margin-top:0;">
-          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 部屋を解散する</button>
-          <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
-        </div>
+        <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
       </div>
     </div>
   </div>
@@ -2355,8 +2353,9 @@
 
       <div class="fg-card-body after-banner">
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
-          <button class="mode-btn active" data-tab="normal"><img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト</button>
-          <button class="mode-btn" data-tab="lowgrav">🪶 低重力ベスト</button>
+          <button class="mode-btn active" data-tab="normal"><img class="ui-icon" src="images/best record.PNG" alt="" />通常</button>
+          <button class="mode-btn" data-tab="lowgrav">🪶 低重力</button>
+          <button class="mode-btn" data-tab="xp">⚡ XPレート</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -5030,6 +5029,15 @@
         knockbackMult: initialSettings.knockbackMult,
         showBothBests: false,
         customizeSource: 'title', // 'title' | 'lobby'
+        quickXP: (() => {
+          try {
+            const v = parseFloat(localStorage.getItem('fg_js_quick_xp'));
+            return Number.isFinite(v) && v >= 0 ? Math.round(v * 10) / 10 : 1500.0;
+          } catch (_) {
+            return 1500.0;
+          }
+        })(),
+        quickMatchAppliedRound: 0,
         quickWins: (() => {
           try {
             const v = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
@@ -5928,6 +5936,10 @@
         }
 
         const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
+        const ruleSummaryBox = document.getElementById('lobby-rule-summary-box');
+        if (ruleSummaryBox) {
+          ruleSummaryBox.style.display = isQuickRoom ? 'none' : 'block';
+        }
         const ownerHint = document.getElementById('lobby-rule-owner-hint');
         ownerHint.textContent = isQuickRoom
           ? 'クイックマッチ固定ルール'
@@ -5935,6 +5947,7 @@
 
         const btnLobbyCust = document.getElementById('btn-lobby-customize');
         if (btnLobbyCust) {
+          btnLobbyCust.style.display = isQuickRoom ? 'none' : 'block';
           btnLobbyCust.textContent = (!isQuickRoom && online.isHost) ? '⚙️ 設定' : '⚙️ 設定確認';
         }
 
@@ -6030,6 +6043,7 @@
               costume: gameState.selectedCostume,
               slot: myRandomSlot,
               wins: 0,
+              xp: Number((gameState.quickXP || 1500).toFixed(1)),
               x: Number(spawn.x.toFixed(2)),
               y: 0,
               z: Number(spawn.z.toFixed(2)),
@@ -6111,6 +6125,7 @@
               costume: gameState.selectedCostume,
               slot,
               wins: 0,
+              xp: Number((gameState.quickXP || 1500).toFixed(1)),
               x: Number(spawn.x.toFixed(2)),
               y: 0,
               z: Number(spawn.z.toFixed(2)),
@@ -6229,16 +6244,20 @@
           const data = snap.data();
           online.roomData = data;
           online.isHost = data.hostId === online.myId;
+          const isQuickSecretLobby = Boolean(data.isPublic && data.status === 'lobby');
           gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
             : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
           gameState.endlessMode = Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
-          gameState.lowGravity = Boolean(data.lowGravity);
-          gameState.blastBallCount = typeof data.blastBallCount === 'number'
-            ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
-            : 0;
+          // Hide Low Gravity & BlastBall count while waiting in Quick Match lobby until match starts
+          gameState.lowGravity = isQuickSecretLobby ? false : Boolean(data.lowGravity);
+          gameState.blastBallCount = isQuickSecretLobby
+            ? 0
+            : (typeof data.blastBallCount === 'number'
+              ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
+              : 0);
           gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           syncCustomizeUI();
 
@@ -7205,13 +7224,43 @@
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
 
+        // Splatoon-style X-Power (XP) rating update for Quick Match
+        let xpDeltaText = '';
+        if (roomData.isPublic && online.matchPlayerCount >= 2 && gameState.quickMatchAppliedRound !== roomData.round) {
+          gameState.quickMatchAppliedRound = roomData.round;
+          const allPlayers = getFreshPlayersList();
+          const rankedForXp = [...allPlayers].sort((a, b) => {
+            const aWin = (a.id === roomData.winnerId || (roomData.winnerId === 'timeout' && a.alive !== false)) ? 1 : 0;
+            const bWin = (b.id === roomData.winnerId || (roomData.winnerId === 'timeout' && b.alive !== false)) ? 1 : 0;
+            if (aWin !== bWin) return bWin - aWin;
+            const aAlive = a.alive !== false ? 1 : 0;
+            const bAlive = b.alive !== false ? 1 : 0;
+            if (aAlive !== bAlive) return bAlive - aAlive;
+            return (b.eliminatedAt || 0) - (a.eliminatedAt || 0);
+          });
+          const myRankIdx = Math.max(0, rankedForXp.findIndex((p) => p.id === online.myId));
+          const totalP = Math.max(2, rankedForXp.length);
+          const avgOppXp = allPlayers.reduce((sum, p) => sum + (typeof p.xp === 'number' ? p.xp : 1500), 0) / totalP;
+          const myOldXp = typeof gameState.quickXP === 'number' ? gameState.quickXP : 1500.0;
+          const expectedScore = 1 / (1 + Math.pow(10, (avgOppXp - myOldXp) / 400));
+          const actualScore = isVictory ? 1.0 : Math.max(0, (totalP - 1 - myRankIdx) / (totalP - 1) * 0.72);
+          let delta = Math.round((32 * (actualScore - expectedScore)) * 10) / 10;
+          if (isVictory && delta < 5.0) delta = 5.0;
+          if (!isVictory && delta > -2.0 && myRankIdx > 0) delta = -2.0;
+          gameState.quickXP = Math.max(0, Math.round((myOldXp + delta) * 10) / 10);
+          try {
+            localStorage.setItem('fg_js_quick_xp', gameState.quickXP.toFixed(1));
+          } catch (_) {}
+          const signStr = delta >= 0 ? `+${delta.toFixed(1)}` : delta.toFixed(1);
+          xpDeltaText = ` ｜ ⚡ XP: ${gameState.quickXP.toFixed(1)} (${signStr})`;
+        }
+
         if (isVictory) {
           if (roomData.isPublic) {
             gameState.quickWins = (gameState.quickWins || 0) + 1;
             try {
               localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins));
             } catch (_) {}
-            syncQuickWinsAndCostumeLocks();
           }
           sfx.playVictory();
           spawnBurst(
@@ -7224,6 +7273,7 @@
             true
           );
         }
+        syncQuickWinsAndCostumeLocks();
 
         const mySurviveTime = (myDoc && typeof myDoc.eliminatedAt === 'number') ? myDoc.eliminatedAt : gameState.elapsed;
         const prevElapsed = gameState.elapsed;
@@ -7238,15 +7288,15 @@
         const jp = document.getElementById('result-jp');
         if (isVictory) {
           en.textContent = 'CROWN!';
-          jp.textContent = roomData.winnerId === 'timeout'
+          jp.textContent = (roomData.winnerId === 'timeout'
             ? '5分間耐え抜いた！オンライン優勝！'
-            : '最後まで生き残った！オンライン優勝！';
+            : '最後まで生き残った！オンライン優勝！') + xpDeltaText;
         } else {
           en.textContent = 'ELIMINATED!';
           const myForfeit = myDoc && myDoc.forfeitReason ? `（${myDoc.forfeitReason}）` : '';
-          jp.textContent = roomData.winnerName
+          jp.textContent = (roomData.winnerName
             ? `優勝: ${roomData.winnerName}${myForfeit}`
-            : (myDoc && myDoc.forfeitReason ? myDoc.forfeitReason : 'スライムに落ちてしまった！');
+            : (myDoc && myDoc.forfeitReason ? myDoc.forfeitReason : 'スライムに落ちてしまった！')) + xpDeltaText;
         }
         document.getElementById('res-time').textContent = formatTime(mySurviveTime);
 
@@ -7401,51 +7451,38 @@
         }
       }
 
-      let hostLeaveReturnToTitle = false;
-
-      function finishHostLeave(option) {
-        if (hostLeaveReturnToTitle) {
-          hostLeaveReturnToTitle = false;
-          leaveOnlineRoom(false, option);
-          returnToTitle();
-        } else {
-          leaveOnlineRoom(false, option);
-          showOnlineMessage(option === 'disband' ? '部屋を解散しました。' : '', true);
-        }
-      }
-
-      function openHostLeaveModal(goToTitle = false) {
-        hostLeaveReturnToTitle = Boolean(goToTitle);
+      function openHostLeaveModal() {
         const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
         const listEl = document.getElementById('host-transfer-list');
+        const rndBtn = document.getElementById('btn-host-leave-random');
+        const transferGroup = listEl ? listEl.closest('.option-group') : null;
         listEl.innerHTML = '';
-        others.forEach((p) => {
-          const btn = document.createElement('button');
-          btn.className = 'host-transfer-btn';
-          const left = document.createElement('span');
-          left.textContent = p.name || 'ビーン';
-          const right = document.createElement('span');
-          right.style.fontSize = '0.76rem';
-          right.style.color = '#0277bd';
-          right.textContent = '👑 譲渡して退出';
-          btn.appendChild(left);
-          btn.appendChild(right);
-          btn.addEventListener('click', () => {
-            finishHostLeave(p.id);
-          });
-          listEl.appendChild(btn);
-        });
-        document.getElementById('host-leave-overlay').classList.remove('hidden');
-      }
 
-      function requestLeaveOrTitle() {
-        const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-        const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
-        if (online.active && online.isHost && !isQuickRoom && others.length > 0) {
-          openHostLeaveModal(true);
-          return;
+        if (others.length === 0) {
+          if (transferGroup) transferGroup.style.display = 'none';
+          if (rndBtn) rndBtn.style.display = 'none';
+        } else {
+          if (transferGroup) transferGroup.style.display = 'block';
+          if (rndBtn) rndBtn.style.display = 'block';
+          others.forEach((p) => {
+            const btn = document.createElement('button');
+            btn.className = 'host-transfer-btn';
+            const left = document.createElement('span');
+            left.textContent = p.name || 'ビーン';
+            const right = document.createElement('span');
+            right.style.fontSize = '0.76rem';
+            right.style.color = '#0277bd';
+            right.textContent = '👑 指定して譲渡';
+            btn.appendChild(left);
+            btn.appendChild(right);
+            btn.addEventListener('click', () => {
+              leaveOnlineRoom(false, p.id);
+              showOnlineMessage('');
+            });
+            listEl.appendChild(btn);
+          });
         }
-        returnToTitle();
+        document.getElementById('host-leave-overlay').classList.remove('hidden');
       }
 
       // =========================================================================
@@ -9198,7 +9235,14 @@
       function syncUploadRankingButton() {
         const btn = document.getElementById('btn-upload-ranking');
         if (!btn) return;
-        const isLg = gameState.rankingTab === 'lowgrav';
+        const tab = gameState.rankingTab;
+        if (tab === 'xp') {
+          const xpVal = Number((gameState.quickXP || 1500).toFixed(1));
+          btn.innerHTML = `📤 ⚡ XPレート（${xpVal.toFixed(1)}）をアップロード`;
+          btn.disabled = false;
+          return;
+        }
+        const isLg = tab === 'lowgrav';
         const val = isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
         const labelHtml = isLg
           ? '🪶 低重力ベスト'
@@ -9212,9 +9256,13 @@
       async function uploadCurrentTabScoreToRanking() {
         const statusEl = document.getElementById('ranking-status');
         const btn = document.getElementById('btn-upload-ranking');
-        const isLg = gameState.rankingTab === 'lowgrav';
-        const scoreVal = isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
-        if (scoreVal <= 0) {
+        const tab = gameState.rankingTab;
+        const isXp = tab === 'xp';
+        const isLg = tab === 'lowgrav';
+        const scoreVal = isXp
+          ? Number((gameState.quickXP || 1500).toFixed(1))
+          : (isLg ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0));
+        if (!isXp && scoreVal <= 0) {
           if (statusEl) {
             statusEl.style.display = 'block';
             statusEl.textContent = 'アップロードできるベスト記録がまだありません。';
@@ -9230,12 +9278,12 @@
         try {
           const fb = await waitForFirebase(8000);
           const rankUid = getRankingUid();
-          const field = isLg ? 'bestLowGrav' : 'bestNormal';
+          const field = isXp ? 'quickXP' : (isLg ? 'bestLowGrav' : 'bestNormal');
           const payload = {
             id: rankUid,
             name: getSanitizedName(),
             costume: gameState.selectedCostume,
-            [field]: Number(scoreVal.toFixed(2)),
+            [field]: isXp ? Number(scoreVal.toFixed(1)) : Number(scoreVal.toFixed(2)),
             updatedAt: Date.now()
           };
           await withTimeout(
@@ -9281,7 +9329,8 @@
             'ランキングの取得がタイムアウトしました。'
           );
           const myRankUid = getRankingUid();
-          const field = gameState.rankingTab === 'lowgrav' ? 'bestLowGrav' : 'bestNormal';
+          const isXp = gameState.rankingTab === 'xp';
+          const field = isXp ? 'quickXP' : (gameState.rankingTab === 'lowgrav' ? 'bestLowGrav' : 'bestNormal');
           const entries = [];
           snap.forEach((d) => {
             const data = d.data();
@@ -9328,7 +9377,7 @@
 
             const sc = document.createElement('span');
             sc.className = 'ranking-score';
-            sc.textContent = formatTime(item.score);
+            sc.textContent = isXp ? `${item.score.toFixed(1)} XP` : formatTime(item.score);
 
             row.appendChild(left);
             row.appendChild(sc);
@@ -9669,6 +9718,11 @@
       function setupUIListeners() {
         function syncQuickWinsAndCostumeLocks() {
           const wins = gameState.quickWins || 0;
+          const xpVal = (typeof gameState.quickXP === 'number' ? gameState.quickXP : 1500.0).toFixed(1);
+          const titleXpEl = document.getElementById('title-quick-xp');
+          if (titleXpEl) titleXpEl.textContent = xpVal;
+          const onlineXpEl = document.getElementById('online-quick-xp');
+          if (onlineXpEl) onlineXpEl.textContent = xpVal;
           const titleWinsEl = document.getElementById('title-quick-wins');
           if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
           const onlineWinsEl = document.getElementById('online-quick-wins');
@@ -10170,8 +10224,7 @@
 
         document.getElementById('btn-lobby-leave').addEventListener('click', () => {
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-          const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
-          if (online.isHost && !isQuickRoom && others.length > 0) {
+          if (online.isHost && !isQuickRoom) {
             openHostLeaveModal();
             return;
           }
@@ -10180,10 +10233,12 @@
         });
 
         document.getElementById('btn-host-leave-random').addEventListener('click', () => {
-          finishHostLeave('random');
+          leaveOnlineRoom(false, 'random');
+          showOnlineMessage('');
         });
         document.getElementById('btn-host-leave-disband').addEventListener('click', () => {
-          finishHostLeave('disband');
+          leaveOnlineRoom(false, 'disband');
+          showOnlineMessage('ルームを解散しました。', true);
         });
         document.getElementById('btn-host-leave-cancel').addEventListener('click', () => {
           document.getElementById('host-leave-overlay').classList.add('hidden');
@@ -10224,7 +10279,7 @@
         if (btnSpecNextMatchEl) btnSpecNextMatchEl.addEventListener('click', startNextQuickMatch);
 
         document.getElementById('btn-spectate-next').addEventListener('click', () => cycleSpectateTarget(1));
-        document.getElementById('btn-spectate-leave').addEventListener('click', requestLeaveOrTitle);
+        document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
 
         const tryResumeAudioOnReturn = () => {
           if (!document.hidden && !gameState.paused) {
@@ -10294,7 +10349,7 @@
 
         document.getElementById('btn-start').addEventListener('click', startGame);
         document.getElementById('btn-retry').addEventListener('click', startGame);
-        document.getElementById('btn-to-title').addEventListener('click', requestLeaveOrTitle);
+        document.getElementById('btn-to-title').addEventListener('click', returnToTitle);
 
         // ≡ button: quick tap = Pause/Menu, hold & drag outside = Quick Chat Radial Wheel
         const QUICK_CHAT_PHRASES = ['よろしく！', 'ナイス！', 'あぶない！', 'やったー！', 'ごめん！', 'ファイト！'];
@@ -10426,7 +10481,7 @@
         window.addEventListener('pointercancel', () => closeQuickChatWheel());
         document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
         document.getElementById('btn-pause-restart').addEventListener('click', startGame);
-        document.getElementById('btn-pause-title').addEventListener('click', requestLeaveOrTitle);
+        document.getElementById('btn-pause-title').addEventListener('click', returnToTitle);
 
         document.getElementById('btn-cam-reset').addEventListener('click', () => {
           if (gameState.paused) return;
@@ -10616,7 +10671,6 @@
       // 14. MAIN ANIMATION LOOP & RESIZE HANDLING
       // =========================================================================
       let lastFrameTime = 0;
-      let audioWatchdogAccum = 0;
 
       function animate(now) {
         requestAnimationFrame(animate);
@@ -10627,21 +10681,17 @@
 
         updateGamepad(dt);
 
+        // Continuously keep audio alive whenever not paused and page is visible
+        if (!gameState.paused && !document.hidden && sfx.ctx) {
+          if (sfx.ctx.state !== 'running' || (sfx.bgmRunning && sfx.bgmPaused)) {
+            sfx.resumeAll();
+          }
+        }
+
         // While paused in solo mode, completely freeze simulation/timers/animations & render frozen scene
         if (gameState.paused && !online.active) {
           renderer.render(scene, camera);
           return;
-        }
-
-        // Auto-resume audio whenever not paused and page is visible (same recovery as Resume button)
-        if (!document.hidden && !gameState.paused && sfx.ctx) {
-          audioWatchdogAccum += dt;
-          if (audioWatchdogAccum >= 0.45) {
-            audioWatchdogAccum = 0;
-            if (sfx.ctx.state !== 'running' || sfx.bgmPaused) {
-              sfx.resumeAll();
-            }
-          }
         }
 
         gameState.envTime += dt;
