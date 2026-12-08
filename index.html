@@ -2254,7 +2254,7 @@
             <span class="title-wins-pill">⚡ クイックマッチ合計勝利: <span id="online-quick-wins">0勝</span></span>
           </div>
 
-          <div class="option-group" style="margin-bottom:2px;">
+          <div class="option-group" style="margin-bottom:10px;">
             <div class="option-title">
               <span>ルームコードで参加</span>
               <span style="font-size:0.72rem; color:#8674a6;">4文字のコード</span>
@@ -2264,14 +2264,15 @@
               <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
             </div>
           </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:2px;">
+            <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.05rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
+            <button class="fg-online-btn" id="btn-online-create" style="width:100%;">🏠 ルーム作成</button>
+          </div>
         </div>
 
         <div class="fg-card-footer">
-          <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.08rem; padding:12px 18px;">⚡ クイックマッチ（自動参加）</button>
-          <div class="title-sub-actions">
-            <button class="fg-online-btn" id="btn-online-create">🏠 ルーム作成</button>
-            <button class="fg-secondary-btn" id="btn-online-back" style="width:100%;">タイトルへ</button>
-          </div>
+          <button class="fg-secondary-btn" id="btn-online-back" style="width:100%;">タイトルへ</button>
         </div>
       </div>
 
@@ -2328,16 +2329,16 @@
       <div class="fg-card-body after-banner">
         <div class="option-group" style="margin-bottom:4px;">
           <div class="option-title">
-            <span>指定した人にホストを渡して退出</span>
+            <span>👑 ホストを指定して譲渡</span>
           </div>
           <div class="host-transfer-list" id="host-transfer-list"></div>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ランダムな人に渡して退出</button>
+        <button class="fg-online-btn" id="btn-host-leave-random" style="width:100%; margin-bottom:8px;">🎲 ホストをランダムに譲渡</button>
         <div class="title-sub-actions" style="margin-top:0;">
-          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 ルーム解散</button>
+          <button class="fg-danger-btn" id="btn-host-leave-disband" style="padding:10px 8px;">💥 部屋を解散する</button>
           <button class="fg-secondary-btn" id="btn-host-leave-cancel" style="width:100%;">キャンセル</button>
         </div>
       </div>
@@ -2428,7 +2429,7 @@
 
       <div class="fg-card-footer">
         <div class="result-actions">
-          <button class="fg-secondary-btn" id="btn-to-title">タイトル</button>
+          <button class="fg-secondary-btn" id="btn-to-title">退出</button>
           <button class="fg-online-btn" id="btn-to-lobby" style="display:none; flex:1; font-size:1.05rem; padding:12px 16px;">ロビーへ戻る</button>
           <button class="fg-primary-btn" id="btn-quick-next" style="display:none; flex:1; font-size:1.05rem; padding:12px 14px;">⚡ 次の試合へ</button>
           <button class="fg-primary-btn" id="btn-retry" style="flex:1; font-size:1.12rem; padding:12px 16px;">リトライ (Space / R)</button>
@@ -7400,7 +7401,21 @@
         }
       }
 
-      function openHostLeaveModal() {
+      let hostLeaveReturnToTitle = false;
+
+      function finishHostLeave(option) {
+        if (hostLeaveReturnToTitle) {
+          hostLeaveReturnToTitle = false;
+          leaveOnlineRoom(false, option);
+          returnToTitle();
+        } else {
+          leaveOnlineRoom(false, option);
+          showOnlineMessage(option === 'disband' ? '部屋を解散しました。' : '', true);
+        }
+      }
+
+      function openHostLeaveModal(goToTitle = false) {
+        hostLeaveReturnToTitle = Boolean(goToTitle);
         const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
         const listEl = document.getElementById('host-transfer-list');
         listEl.innerHTML = '';
@@ -7412,16 +7427,25 @@
           const right = document.createElement('span');
           right.style.fontSize = '0.76rem';
           right.style.color = '#0277bd';
-          right.textContent = '👑 渡して退出';
+          right.textContent = '👑 譲渡して退出';
           btn.appendChild(left);
           btn.appendChild(right);
           btn.addEventListener('click', () => {
-            leaveOnlineRoom(false, p.id);
-            showOnlineMessage('');
+            finishHostLeave(p.id);
           });
           listEl.appendChild(btn);
         });
         document.getElementById('host-leave-overlay').classList.remove('hidden');
+      }
+
+      function requestLeaveOrTitle() {
+        const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
+        const others = getFreshPlayersList().filter((p) => p.id !== online.myId);
+        if (online.active && online.isHost && !isQuickRoom && others.length > 0) {
+          openHostLeaveModal(true);
+          return;
+        }
+        returnToTitle();
       }
 
       // =========================================================================
@@ -10156,12 +10180,10 @@
         });
 
         document.getElementById('btn-host-leave-random').addEventListener('click', () => {
-          leaveOnlineRoom(false, 'random');
-          showOnlineMessage('');
+          finishHostLeave('random');
         });
         document.getElementById('btn-host-leave-disband').addEventListener('click', () => {
-          leaveOnlineRoom(false, 'disband');
-          showOnlineMessage('ルームを解散しました。', true);
+          finishHostLeave('disband');
         });
         document.getElementById('btn-host-leave-cancel').addEventListener('click', () => {
           document.getElementById('host-leave-overlay').classList.add('hidden');
@@ -10202,7 +10224,7 @@
         if (btnSpecNextMatchEl) btnSpecNextMatchEl.addEventListener('click', startNextQuickMatch);
 
         document.getElementById('btn-spectate-next').addEventListener('click', () => cycleSpectateTarget(1));
-        document.getElementById('btn-spectate-leave').addEventListener('click', returnToTitle);
+        document.getElementById('btn-spectate-leave').addEventListener('click', requestLeaveOrTitle);
 
         const tryResumeAudioOnReturn = () => {
           if (!document.hidden && !gameState.paused) {
@@ -10272,7 +10294,7 @@
 
         document.getElementById('btn-start').addEventListener('click', startGame);
         document.getElementById('btn-retry').addEventListener('click', startGame);
-        document.getElementById('btn-to-title').addEventListener('click', returnToTitle);
+        document.getElementById('btn-to-title').addEventListener('click', requestLeaveOrTitle);
 
         // ≡ button: quick tap = Pause/Menu, hold & drag outside = Quick Chat Radial Wheel
         const QUICK_CHAT_PHRASES = ['よろしく！', 'ナイス！', 'あぶない！', 'やったー！', 'ごめん！', 'ファイト！'];
@@ -10404,7 +10426,7 @@
         window.addEventListener('pointercancel', () => closeQuickChatWheel());
         document.getElementById('btn-resume').addEventListener('click', () => setPaused(false));
         document.getElementById('btn-pause-restart').addEventListener('click', startGame);
-        document.getElementById('btn-pause-title').addEventListener('click', returnToTitle);
+        document.getElementById('btn-pause-title').addEventListener('click', requestLeaveOrTitle);
 
         document.getElementById('btn-cam-reset').addEventListener('click', () => {
           if (gameState.paused) return;
@@ -10594,6 +10616,7 @@
       // 14. MAIN ANIMATION LOOP & RESIZE HANDLING
       // =========================================================================
       let lastFrameTime = 0;
+      let audioWatchdogAccum = 0;
 
       function animate(now) {
         requestAnimationFrame(animate);
@@ -10608,6 +10631,17 @@
         if (gameState.paused && !online.active) {
           renderer.render(scene, camera);
           return;
+        }
+
+        // Auto-resume audio whenever not paused and page is visible (same recovery as Resume button)
+        if (!document.hidden && !gameState.paused && sfx.ctx) {
+          audioWatchdogAccum += dt;
+          if (audioWatchdogAccum >= 0.45) {
+            audioWatchdogAccum = 0;
+            if (sfx.ctx.state !== 'running' || sfx.bgmPaused) {
+              sfx.resumeAll();
+            }
+          }
         }
 
         gameState.envTime += dt;
