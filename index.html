@@ -5654,7 +5654,8 @@
         lastDisconnectCheck: 0,
         heartbeatTimerId: null,
         myChatText: '',
-        myChatTime: 0
+        myChatTime: 0,
+        droppedTiles: []
       };
 
       function seedMatchRng(seed) {
@@ -6010,6 +6011,7 @@
               hostElapsed: 0,
               hostLowerAngle: 0,
               hostUpperAngle: Math.PI * 0.22,
+              droppedTiles: [],
               createdAt: now,
               updatedAt: now
             }),
@@ -6237,6 +6239,24 @@
             : 0;
           gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           syncCustomizeUI();
+
+          // Sync falling tiles authoritatively from host
+          if (Array.isArray(data.droppedTiles)) {
+            online.droppedTiles = data.droppedTiles.slice();
+            if (!online.isHost && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+              let changed = false;
+              for (const tileIdx of data.droppedTiles) {
+                const t = tiles[tileIdx];
+                if (t && t.state === 'solid') {
+                  t.state = 'shaking';
+                  t.stateTimer = 3.6;
+                  t.warnTickAccum = 0;
+                  changed = true;
+                }
+              }
+              if (changed) updateRadarVisuals();
+            }
+          }
 
           // Sync BlastBalls from host when drift exceeds threshold
           if (!online.isHost && Array.isArray(data.hostBalls) && blastBalls.length > 0) {
@@ -6543,6 +6563,7 @@
             hostElapsed: 0,
             hostLowerAngle: 0,
             hostUpperAngle: Math.PI * 0.22,
+            droppedTiles: [],
             updatedAt: now
           });
         } catch (err) {
@@ -6558,6 +6579,7 @@
         online.matchResultShown = false;
         online.finishingMatch = false;
         online.spectating = false;
+        online.droppedTiles = [];
         online.spectateTargetId = null;
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
@@ -8190,7 +8212,8 @@
         const minTiles = typeof gameState.minRemainingTiles === 'number'
           ? gameState.minRemainingTiles
           : ARENA.MIN_REMAINING_TILES;
-        if ((gameState.phase === 'playing' || gameState.phase === 'spectating') && minTiles < ARENA.TILE_COUNT) {
+        const canPickDrop = !online.active || online.isHost;
+        if (canPickDrop && (gameState.phase === 'playing' || gameState.phase === 'spectating') && minTiles < ARENA.TILE_COUNT) {
           const solidTiles = tiles.filter((t) => t.state === 'solid');
           const activeCount = tiles.filter((t) => t.state === 'solid' || t.state === 'shaking').length;
 
@@ -8205,6 +8228,17 @@
               chosen.warnTickAccum = 0;
               gameState.nextDropTimer = 10.0 + randWait * 2.8;
               updateRadarVisuals();
+
+              if (online.active && online.isHost && online.roomCode && window.__JS_FIREBASE__) {
+                if (!online.droppedTiles.includes(chosen.index)) {
+                  online.droppedTiles.push(chosen.index);
+                }
+                const fb = window.__JS_FIREBASE__;
+                fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+                  droppedTiles: online.droppedTiles,
+                  updatedAt: Date.now()
+                }).catch(() => {});
+              }
             }
           }
         }
