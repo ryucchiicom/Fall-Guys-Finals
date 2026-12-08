@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ジャンプ・ショーダウン | Fall Guys 3D 再現</title>
+  <meta name="description" content="このサイトはAI「Gemini」で作成された二次創作であり、完全再現ではありませんが最善は尽くしています" />
   <!-- Playful rounded fonts matching Fall Guys aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -8661,35 +8662,74 @@
             }
           }
 
-          // 7A) 3D Tile underside & side-wall collision (prevents clipping through tiles from below/sides)
+          // 7A) 3D Tile slab (including purple underside & side edges) + support pillar collision
           const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
             ? PLAYER_CFG.HEIGHT_DIVE
             : PLAYER_CFG.HEIGHT_STAND;
           const pRad = PLAYER_CFG.RADIUS;
           const tileStep3D = (Math.PI * 2) / ARENA.TILE_COUNT;
+          const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
+          const pillarMinDist = 1.0 + pRad;
+
           for (let ti = 0; ti < tiles.length; ti++) {
             const tile = tiles[ti];
             if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
 
             const topY = tile.y;
-            const botY = tile.y - ARENA.TILE_THICKNESS;
-            // Only collide with side/bottom when player body overlaps the solid slab below top surface
+            const botY = tile.y - ARENA.TILE_THICKNESS - 0.35; // Matches visual purple underside
+
+            // 1) Support pillar cylinder collision underneath each tile
+            if (player.y < botY + 0.1 && player.y + pCapH > tile.y - ARENA.TILE_THICKNESS - 9.2) {
+              const px = Math.cos(tile.midAng) * pillarR;
+              const pz = -Math.sin(tile.midAng) * pillarR;
+              const dx = player.x - px;
+              const dz = player.z - pz;
+              const pd = Math.hypot(dx, dz);
+              if (pd > 1e-4 && pd < pillarMinDist) {
+                const nx = dx / pd;
+                const nz = dz / pd;
+                player.x = px + nx * (pillarMinDist + 0.01);
+                player.z = pz + nz * (pillarMinDist + 0.01);
+                const vn = player.vx * nx + player.vz * nz;
+                if (vn < 0) {
+                  player.vx -= vn * nx * 1.1;
+                  player.vz -= vn * nz * 1.1;
+                }
+              }
+            }
+
+            // 2) Tile slab underside & side-wall collision (with radial & angular radius padding)
             if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
 
             const rP = Math.hypot(player.x, player.z);
             if (rP < ARENA.INNER_R - pRad || rP > ARENA.OUTER_R + pRad) continue;
 
             const rawAng = Math.atan2(-player.z, player.x);
-            const shifted = normalizeAngle2Pi(rawAng + tileStep3D * 0.5);
-            const tileIdxAtP = Math.floor(shifted / tileStep3D) % ARENA.TILE_COUNT;
+            let angDiff = rawAng - tile.midAng;
+            while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+            while (angDiff < -Math.PI) angDiff += Math.PI * 2;
 
-            if (tileIdxAtP === tile.index) {
-              // Underside ceiling hit
-              if (player.vy > 0 && player.y + pCapH - botY < 0.45 && rP >= ARENA.INNER_R - 0.1 && rP <= ARENA.OUTER_R + 0.1) {
-                player.y = botY - pCapH - 0.01;
-                player.vy = -1.2;
-              } else if (rP > ARENA.OUTER_R - 0.35) {
-                // Push outward from outer rim
+            const halfSpan = tileStep3D * 0.5;
+            const angPad = pRad / Math.max(rP, 1.0);
+            if (Math.abs(angDiff) >= halfSpan + angPad) continue;
+
+            // Underside ceiling hit
+            if (
+              player.vy > 0 &&
+              player.y + pCapH - botY < 0.55 &&
+              rP >= ARENA.INNER_R - 0.15 &&
+              rP <= ARENA.OUTER_R + 0.15 &&
+              Math.abs(angDiff) <= halfSpan
+            ) {
+              player.y = botY - pCapH - 0.01;
+              player.vy = -1.2;
+            } else {
+              // Resolve along the shallowest horizontal exit (outer rim, inner rim, or angular seam)
+              const penOuter = (ARENA.OUTER_R + pRad) - rP;
+              const penInner = rP - (ARENA.INNER_R - pRad);
+              const penAng = ((halfSpan + angPad) - Math.abs(angDiff)) * rP;
+
+              if (penOuter <= penInner && penOuter <= penAng) {
                 const nx = rP > 1e-4 ? player.x / rP : 1;
                 const nz = rP > 1e-4 ? player.z / rP : 0;
                 player.x = nx * (ARENA.OUTER_R + pRad + 0.01);
@@ -8699,8 +8739,7 @@
                   player.vx -= vn * nx * 1.1;
                   player.vz -= vn * nz * 1.1;
                 }
-              } else if (rP < ARENA.INNER_R + 0.35) {
-                // Push inward from inner rim
+              } else if (penInner <= penOuter && penInner <= penAng) {
                 const nx = rP > 1e-4 ? -player.x / rP : -1;
                 const nz = rP > 1e-4 ? -player.z / rP : 0;
                 player.x = -nx * (ARENA.INNER_R - pRad - 0.01);
@@ -8711,16 +8750,12 @@
                   player.vz -= vn * nz * 1.1;
                 }
               } else {
-                // Push sideways out of the angular seam edge
-                const localAng = shifted - tile.index * tileStep3D;
-                const pushSign = localAng < tileStep3D * 0.5 ? -1 : 1;
-                const edgeAng = tile.index * tileStep3D - tileStep3D * 0.5 + (pushSign < 0 ? 0 : tileStep3D);
-                const padAng = (pRad + 0.02) / Math.max(rP, 1.0);
-                const newAng = edgeAng + pushSign * padAng;
-                player.x = Math.cos(newAng) * rP;
-                player.z = -Math.sin(newAng) * rP;
-                player.vx *= 0.5;
-                player.vz *= 0.5;
+                const sign = angDiff >= 0 ? 1 : -1;
+                const targetAng = tile.midAng + sign * (halfSpan + angPad + 0.01 / Math.max(rP, 1.0));
+                player.x = Math.cos(targetAng) * rP;
+                player.z = -Math.sin(targetAng) * rP;
+                player.vx *= 0.55;
+                player.vz *= 0.55;
               }
             }
           }
