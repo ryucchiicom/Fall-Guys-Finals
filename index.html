@@ -7234,14 +7234,14 @@
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
 
-        // Quick Match QMP rating update (initial 1000, min 0, player-count-balanced EV=1000 at 1000)
+        // Quick Match QMP rating update (initial 1000, min 0, player-count-balanced EV=1100 at 1100)
         let qmpDeltaText = '';
         if (roomData.isPublic && online.matchPlayerCount >= 2) {
           const oldQmp = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
           const n = Math.max(2, online.matchPlayerCount);
           const baseLose = 20;
           const baseWin = baseLose * (n - 1);
-          const d = (oldQmp - 1000) / 1000;
+          const d = (oldQmp - 1100) / 1000;
           const factor = THREE.MathUtils.clamp(Math.pow(2, -d), 0.25, 3.0);
           const rawDelta = isVictory
             ? Math.max(1, Math.round(baseWin * factor))
