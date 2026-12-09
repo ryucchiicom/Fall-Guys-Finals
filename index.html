@@ -640,6 +640,64 @@
       background: #eef4ff;
     }
 
+    .title-help-btn {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #c9d8fa;
+      background: #ffffff;
+      color: var(--fg-purple);
+      font-family: 'Fredoka', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      font-style: italic;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #c9d8fa;
+      transition: transform 0.1s, background 0.12s, border-color 0.12s;
+      z-index: 4;
+    }
+
+    .title-help-btn:hover {
+      background: #eef6ff;
+      border-color: var(--fg-blue);
+      transform: translateY(-1px);
+    }
+
+    .title-help-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c9d8fa;
+    }
+
+    .help-item-card {
+      background: #f0f4ff;
+      border: 2.5px solid #dce6ff;
+      border-radius: 18px;
+      padding: 10px 13px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .help-item-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--fg-purple);
+      margin-bottom: 4px;
+    }
+
+    .help-item-body {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #4b3a66;
+      line-height: 1.5;
+    }
+
     .costume-btn:hover {
       transform: translateY(-2px);
     }
@@ -763,67 +821,6 @@
       flex: 1;
       height: 2px;
       background: linear-gradient(90deg, transparent, #cbb8eb, transparent);
-    }
-
-    .help-info-btn {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      z-index: 5;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 3px solid #fff;
-      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
-      color: #fff;
-      font-family: 'Fredoka', serif;
-      font-size: 1.05rem;
-      font-weight: 900;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 0 #01579b, 0 4px 10px rgba(2, 136, 209, 0.3);
-      transition: transform 0.1s, filter 0.12s;
-    }
-
-    .help-info-btn:hover {
-      transform: translateY(-1px);
-      filter: brightness(1.08);
-    }
-
-    .help-info-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #01579b;
-    }
-
-    .help-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .help-item {
-      background: #f0f4ff;
-      border: 2.5px solid #dce6ff;
-      border-radius: 16px;
-      padding: 9px 12px;
-    }
-
-    .help-item-title {
-      font-size: 0.82rem;
-      font-weight: 900;
-      color: #6a2c91;
-      margin-bottom: 3px;
-    }
-
-    .help-item-desc {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #4b3a66;
-      line-height: 1.45;
     }
 
     .toggle-row {
@@ -2215,7 +2212,7 @@
   <!-- ================= START OVERLAY ================= -->
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
-      <button class="help-info-btn" id="btn-open-help" title="ヘルプ・操作ヒント">i</button>
+      <button class="title-help-btn" id="btn-open-help" title="ヘルプ・操作ガイド">i</button>
       <div class="fg-card-body">
         <div class="title-ribbon">FALL GUYS 3D FINALS</div>
         <h1 class="game-title" id="title-main-heading">ジャンプ・ショーダウン</h1>
@@ -2257,43 +2254,48 @@
   <div class="overlay hidden" id="help-overlay">
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner" style="background:linear-gradient(135deg,#29b6f6 0%,#6a2c91 100%);">
-        <div class="modal-en">HELP & TIPS</div>
-        <div class="modal-jp">操作ヒント・便利機能</div>
+        <div class="modal-en">HELP &amp; TIPS</div>
+        <div class="modal-jp">遊び方・便利機能ガイド</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="help-list">
-          <div class="help-item">
-            <div class="help-item-title">💬 クイックチャット送信</div>
-            <div class="help-item-desc">プレイ中に右上の「≡」ボタンを長押し、または押したまま外へスワイプすると定型メッセージを送信できます。</div>
-          </div>
-          <div class="help-item">
-            <div class="help-item-title">🙌 掴みの固定（スマホ操作）</div>
-            <div class="help-item-desc">「掴み」ボタンを押したまま上にスワイプして離すと掴みを固定できます。もう一度タップすると解除されます。</div>
-          </div>
-          <div class="help-item">
-            <div class="help-item-title">📊 詳細レコード・個別QMP表示</div>
-            <div class="help-item-desc">タイトル画面の「BEST」や「QMP」をタップすると、通常/低重力ベストやゲーム別の個別QMPを展開できます。</div>
-          </div>
-          <div class="help-item">
-            <div class="help-item-title">🦘 カスタマイズ便利機能</div>
-            <div class="help-item-desc">「ダブルジャンプでダイブ」や「ジャンプでポーズ（オフライン限定）」をカスタマイズ画面からON/OFFできます。</div>
-          </div>
-          <div class="help-item">
-            <div class="help-item-title">⚡ クイックマッチの抽選＆報酬</div>
-            <div class="help-item-desc">ステージの出現確率は30分ごとに変動します。クイックマッチで勝利を重ねると限定スキンが解放されます！</div>
-          </div>
+        <div class="help-item-card">
+          <div class="help-item-title">💬 クイックチャット（メッセージ送信）</div>
+          <div class="help-item-body">試合中に右上の <strong>≡</strong> ボタンを<strong>長押し</strong>、または押したまま<strong>外へスワイプ</strong>すると定型メッセージを送信できます。</div>
+        </div>
+
+        <div class="help-item-card">
+          <div class="help-item-title">🙌 掴みの固定（スマホ操作）</div>
+          <div class="help-item-body">掴みボタンを押したまま<strong>上へスワイプして離す</strong>と、掴み状態を固定できます。もう一度タップすると固定を解除できます。</div>
+        </div>
+
+        <div class="help-item-card">
+          <div class="help-item-title">⚡ QMP（クイックマッチポイント）とは？</div>
+          <div class="help-item-body">クイックマッチの勝敗で変動するレートです。初期値 <strong>1000</strong> からスタートし、参加人数と現在のレートに応じて増減します。<br />QMPの表示をタップすると、<strong>Total / JS / Hex</strong> の個別レートも確認できます。</div>
+        </div>
+
+        <div class="help-item-card">
+          <div class="help-item-title">🏁 ステージ選択 &amp; クイックマッチ確率</div>
+          <div class="help-item-body">ソロ練習やプライベート部屋のステージは「⚙️ 設定」の一番上から切り替えられます。<br />クイックマッチでは30分ごとに各ファイナルの出現確率（30%〜70%）が自動で変動します。</div>
+        </div>
+
+        <div class="help-item-card">
+          <div class="help-item-title">🎁 スキンの解放条件</div>
+          <div class="help-item-body">クイックマッチの累計勝利数に応じて限定スキンが解放されます。<br />🍍 パイナップル：<strong>3勝</strong> ／ 🐙 タコ：<strong>10勝</strong> ／ 🦑 クラーケン：<strong>20勝</strong></div>
+        </div>
+
+        <div class="help-item-card" style="margin-bottom:2px;">
+          <div class="help-item-title">🦘 便利なカスタマイズ設定</div>
+          <div class="help-item-body">「🎨 カスタマイズ」では、<strong>ダブルジャンプでダイブ</strong>や、オフライン限定の<strong>ジャンプでポーズ</strong>、音量調整などを設定できます。コントローラー操作にも対応しています。</div>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-primary-btn" id="btn-close-help" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
+        <button class="fg-primary-btn" id="btn-close-help" style="font-size:1.08rem; padding:11px 20px;">閉じて戻る</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= PERSONAL CUSTOMIZE OVERLAY ================= -->
-  <div class="overlay hidden" id="settings-overlay">
   <!-- ================= PERSONAL CUSTOMIZE OVERLAY ================= -->
   <div class="overlay hidden" id="settings-overlay">
     <div class="fg-card" style="max-width:460px;">
@@ -2590,6 +2592,10 @@
               <div class="room-code-value" id="lobby-room-code">----</div>
             </div>
             <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
+          </div>
+
+          <div style="margin-bottom:10px;">
+            <button class="title-wins-pill" id="btn-lobby-qmp" title="タップで個別QMPを表示">⚡ QMP: <span id="lobby-qmp">1000</span> / 勝利: <span id="lobby-quick-wins">0勝</span></button>
           </div>
 
           <div class="lobby-rule-summary-box">
@@ -4318,7 +4324,7 @@
         LAYER_STEP_Y: 11.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
-        // Top to bottom: 8 layers (Yellow -> Cyan -> Purple -> Orange -> Yellow -> Cyan -> Purple -> Blue)
+        // Top to bottom: 8 layers (~65% tile count for brisk pacing: 512 main tiles)
         LAYERS: [
           { name: '1段目(黄)', rings: 3, color: 0xf5b81d, edgeColor: 0xc97b06 },
           { name: '2段目(水)', rings: 3, color: 0x26b6eb, edgeColor: 0x0b78b3 },
@@ -4327,9 +4333,9 @@
           { name: '5段目(黄)', rings: 4, color: 0xf5b81d, edgeColor: 0xc97b06 },
           { name: '6段目(水)', rings: 4, color: 0x26b6eb, edgeColor: 0x0b78b3 },
           { name: '7段目(紫)', rings: 5, color: 0x9930ba, edgeColor: 0x62157d },
-          { name: '8段目(青)', rings: 5, color: 0x1e88e5, edgeColor: 0x0d4f94 }
+          { name: '8段目(青)', rings: 6, color: 0x1e88e5, edgeColor: 0x0d4f94 }
         ],
-        OUTER_BOUND_R: 23.0
+        OUTER_BOUND_R: 27.2
       };
 
       const tileTextureBlue = createTileTexture(true);
@@ -5147,7 +5153,7 @@
 
         // 8 scattered starting hex tiles floating above Layer 1 (Purple)
         const spawnLayerY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y;
-        const spawnDist = 7.8;
+        const spawnDist = 8.8;
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
           const ang = (s / MAX_ROOM_PLAYERS) * Math.PI * 2;
           const wx = Math.cos(ang) * spawnDist;
@@ -6659,8 +6665,8 @@
         const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
         if (gameState.currentStage === 'hex_a_gone') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 7.8;
-          const z = Math.sin(ang) * 7.8;
+          const x = Math.cos(ang) * 8.8;
+          const z = Math.sin(ang) * 8.8;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -6862,7 +6868,12 @@
           right.style.gap = '4px';
           right.style.alignItems = 'center';
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-          if (!isQuickRoom) {
+          if (isQuickRoom) {
+            const qmpBadge = document.createElement('span');
+            qmpBadge.className = 'lobby-win-badge';
+            qmpBadge.textContent = `⚡ ${typeof p.qmp === 'number' ? p.qmp : 1000}`;
+            right.appendChild(qmpBadge);
+          } else {
             const winBadge = document.createElement('span');
             winBadge.className = 'lobby-win-badge';
             winBadge.textContent = `🏆 ${p.wins || 0}勝`;
@@ -7051,6 +7062,7 @@
               costume: gameState.selectedCostume,
               slot: myRandomSlot,
               wins: 0,
+              qmp: gameState.qmp,
               x: Number(spawn.x.toFixed(2)),
               y: 0,
               z: Number(spawn.z.toFixed(2)),
@@ -7132,6 +7144,7 @@
               costume: gameState.selectedCostume,
               slot,
               wins: 0,
+              qmp: gameState.qmp,
               x: Number(spawn.x.toFixed(2)),
               y: 0,
               z: Number(spawn.z.toFixed(2)),
@@ -7779,6 +7792,7 @@
           id: online.myId,
           name: online.myName,
           costume: gameState.selectedCostume,
+          qmp: gameState.qmp,
           slot: online.mySlot,
           round: online.lastRoundHandled,
           x: Number(player.x.toFixed(2)),
@@ -11197,6 +11211,8 @@
           if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
           const onlineWinsEl = document.getElementById('online-quick-wins');
           if (onlineWinsEl) onlineWinsEl.textContent = `${wins}勝`;
+          const lobbyWinsEl = document.getElementById('lobby-quick-wins');
+          if (lobbyWinsEl) lobbyWinsEl.textContent = `${wins}勝`;
           const qmpText = gameState.showAllQmp
             ? `Total ${qmpVal} / JS ${qmpJsVal} / Hex ${qmpHexVal}`
             : String(qmpVal);
@@ -11204,6 +11220,8 @@
           if (titleQmpEl) titleQmpEl.textContent = qmpText;
           const onlineQmpEl = document.getElementById('online-qmp');
           if (onlineQmpEl) onlineQmpEl.textContent = qmpText;
+          const lobbyQmpEl = document.getElementById('lobby-qmp');
+          if (lobbyQmpEl) lobbyQmpEl.textContent = qmpText;
 
           Object.entries(COSTUME_UNLOCK_WINS).forEach(([key, reqWins]) => {
             const btn = document.getElementById(`btn-costume-${key}`);
@@ -11297,8 +11315,8 @@
           });
         }
 
-        // Tap QMP pill on title / online screen to toggle showing Total / JS / Hex QMP
-        ['btn-title-qmp', 'btn-online-qmp'].forEach((btnId) => {
+        // Tap QMP pill on title / online / lobby screen to toggle showing Total / JS / Hex QMP
+        ['btn-title-qmp', 'btn-online-qmp', 'btn-lobby-qmp'].forEach((btnId) => {
           const btnQmp = document.getElementById(btnId);
           if (btnQmp) {
             btnQmp.addEventListener('click', () => {
@@ -11309,8 +11327,7 @@
           }
         });
 
-        // Ranking overlay controls
-        document.getElementById('btn-open-ranking').addEventListener('click', () => {
+        // Help modal open/close
         const btnOpenHelp = document.getElementById('btn-open-help');
         const btnCloseHelp = document.getElementById('btn-close-help');
         if (btnOpenHelp) {
@@ -11327,6 +11344,8 @@
           });
         }
 
+        // Ranking overlay controls
+        document.getElementById('btn-open-ranking').addEventListener('click', () => {
           sfx.unlock();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('ranking-overlay').classList.remove('hidden');
@@ -11565,11 +11584,9 @@
           const isHexOnly = activeStageSet === 'hex_a_gone';
           const dividerEl = document.getElementById('stage-rules-divider');
           if (dividerEl) {
-            dividerEl.textContent = isQuickLobby
-              ? '▼ クイックマッチ共通ルール（変更不可） ▼'
-              : (isHexOnly
-                ? '▼ 止まるなキケン のルール設定 ▼'
-                : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
+            dividerEl.textContent = isHexOnly
+              ? '▼ 止まるなキケン のルール設定 ▼'
+              : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼');
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
@@ -11626,6 +11643,9 @@
           if (optStage) {
             optStage.style.display = isQuickLobby ? 'none' : '';
             optStage.classList.toggle('is-disabled', readOnly);
+          }
+          if (dividerEl && isQuickLobby) {
+            dividerEl.textContent = '▼ クイックマッチ 固定ルール ▼';
           }
 
           const resetBtn = document.getElementById('btn-reset-settings');
