@@ -2445,7 +2445,7 @@
           <div class="option-group">
             <div class="option-title">
               <span>⚡ クイックマッチ</span>
-              <span style="font-size:0.72rem; color:#8674a6;">基準2000・5倍変動</span>
+              <span style="font-size:0.72rem; color:#8674a6;">レート(QMP)変動あり</span>
             </div>
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
             <div class="stage-weight-bar">
@@ -3256,6 +3256,24 @@
             this.ctx.resume().then(doResumeBgm).catch(() => {});
           } else {
             doResumeBgm();
+          }
+        }
+
+        // Pause-then-resume cycle (same reliable path as solo Pause -> Resume)
+        bounceResume() {
+          if (!this.ctx || !this.bgmRunning) return;
+          this.pauseBGM();
+          const restart = () => {
+            this.ctx.resume().then(() => {
+              if (!document.hidden && !gameState.paused) {
+                this.resumeBGM();
+              }
+            }).catch(() => {});
+          };
+          if (this.ctx.state === 'running') {
+            this.ctx.suspend().then(restart).catch(restart);
+          } else {
+            restart();
           }
         }
 
@@ -8578,7 +8596,11 @@
         const unlockAudioOnGesture = () => {
           sfx.unlock();
           if (!gameState.paused) {
-            sfx.resumeAll();
+            if (sfx.ctx && (sfx.ctx.state !== 'running' || sfx.bgmPaused)) {
+              sfx.bounceResume();
+            } else {
+              sfx.resumeAll();
+            }
           }
         };
         window.addEventListener('pointerdown', (e) => {
@@ -11743,7 +11765,7 @@
 
         const tryResumeAudioOnReturn = () => {
           if (!document.hidden && !gameState.paused) {
-            sfx.resumeAll();
+            sfx.bounceResume();
           }
         };
 
