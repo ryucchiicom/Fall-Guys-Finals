@@ -565,7 +565,7 @@
 
     .costume-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
@@ -619,6 +619,62 @@
       height: 8px;
       background: #1ea330;
       clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .swatch.taco {
+      background: linear-gradient(180deg, #3550d4 0%, #3550d4 44%, #ff6ec7 45%, #ff6ec7 54%, #f7a61c 55%, #f07d12 100%);
+    }
+
+    .swatch.kraken {
+      background: radial-gradient(circle at 50% 25%, #5cf2ff 0%, #0d7a9e 48%, #093d6e 100%);
+    }
+
+    .stage-weight-bar {
+      margin-top: 8px;
+      background: #fff;
+      border: 2px solid #c9d8fa;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #4b3a66;
+    }
+
+    .stage-weight-track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-top: 5px;
+      background: #e5ecff;
+    }
+
+    .stage-weight-js {
+      background: linear-gradient(90deg, #29b6f6, #0288d1);
+      height: 100%;
+    }
+
+    .stage-weight-hex {
+      background: linear-gradient(90deg, #ffca28, #f57c00);
+      height: 100%;
+    }
+
+    .qmp-breakdown-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .qmp-mini-pill {
+      background: #eef6ff;
+      border: 2px solid #9edcff;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #01579b;
     }
 
     .toggle-row {
@@ -1920,14 +1976,14 @@
             <svg viewBox="-22 -22 44 44" id="radar-svg"></svg>
           </div>
           <div>
-            <div class="hud-stat-label">残りの足場</div>
-            <div class="hud-stat-value"><span id="hud-tiles">8</span> / 8</div>
+            <div class="hud-stat-label" id="hud-tiles-label">残りの足場</div>
+            <div class="hud-stat-value"><span id="hud-tiles">8</span> / <span id="hud-tiles-total">8</span></div>
           </div>
         </div>
 
         <div class="fg-pill">
           <div>
-            <div class="hud-stat-label">下バー速度 / 外周</div>
+            <div class="hud-stat-label" id="hud-speed-label">下バー速度 / 外周</div>
             <div class="hud-stat-value">
               <span id="hud-speed-mult">1.0x</span>
               <span class="hud-stat-sub" id="hud-speed-ms">(10.6 m/s)</span>
@@ -1996,9 +2052,20 @@
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
       <div class="fg-card-body">
-        <div class="title-ribbon">FALL GUYS 3D RECREATION</div>
-        <h1 class="game-title">ジャンプ・ショーダウン</h1>
-        <p class="game-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
+        <div class="title-ribbon">FALL GUYS 3D FINALS</div>
+        <h1 class="game-title" id="title-main-heading">ジャンプ・ショーダウン</h1>
+        <p class="game-subtitle" id="title-main-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
+
+        <div class="option-group" style="padding:8px 10px; margin-bottom:10px;">
+          <div class="option-title" style="margin-bottom:6px;">
+            <span>🏁 ステージ選択（ソロ練習）</span>
+            <span style="font-size:0.7rem; color:#8674a6;">ファイナル切替</span>
+          </div>
+          <div class="toggle-row" id="title-stage-picker">
+            <button class="mode-btn active" data-stage="jump_showdown">🔄 ジャンプ・ショーダウン</button>
+            <button class="mode-btn" data-stage="hex_a_gone">⬡ 止まるなキケン</button>
+          </div>
+        </div>
 
         <div class="title-stats-row">
           <button class="title-best-pill" id="btn-title-best" title="タップで通常/低重力ベストを両方表示">
@@ -2006,12 +2073,17 @@
             <span id="title-best">--:--.-</span>
           </button>
           <div class="title-wins-pill">
-            <span>⚡ QMP:</span>
+            <span>⚡ Total QMP:</span>
             <span id="title-qmp">1000</span>
             <span style="opacity:0.6;">|</span>
             <span id="title-quick-wins">0勝</span>
           </div>
           <button class="ranking-open-pill" id="btn-open-ranking">🏆 ランキング</button>
+        </div>
+
+        <div class="qmp-breakdown-row">
+          <span class="qmp-mini-pill">🔄 JS QMP: <span id="title-qmp-js">1000</span></span>
+          <span class="qmp-mini-pill">⬡ Hex QMP: <span id="title-qmp-hex">1000</span></span>
         </div>
 
         <div class="rule-summary-tag" style="margin-bottom:2px;">
@@ -2074,6 +2146,14 @@
               <span class="swatch pineapple"></span>
               <span>パイナップル</span>
               <span class="costume-lock-sub" id="pineapple-lock-label"></span>
+            </button>
+            <button class="costume-btn" data-costume="taco">
+              <span class="swatch taco"></span>
+              <span>タコ</span>
+            </button>
+            <button class="costume-btn" data-costume="kraken">
+              <span class="swatch kraken"></span>
+              <span>クラーケン</span>
             </button>
           </div>
         </div>
@@ -2148,6 +2228,18 @@
       </div>
 
       <div class="fg-card-body after-banner">
+        <div class="option-group" id="opt-group-stage">
+          <div class="option-title">
+            <span>🏁 対戦ステージ<span class="online-only-badge">ルーム設定</span></span>
+          </div>
+          <div class="option-desc">プライベートマッチやソロ練習で遊ぶファイナルを選択します</div>
+          <div class="toggle-row" id="stage-rule-picker">
+            <button class="mode-btn active" data-val="jump_showdown">🔄 JS</button>
+            <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
+            <button class="mode-btn" data-val="random">🎲 ランダム</button>
+          </div>
+        </div>
+
         <div class="option-group" id="opt-group-tile-fall">
           <div class="option-title">
             <span>🧱 タイルの最終的な残る枚数</span>
@@ -2252,16 +2344,30 @@
       <!-- Entry View -->
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
-          <div style="margin-bottom:10px;">
-            <span class="title-wins-pill">⚡ QMP: <span id="online-qmp">1000</span> / 勝利: <span id="online-quick-wins">0勝</span></span>
+          <div style="margin-bottom:6px;">
+            <span class="title-wins-pill">⚡ Total QMP: <span id="online-qmp">1000</span> / 勝利: <span id="online-quick-wins">0勝</span></span>
+          </div>
+          <div class="qmp-breakdown-row">
+            <span class="qmp-mini-pill">🔄 JS QMP: <span id="online-qmp-js">1000</span></span>
+            <span class="qmp-mini-pill">⬡ Hex QMP: <span id="online-qmp-hex">1000</span></span>
           </div>
 
           <div class="option-group">
             <div class="option-title">
               <span>⚡ クイックマッチ</span>
-              <span style="font-size:0.72rem; color:#8674a6;">レート(QMP)変動あり</span>
+              <span style="font-size:0.72rem; color:#8674a6;">基準2000・5倍変動</span>
             </div>
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
+            <div class="stage-weight-bar">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="quick-weight-label">🔄 JS 50% : ⬡ 止まるなキケン 50%</span>
+                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動</span>
+              </div>
+              <div class="stage-weight-track">
+                <div class="stage-weight-js" id="quick-weight-js-bar" style="width:50%;"></div>
+                <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:50%;"></div>
+              </div>
+            </div>
           </div>
 
           <div class="option-group" style="margin-bottom:2px;">
@@ -3989,6 +4095,31 @@
       let tiles = [];
       let lowerBarPivot, upperBarPivot;
       let particlePool = [];
+      let jsArenaGroup = null;
+      let hexArenaGroup = null;
+      let hexTiles = [];
+      let hexTileMap = new Map();
+      let hexLayerTotals = [];
+
+      const HEX_CFG = {
+        RADIUS: 1.08,
+        THICKNESS: 0.34,
+        LAYER_STEP_Y: 2.85,
+        BASE_Y: 0.0,
+        TRIGGER_DURATION: 0.65,
+        // Top to bottom: 8 layers (Yellow -> Cyan -> Purple -> Orange -> Yellow -> Cyan -> Purple -> Blue)
+        LAYERS: [
+          { name: '1段目(黄)', rings: 4, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '2段目(水)', rings: 4, color: 0x26b6eb, edgeColor: 0x0b78b3 },
+          { name: '3段目(紫)', rings: 4, color: 0x9930ba, edgeColor: 0x62157d },
+          { name: '4段目(橙)', rings: 5, color: 0xf27d16, edgeColor: 0xb84c04 },
+          { name: '5段目(黄)', rings: 5, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '6段目(水)', rings: 6, color: 0x26b6eb, edgeColor: 0x0b78b3 },
+          { name: '7段目(紫)', rings: 6, color: 0x9930ba, edgeColor: 0x62157d },
+          { name: '8段目(青)', rings: 7, color: 0x1e88e5, edgeColor: 0x0d4f94 }
+        ],
+        OUTER_BOUND_R: 15.6
+      };
 
       const tileTextureBlue = createTileTexture(true);
       const tileTextureYellow = createTileTexture(false);
@@ -4036,12 +4167,19 @@
         rimLight.position.set(-18, 15, -16);
         scene.add(rimLight);
 
+        jsArenaGroup = new THREE.Group();
+        scene.add(jsArenaGroup);
+        hexArenaGroup = new THREE.Group();
+        hexArenaGroup.visible = false;
+        scene.add(hexArenaGroup);
+
         buildSkyAndHorizon();
         buildPinkSlimeSea();
         buildOuterGuardrail();
         buildRingTiles();
         buildLowGravityZone();
         buildCentralTowerAndBars();
+        buildHexArena();
         buildPlayerBean();
         initSkinPreviewScene();
         buildMiniRadarSVG();
@@ -4198,9 +4336,10 @@
         crownGroup.add(centerLeaf);
         root.add(crownGroup);
 
+        const extraAcc = buildExtraCostumeAccessories(root);
         root.position.y = 0.04;
         previewScene.add(root);
-        previewBean = { root, bodyMat, limbMat, crownGroup };
+        previewBean = { root, bodyMat, limbMat, crownGroup, tacoGroup: extraAcc.tacoGroup, krakenGroup: extraAcc.krakenGroup };
       }
 
       function buildSkyAndHorizon() {
@@ -4385,7 +4524,7 @@
           }
         }
 
-        scene.add(fenceGroup);
+        jsArenaGroup.add(fenceGroup);
       }
 
       // Build the 8 pie-slice tiles forming the donut ring platform
@@ -4466,7 +4605,7 @@
           );
           tileGroup.add(pillar);
 
-          scene.add(tileGroup);
+          jsArenaGroup.add(tileGroup);
 
           tiles.push({
             index: i,
@@ -4558,18 +4697,18 @@
         );
         basePedestal.position.y = -5.1;
         basePedestal.receiveShadow = true;
-        scene.add(basePedestal);
+        jsArenaGroup.add(basePedestal);
 
         const collar = new THREE.Mesh(
           new THREE.CylinderGeometry(ARENA.HUB_RADIUS * 1.05, ARENA.HUB_RADIUS * 1.05, 0.45, 24),
           purpleBaseMat
         );
         collar.position.y = 0.05;
-        scene.add(collar);
+        jsArenaGroup.add(collar);
 
         // ---- LOWER DRUM + TWO OPPOSING GLOSSY GOLD JUMP BARS (0° AND 180°) ----
         lowerBarPivot = new THREE.Group();
-        scene.add(lowerBarPivot);
+        jsArenaGroup.add(lowerBarPivot);
 
         const lowerDrum = new THREE.Mesh(
           new THREE.CylinderGeometry(ARENA.HUB_RADIUS, ARENA.HUB_RADIUS, 1.55, 28, 1, false),
@@ -4612,7 +4751,7 @@
 
         // ---- UPPER DRUM + TWO OPPOSING THICK GLOSSY GOLD SWEEPER BARS (0° AND 180°) ----
         upperBarPivot = new THREE.Group();
-        scene.add(upperBarPivot);
+        jsArenaGroup.add(upperBarPivot);
 
         const upperDrum = new THREE.Mesh(
           new THREE.CylinderGeometry(ARENA.HUB_RADIUS * 1.02, ARENA.HUB_RADIUS * 1.02, 1.9, 28, 1, false),
@@ -4658,6 +4797,132 @@
         });
       }
 
+      function buildHexArena() {
+        hexTiles = [];
+        hexTileMap.clear();
+        hexLayerTotals = [];
+
+        const hexR = HEX_CFG.RADIUS;
+        const hexH = HEX_CFG.THICKNESS;
+        const baseGeo = new THREE.CylinderGeometry(hexR * 0.94, hexR * 0.96, hexH, 6);
+        const topGeo = new THREE.CylinderGeometry(hexR * 0.84, hexR * 0.88, 0.06, 6);
+        const sqrt3 = Math.sqrt(3);
+        const spacing = hexR * 1.02;
+
+        const layerCount = HEX_CFG.LAYERS.length;
+
+        // Orange outer frame posts & rails matching Hex-A-Gone screenshot
+        const frameGroup = new THREE.Group();
+        const postMat = new THREE.MeshPhongMaterial({ color: 0xf2711c, shininess: 44 });
+        const railMat = new THREE.MeshPhongMaterial({ color: 0xf78c28, shininess: 46 });
+        const topY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y + 3.6;
+        const botY = ARENA.SLIME_Y - 1.5;
+        const postH = topY - botY;
+        const frameR = HEX_CFG.OUTER_BOUND_R + 0.8;
+        const postCount = 6;
+
+        for (let i = 0; i < postCount; i++) {
+          const a0 = (i / postCount) * Math.PI * 2 + Math.PI / 6;
+          const a1 = ((i + 1) / postCount) * Math.PI * 2 + Math.PI / 6;
+          const x0 = Math.cos(a0) * frameR;
+          const z0 = Math.sin(a0) * frameR;
+          const x1 = Math.cos(a1) * frameR;
+          const z1 = Math.sin(a1) * frameR;
+
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, postH, 12), postMat);
+          post.position.set(x0, (topY + botY) * 0.5, z0);
+          frameGroup.add(post);
+
+          const segLen = Math.hypot(x1 - x0, z1 - z0);
+          const yaw = Math.atan2(x1 - x0, z1 - z0);
+          const midX = (x0 + x1) * 0.5;
+          const midZ = (z0 + z1) * 0.5;
+
+          [topY - 0.5, topY - 11.0, HEX_CFG.BASE_Y + 1.5].forEach((ry) => {
+            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, segLen, 10), railMat);
+            rail.rotation.x = Math.PI / 2;
+            const holder = new THREE.Group();
+            holder.add(rail);
+            holder.position.set(midX, ry, midZ);
+            holder.rotation.y = yaw;
+            frameGroup.add(holder);
+          });
+        }
+        hexArenaGroup.add(frameGroup);
+
+        function addSingleHexTile(id, layerIdx, wx, wy, wz, colorHex, edgeHex, isSpawnTile) {
+          const group = new THREE.Group();
+          const sideMat = new THREE.MeshPhongMaterial({ color: edgeHex, shininess: 32 });
+          const topMat = new THREE.MeshPhongMaterial({
+            color: colorHex,
+            emissive: 0x000000,
+            emissiveIntensity: 0,
+            shininess: 38
+          });
+          const bodyMesh = new THREE.Mesh(baseGeo, sideMat);
+          bodyMesh.position.y = -hexH * 0.5;
+          bodyMesh.receiveShadow = true;
+          group.add(bodyMesh);
+
+          const capMesh = new THREE.Mesh(topGeo, topMat);
+          capMesh.position.y = 0.01;
+          capMesh.receiveShadow = true;
+          group.add(capMesh);
+
+          group.position.set(wx, wy, wz);
+          hexArenaGroup.add(group);
+
+          const tileObj = {
+            id,
+            layerIdx,
+            isSpawnTile,
+            x: wx,
+            y: wy,
+            baseY: wy,
+            z: wz,
+            baseColor: colorHex,
+            baseEdgeColor: edgeHex,
+            group,
+            topMat,
+            sideMat,
+            state: 'solid', // 'solid' | 'triggered' | 'gone'
+            timer: 0
+          };
+          hexTiles.push(tileObj);
+          hexTileMap.set(id, tileObj);
+        }
+
+        // 8 main layers (index 0 = top layer 1 ... index 7 = bottom layer 8)
+        for (let li = 0; li < layerCount; li++) {
+          const cfg = HEX_CFG.LAYERS[li];
+          const layerY = HEX_CFG.BASE_Y + (layerCount - 1 - li) * HEX_CFG.LAYER_STEP_Y;
+          const R = cfg.rings;
+          let countInLayer = 0;
+          for (let q = -R; q <= R; q++) {
+            const r1 = Math.max(-R, -q - R);
+            const r2 = Math.min(R, -q + R);
+            for (let r = r1; r <= r2; r++) {
+              const wx = spacing * sqrt3 * (q + r * 0.5);
+              const wz = spacing * 1.5 * r;
+              const id = `L${li}_${q}_${r}`;
+              addSingleHexTile(id, li, wx, layerY, wz, cfg.color, cfg.edgeColor, false);
+              countInLayer++;
+            }
+          }
+          hexLayerTotals.push(countInLayer);
+        }
+
+        // 8 scattered starting hex tiles floating above Layer 1
+        const spawnLayerY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y;
+        const spawnDist = 5.4;
+        for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
+          const ang = (s / MAX_ROOM_PLAYERS) * Math.PI * 2;
+          const wx = Math.cos(ang) * spawnDist;
+          const wz = Math.sin(ang) * spawnDist;
+          addSingleHexTile(`S_${s}`, -1, wx, spawnLayerY, wz, 0xffd23f, 0xd48a08, true);
+        }
+      }
+
       // =========================================================================
       // 5. PLAYER BEAN CHARACTER & COSTUMES (DEEPER, RICHER TONES)
       // =========================================================================
@@ -4675,11 +4940,150 @@
       };
 
       const COSTUMES = {
-        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true },
-        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false },
-        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false },
-        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false }
+        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false },
+        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false },
+        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false },
+        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false },
+        taco:      { useTex: false, color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false },
+        kraken:    { useTex: false, color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true }
       };
+
+      function buildExtraCostumeAccessories(parentGroup) {
+        // ---- 1) TACO (Blue dorsal hood, googly top eyes, grin, spotted belly, floral lei) ----
+        const tacoGroup = new THREE.Group();
+        const tacoBlueMat = new THREE.MeshPhongMaterial({ color: 0x334ed1, shininess: 48 });
+        const tacoWhiteMat = new THREE.MeshPhongMaterial({ color: 0xffffff, shininess: 60 });
+        const tacoDarkMat = new THREE.MeshPhongMaterial({ color: 0x18102e, shininess: 85 });
+        const tacoPinkMat = new THREE.MeshPhongMaterial({ color: 0xff5eb8, shininess: 38 });
+        const tacoCyanMat = new THREE.MeshPhongMaterial({ color: 0x4ddbff, shininess: 40 });
+        const tacoYellowMat = new THREE.MeshPhongMaterial({ color: 0xffdf4d, shininess: 40 });
+
+        const hood = new THREE.Mesh(new THREE.SphereGeometry(0.50, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), tacoBlueMat);
+        hood.position.set(0, 1.24, -0.02);
+        tacoGroup.add(hood);
+
+        const backShell = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.52, 0.78, 16, 1, false, Math.PI * 0.55, Math.PI * 0.9), tacoBlueMat);
+        backShell.position.set(0, 0.88, -0.02);
+        tacoGroup.add(backShell);
+
+        // Two bulging cartoon eyes on top of head
+        [-0.22, 0.22].forEach((ex) => {
+          const eyeBase = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), tacoBlueMat);
+          eyeBase.position.set(ex, 1.66, 0.14);
+          tacoGroup.add(eyeBase);
+
+          const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), tacoWhiteMat);
+          sclera.position.set(ex * 1.04, 1.67, 0.22);
+          tacoGroup.add(sclera);
+
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), tacoDarkMat);
+          pupil.position.set(ex * 1.05, 1.67, 0.30);
+          tacoGroup.add(pupil);
+        });
+
+        // Smiling toothed rim above face
+        const grin = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 16, Math.PI), tacoDarkMat);
+        grin.position.set(0, 1.44, 0.34);
+        grin.rotation.x = Math.PI * 0.82;
+        tacoGroup.add(grin);
+
+        // Hawaiian flower lei around neck
+        const flowerCount = 10;
+        for (let i = 0; i < flowerCount; i++) {
+          const a = (i / flowerCount) * Math.PI * 2;
+          const fl = new THREE.Mesh(
+            new THREE.SphereGeometry(0.085, 8, 8),
+            i % 2 === 0 ? tacoPinkMat : tacoCyanMat
+          );
+          fl.scale.set(1.1, 0.75, 1.1);
+          fl.position.set(Math.sin(a) * 0.51, 0.92 + Math.cos(a) * 0.05, Math.cos(a) * 0.51);
+          tacoGroup.add(fl);
+          const centerDot = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), tacoYellowMat);
+          centerDot.position.set(Math.sin(a) * 0.55, 0.92 + Math.cos(a) * 0.05, Math.cos(a) * 0.55);
+          tacoGroup.add(centerDot);
+        }
+
+        // Belly spots
+        [-0.18, 0.18].forEach((sx) => {
+          const spot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), tacoPinkMat);
+          spot.scale.set(1, 0.85, 0.35);
+          spot.position.set(sx, 0.56, 0.45);
+          tacoGroup.add(spot);
+        });
+        tacoGroup.visible = false;
+        parentGroup.add(tacoGroup);
+
+        // ---- 2) THE KRAKEN (Glowing cyan head flame, wide toothed monster mouth, side eyes, tentacle skirt) ----
+        const krakenGroup = new THREE.Group();
+        const krakFlameMat = new THREE.MeshPhongMaterial({
+          color: 0x5cf2ff,
+          emissive: 0x14b8e6,
+          emissiveIntensity: 0.75,
+          transparent: true,
+          opacity: 0.92,
+          shininess: 70
+        });
+        const krakTentMat = new THREE.MeshPhongMaterial({
+          color: 0x1fc7eb,
+          emissive: 0x0a6c96,
+          emissiveIntensity: 0.45,
+          shininess: 60
+        });
+        const krakMouthMat = new THREE.MeshPhongMaterial({ color: 0x130a24, shininess: 20 });
+        const krakToothMat = new THREE.MeshPhongMaterial({ color: 0xf2fbff, shininess: 80 });
+        const krakEyeRingMat = new THREE.MeshPhongMaterial({ color: 0xbef8ff, emissive: 0x33d4ff, emissiveIntensity: 0.5 });
+
+        // Glowing cyan flame crown on top
+        const flameMain = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.58, 10), krakFlameMat);
+        flameMain.position.set(0, 1.92, 0);
+        krakenGroup.add(flameMain);
+        [-0.11, 0.11].forEach((fx, idx) => {
+          const subFlame = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.36, 8), krakFlameMat);
+          subFlame.position.set(fx, 1.80, idx === 0 ? 0.05 : -0.05);
+          subFlame.rotation.z = -fx * 2.1;
+          krakenGroup.add(subFlame);
+        });
+
+        // Wide circular dark monster mouth + sharp white teeth
+        const mouthDisc = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 12), krakMouthMat);
+        mouthDisc.scale.set(1.02, 1.08, 0.42);
+        mouthDisc.position.set(0, 1.16, 0.40);
+        krakenGroup.add(mouthDisc);
+
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 5), krakToothMat);
+          tooth.position.set(Math.cos(a) * 0.21, 1.16 + Math.sin(a) * 0.22, 0.48);
+          tooth.rotation.z = a + Math.PI * 0.5;
+          krakenGroup.add(tooth);
+        }
+
+        // Bulging side eyes
+        [-0.44, 0.44].forEach((ex) => {
+          const eRing = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 10), krakEyeRingMat);
+          eRing.position.set(ex, 1.24, 0.22);
+          krakenGroup.add(eRing);
+          const ePupil = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), krakMouthMat);
+          ePupil.position.set(ex * 1.07, 1.24, 0.30);
+          krakenGroup.add(ePupil);
+        });
+
+        // Glowing cyan hanging tentacles around lower waist
+        const tentCount = 8;
+        for (let i = 0; i < tentCount; i++) {
+          const a = (i / tentCount) * Math.PI * 2;
+          const tent = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.56, 8), krakTentMat);
+          tent.rotation.x = Math.PI;
+          tent.position.set(Math.cos(a) * 0.45, 0.42, Math.sin(a) * 0.45);
+          tent.rotation.z = Math.cos(a) * 0.22;
+          krakenGroup.add(tent);
+        }
+
+        krakenGroup.visible = false;
+        parentGroup.add(krakenGroup);
+
+        return { tacoGroup, krakenGroup };
+      }
 
       function buildPlayerBean() {
         const root = new THREE.Group();
@@ -4802,7 +5206,10 @@
         playerMesh.armR = armR;
         playerMesh.legL = legL;
         playerMesh.legR = legR;
+        const extraAcc = buildExtraCostumeAccessories(tiltPivot);
         playerMesh.pineappleCrown = crownGroup;
+        playerMesh.tacoGroup = extraAcc.tacoGroup;
+        playerMesh.krakenGroup = extraAcc.krakenGroup;
         playerMesh.shadowDisc = shadowDisc;
         playerMesh.chatSprite = null;
         playerMesh.chatTimer = 0;
@@ -4898,14 +5305,18 @@
         playerMesh.bodyMat.color.setHex(cfg.color);
         playerMesh.bodyMat.needsUpdate = true;
         playerMesh.limbMat.color.setHex(cfg.limbColor);
-        playerMesh.pineappleCrown.visible = cfg.crown;
+        playerMesh.pineappleCrown.visible = Boolean(cfg.crown);
+        if (playerMesh.tacoGroup) playerMesh.tacoGroup.visible = Boolean(cfg.taco);
+        if (playerMesh.krakenGroup) playerMesh.krakenGroup.visible = Boolean(cfg.kraken);
 
         if (previewBean) {
           previewBean.bodyMat.map = cfg.useTex ? pineappleTexture : null;
           previewBean.bodyMat.color.setHex(cfg.color);
           previewBean.bodyMat.needsUpdate = true;
           previewBean.limbMat.color.setHex(cfg.limbColor);
-          previewBean.crownGroup.visible = cfg.crown;
+          previewBean.crownGroup.visible = Boolean(cfg.crown);
+          if (previewBean.tacoGroup) previewBean.tacoGroup.visible = Boolean(cfg.taco);
+          if (previewBean.krakenGroup) previewBean.krakenGroup.visible = Boolean(cfg.kraken);
         }
       }
 
@@ -5054,8 +5465,12 @@
         const centerLeaf = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.44, 6), leafMat);
         centerLeaf.position.y = 0.18;
         crownGroup.add(centerLeaf);
-        crownGroup.visible = cfg.crown;
+        crownGroup.visible = Boolean(cfg.crown);
         tiltPivot.add(crownGroup);
+
+        const extraAcc = buildExtraCostumeAccessories(tiltPivot);
+        extraAcc.tacoGroup.visible = Boolean(cfg.taco);
+        extraAcc.krakenGroup.visible = Boolean(cfg.kraken);
 
         const nameSprite = createNameTagSprite(playerName);
         root.add(nameSprite);
@@ -5084,6 +5499,8 @@
           legL,
           legR,
           crownGroup,
+          tacoGroup: extraAcc.tacoGroup,
+          krakenGroup: extraAcc.krakenGroup,
           nameSprite,
           shadowDisc,
           costumeKey,
@@ -5098,7 +5515,9 @@
           visual.bodyMat.color.setHex(cfg.color);
           visual.bodyMat.needsUpdate = true;
           visual.limbMat.color.setHex(cfg.limbColor);
-          visual.crownGroup.visible = cfg.crown;
+          visual.crownGroup.visible = Boolean(cfg.crown);
+          if (visual.tacoGroup) visual.tacoGroup.visible = Boolean(cfg.taco);
+          if (visual.krakenGroup) visual.krakenGroup.visible = Boolean(cfg.kraken);
           visual.costumeKey = costumeKey;
         }
         if (visual.playerName !== playerName) {
@@ -5229,6 +5648,7 @@
       // =========================================================================
       const SETTINGS_STORAGE_KEY = 'fg_js_settings_v1';
       const DEFAULT_SETTINGS = {
+        stageSetting: 'jump_showdown',
         minRemainingTiles: 2,
         endlessMode: false,
         playerCollision: true,
@@ -5237,6 +5657,36 @@
         blastBallCount: 0,
         knockbackMult: 1.0
       };
+
+      // Deterministic 30-minute stage probability (70:30 to 30:70) shared across all clients
+      function getStageWeight() {
+        const slot = Math.floor(Date.now() / (30 * 60 * 1000));
+        const x = Math.sin(slot * 9999.91 + 1.234) * 10000;
+        const rand = x - Math.floor(x);
+        const jsPercent = Math.floor(rand * 41) + 30; // 30% .. 70%
+        return { js: jsPercent, hex: 100 - jsPercent, slot };
+      }
+
+      function resolveStageChoice(setting) {
+        if (setting === 'hex_a_gone') return 'hex_a_gone';
+        if (setting === 'jump_showdown') return 'jump_showdown';
+        return Math.random() < 0.5 ? 'jump_showdown' : 'hex_a_gone';
+      }
+
+      // New QMP formula: initial 1000, reference (EV=0) = 2000, 5x larger delta
+      function calcNextQmp(oldQmp, playerCount, isVictory) {
+        const cur = Number.isFinite(oldQmp) && oldQmp >= 1000 ? oldQmp : 1000;
+        const n = Math.max(2, playerCount);
+        const baseLose = 100; // 5x of previous 20
+        const baseWin = baseLose * (n - 1);
+        const d = (cur - 2000) / 1500; // Equilibrium reference at 2000
+        const factor = THREE.MathUtils.clamp(Math.pow(2, -d), 0.25, 3.0);
+        const rawDelta = isVictory
+          ? Math.max(1, Math.round(baseWin * factor))
+          : -Math.max(1, Math.round(baseLose / factor));
+        const nextQmp = Math.max(1000, cur + rawDelta);
+        return { nextQmp, delta: nextQmp - cur };
+      }
 
       function loadSavedSettings() {
         try {
@@ -5256,7 +5706,11 @@
           } else if (typeof parsed.tileFallEnabled === 'boolean') {
             minTiles = parsed.tileFallEnabled ? 2 : ARENA.TILE_COUNT;
           }
+          const stg = (parsed.stageSetting === 'hex_a_gone' || parsed.stageSetting === 'random')
+            ? parsed.stageSetting
+            : 'jump_showdown';
           return {
+            stageSetting: stg,
             minRemainingTiles: minTiles,
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
@@ -5273,6 +5727,7 @@
       function saveLocalSettings() {
         try {
           localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+            stageSetting: gameState.stageSetting,
             minRemainingTiles: gameState.minRemainingTiles,
             endlessMode: gameState.endlessMode,
             playerCollision: gameState.playerCollision,
@@ -5286,10 +5741,24 @@
 
       const initialSettings = loadSavedSettings();
 
+      function loadQmpKey(key, fallbackKey) {
+        try {
+          let raw = localStorage.getItem(key);
+          if (raw === null && fallbackKey) raw = localStorage.getItem(fallbackKey);
+          if (raw === null) return 1000;
+          const v = parseInt(raw, 10);
+          return Number.isFinite(v) && v >= 1000 ? v : 1000;
+        } catch (_) {
+          return 1000;
+        }
+      }
+
       const gameState = {
         phase: 'menu', // 'menu' | 'countdown' | 'playing' | 'eliminated' | 'victory'
         paused: false,
         envTime: 0,    // Accumulated animation clock (freezes cleanly when paused)
+        stageSetting: initialSettings.stageSetting,
+        currentStage: initialSettings.stageSetting === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown',
         minRemainingTiles: initialSettings.minRemainingTiles,
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
@@ -5307,20 +5776,9 @@
             return 0;
           }
         })(),
-        qmp: (() => {
-          try {
-            const raw = localStorage.getItem('fg_js_qmp');
-            if (raw === null) return 1000;
-            const v = parseInt(raw, 10);
-            const clamped = Number.isFinite(v) && v >= 1000 ? v : 1000;
-            if (clamped !== v) {
-              localStorage.setItem('fg_js_qmp', String(clamped));
-            }
-            return clamped;
-          } catch (_) {
-            return 1000;
-          }
-        })(),
+        qmp: loadQmpKey('fg_js_qmp_total', 'fg_js_qmp'),
+        qmpJs: loadQmpKey('fg_js_qmp_js', 'fg_js_qmp'),
+        qmpHex: loadQmpKey('fg_js_qmp_hex', null),
         hostLeaveGoTitle: false,
         selectedCostume: (() => {
           const starterList = ['pink', 'blue', 'lemon'];
@@ -5971,6 +6429,14 @@
 
       function getSpawnForSlot(slot) {
         const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
+        if (gameState.currentStage === 'hex_a_gone') {
+          const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
+          const x = Math.cos(ang) * 5.4;
+          const z = Math.sin(ang) * 5.4;
+          const facing = Math.atan2(-x, -z);
+          const camYaw = Math.atan2(x, z);
+          return { x, z, facing, camYaw };
+        }
         const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
         const x = Math.cos(ang) * 8.5;
         const z = Math.sin(ang) * 8.5;
@@ -6070,6 +6536,8 @@
         if (key === 'pink') return 'linear-gradient(135deg,#f0469b,#c9126d)';
         if (key === 'blue') return 'linear-gradient(135deg,#25a0e0,#0165a3)';
         if (key === 'lemon') return 'linear-gradient(135deg,#f5cc38,#d98a0b)';
+        if (key === 'taco') return 'linear-gradient(180deg,#3550d4,#f7a61c)';
+        if (key === 'kraken') return 'radial-gradient(circle at 50% 25%,#5cf2ff,#0d7a9e)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
       }
 
@@ -6205,17 +6673,23 @@
           : gameState.knockbackMult;
 
         const isQuickLobbySecret = Boolean(online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby');
+        const roomStageSetting = online.roomData && online.roomData.stageSetting ? online.roomData.stageSetting : gameState.stageSetting;
+        const stageLabel = roomStageSetting === 'hex_a_gone'
+          ? '⬡ 止まるなキケン'
+          : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン');
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
           chipsEl.innerHTML = '';
+          const w = getStageWeight();
           const labels = isQuickLobbySecret
             ? [
-                '🧱 残り2枚',
+                `🎲 抽選: JS ${w.js}% / 止まるな ${w.hex}%`,
                 '💥 当たり判定 ON',
                 '🙌 掴み ON',
-                '❓ 特殊ルールは開始時に判明！'
+                '❓ ステージ＆特殊ルールは開始時に判明！'
               ]
             : [
+                stageLabel,
                 minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
                 endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
                 collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
@@ -6297,9 +6771,15 @@
             window.__JS_CLEANUP_STALE_ROOMS__(ROOM_COLLECTION);
           }
 
-          // Quick match: 20% Low Gravity, 10% Blast Ball (2% super-rare combo!)
+          // Quick match: 30-min dynamic probability (70:30 ~ 30:70) for JS vs Hex-A-Gone
+          const stageWeight = getStageWeight();
+          const roomStageSetting = isPublic ? 'random' : gameState.stageSetting;
+          const roomStage = isPublic
+            ? (Math.random() * 100 < stageWeight.js ? 'jump_showdown' : 'hex_a_gone')
+            : resolveStageChoice(gameState.stageSetting);
+          // Quick match: 20% Low Gravity, 10% Blast Ball (JS only)
           const roomLowGrav = isPublic ? (Math.random() < 0.2) : gameState.lowGravity;
-          const roomBlastBalls = isPublic ? (Math.random() < 0.1 ? 3 : 0) : gameState.blastBallCount;
+          const roomBlastBalls = isPublic ? (roomStage === 'jump_showdown' && Math.random() < 0.1 ? 3 : 0) : gameState.blastBallCount;
           const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
 
           await withTimeout(
@@ -6308,6 +6788,8 @@
               hostId: online.myId,
               isPublic: Boolean(isPublic),
               status: 'lobby',
+              stageSetting: roomStageSetting,
+              stage: roomStage,
               minRemainingTiles: roomMinTiles,
               endlessMode: roomEndless,
               playerCollision: roomCollision,
@@ -6324,6 +6806,7 @@
               hostLowerAngle: 0,
               hostUpperAngle: Math.PI * 0.22,
               droppedTiles: [],
+              hexGoneTiles: {},
               createdAt: now,
               updatedAt: now
             }),
@@ -6552,6 +7035,20 @@
           gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
             : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
+          if (data.stageSetting) {
+            gameState.stageSetting = data.stageSetting;
+          }
+          if (data.stage && data.status !== 'lobby') {
+            gameState.currentStage = data.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+          }
+          if (data.hexGoneTiles && typeof data.hexGoneTiles === 'object' && gameState.currentStage === 'hex_a_gone') {
+            for (const tid of Object.keys(data.hexGoneTiles)) {
+              const ht = hexTileMap.get(tid);
+              if (ht && ht.state === 'solid') {
+                triggerHexTile(ht, false);
+              }
+            }
+          }
           gameState.endlessMode = Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
@@ -6904,6 +7401,7 @@
         if (!fb) return;
         try {
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            stageSetting: gameState.stageSetting || 'jump_showdown',
             minRemainingTiles: THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT),
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
@@ -6934,8 +7432,13 @@
 
           const nextRound = (online.roomData && online.roomData.round ? online.roomData.round : 0) + 1;
           const seed = Math.floor(1 + Math.random() * 2147483640);
+          const isQuick = Boolean(online.roomData && online.roomData.isPublic);
+          const chosenStage = isQuick
+            ? (online.roomData && online.roomData.stage ? online.roomData.stage : (Math.random() * 100 < getStageWeight().js ? 'jump_showdown' : 'hex_a_gone'))
+            : resolveStageChoice(gameState.stageSetting);
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
             status: 'countdown',
+            stage: chosenStage,
             round: nextRound,
             seed,
             matchPlayerCount: Math.max(fresh.length, 1),
@@ -6945,6 +7448,7 @@
             hostLowerAngle: 0,
             hostUpperAngle: Math.PI * 0.22,
             droppedTiles: [],
+            hexGoneTiles: {},
             updatedAt: now
           });
         } catch (err) {
@@ -6969,6 +7473,7 @@
 
         gameState.paused = false;
         gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
+        gameState.currentStage = roomData.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
           ? THREE.MathUtils.clamp(Math.round(roomData.minRemainingTiles), 0, ARENA.TILE_COUNT)
           : (roomData.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
         gameState.endlessMode = Boolean(roomData.endlessMode);
@@ -6993,14 +7498,17 @@
         resetArenaAndPlayer();
 
         // Mark all remote players alive at round start visually
+        const spawnStartY = gameState.currentStage === 'hex_a_gone'
+          ? (HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y)
+          : 0;
         for (const rp of remotePlayers.values()) {
           rp.alive = true;
           const sp = getSpawnForSlot(rp.slot);
           rp.x = sp.x;
-          rp.y = 0;
+          rp.y = spawnStartY;
           rp.z = sp.z;
           rp.targetX = sp.x;
-          rp.targetY = 0;
+          rp.targetY = spawnStartY;
           rp.targetZ = sp.z;
           rp.facing = sp.facing;
           rp.targetFacing = sp.facing;
@@ -7591,26 +8099,31 @@
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
 
-        // Quick Match QMP rating update (initial 1000, min 0, player-count-balanced EV=1100 at 1100)
+        // Quick Match QMP rating update: Total QMP & Stage QMP independently (init 1000, base 2000, 5x delta)
         let qmpDeltaText = '';
         if (roomData.isPublic && online.matchPlayerCount >= 2) {
-          const oldQmp = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
-          const n = Math.max(2, online.matchPlayerCount);
-          const baseLose = 20;
-          const baseWin = baseLose * (n - 1);
-          const d = (oldQmp - 1100) / 1000;
-          const factor = THREE.MathUtils.clamp(Math.pow(2, -d), 0.25, 3.0);
-          const rawDelta = isVictory
-            ? Math.max(1, Math.round(baseWin * factor))
-            : -Math.max(1, Math.round(baseLose / factor));
-          const nextQmp = Math.max(1000, oldQmp + rawDelta);
-          const actualDelta = nextQmp - oldQmp;
-          gameState.qmp = nextQmp;
+          const totalRes = calcNextQmp(gameState.qmp, online.matchPlayerCount, isVictory);
+          gameState.qmp = totalRes.nextQmp;
+
+          const isHexStage = (roomData.stage === 'hex_a_gone' || gameState.currentStage === 'hex_a_gone');
+          const stageRes = calcNextQmp(isHexStage ? gameState.qmpHex : gameState.qmpJs, online.matchPlayerCount, isVictory);
+          if (isHexStage) {
+            gameState.qmpHex = stageRes.nextQmp;
+          } else {
+            gameState.qmpJs = stageRes.nextQmp;
+          }
+
           try {
-            localStorage.setItem('fg_js_qmp', String(nextQmp));
+            localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
+            localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
           } catch (_) {}
-          const sign = actualDelta >= 0 ? '+' : '';
-          qmpDeltaText = ` | QMP: ${nextQmp} (${sign}${actualDelta})`;
+
+          const sTot = totalRes.delta >= 0 ? '+' : '';
+          const sStg = stageRes.delta >= 0 ? '+' : '';
+          const stgName = isHexStage ? 'Hex' : 'JS';
+          qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
           syncQuickWinsAndCostumeLocks();
         }
 
@@ -7764,6 +8277,8 @@
 
         // Restore saved local settings
         const saved = loadSavedSettings();
+        gameState.stageSetting = saved.stageSetting;
+        gameState.currentStage = saved.stageSetting === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
@@ -8619,7 +9134,47 @@
         return ((a % twoPi) + twoPi) % twoPi;
       }
 
-      function getSupportingTileHeight(wx, wz) {
+      function triggerHexTile(ht, syncOnline = true) {
+        if (!ht || ht.state !== 'solid') return;
+        ht.state = 'triggered';
+        ht.timer = HEX_CFG.TRIGGER_DURATION;
+        ht.topMat.color.setHex(0xffffff);
+        ht.topMat.emissive.setHex(0xfff9c4);
+        ht.topMat.emissiveIntensity = 0.65;
+        ht.sideMat.color.setHex(0xfff5e0);
+
+        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
+          const fb = window.__JS_FIREBASE__;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            [`hexGoneTiles/${ht.id}`]: 1
+          }).catch(() => {});
+        }
+      }
+
+      function findHexTileUnder(wx, wz, refY) {
+        const hitR = HEX_CFG.RADIUS * 1.02;
+        const hitR2 = hitR * hitR;
+        let best = null;
+        for (let i = 0; i < hexTiles.length; i++) {
+          const ht = hexTiles[i];
+          if (ht.state === 'gone') continue;
+          if (refY !== undefined && ht.y > refY + 0.38) continue;
+          const dx = wx - ht.x;
+          const dz = wz - ht.z;
+          if (dx * dx + dz * dz <= hitR2) {
+            if (!best || ht.y > best.y) {
+              best = ht;
+            }
+          }
+        }
+        return best;
+      }
+
+      function getSupportingTileHeight(wx, wz, refY) {
+        if (gameState.currentStage === 'hex_a_gone') {
+          const ht = findHexTileUnder(wx, wz, refY);
+          return ht ? ht.y : null;
+        }
         const checkOffsets = [
           [0, 0],
           [0.24, 0],
@@ -8650,7 +9205,35 @@
         return highestY;
       }
 
+      function updateHexTiles(dt) {
+        let aliveCount = 0;
+        for (let i = 0; i < hexTiles.length; i++) {
+          const ht = hexTiles[i];
+          if (ht.state === 'solid') {
+            if (!ht.isSpawnTile) aliveCount++;
+            continue;
+          }
+          if (ht.state === 'triggered') {
+            if (!ht.isSpawnTile) aliveCount++;
+            ht.timer -= dt;
+            const prog = 1 - Math.max(0, ht.timer) / HEX_CFG.TRIGGER_DURATION;
+            ht.group.position.y = ht.baseY - prog * 0.22;
+            const sc = Math.max(0.2, 1 - prog * 0.18);
+            ht.group.scale.set(sc, 1, sc);
+            if (ht.timer <= 0) {
+              ht.state = 'gone';
+              ht.group.visible = false;
+            }
+          }
+        }
+        gameState.remainingTiles = aliveCount;
+      }
+
       function updateFallingTiles(dt) {
+        if (gameState.currentStage === 'hex_a_gone') {
+          updateHexTiles(dt);
+          return;
+        }
         const minTiles = typeof gameState.minRemainingTiles === 'number'
           ? gameState.minRemainingTiles
           : ARENA.MIN_REMAINING_TILES;
@@ -9094,23 +9677,25 @@
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
 
-          // 5) Central tower hub cylinder collision (extended up to match upper bar top hitbox)
           const distCenter = Math.hypot(player.x, player.z);
-          const minHubDist = ARENA.HUB_RADIUS + PLAYER_CFG.RADIUS;
-          if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + BAR_CFG.UPPER_TOP_EXTEND && player.y > -2.0) {
-            const nx = distCenter > 1e-4 ? player.x / distCenter : 1;
-            const nz = distCenter > 1e-4 ? player.z / distCenter : 0;
-            player.x = nx * minHubDist;
-            player.z = nz * minHubDist;
-            const vn = player.vx * nx + player.vz * nz;
-            if (vn < 0) {
-              player.vx -= vn * nx * 1.15;
-              player.vz -= vn * nz * 1.15;
+          if (gameState.currentStage === 'jump_showdown') {
+            // 5) Central tower hub cylinder collision (extended up to match upper bar top hitbox)
+            const minHubDist = ARENA.HUB_RADIUS + PLAYER_CFG.RADIUS;
+            if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + BAR_CFG.UPPER_TOP_EXTEND && player.y > -2.0) {
+              const nx = distCenter > 1e-4 ? player.x / distCenter : 1;
+              const nz = distCenter > 1e-4 ? player.z / distCenter : 0;
+              player.x = nx * minHubDist;
+              player.z = nz * minHubDist;
+              const vn = player.vx * nx + player.vz * nz;
+              if (vn < 0) {
+                player.vx -= vn * nx * 1.15;
+                player.vz -= vn * nz * 1.15;
+              }
             }
           }
 
           // 6) Outer guardrail soft boundary
-          const maxOuter = ARENA.FENCE_RADIUS - 1.0;
+          const maxOuter = gameState.currentStage === 'hex_a_gone' ? HEX_CFG.OUTER_BOUND_R : (ARENA.FENCE_RADIUS - 1.0);
           if (distCenter > maxOuter) {
             const nx = player.x / distCenter;
             const nz = player.z / distCenter;
@@ -9183,7 +9768,7 @@
             }
           }
 
-          // 7A) 3D Tile slab (including purple underside & side edges) + support pillar collision
+          // 7A) 3D Tile slab (including purple underside & side edges) + support pillar collision (Jump Showdown only)
           const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
             ? PLAYER_CFG.HEIGHT_DIVE
             : PLAYER_CFG.HEIGHT_STAND;
@@ -9192,7 +9777,7 @@
           const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
           const pillarMinDist = 1.0 + pRad;
 
-          for (let ti = 0; ti < tiles.length; ti++) {
+          for (let ti = 0; gameState.currentStage === 'jump_showdown' && ti < tiles.length; ti++) {
             const tile = tiles[ti];
             if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
 
@@ -9282,12 +9867,20 @@
           }
 
           // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
-          const supportY = getSupportingTileHeight(player.x, player.z);
-          if (supportY !== null && player.y <= supportY + 0.04 && player.y >= supportY - 0.38 && player.vy <= 0.25) {
+          const steppedHex = gameState.currentStage === 'hex_a_gone'
+            ? findHexTileUnder(player.x, player.z, player.y)
+            : null;
+          const supportY = gameState.currentStage === 'hex_a_gone'
+            ? (steppedHex ? steppedHex.y : null)
+            : getSupportingTileHeight(player.x, player.z);
+          if (supportY !== null && player.y <= supportY + 0.05 && player.y >= supportY - 0.45 && player.vy <= 0.25) {
             const impactVy = player.vy;
             const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
 
             player.y = supportY;
+            if (steppedHex && steppedHex.state === 'solid') {
+              triggerHexTile(steppedHex, true);
+            }
 
             if (player.tumbleTimer > 0 && !player.tumbleLanded) {
               // First ground touch while tumbling: small bounce, then get up after 0.5s
@@ -9322,47 +9915,49 @@
             player.airTime += subDt;
           }
 
-          // 8) Velocity-driven rotating bar collisions for ALL 4 BARS with upward full-width hitboxes
-          resolveBarCollision(
-            gameState.lowerAngle,
-            -gameState.lowerOmega,
-            BAR_CFG.LOWER_Y,
-            BAR_CFG.LOWER_RADIUS,
-            BAR_CFG.LOWER_TOP_EXTEND,
-            BAR_CFG.LOWER_START_R,
-            BAR_CFG.LOWER_END_R,
-            false
-          );
-          resolveBarCollision(
-            gameState.lowerAngle + Math.PI,
-            -gameState.lowerOmega,
-            BAR_CFG.LOWER_Y,
-            BAR_CFG.LOWER_RADIUS,
-            BAR_CFG.LOWER_TOP_EXTEND,
-            BAR_CFG.LOWER_START_R,
-            BAR_CFG.LOWER_END_R,
-            false
-          );
-          resolveBarCollision(
-            gameState.upperAngle,
-            -gameState.upperOmega,
-            BAR_CFG.UPPER_Y,
-            BAR_CFG.UPPER_RADIUS,
-            BAR_CFG.UPPER_TOP_EXTEND,
-            BAR_CFG.UPPER_START_R,
-            BAR_CFG.UPPER_END_R,
-            true
-          );
-          resolveBarCollision(
-            gameState.upperAngle + Math.PI,
-            -gameState.upperOmega,
-            BAR_CFG.UPPER_Y,
-            BAR_CFG.UPPER_RADIUS,
-            BAR_CFG.UPPER_TOP_EXTEND,
-            BAR_CFG.UPPER_START_R,
-            BAR_CFG.UPPER_END_R,
-            true
-          );
+          // 8) Velocity-driven rotating bar collisions (Jump Showdown only)
+          if (gameState.currentStage === 'jump_showdown') {
+            resolveBarCollision(
+              gameState.lowerAngle,
+              -gameState.lowerOmega,
+              BAR_CFG.LOWER_Y,
+              BAR_CFG.LOWER_RADIUS,
+              BAR_CFG.LOWER_TOP_EXTEND,
+              BAR_CFG.LOWER_START_R,
+              BAR_CFG.LOWER_END_R,
+              false
+            );
+            resolveBarCollision(
+              gameState.lowerAngle + Math.PI,
+              -gameState.lowerOmega,
+              BAR_CFG.LOWER_Y,
+              BAR_CFG.LOWER_RADIUS,
+              BAR_CFG.LOWER_TOP_EXTEND,
+              BAR_CFG.LOWER_START_R,
+              BAR_CFG.LOWER_END_R,
+              false
+            );
+            resolveBarCollision(
+              gameState.upperAngle,
+              -gameState.upperOmega,
+              BAR_CFG.UPPER_Y,
+              BAR_CFG.UPPER_RADIUS,
+              BAR_CFG.UPPER_TOP_EXTEND,
+              BAR_CFG.UPPER_START_R,
+              BAR_CFG.UPPER_END_R,
+              true
+            );
+            resolveBarCollision(
+              gameState.upperAngle + Math.PI,
+              -gameState.upperOmega,
+              BAR_CFG.UPPER_Y,
+              BAR_CFG.UPPER_RADIUS,
+              BAR_CFG.UPPER_TOP_EXTEND,
+              BAR_CFG.UPPER_START_R,
+              BAR_CFG.UPPER_END_R,
+              true
+            );
+          }
 
           // 9) Slime elimination check
           if (player.y <= ARENA.SLIME_Y + 0.25) {
@@ -9520,7 +10115,7 @@
           }
         }
 
-        const groundY = getSupportingTileHeight(player.x, player.z);
+        const groundY = getSupportingTileHeight(player.x, player.z, player.y);
         if (groundY !== null && player.y >= groundY - 0.15) {
           const heightAbove = Math.max(0, player.y - groundY);
           const scale = THREE.MathUtils.clamp(1.0 - heightAbove * 0.11, 0.35, 1.0);
@@ -9840,10 +10435,33 @@
 
       function updateHUD(dt) {
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
-        const mult = gameState.lowerOmega / BAR_CFG.LOWER_OMEGA_MIN;
-        const outerSpeed = gameState.lowerOmega * ARENA.OUTER_R;
-        document.getElementById('hud-speed-mult').textContent = `${mult.toFixed(1)}x`;
-        document.getElementById('hud-speed-ms').textContent = `(${outerSpeed.toFixed(1)} m/s)`;
+        if (gameState.currentStage === 'hex_a_gone') {
+          const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
+          document.getElementById('hud-tiles-label').textContent = '残り六角タイル';
+          document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
+          document.getElementById('hud-tiles-total').textContent = String(totalMain);
+
+          const layerCount = HEX_CFG.LAYERS.length;
+          const estFromBottom = Math.round((player.y - HEX_CFG.BASE_Y) / HEX_CFG.LAYER_STEP_Y);
+          const curIdx = THREE.MathUtils.clamp(layerCount - 1 - estFromBottom, 0, layerCount - 1);
+          const layerInfo = HEX_CFG.LAYERS[curIdx];
+          document.getElementById('hud-speed-label').textContent = '現在の階層 / 8段';
+          document.getElementById('hud-speed-mult').textContent = player.y > (layerCount - 0.4) * HEX_CFG.LAYER_STEP_Y ? 'スタート台' : layerInfo.name;
+          document.getElementById('hud-speed-ms').textContent = '';
+          const radar = document.getElementById('tile-radar');
+          if (radar) radar.style.display = 'none';
+        } else {
+          document.getElementById('hud-tiles-label').textContent = '残りの足場';
+          document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
+          document.getElementById('hud-tiles-total').textContent = String(ARENA.TILE_COUNT);
+          document.getElementById('hud-speed-label').textContent = '下バー速度 / 外周';
+          const mult = gameState.lowerOmega / BAR_CFG.LOWER_OMEGA_MIN;
+          const outerSpeed = gameState.lowerOmega * ARENA.OUTER_R;
+          document.getElementById('hud-speed-mult').textContent = `${mult.toFixed(1)}x`;
+          document.getElementById('hud-speed-ms').textContent = `(${outerSpeed.toFixed(1)} m/s)`;
+          const radar = document.getElementById('tile-radar');
+          if (radar) radar.style.display = '';
+        }
         syncBestTimeDisplays();
 
         if (impactToastTimer > 0) {
@@ -9929,6 +10547,10 @@
       }
 
       function resetArenaAndPlayer() {
+        const isHex = gameState.currentStage === 'hex_a_gone';
+        if (jsArenaGroup) jsArenaGroup.visible = !isHex;
+        if (hexArenaGroup) hexArenaGroup.visible = isHex;
+
         for (const tile of tiles) {
           tile.state = 'solid';
           tile.stateTimer = 0;
@@ -9942,8 +10564,24 @@
           tile.topMat.emissive.setHex(0x000000);
           tile.baseMat.emissive.setHex(0x000000);
         }
-        gameState.remainingTiles = ARENA.TILE_COUNT;
-        document.getElementById('hud-tiles').textContent = ARENA.TILE_COUNT;
+        let hexMainTotal = 0;
+        for (let i = 0; i < hexTiles.length; i++) {
+          const ht = hexTiles[i];
+          ht.state = 'solid';
+          ht.timer = 0;
+          ht.y = ht.baseY;
+          ht.group.visible = true;
+          ht.group.position.set(ht.x, ht.baseY, ht.z);
+          ht.group.scale.set(1, 1, 1);
+          ht.topMat.color.setHex(ht.baseColor);
+          ht.topMat.emissive.setHex(0x000000);
+          ht.topMat.emissiveIntensity = 0;
+          ht.sideMat.color.setHex(ht.baseEdgeColor);
+          if (!ht.isSpawnTile) hexMainTotal++;
+        }
+
+        gameState.remainingTiles = isHex ? hexMainTotal : ARENA.TILE_COUNT;
+        document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
         updateRadarVisuals();
 
         const spawnSlot = online.active
@@ -9951,7 +10589,7 @@
           : Math.floor(Math.random() * ARENA.TILE_COUNT);
         const spawn = getSpawnForSlot(spawnSlot);
         player.x = spawn.x;
-        player.y = 0;
+        player.y = isHex ? (HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y) : 0;
         player.z = spawn.z;
         player.vx = 0;
         player.vy = 0;
@@ -9994,19 +10632,23 @@
         gameState.maxSpeedMult = 1.0;
         gameState.nextDropTimer = 10.5;
         gameState.camYaw = spawn.camYaw;
-        gameState.camPitch = 0.44;
-        gameState.camDist = 7.8;
+        gameState.camPitch = isHex ? 0.68 : 0.44;
+        gameState.camDist = isHex ? 9.2 : 7.8;
         gameState.camShake = 0;
 
         const initDist = gameState.camDist;
         const initPitch = gameState.camPitch;
         const initCamX = spawn.x + Math.sin(spawn.camYaw) * Math.cos(initPitch) * initDist;
-        const initCamY = 1.35 + Math.sin(initPitch) * initDist;
+        const initCamY = (player.y + 1.35) + Math.sin(initPitch) * initDist;
         const initCamZ = spawn.z + Math.cos(spawn.camYaw) * Math.cos(initPitch) * initDist;
         camera.position.set(initCamX, initCamY, initCamZ);
-        camera.lookAt(spawn.x, 1.35, spawn.z);
+        camera.lookAt(spawn.x, player.y + 1.35, spawn.z);
 
-        spawnInitialBlastBalls();
+        if (!isHex) {
+          spawnInitialBlastBalls();
+        } else {
+          clearBlastBalls();
+        }
       }
 
       function showCountdownPop(text) {
@@ -10174,9 +10816,23 @@
       }
 
       function setupUIListeners() {
+        function syncQuickStageWeightUI() {
+          const w = getStageWeight();
+          const lbl = document.getElementById('quick-weight-label');
+          if (lbl) lbl.textContent = `🔄 JS ${w.js}% : ⬡ 止まるなキケン ${w.hex}%`;
+          const barJs = document.getElementById('quick-weight-js-bar');
+          const barHex = document.getElementById('quick-weight-hex-bar');
+          if (barJs) barJs.style.width = `${w.js}%`;
+          if (barHex) barHex.style.width = `${w.hex}%`;
+        }
+        syncQuickStageWeightUI();
+        setInterval(syncQuickStageWeightUI, 15000);
+
         function syncQuickWinsAndCostumeLocks() {
           const wins = gameState.quickWins || 0;
           const qmpVal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
+          const qmpJsVal = typeof gameState.qmpJs === 'number' ? gameState.qmpJs : 1000;
+          const qmpHexVal = typeof gameState.qmpHex === 'number' ? gameState.qmpHex : 1000;
           const titleWinsEl = document.getElementById('title-quick-wins');
           if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
           const onlineWinsEl = document.getElementById('online-quick-wins');
@@ -10185,6 +10841,14 @@
           if (titleQmpEl) titleQmpEl.textContent = String(qmpVal);
           const onlineQmpEl = document.getElementById('online-qmp');
           if (onlineQmpEl) onlineQmpEl.textContent = String(qmpVal);
+          const tJs = document.getElementById('title-qmp-js');
+          if (tJs) tJs.textContent = String(qmpJsVal);
+          const tHex = document.getElementById('title-qmp-hex');
+          if (tHex) tHex.textContent = String(qmpHexVal);
+          const oJs = document.getElementById('online-qmp-js');
+          if (oJs) oJs.textContent = String(qmpJsVal);
+          const oHex = document.getElementById('online-qmp-hex');
+          if (oHex) oHex.textContent = String(qmpHexVal);
 
           const pineBtn = document.getElementById('btn-costume-pineapple');
           const pineLock = document.getElementById('pineapple-lock-label');
@@ -10409,17 +11073,50 @@
         }
         window.updateTouchGrabVisibility = updateTouchGrabVisibility;
 
+        function syncTitleStageUI() {
+          const isHex = gameState.currentStage === 'hex_a_gone';
+          const h1 = document.getElementById('title-main-heading');
+          const sub = document.getElementById('title-main-subtitle');
+          if (h1) h1.textContent = isHex ? '止まるなキケン' : 'ジャンプ・ショーダウン';
+          if (sub) {
+            sub.textContent = isHex
+              ? '全8層の消える六角形タイルを踏み渡り、スライムに落ちずに生き残れ！'
+              : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード';
+          }
+          document.querySelectorAll('#title-stage-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.stage === gameState.currentStage);
+          });
+          if (jsArenaGroup) jsArenaGroup.visible = !isHex;
+          if (hexArenaGroup) hexArenaGroup.visible = isHex;
+        }
+
+        document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            gameState.currentStage = btn.dataset.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+            gameState.stageSetting = gameState.currentStage;
+            saveLocalSettings();
+            syncTitleStageUI();
+            resetArenaAndPlayer();
+            syncCustomizeUI();
+          });
+        });
+        syncTitleStageUI();
+
         function syncRuleSummaryUI() {
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
-            const mt = gameState.minRemainingTiles;
-            const tileTxt = mt >= 8 ? '残り8枚（落下なし）' : `残りタイル ${mt}枚`;
+            const stgTxt = gameState.currentStage === 'hex_a_gone' ? '止まるなキケン(8層)' : (
+              gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`
+            );
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
-            const bbTxt = (gameState.blastBallCount || 0) > 0 ? ` / ブラボ ${gameState.blastBallCount}個` : '';
-            const kbTxt = Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
+            const bbTxt = (gameState.currentStage !== 'hex_a_gone' && (gameState.blastBallCount || 0) > 0)
+              ? ` / ブラボ ${gameState.blastBallCount}個`
+              : '';
+            const kbTxt = (gameState.currentStage !== 'hex_a_gone' && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
-            summary.textContent = tileTxt + lgTxt + bbTxt + kbTxt;
+            summary.textContent = stgTxt + lgTxt + bbTxt + kbTxt;
           }
         }
 
@@ -10498,6 +11195,12 @@
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
+          document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.val === (gameState.stageSetting || 'jump_showdown'));
+            b.disabled = readOnly;
+          });
+          const optStage = document.getElementById('opt-group-stage');
+          if (optStage) optStage.classList.toggle('is-disabled', readOnly);
 
           const resetBtn = document.getElementById('btn-reset-settings');
           if (resetBtn) resetBtn.disabled = readOnly;
@@ -10520,6 +11223,20 @@
             hostSyncRoomSettings();
           }
         }
+
+        document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.stageSetting = btn.dataset.val;
+            if (gameState.stageSetting !== 'random') {
+              gameState.currentStage = gameState.stageSetting;
+              syncTitleStageUI();
+              resetArenaAndPlayer();
+            }
+            applySettingChange();
+          });
+        });
 
         const minTilesSlider = document.getElementById('min-tiles-slider');
         if (minTilesSlider) {
@@ -10592,6 +11309,9 @@
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
+          gameState.stageSetting = DEFAULT_SETTINGS.stageSetting;
+          gameState.currentStage = 'jump_showdown';
+          syncTitleStageUI();
           gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
           gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
           gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
@@ -10640,6 +11360,7 @@
           setOnlineButtonsDisabled(false);
           showOnlineMessage('');
           syncQuickWinsAndCostumeLocks();
+          syncQuickStageWeightUI();
           renderLobbyUI();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('online-overlay').classList.remove('hidden');
