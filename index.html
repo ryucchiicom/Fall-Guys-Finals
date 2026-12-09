@@ -522,6 +522,16 @@
       text-shadow: 0 3px 0 #ffd54f;
     }
 
+    .game-title-en {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      color: #8b6cb8;
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+
     .game-subtitle {
       margin: 6px 0 12px;
       font-size: 0.86rem;
@@ -2017,7 +2027,7 @@
       <div class="hud-top-left">
         <div class="fg-pill hud-timer">
           <div class="timer-main" id="hud-timer">00:00.0</div>
-          <div class="timer-sub">目標 05:00.0（タイムアウト優勝）</div>
+          <div class="timer-sub">SURVIVAL TIME</div>
         </div>
 
         <div class="fg-pill">
@@ -2103,6 +2113,7 @@
       <div class="fg-card-body">
         <div class="title-ribbon">FALL GUYS 3D FINALS</div>
         <h1 class="game-title" id="title-main-heading">ジャンプ・ショーダウン</h1>
+        <div class="game-title-en" id="title-main-en">JUMP SHOWDOWN</div>
         <p class="game-subtitle" id="title-main-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
 
         <div class="title-stats-row">
@@ -2325,7 +2336,7 @@
         <div class="option-group" id="opt-group-low-gravity">
           <div class="option-title">
             <span>🪶 低重量</span>
-            <span style="font-size:0.7rem; color:#0277bd;">低重力ベストとして別保存</span>
+            <span id="low-grav-hint" style="font-size:0.7rem; color:#0277bd;">低重力ベストとして別保存</span>
           </div>
           <div class="option-desc">青いエリア内で重力が軽くなり、BGMもスローになります</div>
           <div class="toggle-row" id="low-gravity-picker">
@@ -9383,15 +9394,6 @@
         if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
           gameState.elapsed += dt;
 
-          if (gameState.elapsed >= ARENA.TIMEOUT_GOAL) {
-            if (online.active) {
-              handleOnlineTimeout();
-            } else if (gameState.phase === 'playing') {
-              triggerVictory();
-            }
-            return;
-          }
-
           const progress = 1 - Math.exp(-gameState.elapsed / 115.0);
           gameState.lowerOmega = BAR_CFG.LOWER_OMEGA_MIN + (BAR_CFG.LOWER_OMEGA_MAX - BAR_CFG.LOWER_OMEGA_MIN) * progress;
 
@@ -10215,6 +10217,19 @@
       // =========================================================================
       function updateCamera(dt) {
         if (gameState.phase === 'menu') {
+          if (gameState.currentStage === 'hex_a_gone') {
+            gameState.menuOrbitAngle += dt * 0.16;
+            const totalH = HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y;
+            const r = 68.0;
+            const camY = totalH * 0.56 + Math.sin(gameState.menuOrbitAngle * 0.65) * (totalH * 0.22);
+            camera.position.set(
+              Math.cos(gameState.menuOrbitAngle) * r,
+              camY,
+              Math.sin(gameState.menuOrbitAngle) * r
+            );
+            camera.lookAt(0, totalH * 0.44, 0);
+            return;
+          }
           gameState.menuOrbitAngle += dt * 0.22;
           const r = 17.5;
           camera.position.set(
@@ -11251,8 +11266,10 @@
         function syncTitleStageUI() {
           const isHex = gameState.currentStage === 'hex_a_gone';
           const h1 = document.getElementById('title-main-heading');
+          const enTitle = document.getElementById('title-main-en');
           const sub = document.getElementById('title-main-subtitle');
           if (h1) h1.textContent = isHex ? '止まるなキケン' : 'ジャンプ・ショーダウン';
+          if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : 'JUMP SHOWDOWN';
           if (sub) {
             sub.textContent = isHex
               ? '全8層の消える六角形タイルを踏み渡り、スライムに落ちずに生き残れ！'
@@ -11360,6 +11377,10 @@
           if (optLg) optLg.style.display = hideQuickSecret ? 'none' : '';
           if (optBb) optBb.style.display = (hideQuickSecret || isHexOnly) ? 'none' : '';
           if (optKb) optKb.style.display = isHexOnly ? 'none' : '';
+          const lowGravHint = document.getElementById('low-grav-hint');
+          if (lowGravHint) {
+            lowGravHint.textContent = isHexOnly ? '滞空時間が伸びる' : '低重力ベストとして別保存';
+          }
 
           document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.lowGravity);
@@ -11508,9 +11529,6 @@
         document.getElementById('btn-reset-settings').addEventListener('click', () => {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
-          gameState.stageSetting = DEFAULT_SETTINGS.stageSetting;
-          gameState.currentStage = 'jump_showdown';
-          syncTitleStageUI();
           gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
           gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
           gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
