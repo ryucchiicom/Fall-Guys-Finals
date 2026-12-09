@@ -3607,6 +3607,24 @@
           osc.stop(now + 0.08);
         }
 
+        playGrabPop() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+          osc.frequency.exponentialRampToValueAtTime(170, now + 0.16);
+          gain.gain.setValueAtTime(0.28, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain);
+          gain.connect(this.sfxGain);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        }
+
         playBlastExplosion() {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -5111,6 +5129,36 @@
       // =========================================================================
       const particleGeo = new THREE.SphereGeometry(0.16, 7, 7);
       const confettiGeo = new THREE.PlaneGeometry(0.28, 0.18);
+      const grabRingGeo = new THREE.RingGeometry(0.22, 0.34, 24);
+
+      function spawnGrabRing(pos, colorHex, startScale = 0.6, endScale = 2.6, maxLife = 0.36) {
+        const mat = new THREE.MeshBasicMaterial({
+          color: colorHex,
+          transparent: true,
+          opacity: 0.92,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const mesh = new THREE.Mesh(grabRingGeo, mat);
+        mesh.position.copy(pos);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.scale.setScalar(startScale);
+        scene.add(mesh);
+        particlePool.push({
+          mesh,
+          vx: 0,
+          vy: 0.45,
+          vz: 0,
+          life: 0,
+          maxLife,
+          gravity: 0,
+          isConfetti: false,
+          isRing: true,
+          startScale,
+          endScale,
+          rotSpeed: 0
+        });
+      }
 
       function spawnBurst(pos, count, colorHex, speedMin, speedMax, upwardBias, isConfetti = false) {
         for (let i = 0; i < count; i++) {
@@ -5149,6 +5197,15 @@
             scene.remove(p.mesh);
             p.mesh.material.dispose();
             particlePool.splice(i, 1);
+            continue;
+          }
+          if (p.isRing) {
+            const prog = THREE.MathUtils.clamp(p.life / p.maxLife, 0, 1);
+            const ease = 1 - Math.pow(1 - prog, 3);
+            const sc = THREE.MathUtils.lerp(p.startScale, p.endScale, ease);
+            p.mesh.scale.setScalar(sc);
+            p.mesh.position.y += p.vy * dt;
+            p.mesh.material.opacity = Math.max(0, (1 - prog) * 0.92);
             continue;
           }
           p.vy += p.gravity * dt;
@@ -5341,6 +5398,12 @@
         runCycle: 0,
         grabbing: false,
         grabTargetId: null,
+        prevGrabTargetId: null,
+        grabDuration: 0,
+        grabCooldown: 0,
+        grabParticleTimer: 0,
+        grabPopTargetId: null,
+        grabPopTime: 0,
         heldBallId: null,
         isGrabbed: false,
         touchGrabHeld: false,
@@ -6672,6 +6735,7 @@
                 targetFacing: p.facing || Math.PI,
                 targetState: p.state || 'stand',
                 grabTargetId: p.grabTargetId || null,
+                lastGrabPopTime: p.grabPopTime || 0,
                 heldBallId: typeof p.heldBallId === 'number' ? p.heldBallId : null,
                 lastChatTime: p.chatTime || 0,
                 chatTimer: 0,
@@ -6698,6 +6762,31 @@
               rp.targetState = p.state || 'stand';
               rp.grabTargetId = p.grabTargetId || null;
               rp.heldBallId = nextHeldBallId;
+
+              // Apply mutual pop knockback when a rival's 1-second grab expires on us
+              if (
+                p.grabPopTargetId === online.myId &&
+                p.grabPopTime &&
+                p.grabPopTime !== rp.lastGrabPopTime
+              ) {
+                rp.lastGrabPopTime = p.grabPopTime;
+                if (Date.now() - p.grabPopTime < 2500 && gameState.phase === 'playing' && !online.spectating) {
+                  const px = player.x - rp.x;
+                  const pz = player.z - rp.z;
+                  const pd = Math.hypot(px, pz);
+                  const nx = pd > 1e-3 ? px / pd : Math.sin(player.facing + Math.PI);
+                  const nz = pd > 1e-3 ? pz / pd : Math.cos(player.facing + Math.PI);
+                  player.vx += nx * 6.8;
+                  player.vz += nz * 6.8;
+                  player.vy = Math.max(player.vy, 2.8);
+                  player.grounded = false;
+                  const midPos = new THREE.Vector3((player.x + rp.x) * 0.5, player.y + 0.95, (player.z + rp.z) * 0.5);
+                  spawnGrabRing(midPos, 0xff2e93, 0.5, 3.2, 0.38);
+                  spawnGrabRing(midPos, 0xffca28, 0.35, 2.3, 0.30);
+                  spawnBurst(midPos, 16, [0xff2e93, 0xffca28, 0xffffff], 3.0, 7.2, 2.4);
+                  sfx.playGrabPop();
+                }
+              }
 
               // Sync remote player's BlastBall pickup & release in real time
               if (blastBalls.length > 0) {
@@ -6965,6 +7054,8 @@
           facing: Number(player.facing.toFixed(2)),
           state: getPlayerActionState(),
           grabTargetId: player.grabbing ? player.grabTargetId : null,
+          grabPopTargetId: player.grabPopTargetId || null,
+          grabPopTime: player.grabPopTime || 0,
           heldBallId: typeof player.heldBallId === 'number' ? player.heldBallId : null,
           endlessPref: Boolean(loadSavedSettings().endlessMode),
           chatText: online.myChatText || '',
@@ -8797,7 +8888,8 @@
             player.vz *= Math.max(0, 1 - slideDrag * subDt);
           } else {
             // Grab input: works for BlastBalls (even if player-grab is OFF) and for rivals (when online + collision + grab ON)
-            const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled;
+            if (player.grabCooldown > 0) player.grabCooldown = Math.max(0, player.grabCooldown - subDt);
+            const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled && player.grabCooldown <= 0;
             const canGrabBall = !online.spectating && blastBalls.length > 0;
             const canGrabAny = canGrabRival || canGrabBall;
             const grabInputHeld = canGrabAny && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld || gamepadInput.grabHeld);
@@ -8866,10 +8958,69 @@
                   }
                 }
                 if (bestRp) {
-                  player.grabTargetId = bestRp.id;
-                  speedScale *= 0.78;
+                  const midPos = new THREE.Vector3(
+                    (player.x + bestRp.x) * 0.5,
+                    player.y + 0.95,
+                    (player.z + bestRp.z) * 0.5
+                  );
+
+                  if (player.prevGrabTargetId !== bestRp.id) {
+                    // Grab just latched: clear feedback particles + ring on grabber's side
+                    player.prevGrabTargetId = bestRp.id;
+                    player.grabDuration = 0;
+                    player.grabParticleTimer = 0.12;
+                    spawnGrabRing(midPos, 0xffca28, 0.35, 1.65, 0.26);
+                    spawnBurst(midPos, 10, [0xffca28, 0xffffff, 0x29b6f6], 1.8, 4.4, 1.5);
+                  } else {
+                    player.grabDuration += subDt;
+                    player.grabParticleTimer -= subDt;
+                    if (player.grabParticleTimer <= 0) {
+                      player.grabParticleTimer = 0.14;
+                      spawnBurst(midPos, 4, [0xffca28, 0xfff59d, 0xffffff], 1.0, 2.8, 1.2);
+                    }
+                  }
+
+                  if (player.grabDuration >= 1.0) {
+                    // 1 second reached: force release & slight mutual pop knockback with particle animation
+                    const px = player.x - bestRp.x;
+                    const pz = player.z - bestRp.z;
+                    const pd = Math.hypot(px, pz);
+                    const nx = pd > 1e-3 ? px / pd : -fwdX;
+                    const nz = pd > 1e-3 ? pz / pd : -fwdZ;
+
+                    player.vx += nx * 6.8;
+                    player.vz += nz * 6.8;
+                    player.vy = Math.max(player.vy, 2.8);
+                    player.grounded = false;
+
+                    player.grabTargetId = null;
+                    player.prevGrabTargetId = null;
+                    player.grabDuration = 0;
+                    player.grabCooldown = 0.48;
+                    player.grabbing = false;
+                    player.grabPopTargetId = bestRp.id;
+                    player.grabPopTime = Date.now();
+
+                    spawnGrabRing(midPos, 0xff2e93, 0.5, 3.2, 0.38);
+                    spawnGrabRing(midPos, 0xffca28, 0.35, 2.3, 0.30);
+                    spawnBurst(midPos, 16, [0xff2e93, 0xffca28, 0xffffff], 3.0, 7.2, 2.4);
+                    sfx.playGrabPop();
+                    if (online.active) sendMyOnlineState(true, false);
+                  } else {
+                    player.grabTargetId = bestRp.id;
+                    speedScale *= 0.78;
+                  }
+                } else {
+                  player.prevGrabTargetId = null;
+                  player.grabDuration = 0;
                 }
+              } else {
+                player.prevGrabTargetId = null;
+                player.grabDuration = 0;
               }
+            } else {
+              player.prevGrabTargetId = null;
+              player.grabDuration = 0;
             }
             const canGrab = canGrabRival;
 
@@ -9808,6 +9959,10 @@
         player.facing = spawn.facing;
         player.grabbing = false;
         player.grabTargetId = null;
+        player.prevGrabTargetId = null;
+        player.grabDuration = 0;
+        player.grabCooldown = 0;
+        player.grabParticleTimer = 0;
         player.isGrabbed = false;
         playerMesh.root.visible = true;
         player.grounded = true;
