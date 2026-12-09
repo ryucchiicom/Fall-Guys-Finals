@@ -532,6 +532,68 @@
       text-transform: uppercase;
     }
 
+    #btn-open-help {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #c9d8fa;
+      background: #fff;
+      color: #6a2c91;
+      font-family: 'Fredoka', serif;
+      font-size: 1.08rem;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #d5dff7;
+      z-index: 5;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+
+    #btn-open-help:hover {
+      background: #eef4ff;
+      border-color: var(--fg-blue);
+      transform: translateY(-1px);
+    }
+
+    #btn-open-help:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #d5dff7;
+    }
+
+    .help-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .help-item {
+      background: #f0f4ff;
+      border: 2.5px solid #dce6ff;
+      border-radius: 16px;
+      padding: 9px 12px;
+    }
+
+    .help-item-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #6a2c91;
+      margin-bottom: 3px;
+    }
+
+    .help-item-desc {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #4b3a66;
+      line-height: 1.45;
+    }
+
     .game-subtitle {
       margin: 6px 0 12px;
       font-size: 0.86rem;
@@ -2154,6 +2216,7 @@
   <!-- ================= START OVERLAY ================= -->
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
+      <button id="btn-open-help" title="操作・便利機能のヘルプ">i</button>
       <div class="fg-card-body">
         <div class="title-ribbon">FALL GUYS 3D FINALS</div>
         <h1 class="game-title" id="title-main-heading">ジャンプ・ショーダウン</h1>
@@ -2187,6 +2250,49 @@
           <button class="fg-custom-btn" id="btn-open-customize">⚙️ 設定</button>
           <button class="fg-settings-btn" id="btn-open-settings">🎨 カスタマイズ</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HELP OVERLAY ================= -->
+  <div class="overlay hidden" id="help-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner" style="background:linear-gradient(135deg,#29b6f6 0%,#6a2c91 100%);">
+        <div class="modal-en">HELP &amp; TIPS</div>
+        <div class="modal-jp">操作方法・便利機能ガイド</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="help-list">
+          <div class="help-item">
+            <div class="help-item-title">💬 クイックチャット（メッセージ送信）</div>
+            <div class="help-item-desc">プレイ中に右上の <strong>≡</strong> ボタンを<strong>長押し</strong>、または<strong>外側にスワイプ</strong>するとラジアルメニューが開き、定型メッセージを送信できます。</div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">🙌 掴みの固定（スマホ操作）</div>
+            <div class="help-item-desc"><strong>掴み</strong>ボタンを押したまま<strong>上にスワイプして離す</strong>と掴み状態を固定できます。もう一度タップすると固定を解除します。</div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⚡ QMP・ベスト記録の詳細表示</div>
+            <div class="help-item-desc">タイトル画面の <strong>BEST</strong> や <strong>QMP</strong> バッジをタップすると、通常／低重力ベストやモード別QMP（Total / JS / Hex）の内訳を切り替え表示できます。</div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">🦘 ダブルジャンプでダイブ</div>
+            <div class="help-item-desc">🎨カスタマイズからONにすると、空中でジャンプボタンを押すだけでダイブできます（スマホ時はダイブボタンが消え、空中のみジャンプボタンがダイブに変化します）。</div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">⏸️ ジャンプでポーズ（オフライン限定）</div>
+            <div class="help-item-desc">🎨カスタマイズからONにすると、≡を押してもすぐ止まらず、次にジャンプした0.1秒後に自動でポーズします。</div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-title">🎮 カメラ操作・コントローラー対応</div>
+            <div class="help-item-desc">画面右側スワイプ／マウスドラッグ／Q・Eキーで視点回転、ホイールでズームできます。ゲームパッド接続にも対応しています。</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-help" style="font-size:1.08rem; padding:11px 20px;">閉じて戻る</button>
       </div>
     </div>
   </div>
@@ -4215,18 +4321,18 @@
         LAYER_STEP_Y: 11.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
-        // Top to bottom: 8 layers (Yellow -> Cyan -> Purple -> Orange -> Yellow -> Cyan -> Purple -> Blue)
+        // Top to bottom: 8 compact layers (19x3 + 37x3 + 61x2 = 290 tiles for snappy matches)
         LAYERS: [
-          { name: '1段目(黄)', rings: 4, color: 0xf5b81d, edgeColor: 0xc97b06 },
-          { name: '2段目(水)', rings: 4, color: 0x26b6eb, edgeColor: 0x0b78b3 },
-          { name: '3段目(紫)', rings: 4, color: 0x9930ba, edgeColor: 0x62157d },
-          { name: '4段目(橙)', rings: 5, color: 0xf27d16, edgeColor: 0xb84c04 },
-          { name: '5段目(黄)', rings: 5, color: 0xf5b81d, edgeColor: 0xc97b06 },
-          { name: '6段目(水)', rings: 6, color: 0x26b6eb, edgeColor: 0x0b78b3 },
-          { name: '7段目(紫)', rings: 6, color: 0x9930ba, edgeColor: 0x62157d },
-          { name: '8段目(青)', rings: 7, color: 0x1e88e5, edgeColor: 0x0d4f94 }
+          { name: '1段目(黄)', rings: 2, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '2段目(水)', rings: 2, color: 0x26b6eb, edgeColor: 0x0b78b3 },
+          { name: '3段目(紫)', rings: 2, color: 0x9930ba, edgeColor: 0x62157d },
+          { name: '4段目(橙)', rings: 3, color: 0xf27d16, edgeColor: 0xb84c04 },
+          { name: '5段目(黄)', rings: 3, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '6段目(水)', rings: 3, color: 0x26b6eb, edgeColor: 0x0b78b3 },
+          { name: '7段目(紫)', rings: 4, color: 0x9930ba, edgeColor: 0x62157d },
+          { name: '8段目(青)', rings: 4, color: 0x1e88e5, edgeColor: 0x0d4f94 }
         ],
-        OUTER_BOUND_R: 31.2
+        OUTER_BOUND_R: 19.8
       };
 
       const tileTextureBlue = createTileTexture(true);
@@ -5044,7 +5150,7 @@
 
         // 8 scattered starting hex tiles floating above Layer 1 (Purple)
         const spawnLayerY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y;
-        const spawnDist = 10.8;
+        const spawnDist = 6.8;
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
           const ang = (s / MAX_ROOM_PLAYERS) * Math.PI * 2;
           const wx = Math.cos(ang) * spawnDist;
@@ -6556,8 +6662,8 @@
         const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
         if (gameState.currentStage === 'hex_a_gone') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 10.8;
-          const z = Math.sin(ang) * 10.8;
+          const x = Math.cos(ang) * 6.8;
+          const z = Math.sin(ang) * 6.8;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -10294,7 +10400,7 @@
           if (gameState.currentStage === 'hex_a_gone') {
             gameState.menuOrbitAngle += dt * 0.16;
             const totalH = HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y;
-            const r = 68.0;
+            const r = 52.0;
             const camY = totalH * 0.56 + Math.sin(gameState.menuOrbitAngle * 0.65) * (totalH * 0.22);
             camera.position.set(
               Math.cos(gameState.menuOrbitAngle) * r,
@@ -11235,6 +11341,22 @@
           document.getElementById('settings-overlay').classList.remove('hidden');
         });
 
+        const btnOpenHelp = document.getElementById('btn-open-help');
+        const btnCloseHelp = document.getElementById('btn-close-help');
+        if (btnOpenHelp) {
+          btnOpenHelp.addEventListener('click', () => {
+            sfx.unlock();
+            document.getElementById('start-overlay').classList.add('hidden');
+            document.getElementById('help-overlay').classList.remove('hidden');
+          });
+        }
+        if (btnCloseHelp) {
+          btnCloseHelp.addEventListener('click', () => {
+            document.getElementById('help-overlay').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+          });
+        }
+
         // Double-jump-to-dive setting
         function syncDoubleJumpDiveUI() {
           document.querySelectorAll('#double-jump-dive-picker .mode-btn').forEach((b) => {
@@ -11446,9 +11568,11 @@
           const isHexOnly = activeStageSet === 'hex_a_gone';
           const dividerEl = document.getElementById('stage-rules-divider');
           if (dividerEl) {
-            dividerEl.textContent = isHexOnly
-              ? '▼ 止まるなキケン のルール設定 ▼'
-              : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼');
+            dividerEl.textContent = isQuickLobby
+              ? '▼ クイックマッチ固定ルール（変更不可） ▼'
+              : (isHexOnly
+                ? '▼ 止まるなキケン のルール設定 ▼'
+                : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
@@ -11502,7 +11626,10 @@
             b.disabled = readOnly;
           });
           const optStage = document.getElementById('opt-group-stage');
-          if (optStage) optStage.classList.toggle('is-disabled', readOnly);
+          if (optStage) {
+            optStage.style.display = isQuickLobby ? 'none' : '';
+            optStage.classList.toggle('is-disabled', readOnly);
+          }
 
           const resetBtn = document.getElementById('btn-reset-settings');
           if (resetBtn) resetBtn.disabled = readOnly;
@@ -11980,6 +12107,7 @@
       function getActiveOverlayElement() {
         const ids = [
           'host-leave-overlay',
+          'help-overlay',
           'ranking-overlay',
           'pause-overlay',
           'result-overlay',
@@ -12116,6 +12244,7 @@
 
             if (btnJustPressed(1)) {
               if (activeOverlay.id === 'pause-overlay') setPaused(false);
+              else if (activeOverlay.id === 'help-overlay') document.getElementById('btn-close-help').click();
               else if (activeOverlay.id === 'ranking-overlay') document.getElementById('btn-close-ranking').click();
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
               else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
