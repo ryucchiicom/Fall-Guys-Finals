@@ -2675,12 +2675,16 @@
       </div>
 
       <div class="fg-card-body after-banner">
+        <div class="toggle-row" id="ranking-category-picker" style="margin-bottom:6px;">
+          <button class="mode-btn active" data-cat="best"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録</button>
+          <button class="mode-btn" data-cat="qmp">⚡ 最高QMP</button>
+        </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
-          <button class="mode-btn active" data-tab="normal"><img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト</button>
-          <button class="mode-btn" data-tab="lowgrav">🪶 低重力</button>
-          <button class="mode-btn" data-tab="qmp_total">⚡ Total QMP</button>
-          <button class="mode-btn" data-tab="qmp_js">🔄 JS QMP</button>
-          <button class="mode-btn" data-tab="qmp_hex">⬡ Hex QMP</button>
+          <button class="mode-btn active" data-tab="normal" data-cat="best">通常</button>
+          <button class="mode-btn" data-tab="lowgrav" data-cat="best">🪶 低重力</button>
+          <button class="mode-btn" data-tab="qmp_total" data-cat="qmp" style="display:none;">⚡ Total</button>
+          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp" style="display:none;">🔄 JS</button>
+          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp" style="display:none;">⬡ Hex</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -6026,6 +6030,9 @@
         qmp: loadQmpKey('fg_js_qmp_total', 'fg_js_qmp'),
         qmpJs: loadQmpKey('fg_js_qmp_js', 'fg_js_qmp'),
         qmpHex: loadQmpKey('fg_js_qmp_hex', null),
+        maxQmp: Math.max(loadQmpKey('fg_js_max_qmp_total', 'fg_js_qmp_total'), loadQmpKey('fg_js_qmp_total', 'fg_js_qmp')),
+        maxQmpJs: Math.max(loadQmpKey('fg_js_max_qmp_js', 'fg_js_qmp_js'), loadQmpKey('fg_js_qmp_js', 'fg_js_qmp')),
+        maxQmpHex: Math.max(loadQmpKey('fg_js_max_qmp_hex', 'fg_js_qmp_hex'), loadQmpKey('fg_js_qmp_hex', null)),
         hostLeaveGoTitle: false,
         selectedCostume: (() => {
           const starterList = ['pink', 'blue', 'lemon'];
@@ -8469,11 +8476,18 @@
             gameState.qmpJs = stageRes.nextQmp;
           }
 
+          gameState.maxQmp = Math.max(gameState.maxQmp || 1000, gameState.qmp);
+          gameState.maxQmpJs = Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs);
+          gameState.maxQmpHex = Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex);
+
           try {
             localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
             localStorage.setItem('fg_js_qmp', String(gameState.qmp));
             localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
             localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
+            localStorage.setItem('fg_js_max_qmp_total', String(gameState.maxQmp));
+            localStorage.setItem('fg_js_max_qmp_js', String(gameState.maxQmpJs));
+            localStorage.setItem('fg_js_max_qmp_hex', String(gameState.maxQmpHex));
           } catch (_) {}
 
           const sTot = totalRes.delta >= 0 ? '+' : '';
@@ -10769,13 +10783,13 @@
           return { field: 'bestLowGrav', isQmp: false, labelHtml: '🪶 低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
         }
         if (tab === 'qmp_total') {
-          return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ Total QMP', val: gameState.qmp || 1000 };
+          return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
         }
         if (tab === 'qmp_js') {
-          return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 JS QMP', val: gameState.qmpJs || 1000 };
+          return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 JS QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
         }
         if (tab === 'qmp_hex') {
-          return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ Hex QMP', val: gameState.qmpHex || 1000 };
+          return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Hex QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
         }
         return { field: 'bestNormal', isQmp: false, labelHtml: '<img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト', val: gameState.bestTime || 0 };
       }
@@ -10845,7 +10859,13 @@
 
       async function loadOnlineRanking(tab) {
         gameState.rankingTab = tab || gameState.rankingTab || 'normal';
+        const activeCat = gameState.rankingTab.startsWith('qmp_') ? 'qmp' : 'best';
+        document.querySelectorAll('#ranking-category-picker .mode-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cat === activeCat);
+        });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
+          const matchCat = b.dataset.cat === activeCat;
+          b.style.display = matchCat ? '' : 'none';
           b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
         });
         syncUploadRankingButton();
@@ -11487,6 +11507,16 @@
         document.getElementById('btn-upload-ranking').addEventListener('click', () => {
           sfx.unlock();
           uploadCurrentTabScoreToRanking();
+        });
+        document.querySelectorAll('#ranking-category-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            if (btn.dataset.cat === 'qmp') {
+              loadOnlineRanking('qmp_total');
+            } else {
+              loadOnlineRanking(gameState.lowGravity ? 'lowgrav' : 'normal');
+            }
+          });
         });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
