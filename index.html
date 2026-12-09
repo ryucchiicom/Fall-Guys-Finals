@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ジャンプ・ショーダウン | Fall Guys 3D 再現</title>
+  <title>フォールガイズファイナル/Fall Guys Finals</title>
   <meta name="description" content="このサイトはAI「Gemini」で作成された二次創作であり、完全再現ではありませんが最善は尽くしています" />
   <!-- Playful rounded fonts matching Fall Guys aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -574,12 +574,33 @@
     }
 
     .costume-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    .costume-grid::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    .costume-grid::-webkit-scrollbar-thumb {
+      background: rgba(106, 44, 145, 0.28);
+      border-radius: 999px;
+    }
+
+    .costume-grid.expanded {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      overflow-x: visible;
+      padding-bottom: 2px;
     }
 
     .costume-btn {
+      flex: 0 0 88px;
       background: #fff;
       border: 3px solid #d5dff7;
       border-radius: 16px;
@@ -594,6 +615,29 @@
       align-items: center;
       gap: 5px;
       transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+
+    .costume-grid.expanded .costume-btn {
+      flex: initial;
+    }
+
+    .costume-expand-btn {
+      margin-top: 6px;
+      width: 100%;
+      border: 2px solid #c9d8fa;
+      border-radius: 12px;
+      background: #fff;
+      color: #6a2c91;
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .costume-expand-btn:hover {
+      background: #eef4ff;
     }
 
     .costume-btn:hover {
@@ -2191,15 +2235,18 @@
               <span>パイナップル</span>
               <span class="costume-lock-sub" id="pineapple-lock-label"></span>
             </button>
-            <button class="costume-btn" data-costume="taco">
+            <button class="costume-btn" data-costume="taco" id="btn-costume-taco">
               <span class="swatch taco"></span>
               <span>タコ</span>
+              <span class="costume-lock-sub" id="taco-lock-label"></span>
             </button>
-            <button class="costume-btn" data-costume="kraken">
+            <button class="costume-btn" data-costume="kraken" id="btn-costume-kraken">
               <span class="swatch kraken"></span>
               <span>クラーケン</span>
+              <span class="costume-lock-sub" id="kraken-lock-label"></span>
             </button>
           </div>
+          <button class="costume-expand-btn" id="btn-toggle-all-skins">📋 全て見る</button>
         </div>
 
         <div class="option-group">
@@ -2403,7 +2450,7 @@
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
             <div class="stage-weight-bar">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span id="quick-weight-label">🔄 JS 50% : ⬡ 止まるなキケン 50%</span>
+                <span id="quick-weight-label">🔄 ジャンプ・ショーダウン 50% : ⬡ 止まるなキケン 50%</span>
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動</span>
               </div>
               <div class="stage-weight-track">
@@ -5013,6 +5060,12 @@
         kraken:    { useTex: false, color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true }
       };
 
+      const COSTUME_UNLOCK_WINS = {
+        pineapple: 3,
+        taco: 10,
+        kraken: 20
+      };
+
       function buildExtraCostumeAccessories(parentGroup) {
         // ---- 1) TACO (Blue dorsal hood, googly top eyes, grin, spotted belly, floral lei) ----
         const tacoGroup = new THREE.Group();
@@ -5839,7 +5892,8 @@
           try {
             const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
             const c = localStorage.getItem('fg_js_costume');
-            if (c === 'pineapple' && wins < 3) return randomStarter();
+            const reqWins = COSTUME_UNLOCK_WINS[c] || 0;
+            if (reqWins > 0 && wins < reqWins) return randomStarter();
             return COSTUMES[c] ? c : randomStarter();
           } catch (_) {
             return randomStarter();
@@ -6736,7 +6790,7 @@
           const w = getStageWeight();
           const labels = isQuickLobbySecret
             ? [
-                `🎲 抽選: JS ${w.js}% / 止まるな ${w.hex}%`,
+                `🎲 抽選: ジャンプ・ショーダウン ${w.js}% / 止まるなキケン ${w.hex}%`,
                 '💥 当たり判定 ON',
                 '🙌 掴み ON',
                 '❓ ステージ＆特殊ルールは開始時に判明！'
@@ -9270,9 +9324,7 @@
             if (!ht.isSpawnTile) aliveCount++;
             ht.timer -= dt;
             const prog = 1 - Math.max(0, ht.timer) / HEX_CFG.TRIGGER_DURATION;
-            ht.group.position.y = ht.baseY - prog * 0.22;
-            const sc = Math.max(0.2, 1 - prog * 0.18);
-            ht.group.scale.set(sc, 1, sc);
+            ht.group.position.y = ht.baseY - prog * 0.18;
             if (ht.timer <= 0) {
               ht.state = 'gone';
               ht.group.visible = false;
@@ -11002,7 +11054,7 @@
         function syncQuickStageWeightUI() {
           const w = getStageWeight();
           const lbl = document.getElementById('quick-weight-label');
-          if (lbl) lbl.textContent = `🔄 JS ${w.js}% : ⬡ 止まるなキケン ${w.hex}%`;
+          if (lbl) lbl.textContent = `🔄 ジャンプ・ショーダウン ${w.js}% : ⬡ 止まるなキケン ${w.hex}%`;
           const barJs = document.getElementById('quick-weight-js-bar');
           const barHex = document.getElementById('quick-weight-hex-bar');
           if (barJs) barJs.style.width = `${w.js}%`;
@@ -11028,23 +11080,31 @@
           const onlineQmpEl = document.getElementById('online-qmp');
           if (onlineQmpEl) onlineQmpEl.textContent = qmpText;
 
-          const pineBtn = document.getElementById('btn-costume-pineapple');
-          const pineLock = document.getElementById('pineapple-lock-label');
-          const unlocked = wins >= 3;
-          if (pineBtn) {
-            pineBtn.classList.toggle('locked', !unlocked);
-          }
-          if (pineLock) {
-            pineLock.textContent = unlocked ? '' : `🔒 ${wins}/3勝`;
-          }
+          Object.entries(COSTUME_UNLOCK_WINS).forEach(([key, reqWins]) => {
+            const btn = document.getElementById(`btn-costume-${key}`);
+            const lockLbl = document.getElementById(`${key}-lock-label`);
+            const unlocked = wins >= reqWins;
+            if (btn) btn.classList.toggle('locked', !unlocked);
+            if (lockLbl) lockLbl.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
+          });
         }
         window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
         syncQuickWinsAndCostumeLocks();
 
+        const btnToggleSkins = document.getElementById('btn-toggle-all-skins');
+        const costumePickerEl = document.getElementById('costume-picker');
+        if (btnToggleSkins && costumePickerEl) {
+          btnToggleSkins.addEventListener('click', () => {
+            const isExpanded = costumePickerEl.classList.toggle('expanded');
+            btnToggleSkins.textContent = isExpanded ? '🔼 1列に戻す' : '📋 全て見る';
+          });
+        }
+
         document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.dataset.costume === gameState.selectedCostume);
           btn.addEventListener('click', () => {
-            if (btn.dataset.costume === 'pineapple' && (gameState.quickWins || 0) < 3) {
+            const reqWins = COSTUME_UNLOCK_WINS[btn.dataset.costume] || 0;
+            if (reqWins > 0 && (gameState.quickWins || 0) < reqWins) {
               return;
             }
             sfx.unlock();
