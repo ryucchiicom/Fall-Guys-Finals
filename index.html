@@ -2429,7 +2429,7 @@
           </div>
           <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
           <div class="toggle-row" id="stage-rule-picker">
-            <button class="mode-btn active" data-val="jump_showdown">🔄 JS</button>
+            <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
             <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
             <button class="mode-btn" data-val="random">🎲 ランダム</button>
           </div>
@@ -6639,6 +6639,8 @@
         playerLastHeard: new Map(),
         lastDisconnectCheck: 0,
         heartbeatTimerId: null,
+        mergeCheckTimerId: null,
+        merging: false,
         myChatText: '',
         myChatTime: 0,
         droppedTiles: [],
@@ -7074,6 +7076,9 @@
           online.mySlot = myRandomSlot;
           attachRoomListeners(fb, code);
           showOnlineMessage('');
+          if (isPublic) {
+            scheduleQuickMatchMergeCheck(fb, code);
+          }
         } catch (err) {
           console.error(err);
           showOnlineMessage(err.message || 'ルーム作成に失敗しました。');
@@ -7225,6 +7230,72 @@
         }
       }
 
+      function scheduleQuickMatchMergeCheck(fb, myCode) {
+        if (online.mergeCheckTimerId) {
+          clearTimeout(online.mergeCheckTimerId);
+          online.mergeCheckTimerId = null;
+        }
+        online.mergeCheckTimerId = setTimeout(async () => {
+          online.mergeCheckTimerId = null;
+          if (!online.active || !online.isHost || online.roomCode !== myCode) return;
+          if (!online.roomData || !online.roomData.isPublic || online.roomData.status !== 'lobby') return;
+          if (online.roomData.mergeToCode || online.merging) return;
+
+          try {
+            const myCount = Math.max(getFreshPlayersList().length, 1);
+            const q = fb.query(
+              fb.collection(fb.db, ROOM_COLLECTION),
+              fb.where('status', '==', 'lobby')
+            );
+            const snap = await withTimeout(fb.getDocs(q), 5000, 'merge check timeout');
+            const now = Date.now();
+            const candidates = [];
+            snap.forEach((d) => {
+              const data = d.data();
+              if (
+                data &&
+                data.isPublic &&
+                data.code &&
+                data.code !== myCode &&
+                !data.mergeToCode &&
+                data.code < myCode && // Only merge into a room with a smaller code to prevent mutual crossing
+                now - (data.updatedAt || 0) < 180000
+              ) {
+                candidates.push(data);
+              }
+            });
+            candidates.sort((a, b) => a.code.localeCompare(b.code));
+
+            for (const cand of candidates.slice(0, 5)) {
+              let pSnap;
+              try {
+                pSnap = await withTimeout(
+                  fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
+                  4000,
+                  'merge players check timeout'
+                );
+              } catch (_) {
+                continue;
+              }
+              let otherCount = 0;
+              pSnap.forEach((pd) => {
+                const p = pd.data();
+                if (!p.lastSeen || now - p.lastSeen < 22000) otherCount++;
+              });
+              if (otherCount > 0 && myCount + otherCount <= MAX_ROOM_PLAYERS) {
+                // Re-check we are still in lobby before triggering merge for everyone in the room
+                if (!online.active || !online.isHost || online.roomCode !== myCode || online.roomData.status !== 'lobby') return;
+                await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, myCode), {
+                  mergeToCode: cand.code,
+                  updatedAt: Date.now()
+                });
+                return;
+              }
+            }
+          } catch (_) {}
+        }, 5000);
+      }
+
       function attachRoomListeners(fb, code) {
         detachRoomListeners();
         online.active = true;
@@ -7264,6 +7335,18 @@
           const data = snap.data();
           online.roomData = data;
           online.isHost = data.hostId === online.myId;
+          if (data.mergeToCode && data.mergeToCode !== online.roomCode && !online.merging) {
+            const targetCode = data.mergeToCode;
+            online.merging = true;
+            showOnlineMessage('他の公開ルームと合流中...', true);
+            leaveOnlineRoom(false).then(() => {
+              online.merging = false;
+              joinOnlineRoomByCode(targetCode);
+            }).catch(() => {
+              online.merging = false;
+            });
+            return;
+          }
           gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
             : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
@@ -7583,6 +7666,10 @@
         if (online.heartbeatTimerId) {
           clearInterval(online.heartbeatTimerId);
           online.heartbeatTimerId = null;
+        }
+        if (online.mergeCheckTimerId) {
+          clearTimeout(online.mergeCheckTimerId);
+          online.mergeCheckTimerId = null;
         }
         if (online.unsubRoom) {
           online.unsubRoom();
