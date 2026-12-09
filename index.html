@@ -2030,7 +2030,7 @@
           </div>
         </div>
 
-        <div class="fg-pill">
+        <div class="fg-pill" id="hud-speed-pill">
           <div>
             <div class="hud-stat-label" id="hud-speed-label">下バー速度 / 外周</div>
             <div class="hud-stat-value">
@@ -5020,20 +5020,7 @@
         backShell.position.set(0, 0.88, -0.02);
         tacoGroup.add(backShell);
 
-        // Two bulging cartoon eyes on top of head
-        [-0.22, 0.22].forEach((ex) => {
-          const eyeBase = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), tacoBlueMat);
-          eyeBase.position.set(ex, 1.66, 0.14);
-          tacoGroup.add(eyeBase);
-
-          const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), tacoWhiteMat);
-          sclera.position.set(ex * 1.04, 1.67, 0.22);
-          tacoGroup.add(sclera);
-
-          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), tacoDarkMat);
-          pupil.position.set(ex * 1.05, 1.67, 0.30);
-          tacoGroup.add(pupil);
-        });
+        // (Extra bulging eyes removed for cleaner Fall Guys bean face)
 
         // Smiling toothed rim above face
         const grin = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.045, 8, 16, Math.PI), tacoDarkMat);
@@ -5120,15 +5107,7 @@
           krakenGroup.add(lowerTooth);
         });
 
-        // Bulging side eyes
-        [-0.44, 0.44].forEach((ex) => {
-          const eRing = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 10), krakEyeRingMat);
-          eRing.position.set(ex, 1.24, 0.22);
-          krakenGroup.add(eRing);
-          const ePupil = new THREE.Mesh(new THREE.SphereGeometry(0.068, 8, 8), krakMouthMat);
-          ePupil.position.set(ex * 1.07, 1.24, 0.30);
-          krakenGroup.add(ePupil);
-        });
+        // (Extra bulging side eyes removed for cleaner Fall Guys bean face)
 
         // Glowing cyan hanging tentacles around lower waist
         const tentCount = 8;
@@ -10387,10 +10366,12 @@
               counts[ht.layerIdx]++;
             }
           }
-          const estFromBottom = Math.round((player.y - HEX_CFG.BASE_Y) / HEX_CFG.LAYER_STEP_Y);
-          const curIdx = player.y > (layerCount - 0.4) * HEX_CFG.LAYER_STEP_Y
+          // Switch to the layer below as soon as player drops slightly (~1.6m) under a tile layer
+          const spawnThreshY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y - 1.6;
+          const fromBottom = Math.floor((player.y - HEX_CFG.BASE_Y + 1.6) / HEX_CFG.LAYER_STEP_Y);
+          const curIdx = player.y > spawnThreshY
             ? -1
-            : THREE.MathUtils.clamp(layerCount - 1 - estFromBottom, 0, layerCount - 1);
+            : THREE.MathUtils.clamp(layerCount - 1 - fromBottom, 0, layerCount - 1);
 
           for (let li = 0; li < layerCount; li++) {
             const bar = document.getElementById(`radar-hex-bar-${li}`);
@@ -10611,19 +10592,13 @@
 
       function updateHUD(dt) {
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
+        const speedPill = document.getElementById('hud-speed-pill');
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
           document.getElementById('hud-tiles-label').textContent = '残り六角タイル';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(totalMain);
-
-          const layerCount = HEX_CFG.LAYERS.length;
-          const estFromBottom = Math.round((player.y - HEX_CFG.BASE_Y) / HEX_CFG.LAYER_STEP_Y);
-          const curIdx = THREE.MathUtils.clamp(layerCount - 1 - estFromBottom, 0, layerCount - 1);
-          const layerInfo = HEX_CFG.LAYERS[curIdx];
-          document.getElementById('hud-speed-label').textContent = '現在の階層 / 8段';
-          document.getElementById('hud-speed-mult').textContent = player.y > (layerCount - 0.4) * HEX_CFG.LAYER_STEP_Y ? 'スタート台' : layerInfo.name;
-          document.getElementById('hud-speed-ms').textContent = '';
+          if (speedPill) speedPill.style.display = 'none';
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
           updateRadarVisuals();
@@ -10631,6 +10606,7 @@
           document.getElementById('hud-tiles-label').textContent = '残りの足場';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(ARENA.TILE_COUNT);
+          if (speedPill) speedPill.style.display = '';
           document.getElementById('hud-speed-label').textContent = '下バー速度 / 外周';
           const mult = gameState.lowerOmega / BAR_CFG.LOWER_OMEGA_MIN;
           const outerSpeed = gameState.lowerOmega * ARENA.OUTER_R;
@@ -10933,14 +10909,23 @@
           jp.textContent = 'スライムに落ちてしまった！';
         }
 
-        document.getElementById('new-best-wrap').style.display = isNewBest ? 'block' : 'none';
+        const isHexRes = gameState.currentStage === 'hex_a_gone';
+        document.getElementById('new-best-wrap').style.display = (!isHexRes && isNewBest) ? 'block' : 'none';
         document.getElementById('res-time').textContent = formatTime(gameState.elapsed);
+        const resBestEl = document.getElementById('res-best');
+        const resBestBox = resBestEl ? resBestEl.closest('.stat-box') : null;
+        if (resBestBox) resBestBox.style.display = isHexRes ? 'none' : '';
         const activeBestVal = getActiveBestTime();
-        document.getElementById('res-best').textContent = activeBestVal > 0
-          ? (gameState.lowGravity ? `🪶 ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
-          : '--:--.-';
-        document.getElementById('res-jumps-speed').textContent = `${gameState.jumpsCount}回 / ${gameState.maxSpeedMult.toFixed(1)}x`;
-        document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / 8`;
+        if (resBestEl) {
+          resBestEl.textContent = activeBestVal > 0
+            ? (gameState.lowGravity ? `🪶 ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
+            : '--:--.-';
+        }
+        document.getElementById('res-jumps-speed').textContent = isHexRes
+          ? `${gameState.jumpsCount}回`
+          : `${gameState.jumpsCount}回 / ${gameState.maxSpeedMult.toFixed(1)}x`;
+        const totalTilesRes = isHexRes ? hexLayerTotals.reduce((a, b) => a + b, 0) : ARENA.TILE_COUNT;
+        document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / ${totalTilesRes}`;
         document.getElementById('result-overlay').classList.remove('hidden');
       }
 
@@ -11278,6 +11263,10 @@
           });
           if (jsArenaGroup) jsArenaGroup.visible = !isHex;
           if (hexArenaGroup) hexArenaGroup.visible = isHex;
+          const btnBestTitle = document.getElementById('btn-title-best');
+          const btnRankTitle = document.getElementById('btn-open-ranking');
+          if (btnBestTitle) btnBestTitle.style.display = isHex ? 'none' : '';
+          if (btnRankTitle) btnRankTitle.style.display = isHex ? 'none' : '';
         }
 
         document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
@@ -11398,7 +11387,14 @@
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
+          const isLobbySettings = gameState.customizeSource === 'lobby' && online.active;
+          if (!isLobbySettings && gameState.stageSetting === 'random') {
+            gameState.stageSetting = gameState.currentStage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+          }
           document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((b) => {
+            if (b.dataset.val === 'random') {
+              b.style.display = isLobbySettings ? '' : 'none';
+            }
             b.classList.toggle('active', b.dataset.val === (gameState.stageSetting || 'jump_showdown'));
             b.disabled = readOnly;
           });
