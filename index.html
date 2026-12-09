@@ -1937,6 +1937,21 @@
       transform: translateY(2px);
     }
 
+    button.title-wins-pill {
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.12s;
+    }
+
+    button.title-wins-pill:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    button.title-wins-pill:active {
+      transform: translateY(2px);
+    }
+
     #btn-touch-grab {
       flex-direction: column;
       line-height: 1.05;
@@ -2095,18 +2110,13 @@
             <span><img class="ui-icon" src="images/best record.PNG" alt="BEST" />BEST:</span>
             <span id="title-best">--:--.-</span>
           </button>
-          <div class="title-wins-pill">
-            <span>⚡ Total QMP:</span>
+          <button class="title-wins-pill" id="btn-title-qmp" title="タップで個別QMPを表示">
+            <span>⚡ QMP:</span>
             <span id="title-qmp">1000</span>
             <span style="opacity:0.6;">|</span>
             <span id="title-quick-wins">0勝</span>
-          </div>
+          </button>
           <button class="ranking-open-pill" id="btn-open-ranking">🏆 ランキング</button>
-        </div>
-
-        <div class="qmp-breakdown-row">
-          <span class="qmp-mini-pill">🔄 JS QMP: <span id="title-qmp-js">1000</span></span>
-          <span class="qmp-mini-pill">⬡ Hex QMP: <span id="title-qmp-hex">1000</span></span>
         </div>
 
         <div class="rule-summary-tag" style="margin-bottom:2px;">
@@ -2370,12 +2380,8 @@
       <!-- Entry View -->
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
-          <div style="margin-bottom:6px;">
-            <span class="title-wins-pill">⚡ Total QMP: <span id="online-qmp">1000</span> / 勝利: <span id="online-quick-wins">0勝</span></span>
-          </div>
-          <div class="qmp-breakdown-row">
-            <span class="qmp-mini-pill">🔄 JS QMP: <span id="online-qmp-js">1000</span></span>
-            <span class="qmp-mini-pill">⬡ Hex QMP: <span id="online-qmp-hex">1000</span></span>
+          <div style="margin-bottom:10px;">
+            <button class="title-wins-pill" id="btn-online-qmp" title="タップで個別QMPを表示">⚡ QMP: <span id="online-qmp">1000</span> / 勝利: <span id="online-quick-wins">0勝</span></button>
           </div>
 
           <div class="option-group">
@@ -4130,7 +4136,7 @@
       const HEX_CFG = {
         RADIUS: 2.16,
         THICKNESS: 0.56,
-        LAYER_STEP_Y: 22.0,
+        LAYER_STEP_Y: 11.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
         // Top to bottom: 8 layers (Yellow -> Cyan -> Purple -> Orange -> Yellow -> Cyan -> Purple -> Blue)
@@ -5092,19 +5098,27 @@
           krakenGroup.add(subFlame);
         });
 
-        // Wide circular dark monster mouth + sharp white teeth
-        const mouthDisc = new THREE.Mesh(new THREE.SphereGeometry(0.30, 14, 12), krakMouthMat);
-        mouthDisc.scale.set(1.02, 1.08, 0.42);
-        mouthDisc.position.set(0, 1.16, 0.40);
+        // Cute stylized monster mouth (compact oval + 3 upper & 2 lower rounded cartoon teeth)
+        const mouthRim = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.04, 8, 18), krakTentMat);
+        mouthRim.scale.set(1.08, 0.86, 0.65);
+        mouthRim.position.set(0, 1.14, 0.44);
+        krakenGroup.add(mouthRim);
+
+        const mouthDisc = new THREE.Mesh(new THREE.SphereGeometry(0.20, 14, 12), krakMouthMat);
+        mouthDisc.scale.set(1.04, 0.82, 0.30);
+        mouthDisc.position.set(0, 1.14, 0.42);
         krakenGroup.add(mouthDisc);
 
-        for (let i = 0; i < 10; i++) {
-          const a = (i / 10) * Math.PI * 2;
-          const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.11, 5), krakToothMat);
-          tooth.position.set(Math.cos(a) * 0.21, 1.16 + Math.sin(a) * 0.22, 0.48);
-          tooth.rotation.z = a + Math.PI * 0.5;
-          krakenGroup.add(tooth);
-        }
+        [-0.085, 0, 0.085].forEach((tx) => {
+          const upperTooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.04), krakToothMat);
+          upperTooth.position.set(tx, 1.245, 0.465);
+          krakenGroup.add(upperTooth);
+        });
+        [-0.055, 0.055].forEach((tx) => {
+          const lowerTooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.05, 0.04), krakToothMat);
+          lowerTooth.position.set(tx, 1.04, 0.465);
+          krakenGroup.add(lowerTooth);
+        });
 
         // Bulging side eyes
         [-0.44, 0.44].forEach((ex) => {
@@ -5815,6 +5829,7 @@
         blastBallCount: initialSettings.blastBallCount,
         knockbackMult: initialSettings.knockbackMult,
         showBothBests: false,
+        showAllQmp: false,
         customizeSource: 'title', // 'title' | 'lobby'
         quickWins: (() => {
           try {
@@ -10867,6 +10882,11 @@
       }
 
       function saveBestIfHigher() {
+        // Hex-A-Gone does not save best time records (prevents overwriting Jump Showdown bests)
+        if (gameState.currentStage === 'hex_a_gone') {
+          syncBestTimeDisplays();
+          return false;
+        }
         // No best record update if minRemainingTiles > 2, blastBallCount > 0, or knockback multiplier is not 1.0x
         if (
           gameState.minRemainingTiles > 2 ||
@@ -11000,18 +11020,13 @@
           if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
           const onlineWinsEl = document.getElementById('online-quick-wins');
           if (onlineWinsEl) onlineWinsEl.textContent = `${wins}勝`;
+          const qmpText = gameState.showAllQmp
+            ? `Total ${qmpVal} / JS ${qmpJsVal} / Hex ${qmpHexVal}`
+            : String(qmpVal);
           const titleQmpEl = document.getElementById('title-qmp');
-          if (titleQmpEl) titleQmpEl.textContent = String(qmpVal);
+          if (titleQmpEl) titleQmpEl.textContent = qmpText;
           const onlineQmpEl = document.getElementById('online-qmp');
-          if (onlineQmpEl) onlineQmpEl.textContent = String(qmpVal);
-          const tJs = document.getElementById('title-qmp-js');
-          if (tJs) tJs.textContent = String(qmpJsVal);
-          const tHex = document.getElementById('title-qmp-hex');
-          if (tHex) tHex.textContent = String(qmpHexVal);
-          const oJs = document.getElementById('online-qmp-js');
-          if (oJs) oJs.textContent = String(qmpJsVal);
-          const oHex = document.getElementById('online-qmp-hex');
-          if (oHex) oHex.textContent = String(qmpHexVal);
+          if (onlineQmpEl) onlineQmpEl.textContent = qmpText;
 
           const pineBtn = document.getElementById('btn-costume-pineapple');
           const pineLock = document.getElementById('pineapple-lock-label');
@@ -11096,6 +11111,18 @@
             syncBestTimeDisplays();
           });
         }
+
+        // Tap QMP pill on title / online screen to toggle showing Total / JS / Hex QMP
+        ['btn-title-qmp', 'btn-online-qmp'].forEach((btnId) => {
+          const btnQmp = document.getElementById(btnId);
+          if (btnQmp) {
+            btnQmp.addEventListener('click', () => {
+              sfx.unlock();
+              gameState.showAllQmp = !gameState.showAllQmp;
+              syncQuickWinsAndCostumeLocks();
+            });
+          }
+        });
 
         // Ranking overlay controls
         document.getElementById('btn-open-ranking').addEventListener('click', () => {
