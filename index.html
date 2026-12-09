@@ -4114,7 +4114,7 @@
       const LOW_GRAV_BOX = {
         HALF_W: 13.8,
         MIN_Y: -6.5,
-        MAX_Y: 9.2
+        MAX_Y: 48.0
       };
       let clouds = [];
       let flags = [];
@@ -4128,9 +4128,9 @@
       let hexLayerTotals = [];
 
       const HEX_CFG = {
-        RADIUS: 1.08,
-        THICKNESS: 0.34,
-        LAYER_STEP_Y: 2.85,
+        RADIUS: 2.16,
+        THICKNESS: 0.56,
+        LAYER_STEP_Y: 22.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
         // Top to bottom: 8 layers (Yellow -> Cyan -> Purple -> Orange -> Yellow -> Cyan -> Purple -> Blue)
@@ -4144,7 +4144,7 @@
           { name: '7段目(紫)', rings: 6, color: 0x9930ba, edgeColor: 0x62157d },
           { name: '8段目(青)', rings: 7, color: 0x1e88e5, edgeColor: 0x0d4f94 }
         ],
-        OUTER_BOUND_R: 15.6
+        OUTER_BOUND_R: 31.2
       };
 
       const tileTextureBlue = createTileTexture(true);
@@ -4153,9 +4153,9 @@
 
       function initScene() {
         scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x3a9bd1, 0.0042);
+        scene.fog = new THREE.FogExp2(0x3a9bd1, 0.0018);
 
-        camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
+        camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 680);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -4211,22 +4211,39 @@
         buildMiniRadarSVG();
       }
 
-      function buildLowGravityZone() {
-        const w = LOW_GRAV_BOX.HALF_W * 2;
-        const h = LOW_GRAV_BOX.MAX_Y - LOW_GRAV_BOX.MIN_Y;
-        const centerY = (LOW_GRAV_BOX.MAX_Y + LOW_GRAV_BOX.MIN_Y) * 0.5;
+      function getActiveLowGravBounds() {
+        if (gameState.currentStage === 'hex_a_gone') {
+          const topLayerY = HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y;
+          return {
+            HALF_W: HEX_CFG.OUTER_BOUND_R + 2.4,
+            MIN_Y: ARENA.SLIME_Y,
+            MAX_Y: topLayerY + 65.0
+          };
+        }
+        return LOW_GRAV_BOX;
+      }
 
+      function syncLowGravityZoneTransform() {
+        if (!lowGravZoneMesh) return;
+        const b = getActiveLowGravBounds();
+        const w = b.HALF_W * 2;
+        const h = b.MAX_Y - b.MIN_Y;
+        const centerY = (b.MAX_Y + b.MIN_Y) * 0.5;
+        lowGravZoneMesh.scale.set(w, h, w);
+        lowGravZoneMesh.position.set(0, centerY, 0);
+      }
+
+      function buildLowGravityZone() {
         const group = new THREE.Group();
-        const boxGeo = new THREE.BoxGeometry(w, h, w);
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
         const boxMat = new THREE.MeshBasicMaterial({
           color: 0x006eff,
           transparent: true,
-          opacity: 0.28,
+          opacity: 0.24,
           depthWrite: false,
           side: THREE.DoubleSide
         });
         const boxMesh = new THREE.Mesh(boxGeo, boxMat);
-        boxMesh.position.y = centerY;
         boxMesh.renderOrder = 2;
         group.add(boxMesh);
 
@@ -4237,21 +4254,22 @@
           opacity: 0.82
         });
         const edgeLines = new THREE.LineSegments(edgeGeo, edgeMat);
-        edgeLines.position.y = centerY;
         group.add(edgeLines);
 
         group.visible = Boolean(gameState.lowGravity);
         scene.add(group);
         lowGravZoneMesh = group;
+        syncLowGravityZoneTransform();
       }
 
       function isInLowGravityZone(x, y, z) {
         if (!gameState.lowGravity) return false;
+        const b = getActiveLowGravBounds();
         return (
-          Math.abs(x) <= LOW_GRAV_BOX.HALF_W &&
-          Math.abs(z) <= LOW_GRAV_BOX.HALF_W &&
-          y >= LOW_GRAV_BOX.MIN_Y &&
-          y <= LOW_GRAV_BOX.MAX_Y
+          Math.abs(x) <= b.HALF_W &&
+          Math.abs(z) <= b.HALF_W &&
+          y >= b.MIN_Y &&
+          y <= b.MAX_Y
         );
       }
 
@@ -4369,7 +4387,7 @@
       }
 
       function buildSkyAndHorizon() {
-        const skyGeo = new THREE.SphereGeometry(165, 32, 24);
+        const skyGeo = new THREE.SphereGeometry(460, 32, 24);
         const skyMat = new THREE.MeshBasicMaterial({
           map: createSkyTexture(),
           side: THREE.BackSide,
@@ -4841,10 +4859,10 @@
         const frameGroup = new THREE.Group();
         const postMat = new THREE.MeshPhongMaterial({ color: 0xf2711c, shininess: 44 });
         const railMat = new THREE.MeshPhongMaterial({ color: 0xf78c28, shininess: 46 });
-        const topY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y + 3.6;
-        const botY = ARENA.SLIME_Y - 1.5;
+        const topY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y + 6.0;
+        const botY = ARENA.SLIME_Y - 2.0;
         const postH = topY - botY;
-        const frameR = HEX_CFG.OUTER_BOUND_R + 0.8;
+        const frameR = HEX_CFG.OUTER_BOUND_R + 1.4;
         const postCount = 6;
 
         for (let i = 0; i < postCount; i++) {
@@ -4855,7 +4873,7 @@
           const x1 = Math.cos(a1) * frameR;
           const z1 = Math.sin(a1) * frameR;
 
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, postH, 12), postMat);
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, postH, 12), postMat);
           post.position.set(x0, (topY + botY) * 0.5, z0);
           frameGroup.add(post);
 
@@ -4864,8 +4882,12 @@
           const midX = (x0 + x1) * 0.5;
           const midZ = (z0 + z1) * 0.5;
 
-          [topY - 0.5, topY - 11.0, HEX_CFG.BASE_Y + 1.5].forEach((ry) => {
-            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, segLen, 10), railMat);
+          const railHeights = [topY - 0.8, HEX_CFG.BASE_Y + 2.0];
+          for (let li = 1; li < layerCount; li += 2) {
+            railHeights.push(HEX_CFG.BASE_Y + li * HEX_CFG.LAYER_STEP_Y);
+          }
+          railHeights.forEach((ry) => {
+            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, segLen, 10), railMat);
             rail.rotation.x = Math.PI / 2;
             const holder = new THREE.Group();
             holder.add(rail);
@@ -4938,14 +4960,14 @@
           hexLayerTotals.push(countInLayer);
         }
 
-        // 8 scattered starting hex tiles floating above Layer 1
+        // 8 scattered starting hex tiles floating above Layer 1 (Purple)
         const spawnLayerY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y;
-        const spawnDist = 5.4;
+        const spawnDist = 10.8;
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
           const ang = (s / MAX_ROOM_PLAYERS) * Math.PI * 2;
           const wx = Math.cos(ang) * spawnDist;
           const wz = Math.sin(ang) * spawnDist;
-          addSingleHexTile(`S_${s}`, -1, wx, spawnLayerY, wz, 0xffd23f, 0xd48a08, true);
+          addSingleHexTile(`S_${s}`, -1, wx, spawnLayerY, wz, 0x9930ba, 0x62157d, true);
         }
       }
 
@@ -6457,8 +6479,8 @@
         const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
         if (gameState.currentStage === 'hex_a_gone') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 5.4;
-          const z = Math.sin(ang) * 5.4;
+          const x = Math.cos(ang) * 10.8;
+          const z = Math.sin(ang) * 10.8;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -9803,6 +9825,44 @@
           const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
           const pillarMinDist = 1.0 + pRad;
 
+          // 7A-HEX) 3D Solid Hex Tile collision (head-bump underside + side walls)
+          if (gameState.currentStage === 'hex_a_gone') {
+            const hexBodyR = HEX_CFG.RADIUS * 0.94;
+            const hexMinDist = hexBodyR + pRad;
+            const hexMinDist2 = hexMinDist * hexMinDist;
+            for (let hi = 0; hi < hexTiles.length; hi++) {
+              const ht = hexTiles[hi];
+              if (ht.state === 'gone') continue;
+              const topY = ht.y;
+              const botY = ht.y - HEX_CFG.THICKNESS;
+              if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
+
+              const dx = player.x - ht.x;
+              const dz = player.z - ht.z;
+              const d2 = dx * dx + dz * dz;
+              if (d2 >= hexMinDist2) continue;
+
+              // Head bump on underside ceiling
+              if (player.vy > 0 && (player.y + pCapH - botY) < 0.92 && d2 < (hexBodyR + pRad * 0.45) * (hexBodyR + pRad * 0.45)) {
+                player.y = botY - pCapH - 0.015;
+                player.vy = Math.min(-1.6, -player.vy * 0.28);
+                sfx.playLandFuta(0.75);
+              } else {
+                // Side wall push-out
+                const d = Math.sqrt(d2);
+                const nx = d > 1e-4 ? dx / d : 1;
+                const nz = d > 1e-4 ? dz / d : 0;
+                player.x = ht.x + nx * (hexMinDist + 0.01);
+                player.z = ht.z + nz * (hexMinDist + 0.01);
+                const vn = player.vx * nx + player.vz * nz;
+                if (vn < 0) {
+                  player.vx -= vn * nx * 1.05;
+                  player.vz -= vn * nz * 1.05;
+                }
+              }
+            }
+          }
+
           for (let ti = 0; gameState.currentStage === 'jump_showdown' && ti < tiles.length; ti++) {
             const tile = tiles[ti];
             if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
@@ -9845,16 +9905,17 @@
             const angPad = pRad / Math.max(rP, 1.0);
             if (Math.abs(angDiff) >= halfSpan + angPad) continue;
 
-            // Underside ceiling hit
+            // Underside ceiling hit (firm head bump)
             if (
               player.vy > 0 &&
-              player.y + pCapH - botY < 0.55 &&
-              rP >= ARENA.INNER_R - 0.15 &&
-              rP <= ARENA.OUTER_R + 0.15 &&
-              Math.abs(angDiff) <= halfSpan
+              player.y + pCapH - botY < 0.92 &&
+              rP >= ARENA.INNER_R - 0.18 &&
+              rP <= ARENA.OUTER_R + 0.18 &&
+              Math.abs(angDiff) <= halfSpan + angPad * 0.35
             ) {
-              player.y = botY - pCapH - 0.01;
-              player.vy = -1.2;
+              player.y = botY - pCapH - 0.015;
+              player.vy = Math.min(-1.6, -player.vy * 0.28);
+              sfx.playLandFuta(0.75);
             } else {
               // Resolve along the shallowest horizontal exit (outer rim, inner rim, or angular seam)
               const penOuter = (ARENA.OUTER_R + pRad) - rP;
@@ -10231,6 +10292,10 @@
       function buildMiniRadarSVG() {
         const svg = document.getElementById('radar-svg');
         svg.innerHTML = '';
+
+        // 1) Jump Showdown 8-slice ring group
+        const jsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        jsGroup.setAttribute('id', 'radar-js-group');
         const tileStep = (Math.PI * 2) / ARENA.TILE_COUNT;
         const rIn = 8;
         const rOut = 19;
@@ -10251,11 +10316,81 @@
           path.setAttribute('fill', i % 2 === 0 ? '#1295db' : '#e6a80e');
           path.setAttribute('stroke', '#ffffff');
           path.setAttribute('stroke-width', '1');
-          svg.appendChild(path);
+          jsGroup.appendChild(path);
         }
+        svg.appendChild(jsGroup);
+
+        // 2) Hex-A-Gone 8-layer stacked diagram group
+        const hexGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        hexGroup.setAttribute('id', 'radar-hex-group');
+        hexGroup.style.display = 'none';
+        const layerCount = HEX_CFG.LAYERS.length;
+        for (let li = 0; li < layerCount; li++) {
+          const cfg = HEX_CFG.LAYERS[li];
+          const hexColor = '#' + cfg.color.toString(16).padStart(6, '0');
+          const baseW = 18 + (li / (layerCount - 1)) * 18; // Pyramid width matching 8 layers
+          const yPos = -18 + li * 4.7;
+
+          const bgBar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          bgBar.setAttribute('x', String(-baseW * 0.5));
+          bgBar.setAttribute('y', String(yPos));
+          bgBar.setAttribute('width', String(baseW));
+          bgBar.setAttribute('height', '3.3');
+          bgBar.setAttribute('rx', '1.4');
+          bgBar.setAttribute('fill', 'rgba(255,255,255,0.18)');
+          hexGroup.appendChild(bgBar);
+
+          const bar = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          bar.setAttribute('id', `radar-hex-bar-${li}`);
+          bar.setAttribute('data-maxw', String(baseW));
+          bar.setAttribute('x', String(-baseW * 0.5));
+          bar.setAttribute('y', String(yPos));
+          bar.setAttribute('width', String(baseW));
+          bar.setAttribute('height', '3.3');
+          bar.setAttribute('rx', '1.4');
+          bar.setAttribute('fill', hexColor);
+          bar.setAttribute('stroke', 'none');
+          bar.setAttribute('stroke-width', '1.3');
+          hexGroup.appendChild(bar);
+        }
+        svg.appendChild(hexGroup);
       }
 
       function updateRadarVisuals() {
+        const jsGroup = document.getElementById('radar-js-group');
+        const hexGroup = document.getElementById('radar-hex-group');
+        const isHex = gameState.currentStage === 'hex_a_gone';
+        if (jsGroup) jsGroup.style.display = isHex ? 'none' : '';
+        if (hexGroup) hexGroup.style.display = isHex ? '' : 'none';
+
+        if (isHex) {
+          const layerCount = HEX_CFG.LAYERS.length;
+          const counts = new Array(layerCount).fill(0);
+          for (let i = 0; i < hexTiles.length; i++) {
+            const ht = hexTiles[i];
+            if (!ht.isSpawnTile && ht.state !== 'gone' && ht.layerIdx >= 0 && ht.layerIdx < layerCount) {
+              counts[ht.layerIdx]++;
+            }
+          }
+          const estFromBottom = Math.round((player.y - HEX_CFG.BASE_Y) / HEX_CFG.LAYER_STEP_Y);
+          const curIdx = player.y > (layerCount - 0.4) * HEX_CFG.LAYER_STEP_Y
+            ? -1
+            : THREE.MathUtils.clamp(layerCount - 1 - estFromBottom, 0, layerCount - 1);
+
+          for (let li = 0; li < layerCount; li++) {
+            const bar = document.getElementById(`radar-hex-bar-${li}`);
+            if (!bar) continue;
+            const maxW = parseFloat(bar.getAttribute('data-maxw')) || 24;
+            const ratio = hexLayerTotals[li] > 0 ? counts[li] / hexLayerTotals[li] : 0;
+            const w = Math.max(ratio > 0 ? 3 : 0, maxW * ratio);
+            bar.setAttribute('width', String(w.toFixed(1)));
+            bar.setAttribute('x', String((-w * 0.5).toFixed(1)));
+            bar.setAttribute('opacity', ratio > 0 ? (li === curIdx ? '1' : '0.82') : '0.15');
+            bar.setAttribute('stroke', li === curIdx ? '#ffffff' : 'none');
+          }
+          return;
+        }
+
         for (const tile of tiles) {
           const seg = document.getElementById(`radar-seg-${tile.index}`);
           if (!seg) continue;
@@ -10475,7 +10610,8 @@
           document.getElementById('hud-speed-mult').textContent = player.y > (layerCount - 0.4) * HEX_CFG.LAYER_STEP_Y ? 'スタート台' : layerInfo.name;
           document.getElementById('hud-speed-ms').textContent = '';
           const radar = document.getElementById('tile-radar');
-          if (radar) radar.style.display = 'none';
+          if (radar) radar.style.display = '';
+          updateRadarVisuals();
         } else {
           document.getElementById('hud-tiles-label').textContent = '残りの足場';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
@@ -10576,6 +10712,7 @@
         const isHex = gameState.currentStage === 'hex_a_gone';
         if (jsArenaGroup) jsArenaGroup.visible = !isHex;
         if (hexArenaGroup) hexArenaGroup.visible = isHex;
+        syncLowGravityZoneTransform();
 
         for (const tile of tiles) {
           tile.state = 'solid';
