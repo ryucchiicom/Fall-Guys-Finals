@@ -677,6 +677,40 @@
       color: #01579b;
     }
 
+    .stage-selector-header {
+      background: linear-gradient(135deg, #f3e8ff 0%, #e6f4ff 100%);
+      border: 3px solid #9c6ade;
+      border-radius: 22px;
+      padding: 12px 14px 13px;
+      margin-bottom: 14px;
+      text-align: left;
+      box-shadow: 0 5px 0 rgba(106, 44, 145, 0.16);
+      position: relative;
+    }
+
+    .stage-selector-header .option-title {
+      color: #4c1d95;
+      font-size: 0.86rem;
+    }
+
+    .stage-rules-divider {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 2px 12px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #6a2c91;
+    }
+
+    .stage-rules-divider::before,
+    .stage-rules-divider::after {
+      content: '';
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #cbb8eb, transparent);
+    }
+
     .toggle-row {
       display: flex;
       gap: 8px;
@@ -2056,17 +2090,6 @@
         <h1 class="game-title" id="title-main-heading">ジャンプ・ショーダウン</h1>
         <p class="game-subtitle" id="title-main-subtitle">バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード</p>
 
-        <div class="option-group" style="padding:8px 10px; margin-bottom:10px;">
-          <div class="option-title" style="margin-bottom:6px;">
-            <span>🏁 ステージ選択（ソロ練習）</span>
-            <span style="font-size:0.7rem; color:#8674a6;">ファイナル切替</span>
-          </div>
-          <div class="toggle-row" id="title-stage-picker">
-            <button class="mode-btn active" data-stage="jump_showdown">🔄 ジャンプ・ショーダウン</button>
-            <button class="mode-btn" data-stage="hex_a_gone">⬡ 止まるなキケン</button>
-          </div>
-        </div>
-
         <div class="title-stats-row">
           <button class="title-best-pill" id="btn-title-best" title="タップで通常/低重力ベストを両方表示">
             <span><img class="ui-icon" src="images/best record.PNG" alt="BEST" />BEST:</span>
@@ -2228,17 +2251,20 @@
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group" id="opt-group-stage">
+        <div class="stage-selector-header" id="opt-group-stage">
           <div class="option-title">
-            <span>🏁 対戦ステージ<span class="online-only-badge">ルーム設定</span></span>
+            <span>🏁 プレイするゲーム</span>
+            <span style="font-size:0.7rem; color:#6d28d9; background:#fff; padding:2px 8px; border-radius:999px; border:1.5px solid #c4b5fd;">下の設定が連動</span>
           </div>
-          <div class="option-desc">プライベートマッチやソロ練習で遊ぶファイナルを選択します</div>
+          <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
           <div class="toggle-row" id="stage-rule-picker">
             <button class="mode-btn active" data-val="jump_showdown">🔄 JS</button>
             <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
             <button class="mode-btn" data-val="random">🎲 ランダム</button>
           </div>
         </div>
+
+        <div class="stage-rules-divider" id="stage-rules-divider">▼ ジャンプ・ショーダウン のルール設定 ▼</div>
 
         <div class="option-group" id="opt-group-tile-fall">
           <div class="option-title">
@@ -7472,8 +7498,8 @@
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
         gameState.paused = false;
-        gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
         gameState.currentStage = roomData.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+        gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
           ? THREE.MathUtils.clamp(Math.round(roomData.minRemainingTiles), 0, ARENA.TILE_COUNT)
           : (roomData.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
         gameState.endlessMode = Boolean(roomData.endlessMode);
@@ -11164,10 +11190,23 @@
           });
 
           const hideQuickSecret = isQuickLobby && online.roomData && online.roomData.status === 'lobby';
+          const activeStageSet = gameState.stageSetting || 'jump_showdown';
+          const isHexOnly = activeStageSet === 'hex_a_gone';
+          const dividerEl = document.getElementById('stage-rules-divider');
+          if (dividerEl) {
+            dividerEl.textContent = isHexOnly
+              ? '▼ 止まるなキケン のルール設定 ▼'
+              : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼');
+          }
+
+          const optTileFall = document.getElementById('opt-group-tile-fall');
           const optLg = document.getElementById('opt-group-low-gravity');
           const optBb = document.getElementById('opt-group-blastball');
+          const optKb = document.getElementById('opt-group-knockback');
+          if (optTileFall) optTileFall.style.display = isHexOnly ? 'none' : '';
           if (optLg) optLg.style.display = hideQuickSecret ? 'none' : '';
-          if (optBb) optBb.style.display = hideQuickSecret ? 'none' : '';
+          if (optBb) optBb.style.display = (hideQuickSecret || isHexOnly) ? 'none' : '';
+          if (optKb) optKb.style.display = isHexOnly ? 'none' : '';
 
           document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.lowGravity);
