@@ -684,11 +684,7 @@
     }
 
     .swatch.skier {
-      background: linear-gradient(135deg, #d81b60 0%, #ff7043 38%, #ffca28 60%, #1e88e5 100%);
-    }
-
-    .swatch.snowman {
-      background: linear-gradient(180deg, #5e35b1 0%, #5e35b1 34%, #e53935 35%, #43a047 45%, #ffffff 46%, #e3f2fd 100%);
+      background: linear-gradient(180deg, #7b2cbf 0%, #7b2cbf 28%, #ff9f1c 30%, #e71d36 58%, #1d63b8 60%, #16488a 100%);
     }
 
     .stage-weight-bar {
@@ -721,7 +717,7 @@
       height: 100%;
     }
 
-    .stage-weight-roll {
+    .stage-weight-ro {
       background: linear-gradient(90deg, #ab47bc, #7b1fa2);
       height: 100%;
     }
@@ -2304,7 +2300,7 @@
 
         <div class="help-item">
           <div class="help-item-title">🏆 限定スキンの解放条件</div>
-          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝 ／ スノーマン：40勝</div>
+          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝</div>
         </div>
 
         <div class="help-item" style="margin-bottom:2px;">
@@ -2377,11 +2373,6 @@
               <span class="swatch skier"></span>
               <span>スキーヤー</span>
               <span class="costume-lock-sub" id="skier-lock-label"></span>
-            </button>
-            <button class="costume-btn" data-costume="snowman" id="btn-costume-snowman">
-              <span class="swatch snowman"></span>
-              <span>スノーマン</span>
-              <span class="costume-lock-sub" id="snowman-lock-label"></span>
             </button>
           </div>
           <button class="costume-expand-btn" id="btn-toggle-all-skins">📋 全て見る</button>
@@ -2464,10 +2455,10 @@
           </div>
           <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
           <div class="toggle-row" id="stage-rule-picker" style="flex-wrap:wrap;">
-            <button class="mode-btn active" data-val="jump_showdown" style="flex:1 1 45%;">🔄 ジャンプ・ショーダウン</button>
-            <button class="mode-btn" data-val="hex_a_gone" style="flex:1 1 45%;">⬡ 止まるなキケン</button>
-            <button class="mode-btn" data-val="roll_off" style="flex:1 1 45%;">🌀 ロール・オフ</button>
-            <button class="mode-btn" data-val="random" style="flex:1 1 45%;">🎲 ランダム</button>
+            <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
+            <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
+            <button class="mode-btn" data-val="roll_off">🎡 ロール・オフ</button>
+            <button class="mode-btn" data-val="random">🎲 ランダム</button>
           </div>
         </div>
 
@@ -2588,14 +2579,14 @@
             </div>
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
             <div class="stage-weight-bar">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-                <span id="quick-weight-label">🔄 JS 34% / ⬡ 止まるな 33% / 🌀 ロールオフ 33%</span>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                <span id="quick-weight-label">🔄 JS 34% / ⬡ 止まるな 33% / 🎡 RO 33%</span>
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動</span>
               </div>
               <div class="stage-weight-track">
                 <div class="stage-weight-js" id="quick-weight-js-bar" style="width:34%;"></div>
                 <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:33%;"></div>
-                <div class="stage-weight-roll" id="quick-weight-roll-bar" style="width:33%;"></div>
+                <div class="stage-weight-ro" id="quick-weight-ro-bar" style="width:33%;"></div>
               </div>
             </div>
           </div>
@@ -2705,12 +2696,14 @@
           <button class="mode-btn" data-cat="qmp">⚡ 最高QMP</button>
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
-          <button class="mode-btn active" data-tab="normal" data-cat="best">通常</button>
-          <button class="mode-btn" data-tab="lowgrav" data-cat="best">🪶 低重力</button>
+          <button class="mode-btn active" data-tab="normal" data-cat="best">🔄 JS通常</button>
+          <button class="mode-btn" data-tab="lowgrav" data-cat="best">🪶 JS低重力</button>
+          <button class="mode-btn" data-tab="ro_normal" data-cat="best">🎡 RO通常</button>
+          <button class="mode-btn" data-tab="ro_lowgrav" data-cat="best">🪶 RO低重力</button>
           <button class="mode-btn" data-tab="qmp_total" data-cat="qmp" style="display:none;">⚡ Total</button>
           <button class="mode-btn" data-tab="qmp_js" data-cat="qmp" style="display:none;">🔄 JS</button>
           <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp" style="display:none;">⬡ Hex</button>
-          <button class="mode-btn" data-tab="qmp_roll" data-cat="qmp" style="display:none;">🌀 Roll</button>
+          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp" style="display:none;">🎡 RO</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -4360,20 +4353,20 @@
       let hexTiles = [];
       let hexTileMap = new Map();
       let hexLayerTotals = [];
-      let rollOffArenaGroup = null;
-      let rollDrums = [];
+      let roArenaGroup = null;
+      let roDrums = [];
 
-      const ROLL_CFG = {
-        RADIUS: 10.5,
-        CENTER_Y: -10.5,
+      const RO_CFG = {
+        RADIUS: 6.2,
+        CENTER_Y: -6.2,
         DRUM_WIDTH: 7.4,
         DRUM_GAP: 0.4,
         SEGMENTS: 16,
-        OMEGA_MIN: 0.34,
-        OMEGA_MAX: 0.92,
+        OMEGA_MIN: 0.28,
+        OMEGA_MAX: 0.86,
         SLIME_START_Y: -6.5,
-        SLIME_MAX_Y: -2.0,
-        SLIME_RISE_DURATION: 140.0
+        SLIME_MAX_Y: -1.8,
+        SLIME_RISE_SEC: 135.0
       };
 
       const HEX_CFG = {
@@ -4447,9 +4440,9 @@
         hexArenaGroup = new THREE.Group();
         hexArenaGroup.visible = false;
         scene.add(hexArenaGroup);
-        rollOffArenaGroup = new THREE.Group();
-        rollOffArenaGroup.visible = false;
-        scene.add(rollOffArenaGroup);
+        roArenaGroup = new THREE.Group();
+        roArenaGroup.visible = false;
+        scene.add(roArenaGroup);
 
         buildSkyAndHorizon();
         buildPinkSlimeSea();
@@ -4637,11 +4630,13 @@
         root.position.y = 0.04;
         previewScene.add(root);
         previewBean = {
-          root, bodyMat, limbMat, crownGroup,
+          root,
+          bodyMat,
+          limbMat,
+          crownGroup,
           tacoGroup: extraAcc.tacoGroup,
           krakenGroup: extraAcc.krakenGroup,
-          skierGroup: extraAcc.skierGroup,
-          snowmanGroup: extraAcc.snowmanGroup
+          skierGroup: extraAcc.skierGroup
         };
       }
 
@@ -5231,154 +5226,119 @@
       }
 
       function buildRollOffArena() {
-        rollDrums = [];
-        const R = ROLL_CFG.RADIUS;
-        const W = ROLL_CFG.DRUM_WIDTH;
-        const segCount = ROLL_CFG.SEGMENTS;
+        roDrums = [];
+        const R = RO_CFG.RADIUS;
+        const segCount = RO_CFG.SEGMENTS;
         const segArc = (Math.PI * 2) / segCount;
-        const halfGap = ROLL_CFG.DRUM_GAP * 0.5;
-        const drumConfigs = [
+        const drumW = RO_CFG.DRUM_WIDTH;
+        const halfGap = RO_CFG.DRUM_GAP * 0.5;
+        const drumCentersX = [-(drumW * 0.5 + halfGap), (drumW * 0.5 + halfGap)];
+
+        const drumDefs = [
           {
-            idx: 0,
-            xCenter: -(W * 0.5 + halfGap),
+            // Drum 0 (Left): Orange deck + Purple side trim
+            x: drumCentersX[0],
             dir: 1,
-            color: 0xf58216,
-            trimColor: 0xc25406,
-            holes: [2, 6, 10, 14],
-            walls: [
-              { seg: 4, type: 'purple_wall', xOff: 1.6, w: 3.4, h: 1.85 },
-              { seg: 12, type: 'purple_wall', xOff: -1.6, w: 3.4, h: 1.85 }
-            ],
-            donuts: [
-              { seg: 0, xOff: -1.8 },
-              { seg: 8, xOff: 1.8 }
-            ]
+            color: 0xf27d16,
+            sideColor: 0x8e24aa,
+            // 0 = solid, 1 = hole, 2 = gold wall, 3 = pink donut bumper
+            pattern: [0, 0, 1, 0, 2, 0, 1, 1, 0, 3, 0, 1, 0, 2, 0, 3]
           },
           {
-            idx: 1,
-            xCenter: (W * 0.5 + halfGap),
+            // Drum 1 (Right): Sky-Blue deck + Purple side trim
+            x: drumCentersX[1],
             dir: -1,
-            color: 0x1e9be0,
-            trimColor: 0x0b6aa6,
-            holes: [1, 5, 9, 13],
-            walls: [
-              { seg: 3, type: 'gold_wall', xOff: -1.5, w: 3.6, h: 2.2 },
-              { seg: 11, type: 'gold_wall', xOff: 1.5, w: 3.6, h: 2.2 }
-            ],
-            donuts: [
-              { seg: 7, xOff: 1.6 },
-              { seg: 15, xOff: -1.6 }
-            ]
+            color: 0x26b6eb,
+            sideColor: 0x7b1fa2,
+            pattern: [0, 1, 0, 3, 0, 1, 0, 2, 1, 0, 0, 3, 1, 0, 2, 0]
           }
         ];
 
-        const purpleWallMat = new THREE.MeshPhongMaterial({ color: 0x8e24aa, shininess: 48 });
-        const goldWallMat = new THREE.MeshPhongMaterial({ color: 0xf5b81d, shininess: 68 });
-        const donutMat = new THREE.MeshPhongMaterial({ color: 0xff4fa3, shininess: 64 });
-        const sprinkleMat = new THREE.MeshPhongMaterial({ color: 0x80ffdb, shininess: 40 });
-        const railMat = new THREE.MeshPhongMaterial({ color: 0xf2711c, shininess: 42 });
+        const goldWallMat = new THREE.MeshPhongMaterial({ color: 0xffb300, shininess: 68, specular: 0xffe082 });
+        const donutMat = new THREE.MeshPhongMaterial({ color: 0xff4fa3, shininess: 55 });
+        const innerCoreMat = new THREE.MeshPhongMaterial({ color: 0x4a148c, shininess: 22 });
 
-        // Side guardrails outside the two drums
-        [- (W + halfGap + 0.5), (W + halfGap + 0.5)].forEach((rx) => {
-          const wall = new THREE.Mesh(
-            new THREE.BoxGeometry(0.7, 7.0, R * 2.2),
-            new THREE.MeshPhongMaterial({ color: 0xd96b1c, transparent: true, opacity: 0.45 })
-          );
-          wall.position.set(rx, -1.0, 0);
-          rollOffArenaGroup.add(wall);
+        // Decorative orange arch & side fences matching Roll Off screenshot
+        const archMat = new THREE.MeshPhongMaterial({ color: 0xf2711c, shininess: 44 });
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.55, 10, 32, Math.PI), archMat);
+        arch.position.set(0, -1.0, -10.5);
+        roArenaGroup.add(arch);
+
+        [-drumW - halfGap - 1.2, drumW + halfGap + 1.2].forEach((fx) => {
+          const endWall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.5, R + 0.5, 0.9, 24), innerCoreMat);
+          endWall.rotation.z = Math.PI / 2;
+          endWall.position.set(fx, RO_CFG.CENTER_Y, 0);
+          roArenaGroup.add(endWall);
         });
 
-        // Decorative orange arch above the arena
-        const arch = new THREE.Mesh(new THREE.TorusGeometry(W + 3.2, 0.45, 10, 32, Math.PI), railMat);
-        arch.position.set(0, 2.0, -R - 2.2);
-        rollOffArenaGroup.add(arch);
+        const panelChord = 2 * R * Math.sin(segArc * 0.5) * 0.97;
+        const panelGeo = new THREE.BoxGeometry(drumW - 0.14, 0.52, panelChord);
+        const trimGeo = new THREE.BoxGeometry(0.28, 0.62, panelChord * 1.01);
+        const wallGeo = new THREE.BoxGeometry(drumW * 0.52, 2.2, 0.72);
+        const donutGeo = new THREE.TorusGeometry(0.85, 0.36, 10, 18);
 
-        drumConfigs.forEach((cfg) => {
+        drumDefs.forEach((def, dIdx) => {
           const pivot = new THREE.Group();
-          pivot.position.set(cfg.xCenter, ROLL_CFG.CENTER_Y, 0);
-          rollOffArenaGroup.add(pivot);
+          pivot.position.set(def.x, RO_CFG.CENTER_Y, 0);
+          roArenaGroup.add(pivot);
 
-          const panelMat = new THREE.MeshPhongMaterial({ color: cfg.color, shininess: 34 });
-          const trimMat = new THREE.MeshPhongMaterial({ color: cfg.trimColor, shininess: 28 });
+          const deckMat = new THREE.MeshPhongMaterial({ color: def.color, shininess: 38 });
+          const trimMat = new THREE.MeshPhongMaterial({ color: def.sideColor, shininess: 35 });
 
-          const holeSet = new Set(cfg.holes);
-          const chordLen = 2 * R * Math.sin(segArc * 0.5) * 0.99;
-          const panelGeo = new THREE.BoxGeometry(W - 0.14, 0.72, chordLen);
+          const segStates = [];
+          for (let i = 0; i < segCount; i++) {
+            const code = def.pattern[i % def.pattern.length];
+            const ang = i * segArc;
+            segStates.push(code);
 
-          for (let s = 0; s < segCount; s++) {
-            if (holeSet.has(s)) continue;
-            const ang = s * segArc;
-            const segGroup = new THREE.Group();
-            segGroup.rotation.x = ang;
+            if (code === 1) continue; // Hole!
 
-            const panel = new THREE.Mesh(panelGeo, s % 2 === 0 ? panelMat : trimMat);
-            panel.position.set(0, R - 0.36, 0);
+            const holder = new THREE.Group();
+            holder.rotation.x = ang;
+            pivot.add(holder);
+
+            const panel = new THREE.Mesh(panelGeo, deckMat);
+            panel.position.set(0, R - 0.26, 0);
             panel.receiveShadow = true;
-            segGroup.add(panel);
-            pivot.add(segGroup);
+            panel.castShadow = true;
+            holder.add(panel);
+
+            // Purple side trims
+            [-drumW * 0.5 + 0.14, drumW * 0.5 - 0.14].forEach((tx) => {
+              const trim = new THREE.Mesh(trimGeo, trimMat);
+              trim.position.set(tx, R - 0.24, 0);
+              holder.add(trim);
+            });
+
+            if (code === 2) {
+              // Gold wall obstacle on half of the drum width
+              const wallX = (i % 4 < 2 ? -1 : 1) * (drumW * 0.20);
+              const wall = new THREE.Mesh(wallGeo, goldWallMat);
+              wall.position.set(wallX, R + 1.08, 0);
+              wall.castShadow = true;
+              holder.add(wall);
+            } else if (code === 3) {
+              // Pink donut bumper stack
+              const dX = (i % 4 < 2 ? 1 : -1) * (drumW * 0.22);
+              for (let k = 0; k < 3; k++) {
+                const dn = new THREE.Mesh(donutGeo, donutMat);
+                dn.rotation.x = Math.PI / 2;
+                dn.position.set(dX, R + 0.42 + k * 0.68, 0);
+                dn.castShadow = true;
+                holder.add(dn);
+              }
+            }
           }
 
-          const obstacles = [];
-
-          // Walls
-          cfg.walls.forEach((wCfg) => {
-            const ang = wCfg.seg * segArc;
-            const segGroup = new THREE.Group();
-            segGroup.rotation.x = ang;
-            const mat = wCfg.type === 'gold_wall' ? goldWallMat : purpleWallMat;
-            const wallMesh = new THREE.Mesh(new THREE.BoxGeometry(wCfg.w, wCfg.h, 0.85), mat);
-            wallMesh.position.set(wCfg.xOff, R + wCfg.h * 0.5, 0);
-            wallMesh.castShadow = true;
-            segGroup.add(wallMesh);
-            pivot.add(segGroup);
-
-            obstacles.push({
-              kind: 'wall',
-              ang,
-              xOff: wCfg.xOff,
-              halfW: wCfg.w * 0.5,
-              h: wCfg.h,
-              halfD: 0.48
-            });
-          });
-
-          // Pink frosted donut stacks
-          cfg.donuts.forEach((dCfg) => {
-            const ang = dCfg.seg * segArc;
-            const segGroup = new THREE.Group();
-            segGroup.rotation.x = ang;
-            for (let k = 0; k < 3; k++) {
-              const torus = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.34, 10, 18), donutMat);
-              torus.rotation.x = Math.PI / 2;
-              torus.position.set(dCfg.xOff, R + 0.34 + k * 0.62, 0);
-              torus.castShadow = true;
-              segGroup.add(torus);
-              const sp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.08), sprinkleMat);
-              sp.position.set(dCfg.xOff + 0.45, R + 0.56 + k * 0.62, 0.35);
-              segGroup.add(sp);
-            }
-            pivot.add(segGroup);
-
-            obstacles.push({
-              kind: 'donut',
-              ang,
-              xOff: dCfg.xOff,
-              radius: 1.02,
-              h: 2.15
-            });
-          });
-
-          rollDrums.push({
-            idx: cfg.idx,
-            xCenter: cfg.xCenter,
-            xMin: cfg.xCenter - W * 0.5,
-            xMax: cfg.xCenter + W * 0.5,
-            dir: cfg.dir,
+          roDrums.push({
+            index: dIdx,
+            x: def.x,
+            minX: def.x - drumW * 0.5,
+            maxX: def.x + drumW * 0.5,
+            dir: def.dir,
             angle: 0,
-            omega: ROLL_CFG.OMEGA_MIN * cfg.dir,
-            holeSet,
-            obstacles,
-            pivot
+            pivot,
+            segStates
           });
         });
       }
@@ -5400,22 +5360,20 @@
       };
 
       const COSTUMES = {
-        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, snowman: false },
-        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, snowman: false },
-        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, snowman: false },
-        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, snowman: false },
-        taco:      { useTex: false, color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, snowman: false },
-        kraken:    { useTex: false, color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, snowman: false },
-        skier:     { useTex: false, color: 0x2674c4, limbColor: 0x3b82f6, crown: false, taco: false, kraken: false, skier: true,  snowman: false },
-        snowman:   { useTex: false, color: 0xf2f7ff, limbColor: 0xdce8f7, crown: false, taco: false, kraken: false, skier: false, snowman: true }
+        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false },
+        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false },
+        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false },
+        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false },
+        taco:      { useTex: false, color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false },
+        kraken:    { useTex: false, color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false },
+        skier:     { useTex: false, color: 0xf58216, limbColor: 0x1d63b8, crown: false, taco: false, kraken: false, skier: true }
       };
 
       const COSTUME_UNLOCK_WINS = {
         pineapple: 3,
         taco: 10,
         kraken: 20,
-        skier: 30,
-        snowman: 40
+        skier: 30
       };
 
       function buildExtraCostumeAccessories(parentGroup) {
@@ -5539,88 +5497,45 @@
         krakenGroup.visible = false;
         parentGroup.add(krakenGroup);
 
-        // ---- 3) WINTER SKIER (Knit beanie + pom-pom, orange ski goggles, colorful striped puffer jacket) ----
+        // ---- 3) SKIER (Purple knit beanie + pom-pom, gold ski goggles, winter jacket collar & blue ski pants) ----
         const skierGroup = new THREE.Group();
-        const beanieMat = new THREE.MeshPhongMaterial({ color: 0xc2185b, shininess: 35 });
-        const pomMat = new THREE.MeshPhongMaterial({ color: 0xf06292, shininess: 30 });
-        const goggleFrameMat = new THREE.MeshPhongMaterial({ color: 0xffb300, shininess: 55 });
-        const goggleLensMat = new THREE.MeshPhongMaterial({ color: 0xe65100, emissive: 0x5c1a00, emissiveIntensity: 0.25, shininess: 95 });
-        const jacketOrangeMat = new THREE.MeshPhongMaterial({ color: 0xff6d00, shininess: 40 });
-        const jacketYellowMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 40 });
-        const jacketPurpleMat = new THREE.MeshPhongMaterial({ color: 0x7b1fa2, shininess: 40 });
+        const beanieMat = new THREE.MeshPhongMaterial({ color: 0x7b2cbf, shininess: 35 });
+        const pomMat = new THREE.MeshPhongMaterial({ color: 0xff4da6, shininess: 40 });
+        const goggleFrameMat = new THREE.MeshPhongMaterial({ color: 0x3a205c, shininess: 50 });
+        const goggleLensMat = new THREE.MeshPhongMaterial({ color: 0xffb703, emissive: 0x804400, emissiveIntensity: 0.25, shininess: 95 });
+        const pantsMat = new THREE.MeshPhongMaterial({ color: 0x1d63b8, shininess: 38 });
+        const stripeMat = new THREE.MeshPhongMaterial({ color: 0xe71d36, shininess: 40 });
 
-        const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.49, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), beanieMat);
-        beanie.position.set(0, 1.28, 0);
+        const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.49, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.48), beanieMat);
+        beanie.position.set(0, 1.24, 0);
         skierGroup.add(beanie);
 
         const pom = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), pomMat);
-        pom.position.set(0, 1.82, -0.04);
+        pom.position.set(0, 1.76, -0.04);
         skierGroup.add(pom);
 
-        const goggleBand = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.045, 8, 20), goggleFrameMat);
-        goggleBand.rotation.x = Math.PI / 2;
-        goggleBand.position.set(0, 1.44, 0);
-        skierGroup.add(goggleBand);
+        const goggleFrame = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.17, 0.14), goggleFrameMat);
+        goggleFrame.position.set(0, 1.47, 0.37);
+        goggleFrame.rotation.x = -0.22;
+        skierGroup.add(goggleFrame);
 
-        const goggleLens = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.17, 0.14), goggleLensMat);
-        goggleLens.position.set(0, 1.44, 0.40);
+        const goggleLens = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.12, 0.08), goggleLensMat);
+        goggleLens.position.set(0, 1.47, 0.42);
+        goggleLens.rotation.x = -0.22;
         skierGroup.add(goggleLens);
 
-        const jacketTop = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.54, 0.34, 16), jacketOrangeMat);
-        jacketTop.position.set(0, 0.94, 0);
-        skierGroup.add(jacketTop);
-
-        const jacketStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.545, 0.545, 0.12, 16), jacketYellowMat);
-        jacketStripe.position.set(0, 0.78, 0);
+        const jacketStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.505, 0.515, 0.22, 16), stripeMat);
+        jacketStripe.position.set(0, 0.96, 0);
         skierGroup.add(jacketStripe);
 
-        const collarScarf = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.08, 8, 18), jacketPurpleMat);
-        collarScarf.rotation.x = Math.PI / 2;
-        collarScarf.position.set(0, 1.06, 0);
-        skierGroup.add(collarScarf);
+        const skiPants = new THREE.Mesh(new THREE.CylinderGeometry(0.51, 0.51, 0.34, 16), pantsMat);
+        skiPants.position.set(0, 0.62, 0);
+        skierGroup.add(skiPants);
 
         skierGroup.visible = false;
         parentGroup.add(skierGroup);
 
-        // ---- 4) SNOWMAN (Purple top hat, red/green winter scarf, carrot nose) ----
-        const snowmanGroup = new THREE.Group();
-        const hatMat = new THREE.MeshPhongMaterial({ color: 0x512da8, shininess: 40 });
-        const hatRibbonMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 45 });
-        const scarfRedMat = new THREE.MeshPhongMaterial({ color: 0xe53935, shininess: 35 });
-        const scarfGreenMat = new THREE.MeshPhongMaterial({ color: 0x2e7d32, shininess: 35 });
-        const carrotMat = new THREE.MeshPhongMaterial({ color: 0xff6f00, shininess: 45 });
-
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.07, 18), hatMat);
-        brim.position.set(0, 1.66, 0);
-        snowmanGroup.add(brim);
-
-        const hatTop = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.27, 0.48, 16), hatMat);
-        hatTop.position.set(0, 1.92, 0);
-        snowmanGroup.add(hatTop);
-
-        const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.09, 16), hatRibbonMat);
-        hatBand.position.set(0, 1.73, 0);
-        snowmanGroup.add(hatBand);
-
-        const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.095, 8, 18), scarfRedMat);
-        scarf.rotation.x = Math.PI / 2;
-        scarf.position.set(0, 0.96, 0);
-        snowmanGroup.add(scarf);
-
-        const scarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.08), scarfGreenMat);
-        scarfTail.position.set(0.24, 0.72, 0.46);
-        scarfTail.rotation.z = -0.22;
-        snowmanGroup.add(scarfTail);
-
-        const carrot = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.24, 8), carrotMat);
-        carrot.rotation.x = Math.PI / 2;
-        carrot.position.set(0, 1.15, 0.56);
-        snowmanGroup.add(carrot);
-
-        snowmanGroup.visible = false;
-        parentGroup.add(snowmanGroup);
-
-        return { tacoGroup, krakenGroup, skierGroup, snowmanGroup };
+        return { tacoGroup, krakenGroup, skierGroup };
       }
 
       function buildPlayerBean() {
@@ -5749,7 +5664,6 @@
         playerMesh.tacoGroup = extraAcc.tacoGroup;
         playerMesh.krakenGroup = extraAcc.krakenGroup;
         playerMesh.skierGroup = extraAcc.skierGroup;
-        playerMesh.snowmanGroup = extraAcc.snowmanGroup;
         playerMesh.shadowDisc = shadowDisc;
         playerMesh.chatSprite = null;
         playerMesh.chatTimer = 0;
@@ -5849,7 +5763,6 @@
         if (playerMesh.tacoGroup) playerMesh.tacoGroup.visible = Boolean(cfg.taco);
         if (playerMesh.krakenGroup) playerMesh.krakenGroup.visible = Boolean(cfg.kraken);
         if (playerMesh.skierGroup) playerMesh.skierGroup.visible = Boolean(cfg.skier);
-        if (playerMesh.snowmanGroup) playerMesh.snowmanGroup.visible = Boolean(cfg.snowman);
 
         if (previewBean) {
           previewBean.bodyMat.map = cfg.useTex ? pineappleTexture : null;
@@ -5860,7 +5773,6 @@
           if (previewBean.tacoGroup) previewBean.tacoGroup.visible = Boolean(cfg.taco);
           if (previewBean.krakenGroup) previewBean.krakenGroup.visible = Boolean(cfg.kraken);
           if (previewBean.skierGroup) previewBean.skierGroup.visible = Boolean(cfg.skier);
-          if (previewBean.snowmanGroup) previewBean.snowmanGroup.visible = Boolean(cfg.snowman);
         }
       }
 
@@ -6016,7 +5928,6 @@
         extraAcc.tacoGroup.visible = Boolean(cfg.taco);
         extraAcc.krakenGroup.visible = Boolean(cfg.kraken);
         extraAcc.skierGroup.visible = Boolean(cfg.skier);
-        extraAcc.snowmanGroup.visible = Boolean(cfg.snowman);
 
         const nameSprite = createNameTagSprite(playerName);
         root.add(nameSprite);
@@ -6048,7 +5959,6 @@
           tacoGroup: extraAcc.tacoGroup,
           krakenGroup: extraAcc.krakenGroup,
           skierGroup: extraAcc.skierGroup,
-          snowmanGroup: extraAcc.snowmanGroup,
           nameSprite,
           shadowDisc,
           costumeKey,
@@ -6067,7 +5977,6 @@
           if (visual.tacoGroup) visual.tacoGroup.visible = Boolean(cfg.taco);
           if (visual.krakenGroup) visual.krakenGroup.visible = Boolean(cfg.kraken);
           if (visual.skierGroup) visual.skierGroup.visible = Boolean(cfg.skier);
-          if (visual.snowmanGroup) visual.snowmanGroup.visible = Boolean(cfg.snowman);
           visual.costumeKey = costumeKey;
         }
         if (visual.playerName !== playerName) {
@@ -6208,31 +6117,26 @@
         knockbackMult: 1.0
       };
 
-      // Deterministic 30-minute stage probability for 3 stages (each 10%..65%, total 100%)
+      // Deterministic 30-minute 3-stage probability (each 10%..70%, sum = 100%) shared across all clients
       function getStageWeight() {
         const slot = Math.floor(Date.now() / (30 * 60 * 1000));
-        const r1 = (() => { const x = Math.sin(slot * 9999.91 + 1.234) * 10000; return x - Math.floor(x); })();
-        const r2 = (() => { const x = Math.sin(slot * 7777.37 + 5.678) * 10000; return x - Math.floor(x); })();
-        const r3 = (() => { const x = Math.sin(slot * 5555.13 + 9.012) * 10000; return x - Math.floor(x); })();
-        const w1 = 0.15 + r1 * 0.85;
-        const w2 = 0.15 + r2 * 0.85;
-        const w3 = 0.15 + r3 * 0.85;
-        const sum = w1 + w2 + w3;
-        let js = Math.max(10, Math.min(70, Math.round((w1 / sum) * 100)));
-        let hex = Math.max(10, Math.min(70, Math.round((w2 / sum) * 100)));
-        let roll = 100 - js - hex;
-        if (roll < 10) {
-          const diff = 10 - roll;
-          if (js >= hex) js -= diff; else hex -= diff;
-          roll = 10;
-        }
-        return { js, hex, roll, slot };
+        const h1 = Math.sin(slot * 9999.91 + 1.234) * 10000;
+        const h2 = Math.sin(slot * 5432.17 + 7.891) * 10000;
+        const h3 = Math.sin(slot * 3141.59 + 2.718) * 10000;
+        const r1 = (h1 - Math.floor(h1)) + 0.18;
+        const r2 = (h2 - Math.floor(h2)) + 0.18;
+        const r3 = (h3 - Math.floor(h3)) + 0.18;
+        const sum = r1 + r2 + r3;
+        const js = Math.max(10, Math.min(70, Math.round((r1 / sum) * 100)));
+        const hex = Math.max(10, Math.min(80 - js, Math.round((r2 / sum) * 100)));
+        const ro = Math.max(10, 100 - js - hex);
+        return { js, hex, ro, slot };
       }
 
       function pickWeightedQuickStage(w) {
-        const r = Math.random() * 100;
-        if (r < w.js) return 'jump_showdown';
-        if (r < w.js + w.hex) return 'hex_a_gone';
+        const roll = Math.random() * 100;
+        if (roll < w.js) return 'jump_showdown';
+        if (roll < w.js + w.hex) return 'hex_a_gone';
         return 'roll_off';
       }
 
@@ -6354,11 +6258,11 @@
         qmp: loadQmpKey('fg_js_qmp_total', 'fg_js_qmp'),
         qmpJs: loadQmpKey('fg_js_qmp_js', 'fg_js_qmp'),
         qmpHex: loadQmpKey('fg_js_qmp_hex', null),
-        qmpRoll: loadQmpKey('fg_js_qmp_roll', null),
+        qmpRo: loadQmpKey('fg_js_qmp_ro', null),
         maxQmp: Math.max(loadQmpKey('fg_js_max_qmp_total', 'fg_js_qmp_total'), loadQmpKey('fg_js_qmp_total', 'fg_js_qmp')),
         maxQmpJs: Math.max(loadQmpKey('fg_js_max_qmp_js', 'fg_js_qmp_js'), loadQmpKey('fg_js_qmp_js', 'fg_js_qmp')),
         maxQmpHex: Math.max(loadQmpKey('fg_js_max_qmp_hex', 'fg_js_qmp_hex'), loadQmpKey('fg_js_qmp_hex', null)),
-        maxQmpRoll: Math.max(loadQmpKey('fg_js_max_qmp_roll', 'fg_js_qmp_roll'), loadQmpKey('fg_js_qmp_roll', null)),
+        maxQmpRo: Math.max(loadQmpKey('fg_js_max_qmp_ro', 'fg_js_qmp_ro'), loadQmpKey('fg_js_qmp_ro', null)),
         hostLeaveGoTitle: false,
         selectedCostume: (() => {
           const starterList = ['pink', 'blue', 'lemon'];
@@ -6380,6 +6284,10 @@
         maxSpeedMult: 1.0,
         bestTime: parseFloat(localStorage.getItem('fg_js_best_time') || '0'),
         bestTimeLowGrav: parseFloat(localStorage.getItem('fg_js_best_time_lowgrav') || '0'),
+        bestTimeRo: parseFloat(localStorage.getItem('fg_ro_best_time') || '0'),
+        bestTimeRoLowGrav: parseFloat(localStorage.getItem('fg_ro_best_time_lowgrav') || '0'),
+        roOmega: RO_CFG.OMEGA_MIN,
+        slimeY: ARENA.SLIME_Y,
         rankingTab: 'normal',
 
         lowerAngle: 0,
@@ -7021,9 +6929,9 @@
           return { x, z, facing, camYaw };
         }
         if (gameState.currentStage === 'roll_off') {
-          const drum = idx % 2 === 0 ? -3.9 : 3.9;
-          const x = drum + ((idx % 4 < 2) ? -1.2 : 1.2);
-          const z = 0;
+          const drum = roDrums[idx % 2];
+          const x = drum ? drum.x + ((idx % 4 < 2) ? -1.4 : 1.4) : -3.9;
+          const z = (Math.floor(idx / 2) - 1.5) * 0.7;
           return { x, z, facing: Math.PI, camYaw: 0 };
         }
         const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
@@ -7127,8 +7035,7 @@
         if (key === 'lemon') return 'linear-gradient(135deg,#f5cc38,#d98a0b)';
         if (key === 'taco') return 'linear-gradient(180deg,#3550d4,#f7a61c)';
         if (key === 'kraken') return 'radial-gradient(circle at 50% 25%,#5cf2ff,#0d7a9e)';
-        if (key === 'skier') return 'linear-gradient(135deg,#d81b60,#ffca28,#1e88e5)';
-        if (key === 'snowman') return 'linear-gradient(180deg,#5e35b1,#e53935,#ffffff)';
+        if (key === 'skier') return 'linear-gradient(180deg,#7b2cbf,#ff9f1c,#1d63b8)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
       }
 
@@ -7267,14 +7174,16 @@
         const roomStageSetting = online.roomData && online.roomData.stageSetting ? online.roomData.stageSetting : gameState.stageSetting;
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
-          : (roomStageSetting === 'roll_off' ? '🌀 ロール・オフ' : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン'));
+          : (roomStageSetting === 'roll_off'
+              ? '🎡 ロール・オフ'
+              : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン'));
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
           chipsEl.innerHTML = '';
           const w = getStageWeight();
           const labels = isQuickLobbySecret
             ? [
-                `🎲 JS ${w.js}% / 止まるな ${w.hex}% / ロールオフ ${w.roll}%`,
+                `🎲 抽選: JS ${w.js}% / 止まるな ${w.hex}% / ロール・オフ ${w.ro}%`,
                 '💥 当たり判定 ON',
                 '🙌 掴み ON',
                 '❓ ステージ＆特殊ルールは開始時に判明！'
@@ -7362,15 +7271,15 @@
             window.__JS_CLEANUP_STALE_ROOMS__(ROOM_COLLECTION);
           }
 
-          // Quick match: 30-min dynamic probability for 3 stages
+          // Quick match: 30-min dynamic 3-stage probability
           const stageWeight = getStageWeight();
           const roomStageSetting = isPublic ? 'random' : gameState.stageSetting;
           const roomStage = isPublic
             ? pickWeightedQuickStage(stageWeight)
             : resolveStageChoice(gameState.stageSetting);
           const roomStageProb = isPublic
-            ? (roomStage === 'hex_a_gone' ? stageWeight.hex / 100 : (roomStage === 'roll_off' ? stageWeight.roll / 100 : stageWeight.js / 100))
-            : 0.5;
+            ? ((roomStage === 'hex_a_gone' ? stageWeight.hex : (roomStage === 'roll_off' ? stageWeight.ro : stageWeight.js)) / 100)
+            : (1 / 3);
           // Quick match: 20% Low Gravity, 10% Blast Ball (JS only)
           const roomLowGrav = isPublic ? (Math.random() < 0.2) : gameState.lowGravity;
           const roomBlastBalls = isPublic ? (roomStage === 'jump_showdown' && Math.random() < 0.1 ? 3 : 0) : gameState.blastBallCount;
@@ -8120,8 +8029,8 @@
           const chosenProb = isQuick
             ? (typeof online.roomData?.stageProb === 'number' && online.roomData.stageProb > 0
                 ? online.roomData.stageProb
-                : (chosenStage === 'hex_a_gone' ? curWeight.hex / 100 : (chosenStage === 'roll_off' ? curWeight.roll / 100 : curWeight.js / 100)))
-            : 0.5;
+                : ((chosenStage === 'hex_a_gone' ? curWeight.hex : (chosenStage === 'roll_off' ? curWeight.ro : curWeight.js)) / 100))
+            : (1 / 3);
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
             status: 'countdown',
             stage: chosenStage,
@@ -8792,21 +8701,19 @@
           const totalRes = calcNextQmp(gameState.qmp, online.matchPlayerCount, isVictory, 1.0);
           gameState.qmp = totalRes.nextQmp;
 
-          const stgKey = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off')
-            ? roomData.stage
-            : gameState.currentStage;
+          const stgKey = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off') ? roomData.stage : gameState.currentStage;
           const fallbackW = getStageWeight();
-          const fallbackProb = stgKey === 'hex_a_gone' ? fallbackW.hex / 100 : (stgKey === 'roll_off' ? fallbackW.roll / 100 : fallbackW.js / 100);
+          const fallbackPct = stgKey === 'hex_a_gone' ? fallbackW.hex : (stgKey === 'roll_off' ? fallbackW.ro : fallbackW.js);
           const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.08 && roomData.stageProb <= 0.9)
             ? roomData.stageProb
-            : fallbackProb;
+            : (fallbackPct / 100);
           const stageMult = 1.0 / probA;
-          const curStageQmp = stgKey === 'hex_a_gone' ? gameState.qmpHex : (stgKey === 'roll_off' ? gameState.qmpRoll : gameState.qmpJs);
-          const stageRes = calcNextQmp(curStageQmp, online.matchPlayerCount, isVictory, stageMult);
+          const prevStageQmp = stgKey === 'hex_a_gone' ? gameState.qmpHex : (stgKey === 'roll_off' ? gameState.qmpRo : gameState.qmpJs);
+          const stageRes = calcNextQmp(prevStageQmp, online.matchPlayerCount, isVictory, stageMult);
           if (stgKey === 'hex_a_gone') {
             gameState.qmpHex = stageRes.nextQmp;
           } else if (stgKey === 'roll_off') {
-            gameState.qmpRoll = stageRes.nextQmp;
+            gameState.qmpRo = stageRes.nextQmp;
           } else {
             gameState.qmpJs = stageRes.nextQmp;
           }
@@ -8814,23 +8721,23 @@
           gameState.maxQmp = Math.max(gameState.maxQmp || 1000, gameState.qmp);
           gameState.maxQmpJs = Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs);
           gameState.maxQmpHex = Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex);
-          gameState.maxQmpRoll = Math.max(gameState.maxQmpRoll || 1000, gameState.qmpRoll);
+          gameState.maxQmpRo = Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo);
 
           try {
             localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
             localStorage.setItem('fg_js_qmp', String(gameState.qmp));
             localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
             localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
-            localStorage.setItem('fg_js_qmp_roll', String(gameState.qmpRoll));
+            localStorage.setItem('fg_js_qmp_ro', String(gameState.qmpRo));
             localStorage.setItem('fg_js_max_qmp_total', String(gameState.maxQmp));
             localStorage.setItem('fg_js_max_qmp_js', String(gameState.maxQmpJs));
             localStorage.setItem('fg_js_max_qmp_hex', String(gameState.maxQmpHex));
-            localStorage.setItem('fg_js_max_qmp_roll', String(gameState.maxQmpRoll));
+            localStorage.setItem('fg_js_max_qmp_ro', String(gameState.maxQmpRo));
           } catch (_) {}
 
           const sTot = totalRes.delta >= 0 ? '+' : '';
           const sStg = stageRes.delta >= 0 ? '+' : '';
-          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'Roll' : 'JS');
+          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'RO' : 'JS');
           qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
           syncQuickWinsAndCostumeLocks();
         }
@@ -9882,14 +9789,37 @@
         return best;
       }
 
+      function getRollOffSurfaceInfo(wx, wz) {
+        const R = RO_CFG.RADIUS;
+        if (Math.abs(wz) > R * 0.92) return null;
+        let drum = null;
+        for (let i = 0; i < roDrums.length; i++) {
+          if (wx >= roDrums[i].minX - 0.12 && wx <= roDrums[i].maxX + 0.12) {
+            drum = roDrums[i];
+            break;
+          }
+        }
+        if (!drum) return null;
+
+        const dy = Math.sqrt(Math.max(0, R * R - wz * wz));
+        const surfaceY = RO_CFG.CENTER_Y + dy;
+        const worldTheta = Math.atan2(wz, dy); // 0 at top, + toward +Z
+        const localTheta = normalizeAngle2Pi(worldTheta - drum.angle);
+        const segArc = (Math.PI * 2) / RO_CFG.SEGMENTS;
+        const segIdx = Math.floor(normalizeAngle2Pi(localTheta + segArc * 0.5) / segArc) % RO_CFG.SEGMENTS;
+        const code = drum.segStates[segIdx];
+        if (code === 1) return null; // Hole
+        return { drum, surfaceY, segIdx, code, dy, worldTheta };
+      }
+
       function getSupportingTileHeight(wx, wz, refY) {
         if (gameState.currentStage === 'hex_a_gone') {
           const ht = findHexTileUnder(wx, wz, refY);
           return ht ? ht.y : null;
         }
         if (gameState.currentStage === 'roll_off') {
-          const info = getRollOffSurfaceAt(wx, wz);
-          return info ? info.y : null;
+          const info = getRollOffSurfaceInfo(wx, wz);
+          return info ? info.surfaceY : null;
         }
         const checkOffsets = [
           [0, 0],
@@ -9943,61 +9873,34 @@
         gameState.remainingTiles = aliveCount;
       }
 
-      function getRollOffSurfaceAt(wx, wz) {
-        const R = ROLL_CFG.RADIUS;
-        if (Math.abs(wz) >= R - 0.15) return null;
-        let drum = null;
-        for (let i = 0; i < rollDrums.length; i++) {
-          const d = rollDrums[i];
-          if (wx >= d.xMin - 0.12 && wx <= d.xMax + 0.12) {
-            drum = d;
-            break;
-          }
-        }
-        if (!drum) return null;
-
-        const dy = Math.sqrt(Math.max(0, R * R - wz * wz));
-        const ySurf = ROLL_CFG.CENTER_Y + dy;
-        const worldTheta = Math.atan2(wz, dy);
-        const segArc = (Math.PI * 2) / ROLL_CFG.SEGMENTS;
-        const localAng = normalizeAngle2Pi(worldTheta - drum.angle + segArc * 0.5);
-        const segIdx = Math.floor(localAng / segArc) % ROLL_CFG.SEGMENTS;
-        if (drum.holeSet.has(segIdx)) return null;
-        return { y: ySurf, drum, worldTheta, dy };
-      }
-
-      function updateRollOffDrums(dt) {
-        const prog = (gameState.phase === 'playing' || gameState.phase === 'spectating')
-          ? (1 - Math.exp(-gameState.elapsed / 95.0))
-          : 0;
-        const speedMag = (gameState.phase === 'countdown')
-          ? 0
-          : (ROLL_CFG.OMEGA_MIN + (ROLL_CFG.OMEGA_MAX - ROLL_CFG.OMEGA_MIN) * prog);
-
-        for (let i = 0; i < rollDrums.length; i++) {
-          const d = rollDrums[i];
-          d.omega = speedMag * d.dir;
-          d.angle += d.omega * dt;
-          d.pivot.rotation.x = d.angle;
-        }
-
-        // Rising pink slime during Roll Off
-        if (slimeMesh) {
-          const riseProg = (gameState.phase === 'playing' || gameState.phase === 'spectating')
-            ? THREE.MathUtils.clamp(gameState.elapsed / ROLL_CFG.SLIME_RISE_DURATION, 0, 1)
-            : 0;
-          slimeMesh.position.y = THREE.MathUtils.lerp(ROLL_CFG.SLIME_START_Y, ROLL_CFG.SLIME_MAX_Y, riseProg);
-        }
-      }
-
       function updateFallingTiles(dt) {
         if (gameState.currentStage === 'hex_a_gone') {
           updateHexTiles(dt);
           return;
         }
         if (gameState.currentStage === 'roll_off') {
-          updateRollOffDrums(dt);
+          if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
+            const p = 1 - Math.exp(-gameState.elapsed / 95.0);
+            gameState.roOmega = RO_CFG.OMEGA_MIN + (RO_CFG.OMEGA_MAX - RO_CFG.OMEGA_MIN) * p;
+            const slimeProg = THREE.MathUtils.clamp(gameState.elapsed / RO_CFG.SLIME_RISE_SEC, 0, 1);
+            gameState.slimeY = RO_CFG.SLIME_START_Y + (RO_CFG.SLIME_MAX_Y - RO_CFG.SLIME_START_Y) * slimeProg;
+          } else {
+            gameState.roOmega = RO_CFG.OMEGA_MIN;
+            gameState.slimeY = RO_CFG.SLIME_START_Y;
+          }
+          if (slimeMesh) slimeMesh.position.y = gameState.slimeY;
+          for (let i = 0; i < roDrums.length; i++) {
+            const d = roDrums[i];
+            if (gameState.phase !== 'countdown') {
+              d.angle += d.dir * gameState.roOmega * dt;
+            }
+            d.pivot.rotation.x = d.angle;
+          }
           return;
+        }
+        if (slimeMesh && slimeMesh.position.y !== ARENA.SLIME_Y) {
+          gameState.slimeY = ARENA.SLIME_Y;
+          slimeMesh.position.y = ARENA.SLIME_Y;
         }
         const minTiles = typeof gameState.minRemainingTiles === 'number'
           ? gameState.minRemainingTiles
@@ -10452,21 +10355,21 @@
 
           // 6) Outer guardrail soft boundary
           if (gameState.currentStage === 'roll_off') {
-            const maxX = ROLL_CFG.DRUM_WIDTH + ROLL_CFG.DRUM_GAP * 0.5 - PLAYER_CFG.RADIUS;
-            if (player.x < -maxX) { player.x = -maxX; if (player.vx < 0) player.vx = 0; }
-            if (player.x > maxX) { player.x = maxX; if (player.vx > 0) player.vx = 0; }
-          } else {
-            const maxOuter = gameState.currentStage === 'hex_a_gone' ? HEX_CFG.OUTER_BOUND_R : (ARENA.FENCE_RADIUS - 1.0);
-            if (distCenter > maxOuter) {
-              const nx = player.x / distCenter;
-              const nz = player.z / distCenter;
-              player.x = nx * maxOuter;
-              player.z = nz * maxOuter;
-              const vn = player.vx * nx + player.vz * nz;
-              if (vn > 0) {
-                player.vx -= vn * nx * 1.4;
-                player.vz -= vn * nz * 1.4;
-              }
+            const minRoX = -(RO_CFG.DRUM_WIDTH + RO_CFG.DRUM_GAP * 0.5) + PLAYER_CFG.RADIUS;
+            const maxRoX = (RO_CFG.DRUM_WIDTH + RO_CFG.DRUM_GAP * 0.5) - PLAYER_CFG.RADIUS;
+            if (player.x < minRoX) { player.x = minRoX; if (player.vx < 0) player.vx = 0; }
+            if (player.x > maxRoX) { player.x = maxRoX; if (player.vx > 0) player.vx = 0; }
+          }
+          const maxOuter = gameState.currentStage === 'hex_a_gone' ? HEX_CFG.OUTER_BOUND_R : (ARENA.FENCE_RADIUS - 1.0);
+          if (gameState.currentStage !== 'roll_off' && distCenter > maxOuter) {
+            const nx = player.x / distCenter;
+            const nz = player.z / distCenter;
+            player.x = nx * maxOuter;
+            player.z = nz * maxOuter;
+            const vn = player.vx * nx + player.vz * nz;
+            if (vn > 0) {
+              player.vx -= vn * nx * 1.4;
+              player.vz -= vn * nz * 1.4;
             }
           }
 
@@ -10674,7 +10577,6 @@
           const supportY = gameState.currentStage === 'hex_a_gone'
             ? (steppedHex ? steppedHex.y : null)
             : getSupportingTileHeight(player.x, player.z);
-          const rollSurf = gameState.currentStage === 'roll_off' ? getRollOffSurfaceAt(player.x, player.z) : null;
           if (supportY !== null && player.y <= supportY + 0.05 && player.y >= supportY - 0.45 && player.vy <= 0.25) {
             const impactVy = player.vy;
             const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
@@ -10683,12 +10585,30 @@
             if (steppedHex && steppedHex.state === 'solid') {
               triggerHexTile(steppedHex, true);
             }
-            if (rollSurf && rollSurf.drum) {
-              // Carry player along the rotating cylinder surface
-              const R = ROLL_CFG.RADIUS;
-              const nextTheta = rollSurf.worldTheta + rollSurf.drum.omega * subDt;
-              player.z = Math.sin(nextTheta) * R;
-              player.y = ROLL_CFG.CENTER_Y + Math.cos(nextTheta) * R;
+            if (gameState.currentStage === 'roll_off') {
+              const roInfo = getRollOffSurfaceInfo(player.x, player.z);
+              if (roInfo) {
+                // Carry player along the rotating cylinder surface
+                const vTangZ = roInfo.drum.dir * gameState.roOmega * roInfo.dy;
+                player.z += vTangZ * subDt;
+                // Gentle slope pull when off the top crest
+                player.vz += Math.sin(roInfo.worldTheta) * 5.2 * subDt;
+
+                // Obstacles on current segment (2 = gold wall, 3 = pink donut bumper)
+                if (roInfo.code === 2 || roInfo.code === 3) {
+                  const obsX = roInfo.drum.x + ((roInfo.segIdx % 4 < 2 ? (roInfo.code === 2 ? -1 : 1) : (roInfo.code === 2 ? 1 : -1)) * (RO_CFG.DRUM_WIDTH * 0.21));
+                  const obsHalfW = roInfo.code === 2 ? (RO_CFG.DRUM_WIDTH * 0.26) : 1.05;
+                  if (Math.abs(player.x - obsX) < obsHalfW + PLAYER_CFG.RADIUS * 0.6) {
+                    const pushDir = player.x >= obsX ? 1 : -1;
+                    player.x = obsX + pushDir * (obsHalfW + PLAYER_CFG.RADIUS * 0.65);
+                    if (roInfo.code === 3) {
+                      player.vx = pushDir * 6.5;
+                      player.vy = Math.max(player.vy, 3.2);
+                      sfx.playBarHit(5.0);
+                    }
+                  }
+                }
+              }
             }
 
             if (player.tumbleTimer > 0 && !player.tumbleLanded) {
@@ -10768,66 +10688,9 @@
             );
           }
 
-          // 8B) Roll Off obstacle collisions (walls & pink donut stacks)
-          if (gameState.currentStage === 'roll_off') {
-            const R = ROLL_CFG.RADIUS;
-            for (let di = 0; di < rollDrums.length; di++) {
-              const d = rollDrums[di];
-              for (let oi = 0; oi < d.obstacles.length; oi++) {
-                const ob = d.obstacles[oi];
-                const worldAng = ob.ang + d.angle;
-                const sinA = Math.sin(worldAng);
-                const cosA = Math.cos(worldAng);
-                if (cosA < 0.25) continue; // Only collide on upper visible half
-                const ox = d.xCenter + ob.xOff;
-                const oy = ROLL_CFG.CENTER_Y + cosA * (R + ob.h * 0.5);
-                const oz = sinA * (R + ob.h * 0.5);
-
-                if (Math.abs(player.y + 0.7 - oy) > ob.h * 0.5 + 0.7) continue;
-
-                if (ob.kind === 'donut') {
-                  const dx = player.x - ox;
-                  const dz = player.z - oz;
-                  const dist = Math.hypot(dx, dz);
-                  const minDist = ob.radius + PLAYER_CFG.RADIUS;
-                  if (dist > 1e-4 && dist < minDist) {
-                    const nx = dx / dist;
-                    const nz = dz / dist;
-                    player.x = ox + nx * (minDist + 0.01);
-                    player.z = oz + nz * (minDist + 0.01);
-                    player.vx += nx * 2.2;
-                    player.vz += nz * 2.2;
-                  }
-                } else {
-                  const dx = player.x - ox;
-                  const dz = player.z - oz;
-                  const limitX = ob.halfW + PLAYER_CFG.RADIUS;
-                  const limitZ = ob.halfD + PLAYER_CFG.RADIUS;
-                  if (Math.abs(dx) < limitX && Math.abs(dz) < limitZ) {
-                    const penX = limitX - Math.abs(dx);
-                    const penZ = limitZ - Math.abs(dz);
-                    if (penX < penZ) {
-                      player.x += (dx >= 0 ? 1 : -1) * (penX + 0.01);
-                      player.vx = 0;
-                    } else {
-                      player.z += (dz >= 0 ? 1 : -1) * (penZ + 0.01);
-                      player.vz = d.omega * R * cosA;
-                    }
-                  }
-                }
-              }
-            }
-          }
-
-          // 9) Slime elimination check (uses dynamic slimeMesh.position.y for Roll Off)
-          const curSlimeY = slimeMesh ? slimeMesh.position.y : ARENA.SLIME_Y;
-          if (player.y <= curSlimeY + 0.25) {
-            triggerElimination();
-            break;
-          }
-          if (false) {
           // 9) Slime elimination check
-          if (player.y <= ARENA.SLIME_Y + 0.25) {
+          const curSlimeY = gameState.currentStage === 'roll_off' ? gameState.slimeY : ARENA.SLIME_Y;
+          if (player.y <= curSlimeY + 0.25) {
             triggerElimination();
             break;
           }
@@ -11212,14 +11075,20 @@
       }
 
       function getActiveBestTime() {
+        if (gameState.currentStage === 'roll_off') {
+          return gameState.lowGravity ? (gameState.bestTimeRoLowGrav || 0) : (gameState.bestTimeRo || 0);
+        }
         return gameState.lowGravity ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
       }
 
       function syncBestTimeDisplays() {
+        const isRo = gameState.currentStage === 'roll_off';
         const activeBest = getActiveBestTime();
         const activeStr = activeBest > 0 ? formatTime(activeBest) : '--:--.-';
-        const normalStr = gameState.bestTime > 0 ? formatTime(gameState.bestTime) : '--:--.-';
-        const lgStr = gameState.bestTimeLowGrav > 0 ? formatTime(gameState.bestTimeLowGrav) : '--:--.-';
+        const normalVal = isRo ? gameState.bestTimeRo : gameState.bestTime;
+        const lgVal = isRo ? gameState.bestTimeRoLowGrav : gameState.bestTimeLowGrav;
+        const normalStr = normalVal > 0 ? formatTime(normalVal) : '--:--.-';
+        const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
         document.getElementById('hud-best').textContent = gameState.lowGravity ? `🪶${lgStr}` : normalStr;
         if (gameState.showBothBests) {
           document.getElementById('title-best').textContent = `通常 ${normalStr} / 🪶 ${lgStr}`;
@@ -11245,7 +11114,13 @@
 
       function getRankingTabConfig(tab) {
         if (tab === 'lowgrav') {
-          return { field: 'bestLowGrav', isQmp: false, labelHtml: '🪶 低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
+          return { field: 'bestLowGrav', isQmp: false, labelHtml: '🪶 JS低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
+        }
+        if (tab === 'ro_normal') {
+          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 RO通常ベスト', val: gameState.bestTimeRo || 0 };
+        }
+        if (tab === 'ro_lowgrav') {
+          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🪶 RO低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
         }
         if (tab === 'qmp_total') {
           return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
@@ -11256,10 +11131,10 @@
         if (tab === 'qmp_hex') {
           return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Hex QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
         }
-        if (tab === 'qmp_roll') {
-          return { field: 'qmpRoll', isQmp: true, labelHtml: '🌀 最高 Roll QMP', val: Math.max(gameState.maxQmpRoll || 1000, gameState.qmpRoll || 1000) };
+        if (tab === 'qmp_ro') {
+          return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 RO QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
         }
-        return { field: 'bestNormal', isQmp: false, labelHtml: '<img class="ui-icon" src="images/best record.PNG" alt="" />通常ベスト', val: gameState.bestTime || 0 };
+        return { field: 'bestNormal', isQmp: false, labelHtml: '<img class="ui-icon" src="images/best record.PNG" alt="" />JS通常ベスト', val: gameState.bestTime || 0 };
       }
 
       function syncUploadRankingButton() {
@@ -11426,14 +11301,15 @@
           if (radar) radar.style.display = '';
           updateRadarVisuals();
         } else if (gameState.currentStage === 'roll_off') {
-          const speedRatio = rollDrums.length > 0 ? Math.abs(rollDrums[0].omega) / ROLL_CFG.OMEGA_MIN : 1.0;
-          const slimePct = slimeMesh
-            ? Math.round(THREE.MathUtils.clamp((slimeMesh.position.y - ROLL_CFG.SLIME_START_Y) / (ROLL_CFG.SLIME_MAX_Y - ROLL_CFG.SLIME_START_Y), 0, 1) * 100)
-            : 0;
-          document.getElementById('hud-tiles-label').textContent = '回転速度 / スライム';
-          document.getElementById('hud-tiles').textContent = `${speedRatio.toFixed(1)}x`;
-          document.getElementById('hud-tiles-total').textContent = `${slimePct}%`;
-          if (speedPill) speedPill.style.display = 'none';
+          const slimePct = Math.round(THREE.MathUtils.clamp((gameState.slimeY - RO_CFG.SLIME_START_Y) / (RO_CFG.SLIME_MAX_Y - RO_CFG.SLIME_START_Y), 0, 1) * 100);
+          document.getElementById('hud-tiles-label').textContent = 'スライム上昇';
+          document.getElementById('hud-tiles').textContent = `${slimePct}%`;
+          document.getElementById('hud-tiles-total').textContent = 'MAX';
+          if (speedPill) speedPill.style.display = '';
+          document.getElementById('hud-speed-label').textContent = '回転速度 / ロール・オフ';
+          const roMult = gameState.roOmega / RO_CFG.OMEGA_MIN;
+          document.getElementById('hud-speed-mult').textContent = `${roMult.toFixed(1)}x`;
+          document.getElementById('hud-speed-ms').textContent = `(${(gameState.roOmega * RO_CFG.RADIUS).toFixed(1)} m/s)`;
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = 'none';
         } else {
@@ -11535,15 +11411,16 @@
 
       function resetArenaAndPlayer() {
         const isHex = gameState.currentStage === 'hex_a_gone';
-        const isRoll = gameState.currentStage === 'roll_off';
-        if (jsArenaGroup) jsArenaGroup.visible = (!isHex && !isRoll);
+        const isRo = gameState.currentStage === 'roll_off';
+        if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo;
         if (hexArenaGroup) hexArenaGroup.visible = isHex;
-        if (rollOffArenaGroup) rollOffArenaGroup.visible = isRoll;
+        if (roArenaGroup) roArenaGroup.visible = isRo;
+        gameState.roOmega = RO_CFG.OMEGA_MIN;
+        gameState.slimeY = ARENA.SLIME_Y;
         if (slimeMesh) slimeMesh.position.y = ARENA.SLIME_Y;
-        for (let i = 0; i < rollDrums.length; i++) {
-          rollDrums[i].angle = 0;
-          rollDrums[i].omega = ROLL_CFG.OMEGA_MIN * rollDrums[i].dir;
-          rollDrums[i].pivot.rotation.x = 0;
+        for (let i = 0; i < roDrums.length; i++) {
+          roDrums[i].angle = 0;
+          roDrums[i].pivot.rotation.x = 0;
         }
         syncLowGravityZoneTransform();
 
@@ -11640,7 +11517,7 @@
         camera.position.set(initCamX, initCamY, initCamZ);
         camera.lookAt(spawn.x, player.y + 1.35, spawn.z);
 
-        if (!isHex && !isRoll) {
+        if (!isHex && !isRo) {
           spawnInitialBlastBalls();
         } else {
           clearBlastBalls();
@@ -11700,8 +11577,8 @@
       }
 
       function saveBestIfHigher() {
-        // Only Jump Showdown saves best time records
-        if (gameState.currentStage !== 'jump_showdown') {
+        // Hex-A-Gone does not save best time records (prevents overwriting Jump Showdown bests)
+        if (gameState.currentStage === 'hex_a_gone') {
           syncBestTimeDisplays();
           return false;
         }
@@ -11715,7 +11592,25 @@
           return false;
         }
         let isNewBest = false;
-        if (gameState.lowGravity) {
+        if (gameState.currentStage === 'roll_off') {
+          if (gameState.lowGravity) {
+            if (gameState.elapsed > gameState.bestTimeRoLowGrav) {
+              gameState.bestTimeRoLowGrav = gameState.elapsed;
+              try {
+                localStorage.setItem('fg_ro_best_time_lowgrav', gameState.bestTimeRoLowGrav.toFixed(2));
+              } catch (_) {}
+              isNewBest = true;
+            }
+          } else {
+            if (gameState.elapsed > gameState.bestTimeRo) {
+              gameState.bestTimeRo = gameState.elapsed;
+              try {
+                localStorage.setItem('fg_ro_best_time', gameState.bestTimeRo.toFixed(2));
+              } catch (_) {}
+              isNewBest = true;
+            }
+          }
+        } else if (gameState.lowGravity) {
           if (gameState.elapsed > gameState.bestTimeLowGrav) {
             gameState.bestTimeLowGrav = gameState.elapsed;
             try {
@@ -11829,13 +11724,13 @@
         function syncQuickStageWeightUI() {
           const w = getStageWeight();
           const lbl = document.getElementById('quick-weight-label');
-          if (lbl) lbl.textContent = `🔄 ジャンプ・ショーダウン ${w.js}% / ⬡ 止まるな ${w.hex}% / 🌀 ロールオフ ${w.roll}%`;
+          if (lbl) lbl.textContent = `🔄 JS ${w.js}% / ⬡ 止まるな ${w.hex}% / 🎡 ロール・オフ ${w.ro}%`;
           const barJs = document.getElementById('quick-weight-js-bar');
           const barHex = document.getElementById('quick-weight-hex-bar');
-          const barRoll = document.getElementById('quick-weight-roll-bar');
+          const barRo = document.getElementById('quick-weight-ro-bar');
           if (barJs) barJs.style.width = `${w.js}%`;
           if (barHex) barHex.style.width = `${w.hex}%`;
-          if (barRoll) barRoll.style.width = `${w.roll}%`;
+          if (barRo) barRo.style.width = `${w.ro}%`;
         }
         syncQuickStageWeightUI();
         setInterval(syncQuickStageWeightUI, 15000);
@@ -11845,7 +11740,7 @@
           const qmpVal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
           const qmpJsVal = typeof gameState.qmpJs === 'number' ? gameState.qmpJs : 1000;
           const qmpHexVal = typeof gameState.qmpHex === 'number' ? gameState.qmpHex : 1000;
-          const qmpRollVal = typeof gameState.qmpRoll === 'number' ? gameState.qmpRoll : 1000;
+          const qmpRoVal = typeof gameState.qmpRo === 'number' ? gameState.qmpRo : 1000;
           const titleWinsEl = document.getElementById('title-quick-wins');
           if (titleWinsEl) titleWinsEl.textContent = `${wins}勝`;
           const onlineWinsEl = document.getElementById('online-quick-wins');
@@ -11853,7 +11748,7 @@
           const lobbyWinsEl = document.getElementById('lobby-quick-wins');
           if (lobbyWinsEl) lobbyWinsEl.textContent = `${wins}勝`;
           const qmpText = gameState.showAllQmp
-            ? `Total ${qmpVal} / JS ${qmpJsVal} / Hex ${qmpHexVal} / Roll ${qmpRollVal}`
+            ? `Total ${qmpVal} / JS ${qmpJsVal} / Hex ${qmpHexVal} / RO ${qmpRoVal}`
             : String(qmpVal);
           const titleQmpEl = document.getElementById('title-qmp');
           if (titleQmpEl) titleQmpEl.textContent = qmpText;
@@ -12134,26 +12029,26 @@
 
         function syncTitleStageUI() {
           const isHex = gameState.currentStage === 'hex_a_gone';
-          const isRoll = gameState.currentStage === 'roll_off';
+          const isRo = gameState.currentStage === 'roll_off';
           const h1 = document.getElementById('title-main-heading');
           const enTitle = document.getElementById('title-main-en');
           const sub = document.getElementById('title-main-subtitle');
-          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRoll ? 'ロール・オフ' : 'ジャンプ・ショーダウン');
-          if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : (isRoll ? 'ROLL OFF' : 'JUMP SHOWDOWN');
+          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRo ? 'ロール・オフ' : 'ジャンプ・ショーダウン');
+          if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : (isRo ? 'ROLL OFF' : 'JUMP SHOWDOWN');
           if (sub) {
             sub.textContent = isHex
               ? '全8層の消える六角形タイルを踏み渡り、スライムに落ちずに生き残れ！'
-              : (isRoll
-                ? '逆回転する2本の巨大シリンダーの穴と障害物を避け、迫り上がるスライムを耐え抜け！'
-                : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード');
+              : (isRo
+                  ? '逆回転する2本の巨大ドラムの穴と障害物を避け、迫り上がるスライムを耐え抜け！'
+                  : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード');
           }
-          if (jsArenaGroup) jsArenaGroup.visible = (!isHex && !isRoll);
+          if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo;
           if (hexArenaGroup) hexArenaGroup.visible = isHex;
-          if (rollOffArenaGroup) rollOffArenaGroup.visible = isRoll;
+          if (roArenaGroup) roArenaGroup.visible = isRo;
           const btnBestTitle = document.getElementById('btn-title-best');
           const btnRankTitle = document.getElementById('btn-open-ranking');
-          if (btnBestTitle) btnBestTitle.style.display = (isHex || isRoll) ? 'none' : '';
-          if (btnRankTitle) btnRankTitle.style.display = '';
+          if (btnBestTitle) btnBestTitle.style.display = isHex ? 'none' : '';
+          if (btnRankTitle) btnRankTitle.style.display = isHex ? 'none' : '';
         }
 
         document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
@@ -12172,16 +12067,14 @@
         function syncRuleSummaryUI() {
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
-            const stgTxt = gameState.currentStage === 'hex_a_gone'
-              ? '止まるなキケン(8層)'
-              : (gameState.currentStage === 'roll_off'
-                ? 'ロール・オフ(2本シリンダー)'
-                : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`));
+            const stgTxt = gameState.currentStage === 'hex_a_gone' ? '止まるなキケン(8層)' : (
+              gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`
+            );
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
-            const bbTxt = (gameState.currentStage === 'jump_showdown' && (gameState.blastBallCount || 0) > 0)
+            const bbTxt = (gameState.currentStage !== 'hex_a_gone' && (gameState.blastBallCount || 0) > 0)
               ? ` / ブラボ ${gameState.blastBallCount}個`
               : '';
-            const kbTxt = (gameState.currentStage === 'jump_showdown' && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
+            const kbTxt = (gameState.currentStage !== 'hex_a_gone' && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
             summary.textContent = stgTxt + lgTxt + bbTxt + kbTxt;
@@ -12233,27 +12126,29 @@
 
           const hideQuickSecret = isQuickLobby && online.roomData && online.roomData.status === 'lobby';
           const activeStageSet = gameState.stageSetting || 'jump_showdown';
-          const isNonJsOnly = activeStageSet === 'hex_a_gone' || activeStageSet === 'roll_off';
+          const isHexOnly = activeStageSet === 'hex_a_gone';
+          const isRoOnly = activeStageSet === 'roll_off';
+          const isNonJs = isHexOnly || isRoOnly;
           const dividerEl = document.getElementById('stage-rules-divider');
           if (dividerEl) {
-            dividerEl.textContent = activeStageSet === 'hex_a_gone'
+            dividerEl.textContent = isHexOnly
               ? '▼ 止まるなキケン のルール設定 ▼'
-              : (activeStageSet === 'roll_off'
-                ? '▼ ロール・オフ のルール設定 ▼'
-                : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
+              : (isRoOnly
+                  ? '▼ ロール・オフ のルール設定 ▼'
+                  : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
           const optLg = document.getElementById('opt-group-low-gravity');
           const optBb = document.getElementById('opt-group-blastball');
           const optKb = document.getElementById('opt-group-knockback');
-          if (optTileFall) optTileFall.style.display = isNonJsOnly ? 'none' : '';
+          if (optTileFall) optTileFall.style.display = isNonJs ? 'none' : '';
           if (optLg) optLg.style.display = hideQuickSecret ? 'none' : '';
-          if (optBb) optBb.style.display = (hideQuickSecret || isNonJsOnly) ? 'none' : '';
-          if (optKb) optKb.style.display = isNonJsOnly ? 'none' : '';
+          if (optBb) optBb.style.display = (hideQuickSecret || isNonJs) ? 'none' : '';
+          if (optKb) optKb.style.display = isNonJs ? 'none' : '';
           const lowGravHint = document.getElementById('low-grav-hint');
           if (lowGravHint) {
-            lowGravHint.textContent = isNonJsOnly ? '滞空時間が伸びる' : '低重力ベストとして別保存';
+            lowGravHint.textContent = isHexOnly ? '滞空時間が伸びる' : '低重力ベストとして別保存';
           }
 
           document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
