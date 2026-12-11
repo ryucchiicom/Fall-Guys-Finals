@@ -6233,6 +6233,62 @@
       const confettiGeo = new THREE.PlaneGeometry(0.28, 0.18);
       const grabRingGeo = new THREE.RingGeometry(0.22, 0.34, 24);
 
+      // Crisp white animated Grab Mark sprite (replaces scattered particles)
+      function createWhiteGrabMarkSprite() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 128, 128);
+
+        // Outer glowing white ring
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(64, 64, 34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Inner crisp white core circle
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.arc(64, 64, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4 bold radial mark spikes around the ring
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2 + Math.PI / 4;
+          ctx.beginPath();
+          ctx.moveTo(64 + Math.cos(a) * 44, 64 + Math.sin(a) * 44);
+          ctx.lineTo(64 + Math.cos(a) * 57, 64 + Math.sin(a) * 57);
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.95,
+          depthTest: false,
+          depthWrite: false
+        });
+        const sprite = new THREE.Sprite(mat);
+        sprite.renderOrder = 998;
+        sprite.visible = false;
+        scene.add(sprite);
+        return sprite;
+      }
+
+      let grabMarkSprite = null;
+      let grabMarkAnimTime = 0;
+
+      function spawnWhitePopMark(pos) {
+        // Quick expanding white mark ring on 1.0s pop
+        spawnGrabRing(pos, 0xffffff, 0.45, 2.8, 0.28);
+      }
+
       function spawnGrabRing(pos, colorHex, startScale = 0.6, endScale = 2.6, maxLife = 0.36) {
         const mat = new THREE.MeshBasicMaterial({
           color: colorHex,
@@ -6573,6 +6629,7 @@
         grabbing: false,
         grabTargetId: null,
         prevGrabTargetId: null,
+        grabStartTime: 0,
         grabDuration: 0,
         grabCooldown: 0,
         grabParticleTimer: 0,
@@ -6580,6 +6637,7 @@
         grabPopTime: 0,
         heldBallId: null,
         isGrabbed: false,
+        grabbedById: null,
         touchGrabHeld: false,
         touchGrabLocked: false
       };
@@ -8045,6 +8103,8 @@
                 targetFacing: p.facing || Math.PI,
                 targetState: p.state || 'stand',
                 grabTargetId: p.grabTargetId || null,
+                grabStartTime: p.grabStartTime || 0,
+                lastHandledGrabStart: 0,
                 lastGrabPopTime: p.grabPopTime || 0,
                 heldBallId: typeof p.heldBallId === 'number' ? p.heldBallId : null,
                 lastChatTime: p.chatTime || 0,
@@ -8071,16 +8131,19 @@
               rp.targetFacing = typeof p.facing === 'number' ? p.facing : rp.targetFacing;
               rp.targetState = p.state || 'stand';
               rp.grabTargetId = p.grabTargetId || null;
+              rp.grabStartTime = p.grabStartTime || 0;
               rp.heldBallId = nextHeldBallId;
 
-              // Apply mutual pop knockback when a rival's 1-second grab expires on us
+              // Apply mutual pop knockback when a rival's 1-second grab expires on us (deduped with timer pop)
               if (
                 p.grabPopTargetId === online.myId &&
                 p.grabPopTime &&
                 p.grabPopTime !== rp.lastGrabPopTime
               ) {
                 rp.lastGrabPopTime = p.grabPopTime;
-                if (Date.now() - p.grabPopTime < 2500 && gameState.phase === 'playing' && !online.spectating) {
+                const alreadyPoppedByTimer = rp.grabStartTime && rp.lastHandledGrabStart === rp.grabStartTime;
+                if (!alreadyPoppedByTimer && Date.now() - p.grabPopTime < 2500 && gameState.phase === 'playing' && !online.spectating) {
+                  if (rp.grabStartTime) rp.lastHandledGrabStart = rp.grabStartTime;
                   const px = player.x - rp.x;
                   const pz = player.z - rp.z;
                   const pd = Math.hypot(px, pz);
@@ -8091,9 +8154,7 @@
                   player.vy = Math.max(player.vy, 2.8);
                   player.grounded = false;
                   const midPos = new THREE.Vector3((player.x + rp.x) * 0.5, player.y + 0.95, (player.z + rp.z) * 0.5);
-                  spawnGrabRing(midPos, 0xff2e93, 0.5, 3.2, 0.38);
-                  spawnGrabRing(midPos, 0xffca28, 0.35, 2.3, 0.30);
-                  spawnBurst(midPos, 16, [0xff2e93, 0xffca28, 0xffffff], 3.0, 7.2, 2.4);
+                  spawnWhitePopMark(midPos);
                   sfx.playGrabPop();
                 }
               }
@@ -8387,6 +8448,7 @@
           facing: Number(player.facing.toFixed(2)),
           state: getPlayerActionState(),
           grabTargetId: player.grabbing ? player.grabTargetId : null,
+          grabStartTime: (player.grabbing && player.grabTargetId) ? (player.grabStartTime || 0) : 0,
           grabPopTargetId: player.grabPopTargetId || null,
           grabPopTime: player.grabPopTime || 0,
           heldBallId: typeof player.heldBallId === 'number' ? player.heldBallId : null,
@@ -10438,49 +10500,59 @@
                 }
               }
 
-              // Grab rival if not holding a BlastBall
+              // Attacker-authoritative rival grab (locks target on attacker side & syncs grabStartTime for fair 1.0s pop)
               if (canGrabRival && player.heldBallId === null) {
-                let bestDist = 2.25;
                 let bestRp = null;
-                for (const rp of remotePlayers.values()) {
-                  if (!rp.alive) continue;
-                  if (Math.abs(player.y - rp.y) > 1.4) continue;
-                  const dx = rp.x - player.x;
-                  const dz = rp.z - player.z;
-                  const d = Math.hypot(dx, dz);
-                  if (d < 1e-4 || d >= bestDist) continue;
-                  // Check if rival is within the player's forward facing cone
-                  const dot = (dx / d) * fwdX + (dz / d) * fwdZ;
-                  if (dot >= 0.32) {
-                    bestDist = d;
-                    bestRp = rp;
+                // Keep lock on already-grabbed target within generous lag tolerance
+                if (player.prevGrabTargetId) {
+                  const lockedRp = remotePlayers.get(player.prevGrabTargetId);
+                  if (lockedRp && lockedRp.alive && Math.abs(player.y - lockedRp.y) < 2.6) {
+                    const ld = Math.hypot(lockedRp.x - player.x, lockedRp.z - player.z);
+                    if (ld < 4.5) bestRp = lockedRp;
                   }
                 }
+                if (!bestRp) {
+                  let bestDist = 2.45;
+                  for (const rp of remotePlayers.values()) {
+                    if (!rp.alive) continue;
+                    if (Math.abs(player.y - rp.y) > 1.55) continue;
+                    const dx = rp.x - player.x;
+                    const dz = rp.z - player.z;
+                    const d = Math.hypot(dx, dz);
+                    if (d < 1e-4 || d >= bestDist) continue;
+                    const dot = (dx / d) * fwdX + (dz / d) * fwdZ;
+                    if (dot >= 0.22 || d < 1.15) {
+                      bestDist = d;
+                      bestRp = rp;
+                    }
+                  }
+                }
+
                 if (bestRp) {
+                  const nowMs = Date.now();
+                  if (player.prevGrabTargetId !== bestRp.id) {
+                    player.prevGrabTargetId = bestRp.id;
+                    player.grabStartTime = nowMs;
+                    player.grabDuration = 0;
+                    player.grabTargetId = bestRp.id;
+                    if (online.active) sendMyOnlineState(true, false);
+                  }
+                  player.grabDuration = (nowMs - player.grabStartTime) / 1000;
+
+                  // Visually pull grabbed target slightly toward attacker's hands on attacker's screen
+                  const desiredRx = player.x + fwdX * 0.95;
+                  const desiredRz = player.z + fwdZ * 0.95;
+                  bestRp.x = THREE.MathUtils.lerp(bestRp.x, desiredRx, Math.min(1, 10 * subDt));
+                  bestRp.z = THREE.MathUtils.lerp(bestRp.z, desiredRz, Math.min(1, 10 * subDt));
+
                   const midPos = new THREE.Vector3(
                     (player.x + bestRp.x) * 0.5,
                     player.y + 0.95,
                     (player.z + bestRp.z) * 0.5
                   );
 
-                  if (player.prevGrabTargetId !== bestRp.id) {
-                    // Grab just latched: clear feedback particles + ring on grabber's side
-                    player.prevGrabTargetId = bestRp.id;
-                    player.grabDuration = 0;
-                    player.grabParticleTimer = 0.12;
-                    spawnGrabRing(midPos, 0xffca28, 0.35, 1.65, 0.26);
-                    spawnBurst(midPos, 10, [0xffca28, 0xffffff, 0x29b6f6], 1.8, 4.4, 1.5);
-                  } else {
-                    player.grabDuration += subDt;
-                    player.grabParticleTimer -= subDt;
-                    if (player.grabParticleTimer <= 0) {
-                      player.grabParticleTimer = 0.14;
-                      spawnBurst(midPos, 4, [0xffca28, 0xfff59d, 0xffffff], 1.0, 2.8, 1.2);
-                    }
-                  }
-
                   if (player.grabDuration >= 1.0) {
-                    // 1 second reached: force release & slight mutual pop knockback with particle animation
+                    // Exact 1.0s from grabStartTime: pop & 0.5s cooldown
                     const px = player.x - bestRp.x;
                     const pz = player.z - bestRp.z;
                     const pd = Math.hypot(px, pz);
@@ -10494,15 +10566,14 @@
 
                     player.grabTargetId = null;
                     player.prevGrabTargetId = null;
+                    player.grabStartTime = 0;
                     player.grabDuration = 0;
-                    player.grabCooldown = 0.48;
+                    player.grabCooldown = 0.5; // 1/2 sec cooldown after 1.0s pop
                     player.grabbing = false;
                     player.grabPopTargetId = bestRp.id;
-                    player.grabPopTime = Date.now();
+                    player.grabPopTime = nowMs;
 
-                    spawnGrabRing(midPos, 0xff2e93, 0.5, 3.2, 0.38);
-                    spawnGrabRing(midPos, 0xffca28, 0.35, 2.3, 0.30);
-                    spawnBurst(midPos, 16, [0xff2e93, 0xffca28, 0xffffff], 3.0, 7.2, 2.4);
+                    spawnWhitePopMark(midPos);
                     sfx.playGrabPop();
                     if (online.active) sendMyOnlineState(true, false);
                   } else {
@@ -10510,32 +10581,72 @@
                     speedScale *= 0.78;
                   }
                 } else {
-                  player.prevGrabTargetId = null;
-                  player.grabDuration = 0;
+                  if (player.prevGrabTargetId) {
+                    player.grabCooldown = Math.max(player.grabCooldown, 0.25); // 1/4 sec cooldown on release
+                    player.prevGrabTargetId = null;
+                    player.grabStartTime = 0;
+                    player.grabDuration = 0;
+                    if (online.active) sendMyOnlineState(true, false);
+                  }
                 }
-              } else {
+              } else if (player.prevGrabTargetId) {
+                player.grabCooldown = Math.max(player.grabCooldown, 0.25);
                 player.prevGrabTargetId = null;
+                player.grabStartTime = 0;
                 player.grabDuration = 0;
+                if (online.active) sendMyOnlineState(true, false);
               }
-            } else {
+            } else if (player.prevGrabTargetId) {
+              // Released grab button voluntarily: 1/4 sec cooldown
+              player.grabCooldown = Math.max(player.grabCooldown, 0.25);
               player.prevGrabTargetId = null;
+              player.grabStartTime = 0;
               player.grabDuration = 0;
+              if (online.active) sendMyOnlineState(true, false);
             }
-            const canGrab = canGrabRival;
 
-            if (canGrab) {
+            // Victim side: respect attacker's grabTargetId & grabStartTime (gradual pull + fair 1.0s pop)
+            player.grabbedById = null;
+            if (online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled) {
+              const nowMs = Date.now();
               for (const rp of remotePlayers.values()) {
                 if (!rp.alive || rp.grabTargetId !== online.myId) continue;
+                const gStart = rp.grabStartTime || 0;
+                const elapsedMs = gStart > 0 ? (nowMs - gStart) : 0;
+
+                if (gStart > 0 && elapsedMs >= 1000) {
+                  // 1.0s elapsed since attacker's grabStartTime -> pop immediately on victim side too
+                  if (rp.lastHandledGrabStart !== gStart) {
+                    rp.lastHandledGrabStart = gStart;
+                    const px = player.x - rp.x;
+                    const pz = player.z - rp.z;
+                    const pd = Math.hypot(px, pz);
+                    const nx = pd > 1e-3 ? px / pd : Math.sin(player.facing + Math.PI);
+                    const nz = pd > 1e-3 ? pz / pd : Math.cos(player.facing + Math.PI);
+                    player.vx += nx * 6.8;
+                    player.vz += nz * 6.8;
+                    player.vy = Math.max(player.vy, 2.8);
+                    player.grounded = false;
+                    const midPos = new THREE.Vector3((player.x + rp.x) * 0.5, player.y + 0.95, (player.z + rp.z) * 0.5);
+                    spawnWhitePopMark(midPos);
+                    sfx.playGrabPop();
+                  }
+                  continue;
+                }
+
                 const gx = rp.x - player.x;
                 const gz = rp.z - player.z;
                 const gDist = Math.hypot(gx, gz);
-                if (gDist < 2.45 && Math.abs(player.y - rp.y) < 1.45) {
+                if (gDist < 4.8 && Math.abs(player.y - rp.y) < 2.6) {
                   player.isGrabbed = true;
+                  player.grabbedById = rp.id;
                   speedScale = 0.1; // 1/10 movement speed while grabbed
-                  if (gDist > 0.95) {
-                    player.vx += (gx / gDist) * 3.5 * subDt;
-                    player.vz += (gz / gDist) * 3.5 * subDt;
-                  }
+                  // Gradually pull victim toward attacker's front hands to absorb lag
+                  const holdX = rp.x + Math.sin(rp.facing) * 0.95;
+                  const holdZ = rp.z + Math.cos(rp.facing) * 0.95;
+                  const pullBlend = Math.min(1, 6.5 * subDt);
+                  player.x = THREE.MathUtils.lerp(player.x, holdX, pullBlend);
+                  player.z = THREE.MathUtils.lerp(player.z, holdZ, pullBlend);
                   break;
                 }
               }
@@ -11229,6 +11340,33 @@
           if (player.grabbing) {
             playerMesh.armL.rotation.x = THREE.MathUtils.lerp(playerMesh.armL.rotation.x, -1.48, Math.min(1, dt * 18));
             playerMesh.armR.rotation.x = THREE.MathUtils.lerp(playerMesh.armR.rotation.x, -1.48, Math.min(1, dt * 18));
+          }
+        }
+
+        // Update animated white Grab Mark between grabber and target
+        if (!grabMarkSprite && scene) {
+          grabMarkSprite = createWhiteGrabMarkSprite();
+        }
+        if (grabMarkSprite) {
+          let markRp = null;
+          if (player.grabbing && player.grabTargetId) {
+            markRp = remotePlayers.get(player.grabTargetId) || null;
+          } else if (player.isGrabbed && player.grabbedById) {
+            markRp = remotePlayers.get(player.grabbedById) || null;
+          }
+          if (markRp && markRp.alive && gameState.phase === 'playing' && !online.spectating) {
+            grabMarkAnimTime += dt;
+            const mx = (player.x + markRp.x) * 0.5;
+            const my = (player.y + markRp.y) * 0.5 + 1.05;
+            const mz = (player.z + markRp.z) * 0.5;
+            grabMarkSprite.visible = true;
+            grabMarkSprite.position.set(mx, my, mz);
+            const pulse = 1.05 + Math.sin(grabMarkAnimTime * 18.0) * 0.22;
+            grabMarkSprite.scale.set(pulse, pulse, 1);
+            grabMarkSprite.material.rotation = grabMarkAnimTime * 3.8;
+          } else {
+            grabMarkSprite.visible = false;
+            grabMarkAnimTime = 0;
           }
         }
 
