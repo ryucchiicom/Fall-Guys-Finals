@@ -2197,7 +2197,7 @@
       <div class="hud-top-left">
         <div class="fg-pill hud-timer">
           <div class="timer-main" id="hud-timer">00:00.0</div>
-          <div class="timer-sub">SURVIVAL TIME</div>
+          <div class="timer-sub">BEST: <span id="hud-best">--:--.-</span></div>
         </div>
 
         <div class="fg-pill" id="hud-tiles-pill">
@@ -2217,7 +2217,6 @@
               <span id="hud-speed-mult">1.0x</span>
               <span class="hud-stat-sub" id="hud-speed-ms">(10.6 m/s)</span>
             </div>
-            <div class="hud-stat-sub">BEST: <span id="hud-best">--:--.-</span></div>
           </div>
         </div>
 
@@ -9326,11 +9325,18 @@
           }
         };
         window.addEventListener('pointerdown', (e) => {
-          unlockAudioOnGesture();
-          if (e.pointerType === 'touch') {
-            enableTouchMode();
-          } else if (e.pointerType === 'mouse') {
-            disableTouchMode();
+          const onUI = isInteractiveUI(e.target);
+          if (onUI) {
+            // Defer audio/touch-UI class changes so the very first tap's click event on buttons is never cancelled
+            setTimeout(() => {
+              unlockAudioOnGesture();
+              if (e.pointerType === 'touch') enableTouchMode();
+              else if (e.pointerType === 'mouse') disableTouchMode();
+            }, 0);
+          } else {
+            unlockAudioOnGesture();
+            if (e.pointerType === 'touch') enableTouchMode();
+            else if (e.pointerType === 'mouse') disableTouchMode();
           }
         }, { capture: true, passive: true });
         window.addEventListener('keydown', () => {
@@ -9484,6 +9490,13 @@
 
         // Independent multi-touch handling with automatic touch-UI activation on first touch
         window.addEventListener('touchstart', (e) => {
+          if (isInteractiveUI(e.target)) {
+            setTimeout(() => {
+              sfx.unlock();
+              enableTouchMode();
+            }, 0);
+            return;
+          }
           sfx.unlock();
           enableTouchMode();
 
@@ -10819,7 +10832,8 @@
           const supportY = gameState.currentStage === 'hex_a_gone'
             ? (steppedHex ? steppedHex.y : null)
             : getSupportingTileHeight(player.x, player.z);
-          if (supportY !== null && player.y <= supportY + 0.05 && player.y >= supportY - 0.45 && player.vy <= 0.25) {
+          const floorCatchDepth = gameState.currentStage === 'roll_off' ? 1.35 : 0.45;
+          if (supportY !== null && player.y <= supportY + 0.08 && player.y >= supportY - floorCatchDepth && player.vy <= 0.25) {
             const impactVy = player.vy;
             const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
 
@@ -10983,32 +10997,33 @@
                     const dist = Math.hypot(dx, dy, dz);
                     const minD = obs.radius + PLAYER_CFG.RADIUS;
                     if (dist > 1e-4 && dist < minD) {
-                      const nx = dx / dist;
-                      const nz = dz / dist;
+                      const hDist = Math.hypot(dx, dz);
+                      const nx = hDist > 1e-4 ? dx / hDist : (Math.random() > 0.5 ? 1 : -1);
+                      const nz = hDist > 1e-4 ? dz / hDist : 0;
                       const pen = minD - dist;
-                      player.x += nx * (pen + 0.02);
-                      player.z += nz * (pen + 0.02);
-                      // Prevent bumper knockback from pushing player inside the drum floor
-                      const clampFloor = getRollOffSupportInfo(player.x, player.z);
-                      if (clampFloor && player.y < clampFloor.y) {
-                        player.y = clampFloor.y + 0.04;
-                      }
+                      player.x += nx * (pen + 0.04);
+                      player.z += nz * (pen + 0.04);
                       player.vx = nx * 9.8;
                       player.vz = nz * 9.8;
-                      player.vy = Math.max(player.vy, 4.2);
+                      player.vy = Math.max(player.vy, 4.8);
+                      // Strictly clamp above drum surface after knockback so player never clips through floor
+                      const clampFloor = getRollOffSupportInfo(player.x, player.z);
+                      if (clampFloor && player.y < clampFloor.y + 0.08) {
+                        player.y = clampFloor.y + 0.12;
+                      }
                       player.grounded = false;
                       player.coyoteTimer = 0;
                       sfx.playBarHit(8.5);
                     }
                   } else {
-                    // Unified ground/wall collision: standable when surface normal is within 60 deg of vertical
+                    // Unified ground/wall collision: exact capsule-to-OBB with full landing & 48-deg slope rules
                     if (Math.abs(player.x - ox) < obs.halfW + PLAYER_CFG.RADIUS) {
                       const relY = pyMid - oy;
                       const relZ = player.z - oz;
                       // Transform into wall-local coordinates (u = radial along wall height, v = tangential across wall thickness)
                       const u = relY * cosA + relZ * sinA;
                       const v = relZ * cosA - relY * sinA;
-                      const halfH = obs.height * 0.5 + 0.45;
+                      const halfH = obs.height * 0.5 + 0.85; // Matches player feet at wall top (pyMid = player.y + 0.85)
                       const halfT = obs.halfT + PLAYER_CFG.RADIUS;
                       if (Math.abs(u) < halfH && Math.abs(v) < halfT) {
                         const penU = halfH - Math.abs(u);
@@ -11028,14 +11043,23 @@
                         player.y += nY * (push + 0.015);
                         player.z += nZ * (push + 0.015);
 
-                        // Unified 60-degree standable check (cos(60 deg) = 0.5)
+                        // Unified standable check: if surface normal is within MAX_STAND_SLOPE_RAD of vertical, land & stand like normal ground
                         if (nY >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
-                          player.vy = Math.max(0, player.vy);
+                          const wasAir = !player.grounded && (player.airTime > 0.06 || player.vy < -2.4);
+                          player.vy = 0;
                           player.grounded = true;
                           player.airTime = 0;
                           player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
                           const tangVz = d.dir * gameState.roOmega * (R + obs.height * 0.5) * cosA;
                           player.z += tangVz * subDt;
+                          if (player.diveActive) {
+                            player.diveActive = false;
+                            player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
+                            player.jumpBuffer = 0;
+                            sfx.playLandFuta(1.1);
+                          } else if (wasAir) {
+                            sfx.playLandFuta(0.95);
+                          }
                         } else {
                           player.grounded = false;
                           player.coyoteTimer = 0;
@@ -11349,6 +11373,15 @@
           jsGroup.appendChild(path);
         }
         svg.appendChild(jsGroup);
+        const jsDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        jsDot.setAttribute('id', 'radar-js-player-dot');
+        jsDot.setAttribute('cx', '0');
+        jsDot.setAttribute('cy', '13.5');
+        jsDot.setAttribute('r', '2.7');
+        jsDot.setAttribute('fill', '#ffffff');
+        jsDot.setAttribute('stroke', '#ff2e93');
+        jsDot.setAttribute('stroke-width', '1.2');
+        jsGroup.appendChild(jsDot);
 
         // 2) Hex-A-Gone 8-layer stacked diagram group
         const hexGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -11437,10 +11470,15 @@
           bg.setAttribute('fill', 'rgba(255,46,147,0.34)');
           clipped.appendChild(bg);
 
-          const drumCols = [
-            { drum: rollOffDrums[0], x: -17, w: 14, color: '#29b6f6' },
-            { drum: rollOffDrums[1], x: 3,   w: 14, color: '#ff9800' }
-          ];
+          const drumCols = gameState.lowGravity
+            ? [
+                { drum: rollOffDrums[0], x: -17, w: 14, color: '#29b6f6' },
+                { drum: rollOffDrums[1], x: 3,   w: 14, color: '#ff9800' }
+              ]
+            : [
+                { drum: rollOffDrums[0], x: -16, w: 16, color: '#29b6f6' },
+                { drum: rollOffDrums[1], x: 0,   w: 16, color: '#ff9800' }
+              ];
 
           for (const col of drumCols) {
             if (!col.drum) continue;
@@ -11556,6 +11594,16 @@
           }
         }
       }
+        const jsDot = document.getElementById('radar-js-player-dot');
+        if (jsDot) {
+          const pDist = Math.hypot(player.x, player.z);
+          const rNorm = THREE.MathUtils.clamp((pDist - ARENA.INNER_R) / (ARENA.OUTER_R - ARENA.INNER_R), -0.45, 1.15);
+          const rSvg = 8 + rNorm * 11;
+          const cx = pDist > 1e-3 ? (player.x / pDist) * rSvg : 0;
+          const cy = pDist > 1e-3 ? (player.z / pDist) * rSvg : 0;
+          jsDot.setAttribute('cx', cx.toFixed(1));
+          jsDot.setAttribute('cy', cy.toFixed(1));
+        }
 
       function formatTime(sec) {
         const clamped = Math.max(0, sec);
@@ -11832,6 +11880,7 @@
           document.getElementById('hud-speed-ms').textContent = `(${outerSpeed.toFixed(1)} m/s)`;
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
+          updateRadarVisuals();
         }
         syncBestTimeDisplays();
 
@@ -13633,7 +13682,6 @@
           syncBestTimeDisplays();
           updatePauseButtonVisibility();
           window.addEventListener('resize', onWindowResize);
-          sfx.unlock();
           requestAnimationFrame(animate);
         } catch (err) {
           console.error('Initialization failed:', err);
