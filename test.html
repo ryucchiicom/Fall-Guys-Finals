@@ -2303,6 +2303,11 @@
         </div>
 
         <div class="help-item">
+          <div class="help-item-title">📖 略称ガイド（ステージ名）</div>
+          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロール・オフ（Roll Off）</div>
+        </div>
+
+        <div class="help-item">
           <div class="help-item-title">🏆 限定スキンの解放条件</div>
           <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝 ／ ドラゴン：40勝</div>
         </div>
@@ -2704,15 +2709,21 @@
           <button class="mode-btn active" data-cat="best"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録</button>
           <button class="mode-btn" data-cat="qmp">⚡ 最高QMP</button>
         </div>
-        <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px;">
-          <button class="mode-btn active" data-tab="normal" data-cat="best">🔄 JS通常</button>
-          <button class="mode-btn" data-tab="lowgrav" data-cat="best">🔄 JS低重力</button>
-          <button class="mode-btn" data-tab="ro_normal" data-cat="best">🎡 RO通常</button>
-          <button class="mode-btn" data-tab="ro_lowgrav" data-cat="best">🎡 RO低重力</button>
-          <button class="mode-btn" data-tab="qmp_total" data-cat="qmp" style="display:none;">⚡ Total</button>
-          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp" style="display:none;">🔄 JS</button>
-          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp" style="display:none;">⬡ Hex</button>
-          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp" style="display:none;">🎡 RO</button>
+        <div id="ranking-best-subpickers" style="margin-bottom:8px;">
+          <div class="toggle-row" id="ranking-best-stage-picker" style="margin-bottom:6px;">
+            <button class="mode-btn active" data-bstage="js">🔄 ジャンプ・ショーダウン</button>
+            <button class="mode-btn" data-bstage="ro">🎡 ロール・オフ</button>
+          </div>
+          <div class="toggle-row" id="ranking-best-grav-picker">
+            <button class="mode-btn active" data-bgrav="normal">通常</button>
+            <button class="mode-btn" data-bgrav="lowgrav">🪶 低重力</button>
+          </div>
+        </div>
+        <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
+          <button class="mode-btn" data-tab="qmp_total" data-cat="qmp">⚡ Total</button>
+          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 JS</button>
+          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Hex</button>
+          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 RO</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -4366,20 +4377,23 @@
       let rollOffDrums = []; // [leftBlueDrum, rightOrangeDrum]
 
       const RO_CFG = {
-        RADIUS: 9.2,
-        CENTER_Y: -5.0,
-        WIDTH: 6.2,
-        OFFSET_X_NORMAL: 3.25,
-        OFFSET_X_LOWGRAV: 5.55,
+        RADIUS: 12.0,
+        THICKNESS: 1.05,
+        CENTER_Y: -7.4,
+        WIDTH: 7.2,
+        OFFSET_X_NORMAL: 3.75,
+        OFFSET_X_LOWGRAV: 6.25,
         SEGMENTS: 12,
-        OMEGA_MIN: 0.28,
-        OMEGA_MAX: 0.72,
-        SLIME_RISE_MAX: 7.4, // Rises from -6.5 up to +0.9
+        MAX_STAND_SLOPE_RAD: (68 * Math.PI) / 180, // Steeper than 68 deg -> slide down & no jump
+        OMEGA_MIN: 0.24,
+        OMEGA_MAX: 0.64,
+        SLIME_RISE_MAX: 8.6, // Rises from -6.5 up to +2.1
         SLIME_RISE_TIME: 145.0,
-        // 12-segment ring patterns (solid, gap, wall_gold, wall_blue, bumper)
+        // 12-segment ring patterns including huge 2-segment gaps
         PATTERN_BLUE: [
           { type: 'solid', obs: null },
           { type: 'solid', obs: 'wall_gold' },
+          { type: 'gap',   obs: null },
           { type: 'gap',   obs: null },
           { type: 'solid', obs: null },
           { type: 'solid', obs: 'bumper' },
@@ -4388,7 +4402,6 @@
           { type: 'solid', obs: 'wall_blue' },
           { type: 'solid', obs: null },
           { type: 'solid', obs: 'bumper' },
-          { type: 'gap',   obs: null },
           { type: 'solid', obs: null }
         ],
         PATTERN_ORANGE: [
@@ -4398,9 +4411,9 @@
           { type: 'solid', obs: null },
           { type: 'solid', obs: 'wall_gold' },
           { type: 'gap',   obs: null },
+          { type: 'gap',   obs: null },
           { type: 'solid', obs: null },
           { type: 'solid', obs: 'bumper' },
-          { type: 'gap',   obs: null },
           { type: 'solid', obs: 'wall_blue' },
           { type: 'solid', obs: null },
           { type: 'solid', obs: null }
@@ -5312,22 +5325,24 @@
 
       function createPinkDonutBumperMesh() {
         const grp = new THREE.Group();
-        const donutMat = new THREE.MeshPhongMaterial({ color: 0xff4fa3, shininess: 68 });
+        const bumperMat = new THREE.MeshPhongMaterial({ color: 0xff4fa3, shininess: 72 });
         const sprinkleColors = [0xffeb3b, 0x4dd0e1, 0x81c784, 0xffffff];
+        // Stacked slightly-oblate spheres (wider horizontally in X & Z)
+        const sphereGeo = new THREE.SphereGeometry(0.60, 16, 12);
         for (let k = 0; k < 4; k++) {
-          const torus = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.28, 12, 22), donutMat);
-          torus.rotation.x = Math.PI * 0.5;
-          torus.position.y = 0.28 + k * 0.52;
-          torus.castShadow = true;
-          grp.add(torus);
+          const seg = new THREE.Mesh(sphereGeo, bumperMat);
+          seg.scale.set(1.22, 0.76, 1.22);
+          seg.position.y = 0.42 + k * 0.76;
+          seg.castShadow = true;
+          grp.add(seg);
 
           for (let sp = 0; sp < 6; sp++) {
-            const a = (sp / 6) * Math.PI * 2 + k * 0.5;
+            const a = (sp / 6) * Math.PI * 2 + k * 0.55;
             const spr = new THREE.Mesh(
-              new THREE.BoxGeometry(0.14, 0.05, 0.05),
+              new THREE.BoxGeometry(0.14, 0.045, 0.045),
               new THREE.MeshBasicMaterial({ color: sprinkleColors[(sp + k) % sprinkleColors.length] })
             );
-            spr.position.set(Math.cos(a) * 0.88, 0.28 + k * 0.52 + 0.14, Math.sin(a) * 0.88);
+            spr.position.set(Math.cos(a) * 0.70, 0.42 + k * 0.76 + 0.14, Math.sin(a) * 0.70);
             spr.rotation.y = -a;
             grp.add(spr);
           }
@@ -5394,41 +5409,41 @@
             const midAng = thetaStart + segAngle * 0.5;
 
             if (pItem.type !== 'gap') {
-              // Smooth curved cylindrical arc panel along X axis
-              const arcGeo = new THREE.CylinderGeometry(R, R, W, 12, 1, true, thetaStart, segAngle);
-              arcGeo.rotateZ(-Math.PI * 0.5);
-              // Note: CylinderGeometry with rotateZ(-PI/2) puts theta=0 at +Z, theta=PI/2 at +Y.
-              // Shift so thetaStart aligns cleanly with atan2(z, y)
-              const panel = new THREE.Mesh(arcGeo, surfMat);
-              panel.rotation.x = -Math.PI * 0.5;
+              // Thick 3D extruded curved arc slab matching exact collision thickness
+              const arcShape = createArcShape(R - RO_CFG.THICKNESS, R, thetaStart, thetaStart + segAngle);
+              const slabGeo = new THREE.ExtrudeGeometry(arcShape, {
+                depth: W,
+                bevelEnabled: false,
+                curveSegments: 14
+              });
+              slabGeo.translate(0, 0, -W * 0.5);
+              slabGeo.rotateY(Math.PI * 0.5);
+              slabGeo.rotateX(-Math.PI * 0.5);
+              const panel = new THREE.Mesh(slabGeo, [rimMat, surfMat]);
               panel.receiveShadow = true;
+              panel.castShadow = true;
               pivot.add(panel);
-
-              // Inner backing shell so underside looks solid
-              const innerGeo = new THREE.CylinderGeometry(R - 0.45, R - 0.45, W, 10, 1, true, thetaStart, segAngle);
-              innerGeo.rotateZ(-Math.PI * 0.5);
-              const innerPanel = new THREE.Mesh(innerGeo, rimMat);
-              innerPanel.rotation.x = -Math.PI * 0.5;
-              pivot.add(innerPanel);
             }
 
-            let obsInfo = null;
+            const obsList = [];
             if (pItem.type !== 'gap' && pItem.obs) {
               const obsHolder = new THREE.Group();
-              // Place at radial surface angle midAng (where 0 = +Y, +PI/2 = +Z)
               obsHolder.rotation.x = midAng;
-              const obsLocalX = (s % 2 === 0 ? -1 : 1) * (W * 0.16);
 
               if (pItem.obs === 'bumper') {
-                const bumper = createPinkDonutBumperMesh();
-                bumper.position.set(obsLocalX, R, 0);
-                obsHolder.add(bumper);
-                obsInfo = { kind: 'bumper', localAng: midAng, localX: obsLocalX, radius: 1.05, height: 2.35 };
+                // 3 bumpers aligned across the drum width
+                const laneXs = [-W * 0.30, 0, W * 0.30];
+                laneXs.forEach((bx) => {
+                  const bumper = createPinkDonutBumperMesh();
+                  bumper.position.set(bx, R, 0);
+                  obsHolder.add(bumper);
+                  obsList.push({ kind: 'bumper', localAng: midAng, localX: bx, radius: 0.78, height: 3.1 });
+                });
               } else {
                 const isGold = pItem.obs === 'wall_gold';
-                const wallW = W * 0.72;
-                const wallH = 2.6;
-                const wallT = 0.65;
+                const wallW = W * 0.98; // Full drum width so players cannot sneak around the side
+                const wallH = 4.6;      // Tall enough that players cannot jump over it
+                const wallT = 0.85;
                 const wallMesh = new THREE.Mesh(
                   new THREE.BoxGeometry(wallW, wallH, wallT),
                   isGold ? goldWallMat : blueWallMat
@@ -5436,7 +5451,7 @@
                 wallMesh.position.set(0, R + wallH * 0.5, 0);
                 wallMesh.castShadow = true;
                 obsHolder.add(wallMesh);
-                obsInfo = { kind: pItem.obs, localAng: midAng, localX: 0, halfW: wallW * 0.5, halfT: wallT * 0.5, height: wallH };
+                obsList.push({ kind: pItem.obs, localAng: midAng, localX: 0, halfW: wallW * 0.5, halfT: wallT * 0.5, height: wallH });
               }
               pivot.add(obsHolder);
             }
@@ -5444,7 +5459,7 @@
             slices.push({
               index: s,
               type: pItem.type,
-              obs: obsInfo
+              obsList
             });
           }
 
@@ -9947,10 +9962,11 @@
 
       function getRollOffSupportInfo(wx, wz) {
         const R = RO_CFG.RADIUS;
-        const halfW = RO_CFG.WIDTH * 0.5 + 0.25;
-        if (Math.abs(wz) >= R * 0.96) return null;
+        const halfW = RO_CFG.WIDTH * 0.5 + 0.22;
+        if (Math.abs(wz) >= R * 0.98) return null;
         const surfY = RO_CFG.CENTER_Y + Math.sqrt(Math.max(0, R * R - wz * wz));
         const worldAng = Math.atan2(wz, surfY - RO_CFG.CENTER_Y);
+        const slopeAng = Math.abs(worldAng); // 0 at top crest, PI/2 at vertical side
         const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
 
         for (let i = 0; i < rollOffDrums.length; i++) {
@@ -9960,7 +9976,13 @@
             const segIdx = Math.floor(localAng / segStep) % RO_CFG.SEGMENTS;
             const slice = d.slices[segIdx];
             if (slice && slice.type !== 'gap') {
-              return { y: surfY, drum: d, slice };
+              return {
+                y: surfY,
+                drum: d,
+                slice,
+                worldAng,
+                tooSteep: slopeAng > RO_CFG.MAX_STAND_SLOPE_RAD
+              };
             }
           }
         }
@@ -10747,6 +10769,15 @@
               if (roInfo && roInfo.drum) {
                 const tangVz = roInfo.drum.dir * gameState.roOmega * (supportY - RO_CFG.CENTER_Y);
                 player.z += tangVz * subDt;
+                // Steep slope (>68 deg): cannot stand/jump, slide down along the slope
+                if (roInfo.tooSteep) {
+                  player.grounded = false;
+                  player.coyoteTimer = 0;
+                  player.jumpBuffer = 0;
+                  const slideSign = Math.sign(roInfo.worldAng) || 1;
+                  player.vz += slideSign * 18.0 * subDt;
+                  player.vy = Math.min(player.vy, -3.5);
+                }
               }
             }
 
@@ -10826,55 +10857,90 @@
               true
             );
           }
-          // 8-RO) Roll Off obstacle collisions (pink donut bumpers + gold/blue walls)
+          // 8-RO) Roll Off thick curved slab underside/edge + obstacle collisions (3 bumpers + full-width tall walls)
           if (gameState.currentStage === 'roll_off') {
             const R = RO_CFG.RADIUS;
+            const innerR = R - RO_CFG.THICKNESS;
+            const halfW = RO_CFG.WIDTH * 0.5;
+            const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
+            const pyMid = player.y + 0.85;
+
             for (let di = 0; di < rollOffDrums.length; di++) {
               const d = rollOffDrums[di];
-              for (let si = 0; si < d.slices.length; si++) {
-                const obs = d.slices[si].obs;
-                if (!obs) continue;
-                const wAng = obs.localAng + d.angle;
-                const cosA = Math.cos(wAng);
-                const sinA = Math.sin(wAng);
-                if (cosA < 0.05) continue; // Only collide on upper half of drum
 
-                const ox = d.x + obs.localX;
-                const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.45);
-                const oz = sinA * (R + obs.height * 0.45);
-                const pyMid = player.y + 0.85;
-
-                if (obs.kind === 'bumper') {
-                  const dx = player.x - ox;
-                  const dy = pyMid - oy;
-                  const dz = player.z - oz;
-                  const dist = Math.hypot(dx, dy, dz);
-                  const minD = obs.radius + PLAYER_CFG.RADIUS;
-                  if (dist > 1e-4 && dist < minD) {
-                    const nx = dx / dist;
-                    const nz = dz / dist;
-                    const pen = minD - dist;
-                    player.x += nx * (pen + 0.02);
-                    player.z += nz * (pen + 0.02);
-                    player.vx = nx * 9.5;
-                    player.vz = nz * 9.5;
-                    player.vy = Math.max(player.vy, 3.8);
-                    player.grounded = false;
-                    sfx.playBarHit(8.5);
+              // 1) Thick slab underside & side-wall collision
+              if (Math.abs(player.x - d.x) < halfW + PLAYER_CFG.RADIUS) {
+                const dyC = pyMid - RO_CFG.CENTER_Y;
+                const dzC = player.z;
+                const radP = Math.hypot(dyC, dzC);
+                if (radP < R - 0.15 && radP > innerR - PLAYER_CFG.RADIUS) {
+                  const wAngP = Math.atan2(dzC, dyC);
+                  const localAngP = normalizeAngle2Pi(wAngP - d.angle);
+                  const sIdx = Math.floor(localAngP / segStep) % RO_CFG.SEGMENTS;
+                  if (d.slices[sIdx] && d.slices[sIdx].type !== 'gap') {
+                    // Push out of thick curved slab (underside head-bump or side edge)
+                    if (Math.abs(player.x - d.x) > halfW - 0.1) {
+                      const sx = Math.sign(player.x - d.x) || 1;
+                      player.x = d.x + sx * (halfW + PLAYER_CFG.RADIUS + 0.01);
+                      player.vx *= 0.3;
+                    } else if (player.vy > 0) {
+                      player.y -= 0.12;
+                      player.vy = Math.min(-1.5, -player.vy * 0.25);
+                    }
                   }
-                } else {
-                  // Radial wall collision (gold / blue wall)
-                  if (Math.abs(player.x - ox) < obs.halfW + PLAYER_CFG.RADIUS && Math.abs(pyMid - oy) < obs.height * 0.55) {
-                    // Tangential distance along cylinder
-                    const tangDist = (player.z - oz) * cosA - (pyMid - oy) * sinA;
-                    const minT = obs.halfT + PLAYER_CFG.RADIUS;
-                    if (Math.abs(tangDist) < minT) {
-                      const sign = tangDist >= 0 ? 1 : -1;
-                      const push = (minT - Math.abs(tangDist)) + 0.02;
-                      player.z += sign * cosA * push;
-                      player.y -= sign * sinA * push * 0.25;
-                      const drumVz = d.dir * gameState.roOmega * (R + 1.0) * cosA;
-                      player.vz = THREE.MathUtils.lerp(player.vz, drumVz + sign * 2.2, 0.5);
+                }
+              }
+
+              // 2) Obstacles (3 bumpers per bumper slice, full-width tall walls)
+              for (let si = 0; si < d.slices.length; si++) {
+                const obsList = d.slices[si].obsList;
+                if (!obsList || obsList.length === 0) continue;
+                for (let oi = 0; oi < obsList.length; oi++) {
+                  const obs = obsList[oi];
+                  const wAng = obs.localAng + d.angle;
+                  const cosA = Math.cos(wAng);
+                  const sinA = Math.sin(wAng);
+                  if (cosA < -0.15) continue;
+
+                  const ox = d.x + obs.localX;
+                  const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
+                  const oz = sinA * (R + obs.height * 0.48);
+
+                  if (obs.kind === 'bumper') {
+                    const dx = player.x - ox;
+                    const dy = pyMid - oy;
+                    const dz = player.z - oz;
+                    const dist = Math.hypot(dx, dy, dz);
+                    const minD = obs.radius + PLAYER_CFG.RADIUS;
+                    if (dist > 1e-4 && dist < minD) {
+                      const nx = dx / dist;
+                      const nz = dz / dist;
+                      const pen = minD - dist;
+                      player.x += nx * (pen + 0.02);
+                      player.z += nz * (pen + 0.02);
+                      player.vx = nx * 9.8;
+                      player.vz = nz * 9.8;
+                      player.vy = Math.max(player.vy, 3.6);
+                      player.grounded = false;
+                      player.coyoteTimer = 0;
+                      sfx.playBarHit(8.5);
+                    }
+                  } else {
+                    // Unified steep-wall collision: cannot stand/jump on wall sides, pushed cleanly along tangent
+                    if (Math.abs(player.x - ox) < obs.halfW + PLAYER_CFG.RADIUS && Math.abs(pyMid - oy) < obs.height * 0.56) {
+                      const tangDist = (player.z - oz) * cosA - (pyMid - oy) * sinA;
+                      const minT = obs.halfT + PLAYER_CFG.RADIUS;
+                      if (Math.abs(tangDist) < minT) {
+                        const sign = tangDist >= 0 ? 1 : -1;
+                        const push = (minT - Math.abs(tangDist)) + 0.025;
+                        player.z += sign * cosA * push;
+                        player.y -= sign * sinA * push * 0.35;
+                        const drumVz = d.dir * gameState.roOmega * (R + 1.5) * cosA;
+                        player.vz = THREE.MathUtils.lerp(player.vz, drumVz + sign * 2.5, 0.55);
+                        if (Math.abs(cosA) > 0.35) {
+                          player.jumpBuffer = 0;
+                        }
+                      }
                     }
                   }
                 }
@@ -11411,11 +11477,25 @@
         document.querySelectorAll('#ranking-category-picker .mode-btn').forEach((b) => {
           b.classList.toggle('active', b.dataset.cat === activeCat);
         });
-        document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
-          const matchCat = b.dataset.cat === activeCat;
-          b.style.display = matchCat ? '' : 'none';
-          b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
-        });
+        const bestSubWrap = document.getElementById('ranking-best-subpickers');
+        const qmpTabRow = document.getElementById('ranking-tab-picker');
+        if (bestSubWrap) bestSubWrap.style.display = activeCat === 'best' ? '' : 'none';
+        if (qmpTabRow) qmpTabRow.style.display = activeCat === 'qmp' ? 'flex' : 'none';
+
+        if (activeCat === 'best') {
+          const curBStage = gameState.rankingTab.startsWith('ro_') ? 'ro' : 'js';
+          const curBGrav = gameState.rankingTab.endsWith('lowgrav') ? 'lowgrav' : 'normal';
+          document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.bstage === curBStage);
+          });
+          document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.bgrav === curBGrav);
+          });
+        } else {
+          document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
+          });
+        }
         syncUploadRankingButton();
         const statusEl = document.getElementById('ranking-status');
         const listEl = document.getElementById('ranking-list');
@@ -11943,7 +12023,12 @@
         function syncQuickStageWeightUI() {
           const w = getStageWeight();
           const lbl = document.getElementById('quick-weight-label');
-          if (lbl) lbl.textContent = `🔄 JS ${w.js}% / ⬡ 止まるな ${w.hex}% / 🎡 ロールオフ ${w.ro}%`;
+          if (lbl) {
+            lbl.innerHTML =
+              `🔄 ジャンプ・ショーダウン <strong style="color:#0288d1;">${w.js}%</strong><br />` +
+              `⬡ 止まるなキケン <strong style="color:#f57c00;">${w.hex}%</strong><br />` +
+              `🎡 ロール・オフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
+          }
           const barJs = document.getElementById('quick-weight-js-bar');
           const barHex = document.getElementById('quick-weight-hex-bar');
           const barRo = document.getElementById('quick-weight-ro-bar');
@@ -12120,6 +12205,26 @@
             } else {
               loadOnlineRanking(gameState.lowGravity ? 'lowgrav' : 'normal');
             }
+          });
+        });
+        document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            const isLg = gameState.rankingTab.endsWith('lowgrav');
+            const nextTab = btn.dataset.bstage === 'ro'
+              ? (isLg ? 'ro_lowgrav' : 'ro_normal')
+              : (isLg ? 'lowgrav' : 'normal');
+            loadOnlineRanking(nextTab);
+          });
+        });
+        document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            const isRo = gameState.rankingTab.startsWith('ro_');
+            const nextTab = isRo
+              ? (btn.dataset.bgrav === 'lowgrav' ? 'ro_lowgrav' : 'ro_normal')
+              : (btn.dataset.bgrav === 'lowgrav' ? 'lowgrav' : 'normal');
+            loadOnlineRanking(nextTab);
           });
         });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
