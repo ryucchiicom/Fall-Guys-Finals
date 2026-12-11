@@ -11406,8 +11406,36 @@
           roGroup.innerHTML = '';
           const ns = 'http://www.w3.org/2000/svg';
           const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
-          const viewHalfAng = Math.PI * 0.42; // -75 deg .. +75 deg
-          const angToY = (ang) => (ang / viewHalfAng) * 18;
+          const viewHalfAng = Math.PI * 0.42; // -75 deg .. +75 deg visible window
+          const mapHalfY = 18;
+          const angToY = (ang) => (ang / viewHalfAng) * mapHalfY;
+
+          // Clip smoothly to radar bounds [-18..18]
+          const defs = document.createElementNS(ns, 'defs');
+          const clip = document.createElementNS(ns, 'clipPath');
+          clip.setAttribute('id', 'ro-radar-clip');
+          const clipRect = document.createElementNS(ns, 'rect');
+          clipRect.setAttribute('x', '-19');
+          clipRect.setAttribute('y', '-18');
+          clipRect.setAttribute('width', '38');
+          clipRect.setAttribute('height', '36');
+          clipRect.setAttribute('rx', '3');
+          clip.appendChild(clipRect);
+          defs.appendChild(clip);
+          roGroup.appendChild(defs);
+
+          const clipped = document.createElementNS(ns, 'g');
+          clipped.setAttribute('clip-path', 'url(#ro-radar-clip)');
+
+          // Pink slime background behind drums
+          const bg = document.createElementNS(ns, 'rect');
+          bg.setAttribute('x', '-18');
+          bg.setAttribute('y', '-18');
+          bg.setAttribute('width', '36');
+          bg.setAttribute('height', '36');
+          bg.setAttribute('rx', '3');
+          bg.setAttribute('fill', 'rgba(255,46,147,0.34)');
+          clipped.appendChild(bg);
 
           const drumCols = [
             { drum: rollOffDrums[0], x: -17, w: 14, color: '#29b6f6' },
@@ -11416,68 +11444,57 @@
 
           for (const col of drumCols) {
             if (!col.drum) continue;
-            // Background slime strip for gaps
-            const bg = document.createElementNS(ns, 'rect');
-            bg.setAttribute('x', String(col.x));
-            bg.setAttribute('y', '-18');
-            bg.setAttribute('width', String(col.w));
-            bg.setAttribute('height', '36');
-            bg.setAttribute('rx', '2');
-            bg.setAttribute('fill', 'rgba(255,46,147,0.35)');
-            roGroup.appendChild(bg);
-
-            // Draw each solid slice continuously & each obstacle exactly once
-            for (let si = 0; si < RO_CFG.SEGMENTS; si++) {
-              const slice = col.drum.slices[si];
+            for (let s = 0; s < RO_CFG.SEGMENTS; s++) {
+              const slice = col.drum.slices[s];
               if (!slice || slice.type === 'gap') continue;
 
-              let midAng = normalizeAngle2Pi(si * segStep + segStep * 0.5 + col.drum.angle);
-              if (midAng > Math.PI) midAng -= Math.PI * 2;
+              // Continuous wrapped angle in [-PI, PI]
+              let midAng = (s + 0.5) * segStep + col.drum.angle;
+              midAng = ((midAng + Math.PI) % (Math.PI * 2) + (Math.PI * 2)) % (Math.PI * 2) - Math.PI;
               const startAng = midAng - segStep * 0.5;
               const endAng = midAng + segStep * 0.5;
-              if (endAng < -viewHalfAng || startAng > viewHalfAng) continue;
+              if (endAng < -viewHalfAng - 0.1 || startAng > viewHalfAng + 0.1) continue;
 
-              const y1 = Math.max(-18, angToY(startAng));
-              const y2 = Math.min(18, angToY(endAng));
-              const h = y2 - y1;
-              if (h > 0.1) {
-                const rect = document.createElementNS(ns, 'rect');
-                rect.setAttribute('x', String(col.x));
-                rect.setAttribute('y', String(y1.toFixed(2)));
-                rect.setAttribute('width', String(col.w));
-                rect.setAttribute('height', String((h + 0.35).toFixed(2)));
-                rect.setAttribute('fill', col.color);
-                roGroup.appendChild(rect);
-              }
+              const y0 = angToY(startAng);
+              const y1 = angToY(endAng);
+              const rect = document.createElementNS(ns, 'rect');
+              rect.setAttribute('x', String(col.x));
+              rect.setAttribute('y', String(y0.toFixed(2)));
+              rect.setAttribute('width', String(col.w));
+              rect.setAttribute('height', String((y1 - y0 + 0.45).toFixed(2))); // +0.45 removes seam lines
+              rect.setAttribute('fill', col.color);
+              clipped.appendChild(rect);
 
-              // Draw obstacle once at its exact center angle
-              if (slice.obsList && slice.obsList.length > 0 && midAng >= -viewHalfAng && midAng <= viewHalfAng) {
-                const obsY = angToY(midAng);
+              // Render each obstacle exactly once per slice
+              if (slice.obsList && slice.obsList.length > 0) {
                 const kind = slice.obsList[0].kind;
+                const cy = angToY(midAng);
                 if (kind === 'bumper') {
-                  [-4.0, 0, 4.0].forEach((ox) => {
+                  // 3 pink dots across the drum width
+                  [0.22, 0.5, 0.78].forEach((fx) => {
                     const c = document.createElementNS(ns, 'circle');
-                    c.setAttribute('cx', String((col.x + col.w * 0.5 + ox).toFixed(1)));
-                    c.setAttribute('cy', String(obsY.toFixed(2)));
+                    c.setAttribute('cx', String((col.x + col.w * fx).toFixed(1)));
+                    c.setAttribute('cy', String(cy.toFixed(2)));
                     c.setAttribute('r', '1.45');
                     c.setAttribute('fill', '#ff4fa3');
                     c.setAttribute('stroke', '#ffffff');
                     c.setAttribute('stroke-width', '0.5');
-                    roGroup.appendChild(c);
+                    clipped.appendChild(c);
                   });
                 } else {
                   const wall = document.createElementNS(ns, 'rect');
-                  wall.setAttribute('x', String(col.x + 0.8));
-                  wall.setAttribute('y', String((obsY - 1.1).toFixed(2)));
-                  wall.setAttribute('width', String(col.w - 1.6));
-                  wall.setAttribute('height', '2.2');
+                  wall.setAttribute('x', String((col.x + 1.2).toFixed(1)));
+                  wall.setAttribute('y', String((cy - 1.2).toFixed(2)));
+                  wall.setAttribute('width', String((col.w - 2.4).toFixed(1)));
+                  wall.setAttribute('height', '2.4');
                   wall.setAttribute('rx', '0.8');
                   wall.setAttribute('fill', kind === 'wall_gold' ? '#ffd54f' : '#0d47a1');
-                  roGroup.appendChild(wall);
+                  clipped.appendChild(wall);
                 }
               }
             }
           }
+          roGroup.appendChild(clipped);
 
           // Player dot on top-down radar
           const pxNorm = THREE.MathUtils.clamp(player.x / (RO_CFG.OFFSET_X_LOWGRAV + RO_CFG.WIDTH * 0.5), -1, 1);
@@ -11485,7 +11502,7 @@
           const dot = document.createElementNS(ns, 'circle');
           dot.setAttribute('cx', String((pxNorm * 16).toFixed(1)));
           dot.setAttribute('cy', String((pzNorm * 17).toFixed(1)));
-          dot.setAttribute('r', '2.6');
+          dot.setAttribute('r', '2.8');
           dot.setAttribute('fill', '#ffffff');
           dot.setAttribute('stroke', '#ff2e93');
           dot.setAttribute('stroke-width', '1.2');
@@ -12868,29 +12885,42 @@
           });
         }
 
-        let resetConfirmTimer = null;
+        let resetConfirmInterval = null;
+        let resetConfirmDeadline = 0;
         let resetConfirmArmed = false;
         const resetSettingsBtn = document.getElementById('btn-reset-settings');
+        const clearResetConfirm = () => {
+          if (resetConfirmInterval) {
+            clearInterval(resetConfirmInterval);
+            resetConfirmInterval = null;
+          }
+          resetConfirmArmed = false;
+          if (resetSettingsBtn) {
+            resetSettingsBtn.classList.remove('confirm-armed');
+            resetSettingsBtn.textContent = '🔄 設定をリセット';
+          }
+        };
         if (resetSettingsBtn) {
           resetSettingsBtn.addEventListener('click', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             sfx.unlock();
             if (!resetConfirmArmed) {
               resetConfirmArmed = true;
+              resetConfirmDeadline = performance.now() + 2000;
               resetSettingsBtn.classList.add('confirm-armed');
               resetSettingsBtn.textContent = '⚠️ 2.0秒以内にもう一度タップ…';
-              if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
-              resetConfirmTimer = setTimeout(() => {
-                resetConfirmArmed = false;
-                resetSettingsBtn.classList.remove('confirm-armed');
-                resetSettingsBtn.textContent = '🔄 設定をリセット';
-              }, 2000);
+              if (resetConfirmInterval) clearInterval(resetConfirmInterval);
+              resetConfirmInterval = setInterval(() => {
+                const remain = (resetConfirmDeadline - performance.now()) / 1000;
+                if (remain <= 0) {
+                  clearResetConfirm();
+                } else {
+                  resetSettingsBtn.textContent = `⚠️ ${remain.toFixed(1)}秒以内にもう一度タップ…`;
+                }
+              }, 50);
               return;
             }
-            if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
-            resetConfirmArmed = false;
-            resetSettingsBtn.classList.remove('confirm-armed');
-            resetSettingsBtn.textContent = '🔄 設定をリセット';
+            clearResetConfirm();
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
@@ -13590,7 +13620,10 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       }
 
-      window.onload = function () {
+      let __booted = false;
+      function bootGame() {
+        if (__booted) return;
+        __booted = true;
         try {
           initScene();
           setupInputs();
@@ -13600,11 +13633,18 @@
           syncBestTimeDisplays();
           updatePauseButtonVisibility();
           window.addEventListener('resize', onWindowResize);
+          sfx.unlock();
           requestAnimationFrame(animate);
         } catch (err) {
           console.error('Initialization failed:', err);
         }
-      };
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootGame, { once: true });
+      } else {
+        bootGame();
+      }
     })();
   </script>
 </body>
