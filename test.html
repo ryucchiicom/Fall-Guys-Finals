@@ -2348,8 +2348,13 @@
         </div>
 
         <div class="help-item">
+          <div class="help-item-title">♾️ エンドレスモード（クイックマッチ対応）</div>
+          <div class="help-item-body">設定から <strong>エンドレスモード</strong> をONにしておくと、クイックマッチでも自分が最後の1人になったあとに試合が継続し、そのまま自己ベスト記録を更新できます（落ちても優勝扱いになります）。</div>
+        </div>
+
+        <div class="help-item">
           <div class="help-item-title">📖 略称ガイド（ステージ名）</div>
-          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロール・オフ（Roll Off）</div>
+          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロールオフ（Roll Off）</div>
         </div>
 
         <div class="help-item">
@@ -2516,8 +2521,19 @@
           <div class="toggle-row" id="stage-rule-picker" style="flex-wrap:wrap;">
             <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
             <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
-            <button class="mode-btn" data-val="roll_off">🎡 ロール・オフ</button>
+            <button class="mode-btn" data-val="roll_off">🎡 ロールオフ</button>
             <button class="mode-btn" data-val="random">🎲 ランダム</button>
+          </div>
+        </div>
+
+        <div class="option-group" id="opt-group-endless">
+          <div class="option-title">
+            <span>エンドレスモード<span class="online-only-badge">オンラインのみ</span></span>
+          </div>
+          <div class="option-desc">残り1人になっても試合が続き、記録を更新可能になります（クイックマッチでも変更可）</div>
+          <div class="toggle-row" id="endless-picker">
+            <button class="mode-btn" data-val="on">♾️ ON</button>
+            <button class="mode-btn active" data-val="off">🏆 OFF（通常）</button>
           </div>
         </div>
 
@@ -2532,17 +2548,6 @@
           <div class="slider-row">
             <input type="range" id="min-tiles-slider" class="fg-slider" min="0" max="8" step="1" value="2" />
             <span class="slider-val-badge" id="min-tiles-val">2枚</span>
-          </div>
-        </div>
-
-        <div class="option-group" id="opt-group-endless">
-          <div class="option-title">
-            <span>エンドレスモード<span class="online-only-badge">オンラインのみ</span></span>
-          </div>
-          <div class="option-desc">残り1人になっても試合が続き、記録を更新可能になります</div>
-          <div class="toggle-row" id="endless-picker">
-            <button class="mode-btn" data-val="on">♾️ ON</button>
-            <button class="mode-btn active" data-val="off">🏆 OFF（通常）</button>
           </div>
         </div>
 
@@ -2759,7 +2764,7 @@
         <div id="ranking-best-subpickers" style="margin-bottom:8px;">
           <div class="toggle-row" id="ranking-best-stage-picker" style="margin-bottom:6px;">
             <button class="mode-btn active" data-bstage="js">🔄 ジャンプ・ショーダウン</button>
-            <button class="mode-btn" data-bstage="ro">🎡 ロール・オフ</button>
+            <button class="mode-btn" data-bstage="ro">🎡 ロールオフ</button>
           </div>
           <div class="toggle-row" id="ranking-best-grav-picker">
             <button class="mode-btn active" data-bgrav="normal">通常</button>
@@ -4429,7 +4434,7 @@
         OFFSET_X_NORMAL: 4.85,
         OFFSET_X_LOWGRAV: 8.8,
         SEGMENTS: 12,
-        MAX_STAND_SLOPE_RAD: (60 * Math.PI) / 180, // Steeper than 60 deg -> slide down & no jump
+        MAX_STAND_SLOPE_RAD: (42 * Math.PI) / 180, // Steeper than 42 deg -> slide down & no jump
         OMEGA_MIN: 0.22,
         OMEGA_MAX: 0.58,
         SLIME_RISE_MAX: 9.4, // Rises from -6.5 up to +2.9
@@ -7400,7 +7405,7 @@
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
           : (roomStageSetting === 'roll_off'
-              ? '🎡 ロール・オフ'
+              ? '🎡 ロールオフ'
               : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン'));
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
@@ -7856,7 +7861,9 @@
               }
             }
           }
-          gameState.endlessMode = Boolean(data.endlessMode);
+          gameState.endlessMode = data.isPublic
+            ? Boolean(loadSavedSettings().endlessMode)
+            : Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
           gameState.lowGravity = Boolean(data.lowGravity);
@@ -12191,7 +12198,7 @@
             lbl.innerHTML =
               `🔄 ジャンプ・ショーダウン <strong style="color:#0288d1;">${w.js}%</strong><br />` +
               `⬡ 止まるなキケン <strong style="color:#f57c00;">${w.hex}%</strong><br />` +
-              `🎡 ロール・オフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
+              `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
           }
           const barJs = document.getElementById('quick-weight-js-bar');
           const barHex = document.getElementById('quick-weight-hex-bar');
@@ -12545,7 +12552,7 @@
           const h1 = document.getElementById('title-main-heading');
           const enTitle = document.getElementById('title-main-en');
           const sub = document.getElementById('title-main-subtitle');
-          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRo ? 'ロール・オフ' : 'ジャンプ・ショーダウン');
+          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRo ? 'ロールオフ' : 'ジャンプ・ショーダウン');
           if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : (isRo ? 'ROLL OFF' : 'JUMP SHOWDOWN');
           if (sub) {
             sub.textContent = isHex
@@ -12583,7 +12590,7 @@
             const stgTxt = gameState.currentStage === 'hex_a_gone'
               ? '止まるなキケン(8層)'
               : (gameState.currentStage === 'roll_off'
-                  ? 'ロール・オフ'
+                  ? 'ロールオフ'
                   : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const bbTxt = (isJs && (gameState.blastBallCount || 0) > 0)
@@ -12619,9 +12626,10 @@
             minTilesVal.textContent = mt >= 8 ? '8枚(なし)' : `${mt}枚`;
             minTilesSlider.disabled = readOnly;
           }
+          const endlessReadOnly = gameState.customizeSource === 'lobby' && online.active && !isQuickLobby && !online.isHost;
           document.querySelectorAll('#endless-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.endlessMode);
-            b.disabled = readOnly;
+            b.disabled = endlessReadOnly;
           });
           document.querySelectorAll('#collision-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.playerCollision);
@@ -12649,7 +12657,7 @@
             dividerEl.textContent = isHexOnly
               ? '▼ 止まるなキケン のルール設定 ▼'
               : (isRoOnly
-                  ? '▼ ロール・オフ のルール設定 ▼'
+                  ? '▼ ロールオフ のルール設定 ▼'
                   : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
           }
 
@@ -12688,10 +12696,12 @@
             kbSlider.disabled = readOnly;
           }
 
-          ['opt-group-tile-fall', 'opt-group-endless', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-blastball', 'opt-group-knockback'].forEach((id) => {
+          ['opt-group-tile-fall', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-blastball', 'opt-group-knockback'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
+          const optEndlessEl = document.getElementById('opt-group-endless');
+          if (optEndlessEl) optEndlessEl.classList.toggle('is-disabled', endlessReadOnly);
           const isLobbySettings = gameState.customizeSource === 'lobby' && online.active;
           if (!isLobbySettings && gameState.stageSetting === 'random') {
             gameState.stageSetting = gameState.currentStage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
@@ -12759,10 +12769,17 @@
 
         document.querySelectorAll('#endless-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            const isQuickLobby = gameState.customizeSource === 'lobby' && online.active && Boolean(online.roomData && online.roomData.isPublic);
+            if (gameState.customizeSource === 'lobby' && online.active && !isQuickLobby && !online.isHost) return;
             sfx.unlock();
             gameState.endlessMode = btn.dataset.val === 'on';
-            applySettingChange();
+            if (isQuickLobby) {
+              saveLocalSettings();
+              syncCustomizeUI();
+              sendMyOnlineState(true, false);
+            } else {
+              applySettingChange();
+            }
           });
         });
 
