@@ -1900,14 +1900,28 @@
     }
 
     #ranking-tab-picker {
-      flex-wrap: wrap;
-      gap: 6px;
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    #ranking-tab-picker::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    #ranking-tab-picker::-webkit-scrollbar-thumb {
+      background: rgba(106, 44, 145, 0.28);
+      border-radius: 999px;
     }
 
     #ranking-tab-picker .mode-btn {
-      flex: 1 1 30%;
-      padding: 7px 6px;
-      font-size: 0.74rem;
+      flex: 0 0 39%;
+      padding: 8px 10px;
+      font-size: 0.78rem;
       white-space: nowrap;
     }
 
@@ -4377,17 +4391,17 @@
       let rollOffDrums = []; // [leftBlueDrum, rightOrangeDrum]
 
       const RO_CFG = {
-        RADIUS: 12.0,
-        THICKNESS: 1.05,
-        CENTER_Y: -7.4,
-        WIDTH: 7.2,
-        OFFSET_X_NORMAL: 3.75,
-        OFFSET_X_LOWGRAV: 6.25,
+        RADIUS: 14.5,
+        THICKNESS: 1.15,
+        CENTER_Y: -9.8,
+        WIDTH: 9.4,
+        OFFSET_X_NORMAL: 4.85,
+        OFFSET_X_LOWGRAV: 8.8,
         SEGMENTS: 12,
-        MAX_STAND_SLOPE_RAD: (68 * Math.PI) / 180, // Steeper than 68 deg -> slide down & no jump
-        OMEGA_MIN: 0.24,
-        OMEGA_MAX: 0.64,
-        SLIME_RISE_MAX: 8.6, // Rises from -6.5 up to +2.1
+        MAX_STAND_SLOPE_RAD: (60 * Math.PI) / 180, // Steeper than 60 deg -> slide down & no jump
+        OMEGA_MIN: 0.22,
+        OMEGA_MAX: 0.58,
+        SLIME_RISE_MAX: 9.4, // Rises from -6.5 up to +2.9
         SLIME_RISE_TIME: 145.0,
         // 12-segment ring patterns including huge 2-segment gaps
         PATTERN_BLUE: [
@@ -4521,10 +4535,10 @@
         if (gameState.currentStage === 'roll_off') {
           // Covers the widened gap between the two drums + slight intrusion (~1.3m) onto each drum
           return {
-            HALF_W: 3.75,
-            HALF_D: RO_CFG.RADIUS + 1.4,
+            HALF_W: 5.4,
+            HALF_D: RO_CFG.RADIUS + 1.8,
             MIN_Y: ARENA.SLIME_Y,
-            MAX_Y: RO_CFG.CENTER_Y + RO_CFG.RADIUS + 20.0
+            MAX_Y: RO_CFG.CENTER_Y + RO_CFG.RADIUS + 22.0
           };
         }
         return { ...LOW_GRAV_BOX, HALF_D: LOW_GRAV_BOX.HALF_W };
@@ -5409,8 +5423,8 @@
             const midAng = thetaStart + segAngle * 0.5;
 
             if (pItem.type !== 'gap') {
-              // Thick 3D extruded curved arc slab matching exact collision thickness
-              const arcShape = createArcShape(R - RO_CFG.THICKNESS, R, thetaStart, thetaStart + segAngle);
+              // 1) Thick 3D extruded curved arc slab: exact y = R*cos(theta), z = R*sin(theta)
+              const arcShape = createArcShape(R - RO_CFG.THICKNESS, R - 0.02, thetaStart, thetaStart + segAngle);
               const slabGeo = new THREE.ExtrudeGeometry(arcShape, {
                 depth: W,
                 bevelEnabled: false,
@@ -5418,11 +5432,19 @@
               });
               slabGeo.translate(0, 0, -W * 0.5);
               slabGeo.rotateY(Math.PI * 0.5);
-              slabGeo.rotateX(-Math.PI * 0.5);
-              const panel = new THREE.Mesh(slabGeo, [rimMat, surfMat]);
-              panel.receiveShadow = true;
-              panel.castShadow = true;
-              pivot.add(panel);
+              slabGeo.rotateX(Math.PI * 0.5);
+              const slabMesh = new THREE.Mesh(slabGeo, rimMat);
+              slabMesh.receiveShadow = true;
+              slabMesh.castShadow = true;
+              pivot.add(slabMesh);
+
+              // 2) Outer crown-patterned cylindrical surface: exact y = R*cos(theta), z = R*sin(theta)
+              const topGeo = new THREE.CylinderGeometry(R, R, W, 14, 1, true, thetaStart, segAngle);
+              topGeo.rotateZ(-Math.PI * 0.5);
+              topGeo.rotateX(-Math.PI * 0.5);
+              const topMesh = new THREE.Mesh(topGeo, surfMat);
+              topMesh.receiveShadow = true;
+              pivot.add(topMesh);
             }
 
             const obsList = [];
@@ -5442,7 +5464,7 @@
               } else {
                 const isGold = pItem.obs === 'wall_gold';
                 const wallW = W * 0.98; // Full drum width so players cannot sneak around the side
-                const wallH = 4.6;      // Tall enough that players cannot jump over it
+                const wallH = 3.5;      // Slightly lower while still un-jumpable
                 const wallT = 0.85;
                 const wallMesh = new THREE.Mesh(
                   new THREE.BoxGeometry(wallW, wallH, wallT),
@@ -10764,24 +10786,28 @@
             if (steppedHex && steppedHex.state === 'solid') {
               triggerHexTile(steppedHex, true);
             }
+            let roSteepSlide = false;
+            let roSlideSign = 1;
             if (gameState.currentStage === 'roll_off') {
               const roInfo = getRollOffSupportInfo(player.x, player.z);
               if (roInfo && roInfo.drum) {
                 const tangVz = roInfo.drum.dir * gameState.roOmega * (supportY - RO_CFG.CENTER_Y);
                 player.z += tangVz * subDt;
-                // Steep slope (>68 deg): cannot stand/jump, slide down along the slope
                 if (roInfo.tooSteep) {
-                  player.grounded = false;
-                  player.coyoteTimer = 0;
-                  player.jumpBuffer = 0;
-                  const slideSign = Math.sign(roInfo.worldAng) || 1;
-                  player.vz += slideSign * 18.0 * subDt;
-                  player.vy = Math.min(player.vy, -3.5);
+                  roSteepSlide = true;
+                  roSlideSign = Math.sign(roInfo.worldAng) || 1;
                 }
               }
             }
 
-            if (player.tumbleTimer > 0 && !player.tumbleLanded) {
+            if (roSteepSlide) {
+              // Steep slope (>60 deg): cannot stand or jump, slide rapidly down the cylinder
+              player.grounded = false;
+              player.coyoteTimer = 0;
+              player.jumpBuffer = 0;
+              player.vz += roSlideSign * 26.0 * subDt;
+              player.vy = Math.min(player.vy, -5.5);
+            } else if (player.tumbleTimer > 0 && !player.tumbleLanded) {
               // First ground touch while tumbling: small bounce, then get up after 0.5s
               player.tumbleLanded = true;
               player.tumbleTimer = 0.5;
@@ -12187,7 +12213,12 @@
           sfx.unlock();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('ranking-overlay').classList.remove('hidden');
-          loadOnlineRanking(gameState.lowGravity ? 'lowgrav' : 'normal');
+          const initTab = gameState.currentStage === 'hex_a_gone'
+            ? 'qmp_hex'
+            : (gameState.currentStage === 'roll_off'
+                ? (gameState.lowGravity ? 'ro_lowgrav' : 'ro_normal')
+                : (gameState.lowGravity ? 'lowgrav' : 'normal'));
+          loadOnlineRanking(initTab);
         });
         document.getElementById('btn-close-ranking').addEventListener('click', () => {
           document.getElementById('ranking-overlay').classList.add('hidden');
@@ -12372,7 +12403,7 @@
           const btnBestTitle = document.getElementById('btn-title-best');
           const btnRankTitle = document.getElementById('btn-open-ranking');
           if (btnBestTitle) btnBestTitle.style.display = isHex ? 'none' : '';
-          if (btnRankTitle) btnRankTitle.style.display = isHex ? 'none' : '';
+          if (btnRankTitle) btnRankTitle.style.display = '';
         }
 
         document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
