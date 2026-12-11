@@ -1651,37 +1651,6 @@
       box-shadow: 0 3px 0 rgba(2, 119, 189, 0.2);
     }
 
-    .title-wins-pill.expanded-qmp {
-      border-radius: 18px;
-      padding: 8px 14px;
-      flex-direction: column;
-      align-items: flex-start;
-      text-align: left;
-      gap: 2px;
-      line-height: 1.38;
-    }
-
-    .customize-footer-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .customize-footer-row .fg-reset-btn {
-      margin-top: 0;
-      width: auto;
-      flex: 0 0 auto;
-      padding: 10px 12px;
-      font-size: 0.78rem;
-      white-space: nowrap;
-    }
-
-    .customize-footer-row .fg-reset-btn.confirming {
-      background: #ffe0ec;
-      border-color: #ff2e93;
-      color: #b50d55;
-    }
-
     .skin-preview-wrap {
       width: 100%;
       height: 168px;
@@ -2076,6 +2045,37 @@
       transform: translateY(2px);
     }
 
+    .title-wins-pill.expanded-qmp {
+      border-radius: 18px;
+      padding: 8px 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .customize-footer-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .customize-footer-row .fg-reset-btn {
+      margin-top: 0;
+      flex: 0 0 42%;
+      padding: 10px 8px;
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+
+    .customize-footer-row .fg-reset-btn.confirm-armed {
+      background: #ffe0ec;
+      border-color: #ff2e93;
+      color: #b50d55;
+      border-style: solid;
+    }
+
     .info-circle-btn {
       position: absolute;
       top: 14px;
@@ -2200,11 +2200,11 @@
           <div class="timer-sub">SURVIVAL TIME</div>
         </div>
 
-        <div class="fg-pill">
+        <div class="fg-pill" id="hud-tiles-pill">
           <div class="tile-radar" id="tile-radar">
             <svg viewBox="-22 -22 44 44" id="radar-svg"></svg>
           </div>
-          <div>
+          <div id="hud-tiles-text-wrap">
             <div class="hud-stat-label" id="hud-tiles-label">残りの足場</div>
             <div class="hud-stat-value"><span id="hud-tiles">8</span> / <span id="hud-tiles-total">8</span></div>
           </div>
@@ -2609,8 +2609,8 @@
 
       <div class="fg-card-footer">
         <div class="customize-footer-row">
-          <button class="fg-reset-btn" id="btn-reset-settings">🔄 リセット</button>
-          <button class="fg-primary-btn" id="btn-close-customize" style="flex:1; font-size:1.08rem; padding:12px 16px;">決定して戻る</button>
+          <button class="fg-reset-btn" id="btn-reset-settings">🔄 設定をリセット</button>
+          <button class="fg-primary-btn" id="btn-close-customize" style="flex:1; font-size:1.05rem; padding:12px 14px;">決定して戻る</button>
         </div>
       </div>
     </div>
@@ -3471,7 +3471,7 @@
           }
         }
 
-        // Pause-then-resume cycle: firmly suspend audio, then resume after 0.1s (100ms)
+        // Reliable Pause -> 0.1s wait -> Resume cycle (matching manual ≡ -> Resume)
         bounceResume() {
           if (!this.ctx || !this.bgmRunning) return;
           if (this._bounceTimer) {
@@ -4429,7 +4429,7 @@
         OFFSET_X_NORMAL: 4.85,
         OFFSET_X_LOWGRAV: 8.8,
         SEGMENTS: 12,
-        MAX_STAND_SLOPE_RAD: (45 * Math.PI) / 180, // Steeper than 45 deg -> slide down & no jump
+        MAX_STAND_SLOPE_RAD: (60 * Math.PI) / 180, // Steeper than 60 deg -> slide down & no jump
         OMEGA_MIN: 0.22,
         OMEGA_MAX: 0.58,
         SLIME_RISE_MAX: 9.4, // Rises from -6.5 up to +2.9
@@ -5495,7 +5495,7 @@
               } else {
                 const isGold = pItem.obs === 'wall_gold';
                 const wallW = W * 0.98; // Full drum width so players cannot sneak around the side
-                const wallH = 4.2;      // Tall enough to block jumps while keeping visibility
+                const wallH = 4.2;      // Raised slightly higher
                 const wallT = 0.85;
                 const wallMesh = new THREE.Mesh(
                   new THREE.BoxGeometry(wallW, wallH, wallT),
@@ -6563,6 +6563,7 @@
         tumbleSpinX: 0,
         tumbleSpinZ: 0,
         lowerHitCooldown: 0,
+        roSlideTimer: 0,
         upperHitCooldown: 0,
         runCycle: 0,
         grabbing: false,
@@ -10520,12 +10521,14 @@
               }
             }
 
-            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED * speedScale;
-            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED * speedScale;
+            if (player.roSlideTimer > 0) player.roSlideTimer = Math.max(0, player.roSlideTimer - subDt);
+            const slideControl = player.roSlideTimer > 0 ? 0.18 : 1.0;
+            const targetVx = wishX * PLAYER_CFG.MOVE_SPEED * speedScale * slideControl;
+            const targetVz = wishZ * PLAYER_CFG.MOVE_SPEED * speedScale * slideControl;
 
-            const accel = player.grounded
+            const accel = (player.grounded && player.roSlideTimer <= 0)
               ? (inMag > 0.05 ? PLAYER_CFG.ACCEL_GROUND : PLAYER_CFG.DECEL_GROUND)
-              : PLAYER_CFG.ACCEL_AIR;
+              : PLAYER_CFG.ACCEL_AIR * slideControl;
 
             const dvx = targetVx - player.vx;
             const dvz = targetVz - player.vz;
@@ -10832,11 +10835,12 @@
             }
 
             if (roSteepSlide) {
-              // Steep slope (>45 deg): cannot stand or jump, slide rapidly down the cylinder
+              // Steep slope (>60 deg): lock out jump & input traction and slide rapidly down
               player.grounded = false;
               player.coyoteTimer = 0;
               player.jumpBuffer = 0;
-              player.vz = roSlideSign * Math.max(Math.abs(player.vz), 6.2) + roSlideSign * 28.0 * subDt;
+              player.roSlideTimer = 0.14;
+              player.vz += roSlideSign * 38.0 * subDt;
               player.vy = Math.min(player.vy, -6.5);
             } else if (player.tumbleTimer > 0 && !player.tumbleLanded) {
               // First ground touch while tumbling: small bounce, then get up after 0.5s
@@ -10975,74 +10979,60 @@
                       const pen = minD - dist;
                       player.x += nx * (pen + 0.02);
                       player.z += nz * (pen + 0.02);
-                      // Prevent tunneling through the curved drum surface when pushed uphill
-                      const postSup = getRollOffSupportInfo(player.x, player.z);
-                      if (postSup && player.y < postSup.y) {
-                        player.y = postSup.y + 0.04;
+                      // Prevent bumper knockback from pushing player inside the drum floor
+                      const clampFloor = getRollOffSupportInfo(player.x, player.z);
+                      if (clampFloor && player.y < clampFloor.y) {
+                        player.y = clampFloor.y + 0.04;
                       }
                       player.vx = nx * 9.8;
                       player.vz = nz * 9.8;
-                      player.vy = Math.max(player.vy, 3.8);
+                      player.vy = Math.max(player.vy, 4.2);
                       player.grounded = false;
                       player.coyoteTimer = 0;
                       sfx.playBarHit(8.5);
                     }
                   } else {
-                    // Unified OBB wall collision: uses the exact same slope rule as drum ground
-                    const relX = player.x - ox;
-                    const relY = pyMid - oy;
-                    const relZ = player.z - oz;
-                    // Local axes: u = radial (0, cosA, sinA), v = tangential (0, -sinA, cosA)
-                    const locU = relY * cosA + relZ * sinA;
-                    const locV = -relY * sinA + relZ * cosA;
-                    const halfU = obs.height * 0.5;
-                    const halfV = obs.halfT;
-                    const penX = (obs.halfW + PLAYER_CFG.RADIUS) - Math.abs(relX);
-                    const penU = (halfU + 0.85) - Math.abs(locU);
-                    const penV = (halfV + PLAYER_CFG.RADIUS) - Math.abs(locV);
-
-                    if (penX > 0 && penU > 0 && penV > 0) {
-                      let nx = 0, ny = 0, nz = 0, pen = 0;
-                      if (penV <= penU && penV <= penX) {
-                        const s = locV >= 0 ? 1 : -1;
-                        ny = -s * sinA;
-                        nz = s * cosA;
-                        pen = penV;
-                      } else if (penU <= penX) {
-                        const s = locU >= 0 ? 1 : -1;
-                        ny = s * cosA;
-                        nz = s * sinA;
-                        pen = penU;
-                      } else {
-                        nx = relX >= 0 ? 1 : -1;
-                        pen = penX;
-                      }
-
-                      player.x += nx * (pen + 0.015);
-                      player.y += ny * (pen + 0.015);
-                      player.z += nz * (pen + 0.015);
-
-                      const slopeAng = Math.acos(THREE.MathUtils.clamp(ny, -1, 1));
-                      if (ny > 0 && slopeAng <= RO_CFG.MAX_STAND_SLOPE_RAD) {
-                        // Walkable surface (e.g. side of wall when rotated horizontally)
-                        player.vy = Math.max(0, player.vy);
-                        player.grounded = true;
-                        player.airTime = 0;
-                        player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
-                        const tangVz = d.dir * gameState.roOmega * (player.y - RO_CFG.CENTER_Y);
-                        player.z += tangVz * subDt;
-                      } else {
-                        // Steep wall face: push & slide without allowing jumps
-                        const vn = player.vx * nx + player.vy * ny + player.vz * nz;
-                        if (vn < 0) {
-                          player.vx -= vn * nx;
-                          player.vy -= vn * ny;
-                          player.vz -= vn * nz;
+                    // Unified ground/wall collision: standable when surface normal is within 60 deg of vertical
+                    if (Math.abs(player.x - ox) < obs.halfW + PLAYER_CFG.RADIUS) {
+                      const relY = pyMid - oy;
+                      const relZ = player.z - oz;
+                      // Transform into wall-local coordinates (u = radial along wall height, v = tangential across wall thickness)
+                      const u = relY * cosA + relZ * sinA;
+                      const v = relZ * cosA - relY * sinA;
+                      const halfH = obs.height * 0.5 + 0.45;
+                      const halfT = obs.halfT + PLAYER_CFG.RADIUS;
+                      if (Math.abs(u) < halfH && Math.abs(v) < halfT) {
+                        const penU = halfH - Math.abs(u);
+                        const penV = halfT - Math.abs(v);
+                        let nY = 0, nZ = 0, push = 0;
+                        if (penU < penV) {
+                          const sU = u >= 0 ? 1 : -1;
+                          nY = sU * cosA;
+                          nZ = sU * sinA;
+                          push = penU;
+                        } else {
+                          const sV = v >= 0 ? 1 : -1;
+                          nY = -sV * sinA;
+                          nZ = sV * cosA;
+                          push = penV;
                         }
-                        if (ny > 0.1) {
+                        player.y += nY * (push + 0.015);
+                        player.z += nZ * (push + 0.015);
+
+                        // Unified 60-degree standable check (cos(60 deg) = 0.5)
+                        if (nY >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
+                          player.vy = Math.max(0, player.vy);
+                          player.grounded = true;
+                          player.airTime = 0;
+                          player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
+                          const tangVz = d.dir * gameState.roOmega * (R + obs.height * 0.5) * cosA;
+                          player.z += tangVz * subDt;
+                        } else {
                           player.grounded = false;
                           player.coyoteTimer = 0;
                           player.jumpBuffer = 0;
+                          const drumVz = d.dir * gameState.roOmega * (R + 1.5) * cosA;
+                          player.vz = THREE.MathUtils.lerp(player.vz, drumVz + nZ * 3.5, 0.5);
                         }
                       }
                     }
@@ -11387,7 +11377,7 @@
         svg.appendChild(hexGroup);
       }
 
-        // 3) Roll Off top-down board map group
+        // 3) Roll Off top-down 2-drum map group
         const roGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         roGroup.setAttribute('id', 'radar-ro-group');
         roGroup.style.display = 'none';
@@ -11406,57 +11396,59 @@
 
         if (isRo && roGroup) {
           roGroup.innerHTML = '';
-          const segCount = RO_CFG.SEGMENTS;
-          const segStep = (Math.PI * 2) / segCount;
-          const drumXs = [-11, 2]; // Left blue drum, right orange drum in SVG coords (-22..22)
-          const drumW = 9;
+          const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
+          const drumCols = [
+            { drum: rollOffDrums[0], x: -17, w: 14, color: '#29b6f6' },
+            { drum: rollOffDrums[1], x: 3,   w: 14, color: '#ff9800' }
+          ];
+          const rows = 8; // Top-down sample strips from -60 deg to +60 deg
+          for (const col of drumCols) {
+            if (!col.drum) continue;
+            for (let ri = 0; ri < rows; ri++) {
+              const frac = (ri + 0.5) / rows; // 0..1
+              const wAng = (frac - 0.5) * (Math.PI * 0.72); // -65 deg .. +65 deg
+              const localAng = normalizeAngle2Pi(wAng - col.drum.angle);
+              const sIdx = Math.floor(localAng / segStep) % RO_CFG.SEGMENTS;
+              const slice = col.drum.slices[sIdx];
+              const yPos = -18 + ri * (36 / rows);
+              const hCell = (36 / rows) - 0.6;
 
-          for (let di = 0; di < rollOffDrums.length; di++) {
-            const d = rollOffDrums[di];
-            const fillCol = di === 0 ? '#199be6' : '#f57c16';
-            for (let s = 0; s < segCount; s++) {
-              const slice = d.slices[s];
-              const midLocal = (s + 0.5) * segStep;
-              let wAng = midLocal + d.angle;
-              while (wAng > Math.PI) wAng -= Math.PI * 2;
-              while (wAng < -Math.PI) wAng += Math.PI * 2;
-              if (Math.abs(wAng) > Math.PI * 0.48) continue; // Only top-facing half visible from above
-
-              const ySvg = Math.sin(wAng) * 18;
-              const hSvg = Math.max(2.6, Math.cos(wAng) * 6.5);
               const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-              rect.setAttribute('x', String(drumXs[di]));
-              rect.setAttribute('y', String((ySvg - hSvg * 0.5).toFixed(1)));
-              rect.setAttribute('width', String(drumW));
-              rect.setAttribute('height', String(hSvg.toFixed(1)));
+              rect.setAttribute('x', String(col.x));
+              rect.setAttribute('y', String(yPos.toFixed(1)));
+              rect.setAttribute('width', String(col.w));
+              rect.setAttribute('height', String(hCell.toFixed(1)));
               rect.setAttribute('rx', '1');
-              rect.setAttribute('fill', slice.type === 'gap' ? 'rgba(34,20,58,0.45)' : fillCol);
+              if (!slice || slice.type === 'gap') {
+                rect.setAttribute('fill', 'rgba(255,46,147,0.35)');
+              } else {
+                rect.setAttribute('fill', col.color);
+              }
               roGroup.appendChild(rect);
 
-              if (slice.obsList && slice.obsList.length > 0) {
+              if (slice && slice.obsList && slice.obsList.length > 0) {
                 const kind = slice.obsList[0].kind;
                 const mark = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-                mark.setAttribute('x', String(drumXs[di] + 1));
-                mark.setAttribute('y', String((ySvg - 1.0).toFixed(1)));
-                mark.setAttribute('width', String(drumW - 2));
-                mark.setAttribute('height', '2.0');
-                mark.setAttribute('fill', kind === 'bumper' ? '#ff4fa3' : (kind === 'wall_gold' ? '#ffd54f' : '#90caf9'));
+                mark.setAttribute('x', String(col.x + 2));
+                mark.setAttribute('y', String((yPos + hCell * 0.25).toFixed(1)));
+                mark.setAttribute('width', String(col.w - 4));
+                mark.setAttribute('height', String(Math.max(1.6, hCell * 0.45).toFixed(1)));
+                mark.setAttribute('fill', kind === 'bumper' ? '#ff4fa3' : (kind === 'wall_gold' ? '#ffd54f' : '#0d47a1'));
                 roGroup.appendChild(mark);
               }
             }
           }
-
-          // Player dot on top-down map
-          const pxSvg = THREE.MathUtils.clamp((player.x / (RO_CFG.OFFSET_X_LOWGRAV + RO_CFG.WIDTH * 0.5)) * 14, -14, 14);
-          const pzSvg = THREE.MathUtils.clamp((player.z / RO_CFG.RADIUS) * 18, -18, 18);
-          const pDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          pDot.setAttribute('cx', String(pxSvg.toFixed(1)));
-          pDot.setAttribute('cy', String(pzSvg.toFixed(1)));
-          pDot.setAttribute('r', '2.6');
-          pDot.setAttribute('fill', '#ffffff');
-          pDot.setAttribute('stroke', '#ff2e93');
-          pDot.setAttribute('stroke-width', '1.2');
-          roGroup.appendChild(pDot);
+          // Player dot on top-down radar
+          const pxNorm = THREE.MathUtils.clamp(player.x / (RO_CFG.OFFSET_X_LOWGRAV + RO_CFG.WIDTH * 0.5), -1, 1);
+          const pzNorm = THREE.MathUtils.clamp(player.z / (RO_CFG.RADIUS * 0.9), -1, 1);
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', String((pxNorm * 16).toFixed(1)));
+          dot.setAttribute('cy', String((pzNorm * 17).toFixed(1)));
+          dot.setAttribute('r', '2.8');
+          dot.setAttribute('fill', '#ffffff');
+          dot.setAttribute('stroke', '#ff2e93');
+          dot.setAttribute('stroke-width', '1.2');
+          roGroup.appendChild(dot);
           return;
         }
 
@@ -11748,6 +11740,8 @@
         const speedPill = document.getElementById('hud-speed-pill');
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
+          const textWrap = document.getElementById('hud-tiles-text-wrap');
+          if (textWrap) textWrap.style.display = '';
           document.getElementById('hud-tiles-label').textContent = '残り六角タイル';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(totalMain);
@@ -11756,9 +11750,8 @@
           if (radar) radar.style.display = '';
           updateRadarVisuals();
         } else if (gameState.currentStage === 'roll_off') {
-          document.getElementById('hud-tiles-label').textContent = '盤面マップ';
-          document.getElementById('hud-tiles').textContent = 'TOP';
-          document.getElementById('hud-tiles-total').textContent = 'VIEW';
+          const textWrap = document.getElementById('hud-tiles-text-wrap');
+          if (textWrap) textWrap.style.display = 'none';
           if (speedPill) speedPill.style.display = '';
           document.getElementById('hud-speed-label').textContent = 'ロール回転速度';
           const roMult = gameState.roOmega / RO_CFG.OMEGA_MIN;
@@ -11768,6 +11761,8 @@
           if (radar) radar.style.display = '';
           updateRadarVisuals();
         } else {
+          const textWrap = document.getElementById('hud-tiles-text-wrap');
+          if (textWrap) textWrap.style.display = '';
           document.getElementById('hud-tiles-label').textContent = '残りの足場';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(ARENA.TILE_COUNT);
@@ -12209,50 +12204,46 @@
         syncQuickStageWeightUI();
         setInterval(syncQuickStageWeightUI, 15000);
 
-        function formatWinsCount(wins, exact) {
-          if (exact || wins < 1000) return `${wins}勝`;
-          const exp = Math.floor(Math.log10(wins));
-          const mantissa = (wins / Math.pow(10, exp)).toFixed(2);
-          return `約${mantissa}×10^${exp}勝`;
-        }
-
         function syncQuickWinsAndCostumeLocks() {
           const wins = gameState.quickWins || 0;
+          const formatWinsText = (w, exact) => {
+            if (!exact && w >= 1000) {
+              const exp = Math.floor(Math.log10(w));
+              const mantissa = (w / Math.pow(10, exp)).toFixed(2);
+              return `約10^${exp}×${mantissa}勝`;
+            }
+            return `${w}勝`;
+          };
+
           const qmpVal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
           const qmpJsVal = typeof gameState.qmpJs === 'number' ? gameState.qmpJs : 1000;
           const qmpHexVal = typeof gameState.qmpHex === 'number' ? gameState.qmpHex : 1000;
           const qmpRoVal = typeof gameState.qmpRo === 'number' ? gameState.qmpRo : 1000;
-          const expanded = Boolean(gameState.showAllQmp);
-          const winsStr = formatWinsCount(wins, expanded);
 
+          const compactWins = formatWinsText(wins, false);
+          const exactWins = formatWinsText(wins, true);
           const expandedHtml =
-            `<span>⚡ Total QMP: ${qmpVal}</span>` +
-            `<span>🔄 JS QMP: ${qmpJsVal}</span>` +
-            `<span>⬡ Hex QMP: ${qmpHexVal}</span>` +
-            `<span>🎡 RO QMP: ${qmpRoVal}</span>` +
-            `<span>🏆 勝利数: ${winsStr}</span>`;
+            `<div>⚡ Total QMP: ${qmpVal}</div>` +
+            `<div>🔄 JS QMP: ${qmpJsVal}</div>` +
+            `<div>⬡ Hex QMP: ${qmpHexVal}</div>` +
+            `<div>🎡 RO QMP: ${qmpRoVal}</div>` +
+            `<div>🏆 ${exactWins}</div>`;
 
-          const btnTitleQmp = document.getElementById('btn-title-qmp');
-          if (btnTitleQmp) {
-            btnTitleQmp.classList.toggle('expanded-qmp', expanded);
-            btnTitleQmp.innerHTML = expanded
-              ? expandedHtml
-              : `<span>⚡ QMP:</span><span id="title-qmp">${qmpVal}</span><span style="opacity:0.6;">|</span><span id="title-quick-wins">${winsStr}</span>`;
-          }
-          const btnOnlineQmp = document.getElementById('btn-online-qmp');
-          if (btnOnlineQmp) {
-            btnOnlineQmp.classList.toggle('expanded-qmp', expanded);
-            btnOnlineQmp.innerHTML = expanded
-              ? expandedHtml
-              : `⚡ QMP: <span id="online-qmp">${qmpVal}</span> / 勝利: <span id="online-quick-wins">${winsStr}</span>`;
-          }
-          const btnLobbyQmp = document.getElementById('btn-lobby-qmp');
-          if (btnLobbyQmp) {
-            btnLobbyQmp.classList.toggle('expanded-qmp', expanded);
-            btnLobbyQmp.innerHTML = expanded
-              ? expandedHtml
-              : `⚡ QMP: <span id="lobby-qmp">${qmpVal}</span> / 勝利: <span id="lobby-quick-wins">${winsStr}</span>`;
-          }
+          const pillIds = [
+            { id: 'btn-title-qmp', qmpId: 'title-qmp', winsId: 'title-quick-wins', sep: '|' },
+            { id: 'btn-online-qmp', qmpId: 'online-qmp', winsId: 'online-quick-wins', sep: '/' },
+            { id: 'btn-lobby-qmp', qmpId: 'lobby-qmp', winsId: 'lobby-quick-wins', sep: '/' }
+          ];
+          pillIds.forEach((info) => {
+            const btn = document.getElementById(info.id);
+            if (!btn) return;
+            btn.classList.toggle('expanded-qmp', Boolean(gameState.showAllQmp));
+            if (gameState.showAllQmp) {
+              btn.innerHTML = expandedHtml;
+            } else {
+              btn.innerHTML = `<span>⚡ QMP:</span> <span id="${info.qmpId}">${qmpVal}</span> <span style="opacity:0.6;">${info.sep}</span> <span id="${info.winsId}">${compactWins}</span>`;
+            }
+          });
 
           Object.entries(COSTUME_UNLOCK_WINS).forEach(([key, reqWins]) => {
             const btn = document.getElementById(`btn-costume-${key}`);
@@ -12828,30 +12819,27 @@
 
         let resetConfirmTimer = null;
         let resetConfirmArmed = false;
-        const btnResetSettings = document.getElementById('btn-reset-settings');
-        if (btnResetSettings) {
-          btnResetSettings.addEventListener('click', () => {
+        const resetSettingsBtn = document.getElementById('btn-reset-settings');
+        if (resetSettingsBtn) {
+          resetSettingsBtn.addEventListener('click', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             sfx.unlock();
             if (!resetConfirmArmed) {
               resetConfirmArmed = true;
-              btnResetSettings.classList.add('confirming');
-              btnResetSettings.textContent = '⚠️ 2.0秒以内にもう一度タップ…';
+              resetSettingsBtn.classList.add('confirm-armed');
+              resetSettingsBtn.textContent = '⚠️ 2.0秒以内にもう一度タップ…';
               if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
               resetConfirmTimer = setTimeout(() => {
                 resetConfirmArmed = false;
-                resetConfirmTimer = null;
-                btnResetSettings.classList.remove('confirming');
-                btnResetSettings.textContent = '🔄 リセット';
+                resetSettingsBtn.classList.remove('confirm-armed');
+                resetSettingsBtn.textContent = '🔄 設定をリセット';
               }, 2000);
               return;
             }
             if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
             resetConfirmArmed = false;
-            resetConfirmTimer = null;
-            btnResetSettings.classList.remove('confirming');
-            btnResetSettings.textContent = '🔄 リセット';
-
+            resetSettingsBtn.classList.remove('confirm-armed');
+            resetSettingsBtn.textContent = '🔄 設定をリセット';
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
