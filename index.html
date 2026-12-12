@@ -3057,6 +3057,8 @@
       getAuth,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -3091,6 +3093,7 @@
     const rtdb = getDatabase(app);
     const auth = getAuth(app);
     const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const RTDB_ROOMS = 'jump_showdown_rooms';
 
@@ -3285,6 +3288,8 @@
       auth,
       googleProvider,
       signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
       signOut,
       onAuthStateChanged,
       collection,
@@ -7462,7 +7467,19 @@
         btn.title = cloudAuth.user ? 'Googleアカウント同期中（タップで管理）' : 'Googleアカウントでデータ同期';
       }
 
+      function isGoogleLinkedUser(user) {
+        if (!user || user.isAnonymous) return false;
+        if (!Array.isArray(user.providerData)) return false;
+        return user.providerData.some((p) => p && p.providerId === 'google.com');
+      }
+
       async function syncOnSignIn(user, isManualLogin) {
+        if (!isGoogleLinkedUser(user)) {
+          cloudAuth.user = null;
+          cloudAuth.syncReady = false;
+          updateGoogleAuthBtnUI();
+          return;
+        }
         cloudAuth.user = user;
         updateGoogleAuthBtnUI();
         const fb = window.__JS_FIREBASE__;
@@ -13897,25 +13914,45 @@
         if (btnGoogleAuth) {
           btnGoogleAuth.addEventListener('click', async () => {
             sfx.unlock();
-            if (cloudAuth.user) {
+            if (cloudAuth.user && isGoogleLinkedUser(cloudAuth.user)) {
               document.getElementById('start-overlay').classList.add('hidden');
               document.getElementById('account-overlay').classList.remove('hidden');
               return;
             }
             try {
               const fb = await waitForFirebase(8000);
+              // Clear any lingering anonymous session before signing in with Google
+              if (fb.auth.currentUser && fb.auth.currentUser.isAnonymous) {
+                await fb.signOut(fb.auth).catch(() => {});
+              }
               const res = await fb.signInWithPopup(fb.auth, fb.googleProvider);
               if (res && res.user) {
                 await syncOnSignIn(res.user, true);
               }
             } catch (err) {
-              console.warn('Google sign-in cancelled/failed:', err);
+              console.warn('Google sign-in error:', err);
+              const code = err && err.code ? err.code : '';
+              const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+              if (isStandalone && (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment')) {
+                try {
+                  const fb = window.__JS_FIREBASE__;
+                  sessionStorage.setItem('fg_js_pending_manual_login', '1');
+                  await fb.signInWithRedirect(fb.auth, fb.googleProvider);
+                  return;
+                } catch (_) {}
+              }
+              let msg = 'ログインをキャンセル、または失敗しました';
+              if (code === 'auth/unauthorized-domain') {
+                msg = 'ドメイン未許可: Firebaseの承認済みドメインにURLを追加してください';
+              } else if (code === 'auth/operation-not-allowed') {
+                msg = 'Firebase側でGoogleログインの「保存」が完了していません';
+              }
               const toastEl = document.getElementById('impact-toast');
               if (toastEl) {
-                toastEl.textContent = 'ログインをキャンセル、または失敗しました';
-                toastEl.style.background = 'linear-gradient(135deg, #6a2c91, #431863)';
+                toastEl.textContent = msg;
+                toastEl.style.background = 'linear-gradient(135deg, #d50055, #6a2c91)';
                 toastEl.classList.add('show');
-                impactToastTimer = 2.0;
+                impactToastTimer = 3.2;
               }
             }
           });
@@ -13984,13 +14021,29 @@
           });
         }
 
-        // Auto-download cloud data on site open if already signed in
-        waitForFirebase(8000).then((fb) => {
+        // Auto-download cloud data on site open if already signed in with Google (ignore anonymous sessions)
+        waitForFirebase(8000).then(async (fb) => {
           if (!fb || !fb.onAuthStateChanged) return;
+          let wasManualRedirect = false;
+          try {
+            if (sessionStorage.getItem('fg_js_pending_manual_login') === '1') {
+              sessionStorage.removeItem('fg_js_pending_manual_login');
+              wasManualRedirect = true;
+            }
+            if (fb.getRedirectResult) {
+              const redirRes = await fb.getRedirectResult(fb.auth).catch(() => null);
+              if (redirRes && redirRes.user && isGoogleLinkedUser(redirRes.user)) {
+                syncOnSignIn(redirRes.user, true);
+                return;
+              }
+            }
+          } catch (_) {}
+
           fb.onAuthStateChanged(fb.auth, (user) => {
-            if (user) {
+            if (isGoogleLinkedUser(user)) {
               if (!cloudAuth.user || cloudAuth.user.uid !== user.uid) {
-                syncOnSignIn(user, false);
+                syncOnSignIn(user, wasManualRedirect);
+                wasManualRedirect = false;
               }
             } else {
               cloudAuth.user = null;
