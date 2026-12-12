@@ -2117,6 +2117,108 @@
       box-shadow: 0 1px 0 #01579b;
     }
 
+    .google-auth-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      background: #ffffff;
+      color: #22143a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 4px 0 #c7d4f2, 0 6px 14px rgba(34, 20, 58, 0.22);
+      transition: transform 0.1s, filter 0.12s, border-color 0.15s;
+    }
+
+    .google-auth-btn.signed-in {
+      border-color: #4cd964;
+      box-shadow: 0 4px 0 #2e9e44, 0 6px 14px rgba(46, 158, 68, 0.3);
+    }
+
+    .google-auth-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.04);
+    }
+
+    .google-auth-btn:active {
+      transform: translateY(2px);
+    }
+
+    .google-auth-dot {
+      position: absolute;
+      right: -3px;
+      bottom: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #4cd964;
+      border: 2px solid #fff;
+      display: none;
+    }
+
+    .google-auth-btn.signed-in .google-auth-dot {
+      display: block;
+    }
+
+    .sync-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .sync-compare-col {
+      background: #f0f4ff;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 16px;
+      padding: 9px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #3c2a5e;
+      line-height: 1.5;
+    }
+
+    .sync-compare-col.cloud {
+      background: #eef9ff;
+      border-color: #81d4fa;
+    }
+
+    .sync-compare-title {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #6a2c91;
+      margin-bottom: 5px;
+      text-align: center;
+      border-bottom: 2px solid rgba(106, 44, 145, 0.12);
+      padding-bottom: 4px;
+    }
+
+    .sync-compare-col.cloud .sync-compare-title {
+      color: #0277bd;
+      border-bottom-color: rgba(2, 119, 189, 0.14);
+    }
+
+    .sync-warn-box {
+      background: #fff0f5;
+      border: 2.5px solid #ff80ab;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #b50d55;
+      line-height: 1.45;
+      text-align: left;
+    }
+
     .help-item {
       background: #f0f4ff;
       border: 2.5px solid #dce6ff;
@@ -2287,6 +2389,15 @@
   <!-- ================= START OVERLAY ================= -->
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
+      <button class="google-auth-btn" id="btn-google-auth" title="Googleログイン / データ同期">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+        </svg>
+        <span class="google-auth-dot"></span>
+      </button>
       <button class="info-circle-btn" id="btn-open-help" title="遊び方・ヘルプ">i</button>
       <div class="fg-card-body">
         <div class="title-ribbon">FALL GUYS 3D FINALS</div>
@@ -2321,6 +2432,63 @@
           <button class="fg-custom-btn" id="btn-open-customize">⚙️ 設定</button>
           <button class="fg-settings-btn" id="btn-open-settings">🎨 カスタマイズ</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GOOGLE AUTH & DATA SYNC OVERLAY ================= -->
+  <div class="overlay hidden" id="auth-sync-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner" style="background:linear-gradient(135deg,#4285f4 0%,#34a853 100%);">
+        <div class="modal-en">CLOUD SYNC</div>
+        <div class="modal-jp" id="auth-sync-subtitle">Googleアカウント データ同期</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div id="auth-status-view">
+          <div class="option-group" style="margin-bottom:8px;">
+            <div class="option-title">
+              <span>☁️ 同期ステータス</span>
+              <span id="auth-status-badge" style="font-size:0.74rem; color:#2e9e44;">ログイン中</span>
+            </div>
+            <div id="auth-status-desc" class="option-desc" style="margin-top:2px; margin-bottom:0;">
+              起動時にクラウドから読み込み、記録や設定が変わると自動で保存されます（メールアドレスは外部に表示・保存されません）。
+            </div>
+          </div>
+          <button class="fg-online-btn" id="btn-auth-manual-upload" style="width:100%; margin-bottom:8px;">☁️ 今すぐクラウドへ保存</button>
+          <button class="fg-danger-btn" id="btn-auth-logout">🚪 ログアウト</button>
+        </div>
+
+        <div id="auth-compare-view" style="display:none;">
+          <div class="option-desc" style="margin-top:0; margin-bottom:8px; text-align:left;">
+            この端末とクラウドの両方にプレイデータがあります。どちらのデータを使用しますか？
+          </div>
+          <div class="sync-compare-grid">
+            <div class="sync-compare-col">
+              <div class="sync-compare-title">📱 この端末のデータ</div>
+              <div id="sync-local-summary"></div>
+            </div>
+            <div class="sync-compare-col cloud">
+              <div class="sync-compare-title">☁️ クラウドのデータ</div>
+              <div id="sync-cloud-summary"></div>
+            </div>
+          </div>
+          <div id="sync-warn-panel" class="sync-warn-box" style="display:none;">
+            <div id="sync-warn-text"></div>
+          </div>
+          <div id="sync-choice-btns" style="display:flex; flex-direction:column; gap:8px;">
+            <button class="fg-primary-btn" id="btn-choose-cloud" style="font-size:0.96rem; padding:10px 14px;">☁️ クラウドのデータを使う</button>
+            <button class="fg-online-btn" id="btn-choose-local" style="width:100%; font-size:0.94rem; padding:10px 14px;">📱 この端末のデータを使う</button>
+          </div>
+          <div id="sync-confirm-btns" style="display:none; flex-direction:column; gap:8px;">
+            <button class="fg-danger-btn" id="btn-sync-confirm-ok" style="padding:11px 14px; font-size:0.95rem;">⚠️ 上書きして確定する</button>
+            <button class="fg-secondary-btn" id="btn-sync-confirm-cancel" style="width:100%;">選び直す</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-secondary-btn" id="btn-close-auth-sync" style="width:100%;">閉じる</button>
       </div>
     </div>
   </div>
@@ -2915,6 +3083,13 @@
       remove as rtdbRemove,
       onValue as rtdbOnValue
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyD5cTt3b1IeiGIOgJcC0sSFgO-Ce78JyIw",
@@ -2944,6 +3119,9 @@
       db = getFirestore(app);
     }
     const rtdb = getDatabase(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: 'select_account' });
 
     const RTDB_ROOMS = 'jump_showdown_rooms';
 
@@ -3135,6 +3313,11 @@
       analytics,
       db,
       rtdb,
+      auth,
+      googleProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged,
       collection,
       doc,
       setDoc,
@@ -6513,6 +6696,10 @@
           }));
         } catch (_) {}
       }
+      function saveLocalSettingsAndSync() {
+        saveLocalSettings();
+        scheduleCloudUpload();
+      }
 
       const initialSettings = loadSavedSettings();
 
@@ -7154,6 +7341,247 @@
       const ROOM_COLLECTION = 'jump_showdown_rooms';
       const RANKING_COLLECTION = 'jump_showdown_rankings';
       const MAX_ROOM_PLAYERS = 8;
+      const USER_SAVE_COLLECTION = 'fg_finals_user_saves';
+
+      const cloudAuth = {
+        user: null,
+        ready: false,
+        syncing: false,
+        pendingCloudData: null,
+        pendingChoice: null,
+        uploadTimer: null
+      };
+
+      function collectLocalSaveData() {
+        // Never include email or Google profile info; game data only
+        return {
+          name: online.myName || 'ビーン',
+          costume: gameState.selectedCostume || 'pink',
+          quickWins: gameState.quickWins || 0,
+          qmp: gameState.qmp || 1000,
+          qmpJs: gameState.qmpJs || 1000,
+          qmpHex: gameState.qmpHex || 1000,
+          qmpRo: gameState.qmpRo || 1000,
+          maxQmp: gameState.maxQmp || 1000,
+          maxQmpJs: gameState.maxQmpJs || 1000,
+          maxQmpHex: gameState.maxQmpHex || 1000,
+          maxQmpRo: gameState.maxQmpRo || 1000,
+          bestTime: gameState.bestTime || 0,
+          bestTimeLowGrav: gameState.bestTimeLowGrav || 0,
+          bestTimeRo: gameState.bestTimeRo || 0,
+          bestTimeRoLowGrav: gameState.bestTimeRoLowGrav || 0,
+          doubleJumpDive: Boolean(gameState.doubleJumpDive),
+          pauseOnJump: Boolean(gameState.pauseOnJump),
+          settings: loadSavedSettings(),
+          updatedAt: Date.now()
+        };
+      }
+
+      function hasLocalPlayProgress(d) {
+        if (!d) return false;
+        return Boolean(
+          (d.quickWins || 0) > 0 ||
+          (d.qmp || 1000) !== 1000 ||
+          (d.qmpJs || 1000) !== 1000 ||
+          (d.qmpHex || 1000) !== 1000 ||
+          (d.qmpRo || 1000) !== 1000 ||
+          (d.bestTime || 0) > 0 ||
+          (d.bestTimeLowGrav || 0) > 0 ||
+          (d.bestTimeRo || 0) > 0 ||
+          (d.bestTimeRoLowGrav || 0) > 0
+        );
+      }
+
+      function applySaveDataToLocal(d) {
+        if (!d || typeof d !== 'object') return;
+        if (typeof d.name === 'string' && d.name.trim()) {
+          online.myName = d.name.trim().slice(0, 12);
+          const nameInput = document.getElementById('online-name-input');
+          if (nameInput) nameInput.value = online.myName;
+          try { localStorage.setItem('fg_js_name', online.myName); } catch (_) {}
+        }
+        if (typeof d.quickWins === 'number' && Number.isFinite(d.quickWins)) {
+          gameState.quickWins = Math.max(0, Math.floor(d.quickWins));
+          try { localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins)); } catch (_) {}
+        }
+        const applyNum = (field, lsKey, minVal) => {
+          if (typeof d[field] === 'number' && Number.isFinite(d[field])) {
+            const v = Math.max(minVal, d[field]);
+            gameState[field] = v;
+            try { localStorage.setItem(lsKey, minVal === 0 ? v.toFixed(2) : String(Math.round(v))); } catch (_) {}
+          }
+        };
+        applyNum('qmp', 'fg_js_qmp_total', 1000);
+        applyNum('qmpJs', 'fg_js_qmp_js', 1000);
+        applyNum('qmpHex', 'fg_js_qmp_hex', 1000);
+        applyNum('qmpRo', 'fg_js_qmp_ro', 1000);
+        applyNum('maxQmp', 'fg_js_max_qmp_total', 1000);
+        applyNum('maxQmpJs', 'fg_js_max_qmp_js', 1000);
+        applyNum('maxQmpHex', 'fg_js_max_qmp_hex', 1000);
+        applyNum('maxQmpRo', 'fg_js_max_qmp_ro', 1000);
+        applyNum('bestTime', 'fg_js_best_time', 0);
+        applyNum('bestTimeLowGrav', 'fg_js_best_time_lowgrav', 0);
+        applyNum('bestTimeRo', 'fg_ro_best_time', 0);
+        applyNum('bestTimeRoLowGrav', 'fg_ro_best_time_lowgrav', 0);
+
+        if (d.costume && COSTUMES[d.costume]) {
+          const reqWins = COSTUME_UNLOCK_WINS[d.costume] || 0;
+          if (gameState.quickWins >= reqWins) {
+            gameState.selectedCostume = d.costume;
+            try { localStorage.setItem('fg_js_costume', d.costume); } catch (_) {}
+            applyCostume(d.costume);
+            document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.costume === d.costume);
+            });
+          }
+        }
+        if (typeof d.doubleJumpDive === 'boolean') {
+          gameState.doubleJumpDive = d.doubleJumpDive;
+          try { localStorage.setItem('fg_js_double_jump_dive', d.doubleJumpDive ? '1' : '0'); } catch (_) {}
+        }
+        if (typeof d.pauseOnJump === 'boolean') {
+          gameState.pauseOnJump = d.pauseOnJump;
+          try { localStorage.setItem('fg_js_pause_on_jump', d.pauseOnJump ? '1' : '0'); } catch (_) {}
+        }
+        if (d.settings && typeof d.settings === 'object') {
+          try { localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(d.settings)); } catch (_) {}
+        }
+        syncBestTimeDisplays();
+        if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+        if (window.syncCustomizeUI) window.syncCustomizeUI();
+      }
+
+      function renderSaveSummaryHtml(d) {
+        const fmt = (sec) => (sec && sec > 0 ? formatTime(sec) : '--:--.-');
+        return (
+          `<div>👤 ${String(d.name || 'ビーン').replace(/</g, '&lt;')}</div>` +
+          `<div>🏆 勝利数: ${d.quickWins || 0}勝</div>` +
+          `<div>⚡ Total QMP: ${d.qmp || 1000}</div>` +
+          `<div>🔄 JS: ${d.qmpJs || 1000} / ⬡ Hex: ${d.qmpHex || 1000} / 🎡 RO: ${d.qmpRo || 1000}</div>` +
+          `<div>⏱️ JSベスト: ${fmt(d.bestTime)}</div>` +
+          `<div>🪶 JS低重力: ${fmt(d.bestTimeLowGrav)}</div>` +
+          `<div>⏱️ ROベスト: ${fmt(d.bestTimeRo)}</div>` +
+          `<div>🪶 RO低重力: ${fmt(d.bestTimeRoLowGrav)}</div>`
+        );
+      }
+
+      function showSyncToast(msg, isSuccess = true) {
+        const toastEl = document.getElementById('impact-toast');
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.style.background = isSuccess
+          ? 'linear-gradient(135deg, #29b6f6, #0288d1)'
+          : 'linear-gradient(135deg, #ff2e93, #d50055)';
+        toastEl.classList.add('show');
+        impactToastTimer = 2.2;
+      }
+
+      async function uploadUserSaveData(showToast = false) {
+        if (!cloudAuth.user || cloudAuth.syncing) return;
+        const fb = window.__JS_FIREBASE__;
+        if (!fb || !fb.db) return;
+        try {
+          const payload = collectLocalSaveData();
+          await fb.setDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, cloudAuth.user.uid), payload, { merge: true });
+          if (showToast) showSyncToast('☁️ クラウドに保存しました！', true);
+        } catch (err) {
+          console.error('Cloud upload failed:', err);
+          if (showToast) showSyncToast('クラウド保存に失敗しました', false);
+        }
+      }
+
+      function scheduleCloudUpload() {
+        if (!cloudAuth.user || cloudAuth.syncing) return;
+        if (cloudAuth.uploadTimer) clearTimeout(cloudAuth.uploadTimer);
+        cloudAuth.uploadTimer = setTimeout(() => {
+          cloudAuth.uploadTimer = null;
+          uploadUserSaveData(false);
+        }, 600);
+      }
+
+      function updateGoogleAuthButtonUI() {
+        const btn = document.getElementById('btn-google-auth');
+        if (!btn) return;
+        const signedIn = Boolean(cloudAuth.user);
+        btn.classList.toggle('signed-in', signedIn);
+        btn.title = signedIn ? 'Googleデータ同期（ログイン中）' : 'Googleログインでデータ同期';
+      }
+
+      function openAuthSyncModal(mode) {
+        const overlay = document.getElementById('auth-sync-overlay');
+        const statusView = document.getElementById('auth-status-view');
+        const compareView = document.getElementById('auth-compare-view');
+        const closeBtn = document.getElementById('btn-close-auth-sync');
+        const subtitle = document.getElementById('auth-sync-subtitle');
+        if (!overlay) return;
+
+        if (mode === 'compare' && cloudAuth.pendingCloudData) {
+          subtitle.textContent = '同期するデータを選択';
+          statusView.style.display = 'none';
+          compareView.style.display = 'block';
+          document.getElementById('sync-local-summary').innerHTML = renderSaveSummaryHtml(collectLocalSaveData());
+          document.getElementById('sync-cloud-summary').innerHTML = renderSaveSummaryHtml(cloudAuth.pendingCloudData);
+          document.getElementById('sync-warn-panel').style.display = 'none';
+          document.getElementById('sync-choice-btns').style.display = 'flex';
+          document.getElementById('sync-confirm-btns').style.display = 'none';
+          cloudAuth.pendingChoice = null;
+          if (closeBtn) closeBtn.textContent = 'あとで決める（ログアウト）';
+        } else {
+          subtitle.textContent = 'Googleアカウント データ同期';
+          statusView.style.display = 'block';
+          compareView.style.display = 'none';
+          if (closeBtn) closeBtn.textContent = '閉じる';
+        }
+        document.getElementById('start-overlay').classList.add('hidden');
+        overlay.classList.remove('hidden');
+      }
+
+      async function handleGoogleLoginFlow(user, isInteractiveLogin) {
+        const fb = window.__JS_FIREBASE__;
+        if (!fb || !user) return;
+        cloudAuth.user = user;
+        cloudAuth.syncing = true;
+        updateGoogleAuthButtonUI();
+
+        try {
+          const snap = await withTimeout(
+            fb.getDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, user.uid)),
+            7000,
+            'クラウドデータの確認がタイムアウトしました。'
+          );
+          const localData = collectLocalSaveData();
+
+          if (!snap.exists()) {
+            // First time ever logging in: upload current device data to cloud
+            cloudAuth.syncing = false;
+            await uploadUserSaveData(isInteractiveLogin);
+            if (isInteractiveLogin) showSyncToast('☁️ 初回ログイン！データを保存しました', true);
+            return;
+          }
+
+          const cloudData = snap.data();
+          if (!isInteractiveLogin) {
+            // Automatic download on app/page open
+            applySaveDataToLocal(cloudData);
+            cloudAuth.syncing = false;
+            return;
+          }
+
+          // Interactive login on a 2nd device: if local has progress, ask user to compare & choose
+          if (hasLocalPlayProgress(localData)) {
+            cloudAuth.pendingCloudData = cloudData;
+            openAuthSyncModal('compare');
+          } else {
+            applySaveDataToLocal(cloudData);
+            cloudAuth.syncing = false;
+            showSyncToast('☁️ クラウドからデータを読み込みました！', true);
+          }
+        } catch (err) {
+          console.error('Auth sync error:', err);
+          cloudAuth.syncing = false;
+          if (isInteractiveLogin) showSyncToast('同期に失敗しました', false);
+        }
+      }
 
       const online = {
         active: false,
@@ -9050,6 +9478,7 @@
           const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'RO' : 'JS');
           qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
           syncQuickWinsAndCostumeLocks();
+          scheduleCloudUpload();
         }
 
         if (isVictory) {
@@ -9059,6 +9488,7 @@
               localStorage.setItem('fg_js_quick_wins', String(gameState.quickWins));
             } catch (_) {}
             syncQuickWinsAndCostumeLocks();
+            scheduleCloudUpload();
           }
           sfx.playVictory();
           spawnBurst(
@@ -12347,6 +12777,7 @@
           syncBestTimeDisplays();
           return isNewBestRo;
         }
+        if (isNewBestRo) scheduleCloudUpload();
         // Jump Showdown: no best record update if minRemainingTiles > 2, blastBallCount > 0, or knockback != 1.0x
         if (
           gameState.minRemainingTiles > 2 ||
@@ -12377,6 +12808,13 @@
         syncBestTimeDisplays();
         return isNewBest;
       }
+      // Hook cloud upload whenever a new best record is saved
+      const _origSaveBestIfHigher = saveBestIfHigher;
+      saveBestIfHigher = function () {
+        const res = _origSaveBestIfHigher();
+        if (res) scheduleCloudUpload();
+        return res;
+      };
 
       function populateResultUI(isVictory, isNewBest) {
         const banner = document.getElementById('result-banner');
@@ -12571,6 +13009,7 @@
             } catch (_) {}
             applyCostume(gameState.selectedCostume);
             sfx.playJump();
+            scheduleCloudUpload();
           });
         });
 
@@ -12641,6 +13080,137 @@
 
         // Help / Info overlay open & close
         const btnOpenHelp = document.getElementById('btn-open-help');
+        // Google Auth button (top-left of title card) & Sync / Compare / Warning Modal
+        const btnGoogleAuth = document.getElementById('btn-google-auth');
+        if (btnGoogleAuth) {
+          btnGoogleAuth.addEventListener('click', async () => {
+            sfx.unlock();
+            if (cloudAuth.user) {
+              openAuthSyncModal('status');
+              return;
+            }
+            try {
+              const fb = await waitForFirebase(8000);
+              const res = await fb.signInWithPopup(fb.auth, fb.googleProvider);
+              if (res && res.user) {
+                await handleGoogleLoginFlow(res.user, true);
+              }
+            } catch (err) {
+              console.error('Google sign-in error:', err);
+              if (err && err.code !== 'auth/popup-closed-by-user') {
+                showSyncToast('ログインに失敗しました', false);
+              }
+            }
+          });
+        }
+
+        const btnChooseCloud = document.getElementById('btn-choose-cloud');
+        const btnChooseLocal = document.getElementById('btn-choose-local');
+        const btnSyncConfirmOk = document.getElementById('btn-sync-confirm-ok');
+        const btnSyncConfirmCancel = document.getElementById('btn-sync-confirm-cancel');
+        const btnCloseAuthSync = document.getElementById('btn-close-auth-sync');
+        const btnAuthManualUpload = document.getElementById('btn-auth-manual-upload');
+        const btnAuthLogout = document.getElementById('btn-auth-logout');
+
+        const showOverwriteWarning = (choice) => {
+          cloudAuth.pendingChoice = choice;
+          const warnText = document.getElementById('sync-warn-text');
+          if (choice === 'cloud') {
+            warnText.textContent = '⚠️ 警告：クラウドのデータを使用すると、現在この端末に保存されている記録・QMP・勝利数はすべて上書きされて消去されます。よろしいですか？';
+          } else {
+            warnText.textContent = '⚠️ 警告：この端末のデータを使用すると、クラウドに保存されている記録・QMP・勝利数はすべて上書きされて消去されます。よろしいですか？';
+          }
+          document.getElementById('sync-warn-panel').style.display = 'block';
+          document.getElementById('sync-choice-btns').style.display = 'none';
+          document.getElementById('sync-confirm-btns').style.display = 'flex';
+        };
+
+        if (btnChooseCloud) btnChooseCloud.addEventListener('click', () => showOverwriteWarning('cloud'));
+        if (btnChooseLocal) btnChooseLocal.addEventListener('click', () => showOverwriteWarning('local'));
+        if (btnSyncConfirmCancel) {
+          btnSyncConfirmCancel.addEventListener('click', () => {
+            cloudAuth.pendingChoice = null;
+            document.getElementById('sync-warn-panel').style.display = 'none';
+            document.getElementById('sync-choice-btns').style.display = 'flex';
+            document.getElementById('sync-confirm-btns').style.display = 'none';
+          });
+        }
+        if (btnSyncConfirmOk) {
+          btnSyncConfirmOk.addEventListener('click', async () => {
+            const choice = cloudAuth.pendingChoice;
+            const cData = cloudAuth.pendingCloudData;
+            cloudAuth.pendingChoice = null;
+            cloudAuth.pendingCloudData = null;
+            document.getElementById('auth-sync-overlay').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+            if (choice === 'cloud' && cData) {
+              applySaveDataToLocal(cData);
+              cloudAuth.syncing = false;
+              showSyncToast('☁️ クラウドのデータを反映しました！', true);
+            } else if (choice === 'local') {
+              cloudAuth.syncing = false;
+              await uploadUserSaveData(true);
+            }
+          });
+        }
+        if (btnCloseAuthSync) {
+          btnCloseAuthSync.addEventListener('click', async () => {
+            const wasCompare = document.getElementById('auth-compare-view').style.display !== 'none';
+            document.getElementById('auth-sync-overlay').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+            if (wasCompare) {
+              cloudAuth.pendingCloudData = null;
+              cloudAuth.pendingChoice = null;
+              cloudAuth.syncing = false;
+              const fb = window.__JS_FIREBASE__;
+              if (fb && fb.auth) {
+                try { await fb.signOut(fb.auth); } catch (_) {}
+              }
+              cloudAuth.user = null;
+              updateGoogleAuthButtonUI();
+            }
+          });
+        }
+        if (btnAuthManualUpload) {
+          btnAuthManualUpload.addEventListener('click', () => {
+            uploadUserSaveData(true);
+          });
+        }
+        if (btnAuthLogout) {
+          btnAuthLogout.addEventListener('click', async () => {
+            const fb = window.__JS_FIREBASE__;
+            if (fb && fb.auth) {
+              try { await fb.signOut(fb.auth); } catch (_) {}
+            }
+            cloudAuth.user = null;
+            cloudAuth.syncing = false;
+            updateGoogleAuthButtonUI();
+            document.getElementById('auth-sync-overlay').classList.add('hidden');
+            document.getElementById('start-overlay').classList.remove('hidden');
+            showSyncToast('ログアウトしました', true);
+          });
+        }
+
+        // Auto-download on startup if already logged in
+        waitForFirebase(8000).then((fb) => {
+          if (!fb || !fb.onAuthStateChanged || !fb.auth) return;
+          let firstAuthEvent = true;
+          fb.onAuthStateChanged(fb.auth, (user) => {
+            const isInit = firstAuthEvent;
+            firstAuthEvent = false;
+            cloudAuth.ready = true;
+            if (user) {
+              cloudAuth.user = user;
+              updateGoogleAuthButtonUI();
+              if (isInit) {
+                handleGoogleLoginFlow(user, false);
+              }
+            } else {
+              cloudAuth.user = null;
+              updateGoogleAuthButtonUI();
+            }
+          });
+        }).catch(() => {});
         const btnCloseHelp = document.getElementById('btn-close-help');
         if (btnOpenHelp) {
           btnOpenHelp.addEventListener('click', () => {
@@ -13030,6 +13600,7 @@
           }
           saveLocalSettings();
           syncCustomizeUI();
+          scheduleCloudUpload();
           if (gameState.customizeSource === 'lobby' && online.active && online.isHost) {
             hostSyncRoomSettings();
           }
@@ -13203,6 +13774,10 @@
         const nameInput = document.getElementById('online-name-input');
         nameInput.value = online.myName;
         nameInput.addEventListener('change', getSanitizedName);
+        nameInput.addEventListener('change', () => {
+          getSanitizedName();
+          scheduleCloudUpload();
+        });
 
         document.getElementById('btn-open-online').addEventListener('click', () => {
           sfx.unlock();
