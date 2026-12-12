@@ -6,6 +6,12 @@
   <title>フォールガイズファイナル/Fall Guys Finals</title>
   <link rel="icon" href="icon.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FG Finals" />
+  <meta name="theme-color" content="#0d7ec2" />
+  <link rel="manifest" href='data:application/manifest+json,{"name":"フォールガイズファイナル","short_name":"FG Finals","display":"standalone","background_color":"#0d7ec2","theme_color":"#0d7ec2"}' />
   <meta name="description" content="このサイトはAI「Gemini」で作成された二次創作であり、完全再現ではありませんが最善は尽くしています" />
   <!-- Playful rounded fonts matching Fall Guys aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12980,6 +12986,13 @@
           });
           const optEndlessEl = document.getElementById('opt-group-endless');
           if (optEndlessEl) optEndlessEl.classList.toggle('is-disabled', endlessReadOnly);
+          if (optEndlessEl && dividerEl && optTileFall && optEndlessEl.parentNode) {
+            if (isQuickLobby) {
+              optEndlessEl.parentNode.insertBefore(optEndlessEl, dividerEl);
+            } else {
+              optEndlessEl.parentNode.insertBefore(optEndlessEl, optTileFall.nextSibling);
+            }
+          }
           const isLobbySettings = gameState.customizeSource === 'lobby' && online.active;
           if (!isLobbySettings && gameState.stageSetting === 'random') {
             gameState.stageSetting = gameState.currentStage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
