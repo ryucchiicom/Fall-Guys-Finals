@@ -2197,7 +2197,7 @@
       <div class="hud-top-left">
         <div class="fg-pill hud-timer">
           <div class="timer-main" id="hud-timer">00:00.0</div>
-          <div class="timer-sub">BEST: <span id="hud-best">--:--.-</span></div>
+          <div class="timer-sub" id="hud-best-row">BEST: <span id="hud-best">--:--.-</span></div>
         </div>
 
         <div class="fg-pill" id="hud-tiles-pill">
@@ -4475,16 +4475,14 @@
         LAYER_STEP_Y: 11.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
-        // Top to bottom: 8 layers (~69% tile count for brisker matches: 542 main tiles)
+        // Top to bottom: 6 wider layers (~558 main tiles, redistributed from 8 layers)
         LAYERS: [
-          { name: '1段目(黄)', rings: 3, color: 0xf5b81d, edgeColor: 0xc97b06 },
-          { name: '2段目(水)', rings: 3, color: 0x26b6eb, edgeColor: 0x0b78b3 },
-          { name: '3段目(紫)', rings: 3, color: 0x9930ba, edgeColor: 0x62157d },
-          { name: '4段目(橙)', rings: 4, color: 0xf27d16, edgeColor: 0xb84c04 },
-          { name: '5段目(黄)', rings: 4, color: 0xf5b81d, edgeColor: 0xc97b06 },
-          { name: '6段目(水)', rings: 5, color: 0x26b6eb, edgeColor: 0x0b78b3 },
-          { name: '7段目(紫)', rings: 5, color: 0x9930ba, edgeColor: 0x62157d },
-          { name: '8段目(青)', rings: 6, color: 0x1e88e5, edgeColor: 0x0d4f94 }
+          { name: '1段目(黄)', rings: 4, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '2段目(水)', rings: 4, color: 0x26b6eb, edgeColor: 0x0b78b3 },
+          { name: '3段目(紫)', rings: 5, color: 0x9930ba, edgeColor: 0x62157d },
+          { name: '4段目(橙)', rings: 5, color: 0xf27d16, edgeColor: 0xb84c04 },
+          { name: '5段目(黄)', rings: 6, color: 0xf5b81d, edgeColor: 0xc97b06 },
+          { name: '6段目(青)', rings: 6, color: 0x1e88e5, edgeColor: 0x0d4f94 }
         ],
         OUTER_BOUND_R: 27.2
       };
@@ -11063,24 +11061,40 @@
             for (let di = 0; di < rollOffDrums.length; di++) {
               const d = rollOffDrums[di];
 
-              // 1) Thick slab underside & side-wall collision
-              if (Math.abs(player.x - d.x) < halfW + PLAYER_CFG.RADIUS) {
-                const dyC = pyMid - RO_CFG.CENTER_Y;
+              // 1) Thick slab side-wall & underside head-bump collision
+              const dxDrum = player.x - d.x;
+              if (Math.abs(dxDrum) < halfW + PLAYER_CFG.RADIUS) {
+                const headY = player.y + pCapH;
+                const dyMid = pyMid - RO_CFG.CENTER_Y;
+                const dyHead = headY - RO_CFG.CENTER_Y;
                 const dzC = player.z;
-                const radP = Math.hypot(dyC, dzC);
-                if (radP < R - 0.15 && radP > innerR - PLAYER_CFG.RADIUS) {
-                  const wAngP = Math.atan2(dzC, dyC);
-                  const localAngP = normalizeAngle2Pi(wAngP - d.angle);
-                  const sIdx = Math.floor(localAngP / segStep) % RO_CFG.SEGMENTS;
-                  if (d.slices[sIdx] && d.slices[sIdx].type !== 'gap') {
-                    // Push out of thick curved slab (underside head-bump or side edge)
-                    if (Math.abs(player.x - d.x) > halfW - 0.1) {
-                      const sx = Math.sign(player.x - d.x) || 1;
-                      player.x = d.x + sx * (halfW + PLAYER_CFG.RADIUS + 0.01);
-                      player.vx *= 0.3;
-                    } else if (player.vy > 0) {
-                      player.y -= 0.12;
-                      player.vy = Math.min(-1.5, -player.vy * 0.25);
+                const radMid = Math.hypot(dyMid, dzC);
+                const radHead = Math.hypot(dyHead, dzC);
+
+                // Side-wall collision along drum left/right edges
+                if (Math.abs(dxDrum) > halfW - 0.35 && radMid < R - 0.08 && radMid > innerR - PLAYER_CFG.RADIUS) {
+                  const wAngM = Math.atan2(dzC, dyMid);
+                  const localAngM = normalizeAngle2Pi(wAngM - d.angle);
+                  const sIdxM = Math.floor(localAngM / segStep) % RO_CFG.SEGMENTS;
+                  if (d.slices[sIdxM] && d.slices[sIdxM].type !== 'gap') {
+                    const sx = dxDrum >= 0 ? 1 : -1;
+                    player.x = d.x + sx * (halfW + PLAYER_CFG.RADIUS + 0.015);
+                    if (player.vx * sx < 0) player.vx = 0;
+                  }
+                } else if (Math.abs(dxDrum) <= halfW + PLAYER_CFG.RADIUS * 0.45 && radHead > innerR - 0.08 && radHead < R - 0.12) {
+                  // Underside ceiling head-bump when jumping/rising underneath the curved drum slab
+                  const wAngH = Math.atan2(dzC, dyHead);
+                  const localAngH = normalizeAngle2Pi(wAngH - d.angle);
+                  const sIdxH = Math.floor(localAngH / segStep) % RO_CFG.SEGMENTS;
+                  if (d.slices[sIdxH] && d.slices[sIdxH].type !== 'gap' && radHead > 1e-4) {
+                    const targetR = innerR - 0.10;
+                    const ny = dyHead / radHead;
+                    const nz = dzC / radHead;
+                    player.y = RO_CFG.CENTER_Y + ny * targetR - pCapH;
+                    player.z = nz * targetR;
+                    if (player.vy > 0) {
+                      player.vy = Math.min(-1.8, -player.vy * 0.3);
+                      sfx.playLandFuta(0.8);
                     }
                   }
                 }
@@ -11982,6 +11996,8 @@
       function updateHUD(dt) {
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
         const speedPill = document.getElementById('hud-speed-pill');
+        const bestRow = document.getElementById('hud-best-row');
+        if (bestRow) bestRow.style.display = gameState.currentStage === 'hex_a_gone' ? 'none' : '';
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
           const textWrap = document.getElementById('hud-tiles-text-wrap');
@@ -11997,10 +12013,11 @@
           const textWrap = document.getElementById('hud-tiles-text-wrap');
           if (textWrap) textWrap.style.display = 'none';
           if (speedPill) speedPill.style.display = '';
-          document.getElementById('hud-speed-label').textContent = 'ロール回転速度';
+          document.getElementById('hud-speed-label').textContent = 'ロール速度 / スライム';
           const roMult = gameState.roOmega / RO_CFG.OMEGA_MIN;
+          const slimePct = Math.round(Math.min(100, Math.max(0, ((gameState.slimeY - ARENA.SLIME_Y) / RO_CFG.SLIME_RISE_MAX) * 100)));
           document.getElementById('hud-speed-mult').textContent = `${roMult.toFixed(1)}x`;
-          document.getElementById('hud-speed-ms').textContent = '';
+          document.getElementById('hud-speed-ms').textContent = `(上昇 ${slimePct}%)`;
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
           updateRadarVisuals();
@@ -12827,7 +12844,7 @@
           if (summary) {
             const isJs = gameState.currentStage === 'jump_showdown';
             const stgTxt = gameState.currentStage === 'hex_a_gone'
-              ? '止まるなキケン(8層)'
+              ? '止まるなキケン(6層)'
               : (gameState.currentStage === 'roll_off'
                   ? 'ロールオフ'
                   : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`));
