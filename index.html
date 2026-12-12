@@ -2441,38 +2441,36 @@
     </div>
   </div>
 
-  <!-- ================= AUTH METHOD CHOICE OVERLAY ================= -->
+  <!-- ================= AUTH CHOICE OVERLAY (NOT LOGGED IN) ================= -->
   <div class="overlay hidden" id="auth-choice-overlay">
     <div class="fg-card" style="max-width:420px;">
       <div class="modal-banner" style="background:linear-gradient(135deg,#4285F4 0%,#34A853 100%);">
-        <div class="modal-en">CLOUD SYNC</div>
+        <div class="modal-en">CLOUD LOGIN</div>
         <div class="modal-jp">ログイン方法を選択</div>
       </div>
 
       <div class="fg-card-body after-banner">
         <div class="option-group" style="margin-bottom:10px;">
           <div class="option-title">
-            <span>🔐 通常ログイン（Safari / PC推奨）</span>
+            <span>🌐 通常ログイン</span>
+            <span style="font-size:0.7rem; color:#8674a6;">Safari / PC向け</span>
           </div>
-          <div class="option-desc" style="margin-bottom:8px;">
-            Googleアカウントでログインしてセーブデータをクラウド同期します。
-          </div>
-          <button class="fg-primary-btn" id="btn-auth-google-signin" style="font-size:1.0rem; padding:11px 14px;">Googleアカウントでログイン</button>
+          <div class="option-desc">Googleアカウントでログインしてクラウド同期します。</div>
+          <button class="fg-online-btn" id="btn-auth-google-normal" style="width:100%; font-size:0.95rem; padding:10px 12px;">Googleでログイン</button>
         </div>
 
         <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title">
-            <span>📋 擬似ログイン（アプリ版向け）</span>
+            <span>📋 擬似ログイン（コード連携）</span>
+            <span style="font-size:0.7rem; color:#8674a6;">アプリ版向け</span>
           </div>
-          <div class="option-desc" style="margin-bottom:8px;">
-            Safari等でコピーした連携コードを、画面に表示せずクリップボードから直接読み取って同期します。
-          </div>
-          <button class="fg-online-btn" id="btn-auth-pseudo-paste" style="width:100%; font-size:0.95rem; padding:11px 14px;">📋 クリップボードから擬似ログイン</button>
+          <div class="option-desc">別端末でコピーした連携コードを、画面に表示せずクリップボードからそのまま貼り付けて同期します。</div>
+          <button class="fg-primary-btn" id="btn-auth-pseudo-paste" style="font-size:0.95rem; padding:10px 12px;">📋 クリップボードから貼り付けて連携</button>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-secondary-btn" id="btn-close-auth-choice" style="width:100%;">閉じて戻る</button>
+        <button class="fg-secondary-btn" id="btn-close-auth-choice" style="width:100%;">キャンセル</button>
       </div>
     </div>
   </div>
@@ -2482,7 +2480,7 @@
     <div class="fg-card" style="max-width:420px;">
       <div class="modal-banner" style="background:linear-gradient(135deg,#4285F4 0%,#34A853 100%);">
         <div class="modal-en">CLOUD SYNC</div>
-        <div class="modal-jp">Googleアカウント連携中</div>
+        <div class="modal-jp" id="account-mode-subtitle">Googleアカウント連携中</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -2492,23 +2490,12 @@
             <span id="account-sync-status" style="font-size:0.72rem; color:#2e7d32;">連携済み</span>
           </div>
           <div class="option-desc" style="margin-bottom:4px;">
-            起動時にクラウドから読み込み、記録や設定が変わったタイミングで自動保存されます。（メールアドレスはゲーム内や他プレイヤーには表示されません）
+            起動時にクラウドから読み込み、記録や設定が変わったタイミングで自動保存されます。（メールアドレスや連携コードは画面に表示されません）
           </div>
         </div>
+        <button class="fg-online-btn" id="btn-copy-sync-code" style="width:100%; margin-bottom:8px; font-size:0.9rem; padding:10px 12px;">📋 擬似ログイン用コードをコピー</button>
+        <button class="fg-custom-btn" id="btn-reissue-sync-code" style="width:100%; margin-bottom:8px; font-size:0.86rem; padding:9px 12px;">🔄 コードを再発行（24時間に3回まで）</button>
         <button class="fg-online-btn" id="btn-cloud-manual-pull" style="width:100%; margin-bottom:8px; font-size:0.9rem; padding:10px 12px;">⬇️ クラウドから最新データを読み込む</button>
-        <div class="option-group" style="margin-bottom:10px;">
-          <div class="option-title">
-            <span>🔗 アプリ版向け 擬似ログインコード</span>
-            <span style="font-size:0.68rem; color:#8674a6;">画面には非表示</span>
-          </div>
-          <div class="option-desc" style="margin-bottom:8px;">
-            ホーム画面アプリ等で使う連携コードをコピーできます（再発行は24時間に1回まで）。
-          </div>
-          <div class="title-sub-actions" style="margin-top:0;">
-            <button class="fg-custom-btn" id="btn-copy-link-code" style="font-size:0.84rem; padding:9px 8px;">📋 コードをコピー</button>
-            <button class="fg-danger-btn" id="btn-regen-link-code" style="font-size:0.82rem; padding:9px 8px;">🔄 コード再発行</button>
-          </div>
-        </div>
         <button class="fg-danger-btn" id="btn-google-logout" style="margin-bottom:2px;">🚪 ログアウト（端末データのみ使用）</button>
       </div>
 
@@ -6757,14 +6744,14 @@
       // 7C. GOOGLE AUTH & CLOUD SAVE SYNC (EVENT-DRIVEN: DOWNLOAD ON OPEN, UPLOAD ON CHANGE)
       // =========================================================================
       const USER_SAVE_COLLECTION = 'fg_user_saves';
-      const LINK_CODE_COLLECTION = 'fg_link_codes';
-      const PSEUDO_AUTH_KEY = 'fg_js_pseudo_auth_v1';
-      const REGEN_COOLDOWN_MS = 24 * 60 * 60 * 1000; // 1 time per 24 hours
+      const SYNC_CODE_COLLECTION = 'fg_sync_codes';
+      const PSEUDO_CODE_STORAGE_KEY = 'fg_pseudo_sync_code';
+      const SYNC_CODE_REGEX = /^FGF-[A-Z0-9]{20,32}$/;
       const cloudSync = {
         uid: null,
-        mode: null, // 'google' | 'pseudo' | null
-        linkCode: null,
-        linkCodeIssuedAt: 0,
+        isPseudo: false,
+        syncCode: null,
+        reissueTimes: [],
         ready: false,
         applying: false,
         uploadTimer: null,
@@ -6772,122 +6759,106 @@
         pendingLocalData: null
       };
 
-      function generateLinkCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-        let out = 'FG-';
-        for (let i = 0; i < 20; i++) {
-          out += chars[Math.floor(Math.random() * chars.length)];
+      function generateSyncCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let body = '';
+        for (let i = 0; i < 24; i++) {
+          body += chars[Math.floor(Math.random() * chars.length)];
         }
-        return out;
+        return 'FGF-' + body;
       }
 
-      function isValidLinkCodeFormat(str) {
-        return typeof str === 'string' && /^FG-[A-Za-z0-9]{16,32}$/.test(str);
-      }
-
-      function loadPseudoAuth() {
-        try {
-          const raw = localStorage.getItem(PSEUDO_AUTH_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed.uid === 'string' && isValidLinkCodeFormat(parsed.code)) {
-            return parsed;
-          }
-        } catch (_) {}
-        return null;
-      }
-
-      function savePseudoAuth(uid, code) {
-        try {
-          localStorage.setItem(PSEUDO_AUTH_KEY, JSON.stringify({ uid, code }));
-        } catch (_) {}
-      }
-
-      function clearPseudoAuth() {
-        try {
-          localStorage.removeItem(PSEUDO_AUTH_KEY);
-        } catch (_) {}
-      }
-
-      async function ensureLinkCodeForCurrentUser() {
+      async function ensureUserSyncCode() {
         if (!cloudSync.uid) return null;
         const fb = window.__JS_FIREBASE__;
         if (!fb) return null;
-
+        if (cloudSync.syncCode && SYNC_CODE_REGEX.test(cloudSync.syncCode)) {
+          return cloudSync.syncCode;
+        }
         const userSnap = await withTimeout(
           fb.getDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid)),
           7000,
-          'コード確認がタイムアウトしました。'
+          'コード取得がタイムアウトしました。'
         );
         const uData = userSnap.exists() ? userSnap.data() : {};
-        if (isValidLinkCodeFormat(uData.linkCode)) {
-          cloudSync.linkCode = uData.linkCode;
-          cloudSync.linkCodeIssuedAt = Number(uData.linkCodeIssuedAt || 0);
-          return cloudSync.linkCode;
+        if (uData && typeof uData.syncCode === 'string' && SYNC_CODE_REGEX.test(uData.syncCode)) {
+          cloudSync.syncCode = uData.syncCode;
+          cloudSync.reissueTimes = Array.isArray(uData.syncCodeReissueTimes) ? uData.syncCodeReissueTimes : [];
+          return cloudSync.syncCode;
         }
-
-        const newCode = generateLinkCode();
-        const now = Date.now();
+        const newCode = generateSyncCode();
         await withTimeout(
-          fb.setDoc(fb.doc(fb.db, LINK_CODE_COLLECTION, newCode), {
+          fb.setDoc(fb.doc(fb.db, SYNC_CODE_COLLECTION, newCode), {
             uid: cloudSync.uid,
-            createdAt: now
+            createdAt: Date.now()
           }),
           7000,
           'コード発行がタイムアウトしました。'
         );
-        await fb.setDoc(
-          fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid),
-          { linkCode: newCode, linkCodeIssuedAt: now },
-          { merge: true }
-        );
-        cloudSync.linkCode = newCode;
-        cloudSync.linkCodeIssuedAt = now;
+        await fb.setDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid), {
+          syncCode: newCode
+        }, { merge: true });
+        cloudSync.syncCode = newCode;
         return newCode;
       }
 
-      async function regenerateLinkCodeForCurrentUser() {
-        if (!cloudSync.uid) return null;
+      async function reissueUserSyncCode() {
+        if (!cloudSync.uid) return;
         const fb = window.__JS_FIREBASE__;
-        if (!fb) return null;
+        if (!fb) return;
 
+        const now = Date.now();
+        const dayAgo = now - 24 * 60 * 60 * 1000;
         const userSnap = await withTimeout(
           fb.getDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid)),
           7000,
-          'コード確認がタイムアウトしました。'
+          '確認がタイムアウトしました。'
         );
         const uData = userSnap.exists() ? userSnap.data() : {};
-        const lastIssued = Number(uData.linkCodeIssuedAt || cloudSync.linkCodeIssuedAt || 0);
-        const now = Date.now();
-        if (lastIssued > 0 && now - lastIssued < REGEN_COOLDOWN_MS) {
-          const remHours = Math.max(1, Math.ceil((REGEN_COOLDOWN_MS - (now - lastIssued)) / (60 * 60 * 1000)));
-          throw new Error(`再発行は24時間に1回までです（あと約${remHours}時間）`);
+        const oldCode = (uData && typeof uData.syncCode === 'string') ? uData.syncCode : cloudSync.syncCode;
+        const recent = (Array.isArray(uData.syncCodeReissueTimes) ? uData.syncCodeReissueTimes : []).filter((t) => t > dayAgo);
+
+        if (recent.length >= 3) {
+          showSyncToast('⚠️ 再発行は24時間に3回までです', true);
+          return;
         }
 
-        const oldCode = isValidLinkCodeFormat(uData.linkCode) ? uData.linkCode : cloudSync.linkCode;
-        const newCode = generateLinkCode();
+        if (!window.confirm(`連携コードを再発行しますか？古いコードは使えなくなります。（本日残り ${3 - recent.length} 回）`)) {
+          return;
+        }
+
+        const newCode = generateSyncCode();
         await withTimeout(
-          fb.setDoc(fb.doc(fb.db, LINK_CODE_COLLECTION, newCode), {
+          fb.setDoc(fb.doc(fb.db, SYNC_CODE_COLLECTION, newCode), {
             uid: cloudSync.uid,
             createdAt: now
           }),
           7000,
-          '新コードの発行がタイムアウトしました。'
+          '再発行がタイムアウトしました。'
         );
-        await fb.setDoc(
-          fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid),
-          { linkCode: newCode, linkCodeIssuedAt: now },
-          { merge: true }
-        );
+        const nextTimes = [...recent, now];
+        await fb.setDoc(fb.doc(fb.db, USER_SAVE_COLLECTION, cloudSync.uid), {
+          syncCode: newCode,
+          syncCodeReissueTimes: nextTimes
+        }, { merge: true });
+
         if (oldCode && oldCode !== newCode) {
-          fb.deleteDoc(fb.doc(fb.db, LINK_CODE_COLLECTION, oldCode)).catch(() => {});
+          fb.deleteDoc(fb.doc(fb.db, SYNC_CODE_COLLECTION, oldCode)).catch(() => {});
         }
-        cloudSync.linkCode = newCode;
-        cloudSync.linkCodeIssuedAt = now;
-        if (cloudSync.mode === 'pseudo') {
-          savePseudoAuth(cloudSync.uid, newCode);
+        cloudSync.syncCode = newCode;
+        cloudSync.reissueTimes = nextTimes;
+        if (cloudSync.isPseudo) {
+          try { localStorage.setItem(PSEUDO_CODE_STORAGE_KEY, newCode); } catch (_) {}
         }
-        return newCode;
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(newCode);
+            showSyncToast('🔄 コードを再発行してコピーしました！');
+            return;
+          }
+        } catch (_) {}
+        showSyncToast('🔄 コードを再発行しました！');
       }
 
       function showSyncToast(text, isError = false) {
@@ -7157,6 +7128,12 @@
           }
 
           const cloudData = snap.data();
+          if (cloudData && typeof cloudData.syncCode === 'string' && SYNC_CODE_REGEX.test(cloudData.syncCode)) {
+            cloudSync.syncCode = cloudData.syncCode;
+          }
+          if (cloudData && Array.isArray(cloudData.syncCodeReissueTimes)) {
+            cloudSync.reissueTimes = cloudData.syncCodeReissueTimes;
+          }
           if (isInteractiveLogin && hasMeaningfulPlayData(localData) && isSaveDataDifferent(localData, cloudData)) {
             // 2nd device with existing local play data: let user compare & choose with warning
             openCloudConflictModal(localData, cloudData);
@@ -7179,9 +7156,10 @@
           const fb = await waitForFirebase(8000);
           if (!fb || !fb.auth || !fb.onAuthStateChanged) return;
           fb.onAuthStateChanged(fb.auth, async (user) => {
+            const prevUid = cloudSync.uid;
             if (user) {
               cloudSync.uid = user.uid;
-              cloudSync.mode = 'google';
+              cloudSync.isPseudo = false;
               updateGoogleAuthButtonUI();
               if (!cloudSync.ready) {
                 cloudSync.ready = true;
@@ -7190,38 +7168,38 @@
               return;
             }
 
-            // Fallback: check saved pseudo-login link code (for iOS Home Screen PWA)
-            const pseudo = loadPseudoAuth();
-            if (pseudo) {
+            // Not signed in with Google Auth -> check saved pseudo-login code
+            let savedCode = null;
+            try { savedCode = localStorage.getItem(PSEUDO_CODE_STORAGE_KEY); } catch (_) {}
+            if (savedCode && SYNC_CODE_REGEX.test(savedCode)) {
               try {
                 const codeSnap = await withTimeout(
-                  fb.getDoc(fb.doc(fb.db, LINK_CODE_COLLECTION, pseudo.code)),
-                  6000,
-                  'timeout'
+                  fb.getDoc(fb.doc(fb.db, SYNC_CODE_COLLECTION, savedCode)),
+                  7000,
+                  'コード確認タイムアウト'
                 );
-                if (codeSnap.exists() && codeSnap.data() && codeSnap.data().uid === pseudo.uid) {
-                  cloudSync.uid = pseudo.uid;
-                  cloudSync.mode = 'pseudo';
-                  cloudSync.linkCode = pseudo.code;
+                if (codeSnap.exists() && codeSnap.data() && codeSnap.data().uid) {
+                  cloudSync.uid = codeSnap.data().uid;
+                  cloudSync.isPseudo = true;
+                  cloudSync.syncCode = savedCode;
                   updateGoogleAuthButtonUI();
                   if (!cloudSync.ready) {
                     cloudSync.ready = true;
-                    syncAfterLogin(pseudo.uid, false);
+                    syncAfterLogin(cloudSync.uid, false);
                   }
                   return;
                 } else {
-                  // Code was regenerated/invalidated
-                  clearPseudoAuth();
+                  try { localStorage.removeItem(PSEUDO_CODE_STORAGE_KEY); } catch (_) {}
+                  showSyncToast('連携コードが無効になったため解除しました', true);
                 }
               } catch (_) {}
             }
 
-            const prevUid = cloudSync.uid;
             cloudSync.uid = null;
-            cloudSync.mode = null;
-            cloudSync.linkCode = null;
-            cloudSync.ready = true;
+            cloudSync.isPseudo = false;
+            cloudSync.syncCode = null;
             updateGoogleAuthButtonUI();
+            cloudSync.ready = true;
             if (prevUid) {
               showSyncToast('ログアウトしました');
             }
@@ -13299,13 +13277,17 @@
           });
         });
 
-        // Google Login / Choice / Account & Conflict Modal listeners
+        // Google Login / Pseudo-Login Choice, Account & Conflict Modal listeners
         const btnGoogleAuth = document.getElementById('btn-google-auth');
         if (btnGoogleAuth) {
           btnGoogleAuth.addEventListener('click', () => {
             sfx.unlock();
             document.getElementById('start-overlay').classList.add('hidden');
             if (cloudSync.uid) {
+              const subEl = document.getElementById('account-mode-subtitle');
+              if (subEl) {
+                subEl.textContent = cloudSync.isPseudo ? '擬似ログインで連携中' : 'Googleアカウント連携中';
+              }
               document.getElementById('account-overlay').classList.remove('hidden');
             } else {
               document.getElementById('auth-choice-overlay').classList.remove('hidden');
@@ -13321,22 +13303,22 @@
           });
         }
 
-        const btnAuthGoogleSignin = document.getElementById('btn-auth-google-signin');
-        if (btnAuthGoogleSignin) {
-          btnAuthGoogleSignin.addEventListener('click', async () => {
+        const btnAuthGoogleNormal = document.getElementById('btn-auth-google-normal');
+        if (btnAuthGoogleNormal) {
+          btnAuthGoogleNormal.addEventListener('click', async () => {
             sfx.unlock();
             try {
-              const fb = await waitForFirebase(8000);
+              const fb = window.__JS_FIREBASE__ || await waitForFirebase(8000);
               if (!fb || !fb.auth || !fb.signInWithPopup) {
                 showSyncToast('ログイン機能が利用できません', true);
                 return;
               }
               const cred = await fb.signInWithPopup(fb.auth, fb.googleProvider);
               if (cred && cred.user) {
-                clearPseudoAuth();
                 cloudSync.uid = cred.user.uid;
-                cloudSync.mode = 'google';
+                cloudSync.isPseudo = false;
                 cloudSync.ready = true;
+                try { localStorage.removeItem(PSEUDO_CODE_STORAGE_KEY); } catch (_) {}
                 updateGoogleAuthButtonUI();
                 document.getElementById('auth-choice-overlay').classList.add('hidden');
                 document.getElementById('start-overlay').classList.remove('hidden');
@@ -13355,77 +13337,80 @@
           btnAuthPseudoPaste.addEventListener('click', async () => {
             sfx.unlock();
             if (!navigator.clipboard || !navigator.clipboard.readText) {
-              showSyncToast('この端末ではクリップボード読取に非対応です', true);
+              showSyncToast('この環境ではクリップボード読み取りに対応していません', true);
+              return;
+            }
+            let pasted = '';
+            try {
+              pasted = (await navigator.clipboard.readText() || '').trim().toUpperCase();
+            } catch (_) {
+              showSyncToast('クリップボードの読み取りが許可されませんでした', true);
+              return;
+            }
+            if (!SYNC_CODE_REGEX.test(pasted)) {
+              showSyncToast('連携コードの形式が正しくありません', true);
               return;
             }
             try {
-              const rawText = await navigator.clipboard.readText();
-              const code = String(rawText || '').trim();
-              if (!isValidLinkCodeFormat(code)) {
-                showSyncToast('連携コードの形式が正しくありません', true);
-                return;
-              }
               const fb = await waitForFirebase(8000);
-              const codeSnap = await withTimeout(
-                fb.getDoc(fb.doc(fb.db, LINK_CODE_COLLECTION, code)),
+              const snap = await withTimeout(
+                fb.getDoc(fb.doc(fb.db, SYNC_CODE_COLLECTION, pasted)),
                 7000,
-                '連携コードの確認がタイムアウトしました'
+                'コード確認がタイムアウトしました。'
               );
-              if (!codeSnap.exists() || !codeSnap.data() || !codeSnap.data().uid) {
-                showSyncToast('無効な連携コードです（再発行済みの可能性あり）', true);
+              if (!snap.exists() || !snap.data() || !snap.data().uid) {
+                showSyncToast('無効な連携コードです', true);
                 return;
               }
-              const targetUid = codeSnap.data().uid;
-              savePseudoAuth(targetUid, code);
-              cloudSync.uid = targetUid;
-              cloudSync.mode = 'pseudo';
-              cloudSync.linkCode = code;
+              const linkedUid = snap.data().uid;
+              cloudSync.uid = linkedUid;
+              cloudSync.isPseudo = true;
+              cloudSync.syncCode = pasted;
               cloudSync.ready = true;
+              try { localStorage.setItem(PSEUDO_CODE_STORAGE_KEY, pasted); } catch (_) {}
               updateGoogleAuthButtonUI();
               document.getElementById('auth-choice-overlay').classList.add('hidden');
               document.getElementById('start-overlay').classList.remove('hidden');
-              await syncAfterLogin(targetUid, true);
+              await syncAfterLogin(linkedUid, true);
             } catch (err) {
               console.error('Pseudo login error:', err);
-              showSyncToast('読取失敗: クリップボードの許可を確認してください', true);
+              showSyncToast('連携エラー: ' + (err.message || '通信失敗'), true);
             }
           });
         }
 
-        const btnCopyLinkCode = document.getElementById('btn-copy-link-code');
-        if (btnCopyLinkCode) {
-          btnCopyLinkCode.addEventListener('click', async () => {
+        const btnCopySyncCode = document.getElementById('btn-copy-sync-code');
+        if (btnCopySyncCode) {
+          btnCopySyncCode.addEventListener('click', async () => {
             sfx.unlock();
-            if (!cloudSync.uid) return;
             try {
-              const code = await ensureLinkCodeForCurrentUser();
-              if (!code) return;
+              const code = await ensureUserSyncCode();
+              if (!code) {
+                showSyncToast('コードを取得できませんでした', true);
+                return;
+              }
               if (navigator.clipboard && navigator.clipboard.writeText) {
                 await navigator.clipboard.writeText(code);
                 showSyncToast('📋 連携コードをコピーしました！');
               } else {
-                showSyncToast('コピー機能に非対応です', true);
+                showSyncToast('コピー機能に対応していません', true);
               }
             } catch (err) {
+              console.error('Copy sync code error:', err);
               showSyncToast('コピー失敗: ' + (err.message || 'エラー'), true);
             }
           });
         }
 
-        const btnRegenLinkCode = document.getElementById('btn-regen-link-code');
-        if (btnRegenLinkCode) {
-          btnRegenLinkCode.addEventListener('click', async () => {
+        const btnReissueSyncCode = document.getElementById('btn-reissue-sync-code');
+        if (btnReissueSyncCode) {
+          btnReissueSyncCode.addEventListener('click', async () => {
             sfx.unlock();
-            if (!cloudSync.uid) return;
-            if (!window.confirm('連携コードを再発行しますか？（24時間に1回まで。古いコードは使えなくなります）')) return;
             try {
-              const newCode = await regenerateLinkCodeForCurrentUser();
-              if (newCode && navigator.clipboard && navigator.clipboard.writeText) {
-                await navigator.clipboard.writeText(newCode).catch(() => {});
-              }
-              showSyncToast('🔄 新しい連携コードを発行＆コピーしました！');
+              await reissueUserSyncCode();
             } catch (err) {
-              showSyncToast(err.message || '再発行に失敗しました', true);
+              console.error('Reissue sync code error:', err);
+              showSyncToast('再発行失敗: ' + (err.message || 'エラー'), true);
             }
           });
         }
@@ -13452,16 +13437,16 @@
         if (btnGoogleLogout) {
           btnGoogleLogout.addEventListener('click', async () => {
             sfx.unlock();
-            if (!window.confirm('ログアウトしますか？（この端末のデータはそのまま残ります）')) return;
+            if (!window.confirm('Googleアカウントからログアウトしますか？（この端末のデータはそのまま残ります）')) return;
             try {
-              clearPseudoAuth();
               const fb = await waitForFirebase(5000);
               if (fb && fb.auth && fb.signOut) {
                 await fb.signOut(fb.auth);
               }
               cloudSync.uid = null;
-              cloudSync.mode = null;
-              cloudSync.linkCode = null;
+              cloudSync.isPseudo = false;
+              cloudSync.syncCode = null;
+              try { localStorage.removeItem(PSEUDO_CODE_STORAGE_KEY); } catch (_) {}
               updateGoogleAuthButtonUI();
               document.getElementById('account-overlay').classList.add('hidden');
               document.getElementById('start-overlay').classList.remove('hidden');
@@ -13506,14 +13491,14 @@
             sfx.unlock();
             cloudSync.pendingCloudData = null;
             cloudSync.pendingLocalData = null;
-            clearPseudoAuth();
             try {
               const fb = await waitForFirebase(5000);
               if (fb && fb.auth && fb.signOut) await fb.signOut(fb.auth);
             } catch (_) {}
             cloudSync.uid = null;
-            cloudSync.mode = null;
-            cloudSync.linkCode = null;
+            cloudSync.isPseudo = false;
+            cloudSync.syncCode = null;
+            try { localStorage.removeItem(PSEUDO_CODE_STORAGE_KEY); } catch (_) {}
             updateGoogleAuthButtonUI();
             document.getElementById('cloud-conflict-overlay').classList.add('hidden');
             document.getElementById('start-overlay').classList.remove('hidden');
@@ -14489,9 +14474,6 @@
       // =========================================================================
       function getActiveOverlayElement() {
         const ids = [
-          'cloud-conflict-overlay',
-          'account-overlay',
-          'auth-choice-overlay',
           'host-leave-overlay',
           'help-overlay',
           'ranking-overlay',
