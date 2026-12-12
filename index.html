@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>フォールガイズファイナル/Fall Guys Finals</title>
+  <link rel="icon" href="icon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <meta name="description" content="このサイトはAI「Gemini」で作成された二次創作であり、完全再現ではありませんが最善は尽くしています" />
   <!-- Playful rounded fonts matching Fall Guys aesthetic -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2693,6 +2695,17 @@
             <div class="option-title" style="margin-bottom:2px;">
               <span>ルームのルール設定</span>
               <span id="lobby-rule-owner-hint" style="font-size:0.72rem; color:#8674a6;">ホストのみ変更可</span>
+            </div>
+            <div class="stage-weight-bar" id="lobby-quick-weight-bar" style="display:none; margin-top:4px; margin-bottom:8px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
+                <span id="lobby-quick-weight-label"></span>
+                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
+              </div>
+              <div class="stage-weight-track">
+                <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:34%;"></div>
+                <div class="stage-weight-hex" id="lobby-weight-hex-bar" style="width:33%;"></div>
+                <div class="stage-weight-ro" id="lobby-weight-ro-bar" style="width:33%;"></div>
+              </div>
             </div>
             <div class="lobby-rule-chips" id="lobby-rule-chips" style="margin-bottom:0;"></div>
           </div>
@@ -7462,13 +7475,15 @@
           : (roomStageSetting === 'roll_off'
               ? '🎡 ロールオフ'
               : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン'));
+        const lobbyWeightBar = document.getElementById('lobby-quick-weight-bar');
+        if (lobbyWeightBar) {
+          lobbyWeightBar.style.display = isQuickLobbySecret ? 'block' : 'none';
+        }
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
           chipsEl.innerHTML = '';
-          const w = getStageWeight();
           const labels = isQuickLobbySecret
             ? [
-                `🎲 抽選: JS ${w.js}% / 止まるな ${w.hex}% / ロールオフ ${w.ro}%`,
                 '💥 当たり判定 ON',
                 '🙌 掴み ON',
                 '❓ ステージ＆特殊ルールは開始時に判明！'
@@ -11745,7 +11760,6 @@
             seg.setAttribute('opacity', '0.32');
           }
         }
-      }
         const jsDot = document.getElementById('radar-js-player-dot');
         if (jsDot) {
           const pDist = Math.hypot(player.x, player.z);
@@ -11756,6 +11770,7 @@
           jsDot.setAttribute('cx', cx.toFixed(1));
           jsDot.setAttribute('cy', cy.toFixed(1));
         }
+      }
 
       function formatTime(sec) {
         const clamped = Math.max(0, sec);
@@ -12449,19 +12464,26 @@
       function setupUIListeners() {
         function syncQuickStageWeightUI() {
           const w = getStageWeight();
-          const lbl = document.getElementById('quick-weight-label');
-          if (lbl) {
-            lbl.innerHTML =
-              `🔄 ジャンプ・ショーダウン <strong style="color:#0288d1;">${w.js}%</strong><br />` +
-              `⬡ 止まるなキケン <strong style="color:#f57c00;">${w.hex}%</strong><br />` +
-              `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
-          }
-          const barJs = document.getElementById('quick-weight-js-bar');
-          const barHex = document.getElementById('quick-weight-hex-bar');
-          const barRo = document.getElementById('quick-weight-ro-bar');
-          if (barJs) barJs.style.width = `${w.js}%`;
-          if (barHex) barHex.style.width = `${w.hex}%`;
-          if (barRo) barRo.style.width = `${w.ro}%`;
+          const html =
+            `🔄 ジャンプ・ショーダウン <strong style="color:#0288d1;">${w.js}%</strong><br />` +
+            `⬡ 止まるなキケン <strong style="color:#f57c00;">${w.hex}%</strong><br />` +
+            `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
+          ['quick-weight-label', 'lobby-quick-weight-label'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = html;
+          });
+          ['quick-weight-js-bar', 'lobby-weight-js-bar'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${w.js}%`;
+          });
+          ['quick-weight-hex-bar', 'lobby-weight-hex-bar'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${w.hex}%`;
+          });
+          ['quick-weight-ro-bar', 'lobby-weight-ro-bar'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.width = `${w.ro}%`;
+          });
         }
         syncQuickStageWeightUI();
         setInterval(syncQuickStageWeightUI, 15000);
