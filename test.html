@@ -2467,19 +2467,50 @@
       border-color: var(--fg-pink);
     }
 
-    .palette-hue-slider {
+    .palette-rgb-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .palette-rgb-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .palette-rgb-label {
+      width: 18px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .palette-rgb-slider {
       flex: 1;
-      min-width: 110px;
-      height: 12px;
+      height: 10px;
       border-radius: 999px;
       appearance: none;
       -webkit-appearance: none;
-      background: linear-gradient(90deg, #ff2e4d 0%, #ffca28 17%, #4cd964 33%, #29b6f6 50%, #5c6bc0 67%, #e040fb 83%, #ff2e4d 100%);
       outline: none;
       cursor: pointer;
     }
 
-    .palette-hue-slider::-webkit-slider-thumb {
+    .palette-rgb-slider.r {
+      background: linear-gradient(90deg, #1a1a1a 0%, #ff2e4d 100%);
+    }
+
+    .palette-rgb-slider.g {
+      background: linear-gradient(90deg, #1a1a1a 0%, #2ed65b 100%);
+    }
+
+    .palette-rgb-slider.b {
+      background: linear-gradient(90deg, #1a1a1a 0%, #2998ff 100%);
+    }
+
+    .palette-rgb-slider::-webkit-slider-thumb {
       appearance: none;
       -webkit-appearance: none;
       width: 18px;
@@ -2488,6 +2519,16 @@
       background: #fff;
       border: 3px solid var(--fg-purple);
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    .palette-rgb-val {
+      width: 34px;
+      font-family: 'Fredoka', monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--fg-dark);
+      text-align: right;
+      flex-shrink: 0;
     }
 
     .palette-presets {
@@ -2684,8 +2725,10 @@
       pointer-events: auto;
     }
 
-    .touch-btns.custom-layout .touch-action-btn:active {
-      transform: translate(-50%, -50%) scale(0.93);
+    .touch-btns.custom-layout .touch-action-btn:active,
+    .touch-btns.custom-layout #btn-touch-grab.grabbing,
+    .touch-btns.custom-layout #btn-touch-grab.grab-locked {
+      transform: translate(-50%, -50%) scale(0.92);
     }
 
     .touch-btns.custom-layout #grab-swipe-hint {
@@ -3157,7 +3200,23 @@
                   <input type="color" id="palette-color-top" class="palette-native-input" value="#e62984" />
                 </div>
                 <input type="text" id="palette-hex-top" class="palette-hex-input" maxlength="7" placeholder="#E62984" />
-                <input type="range" id="palette-hue-top" class="palette-hue-slider" min="0" max="360" step="1" value="330" />
+              </div>
+              <div class="palette-rgb-group">
+                <div class="palette-rgb-row">
+                  <span class="palette-rgb-label" style="color:#d91448;">赤</span>
+                  <input type="range" id="palette-r-top" class="palette-rgb-slider r" min="0" max="255" step="1" value="230" />
+                  <span class="palette-rgb-val" id="palette-r-top-val">230</span>
+                </div>
+                <div class="palette-rgb-row">
+                  <span class="palette-rgb-label" style="color:#1b9e3e;">緑</span>
+                  <input type="range" id="palette-g-top" class="palette-rgb-slider g" min="0" max="255" step="1" value="41" />
+                  <span class="palette-rgb-val" id="palette-g-top-val">41</span>
+                </div>
+                <div class="palette-rgb-row">
+                  <span class="palette-rgb-label" style="color:#0277bd;">青</span>
+                  <input type="range" id="palette-b-top" class="palette-rgb-slider b" min="0" max="255" step="1" value="132" />
+                  <span class="palette-rgb-val" id="palette-b-top-val">132</span>
+                </div>
               </div>
               <div class="palette-presets" id="palette-presets-top">
                 <button type="button" class="palette-preset-dot" data-hex="#e62984" style="background:#e62984;" title="ピンク"></button>
@@ -3185,7 +3244,23 @@
                     <input type="color" id="palette-color-bottom" class="palette-native-input" value="#1295db" />
                   </div>
                   <input type="text" id="palette-hex-bottom" class="palette-hex-input" maxlength="7" placeholder="#1295DB" />
-                  <input type="range" id="palette-hue-bottom" class="palette-hue-slider" min="0" max="360" step="1" value="200" />
+                </div>
+                <div class="palette-rgb-group">
+                  <div class="palette-rgb-row">
+                    <span class="palette-rgb-label" style="color:#d91448;">赤</span>
+                    <input type="range" id="palette-r-bottom" class="palette-rgb-slider r" min="0" max="255" step="1" value="18" />
+                    <span class="palette-rgb-val" id="palette-r-bottom-val">18</span>
+                  </div>
+                  <div class="palette-rgb-row">
+                    <span class="palette-rgb-label" style="color:#1b9e3e;">緑</span>
+                    <input type="range" id="palette-g-bottom" class="palette-rgb-slider g" min="0" max="255" step="1" value="149" />
+                    <span class="palette-rgb-val" id="palette-g-bottom-val">149</span>
+                  </div>
+                  <div class="palette-rgb-row">
+                    <span class="palette-rgb-label" style="color:#0277bd;">青</span>
+                    <input type="range" id="palette-b-bottom" class="palette-rgb-slider b" min="0" max="255" step="1" value="219" />
+                    <span class="palette-rgb-val" id="palette-b-bottom-val">219</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -6137,14 +6212,14 @@
           return [sideMat, topMat, topMat];
         };
         const stage2TopMat = new THREE.MeshPhongMaterial({
-          color: 0x3b92e3,
-          specular: 0xaadfff,
-          shininess: 56
+          color: 0x164a9e,
+          specular: 0x6ba6e8,
+          shininess: 48
         });
         const stage2SideMat = new THREE.MeshPhongMaterial({
-          color: 0x2268b8,
-          specular: 0x80c4f5,
-          shininess: 42
+          color: 0x0c2c66,
+          specular: 0x4578bd,
+          shininess: 36
         });
         iceStageMaterials = [
           makeSolidMats(0),
@@ -7501,17 +7576,23 @@
         return c.getHex();
       }
 
-      function hexToHueDeg(hex) {
-        const c = new THREE.Color(normalizeHexColor(hex, '#e62984'));
-        const hsl = { h: 0, s: 0, l: 0 };
-        c.getHSL(hsl);
-        return Math.round(hsl.h * 360);
+      function hexToRgbObj(hex) {
+        const clean = normalizeHexColor(hex, '#e62984').slice(1);
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
       }
 
-      function hueDegToHex(deg) {
-        const c = new THREE.Color();
-        c.setHSL(((deg % 360) + 360) % 360 / 360, 0.84, 0.52);
-        return '#' + c.getHexString();
+      function rgbToHexStr(r, g, b) {
+        const clamp255 = (v) => Math.min(255, Math.max(0, Math.round(Number(v) || 0)));
+        return (
+          '#' +
+          clamp255(r).toString(16).padStart(2, '0') +
+          clamp255(g).toString(16).padStart(2, '0') +
+          clamp255(b).toString(16).padStart(2, '0')
+        );
       }
 
       function initBeanVertexColors(bodyParts) {
@@ -16981,20 +17062,44 @@
 
           const cTop = document.getElementById('palette-color-top');
           const hTop = document.getElementById('palette-hex-top');
-          const hueTop = document.getElementById('palette-hue-top');
+          const rTop = document.getElementById('palette-r-top');
+          const gTop = document.getElementById('palette-g-top');
+          const bTop = document.getElementById('palette-b-top');
+          const rTopVal = document.getElementById('palette-r-top-val');
+          const gTopVal = document.getElementById('palette-g-top-val');
+          const bTopVal = document.getElementById('palette-b-top-val');
           const cBot = document.getElementById('palette-color-bottom');
           const hBot = document.getElementById('palette-hex-bottom');
-          const hueBot = document.getElementById('palette-hue-bottom');
+          const rBot = document.getElementById('palette-r-bottom');
+          const gBot = document.getElementById('palette-g-bottom');
+          const bBot = document.getElementById('palette-b-bottom');
+          const rBotVal = document.getElementById('palette-r-bottom-val');
+          const gBotVal = document.getElementById('palette-g-bottom-val');
+          const bBotVal = document.getElementById('palette-b-bottom-val');
           const topLbl = document.getElementById('palette-top-label');
           const botWrap = document.getElementById('palette-bottom-wrap');
           const lockNote = document.getElementById('palette-grad-lock-note');
 
+          const rgbTop = hexToRgbObj(topHex);
+          const rgbBot = hexToRgbObj(botHex);
+
           if (cTop) cTop.value = topHex;
           if (hTop && document.activeElement !== hTop) hTop.value = topHex.toUpperCase();
-          if (hueTop) hueTop.value = String(hexToHueDeg(topHex));
+          if (rTop) rTop.value = String(rgbTop.r);
+          if (gTop) gTop.value = String(rgbTop.g);
+          if (bTop) bTop.value = String(rgbTop.b);
+          if (rTopVal) rTopVal.textContent = String(rgbTop.r);
+          if (gTopVal) gTopVal.textContent = String(rgbTop.g);
+          if (bTopVal) bTopVal.textContent = String(rgbTop.b);
+
           if (cBot) cBot.value = botHex;
           if (hBot && document.activeElement !== hBot) hBot.value = botHex.toUpperCase();
-          if (hueBot) hueBot.value = String(hexToHueDeg(botHex));
+          if (rBot) rBot.value = String(rgbBot.r);
+          if (gBot) gBot.value = String(rgbBot.g);
+          if (bBot) bBot.value = String(rgbBot.b);
+          if (rBotVal) rBotVal.textContent = String(rgbBot.r);
+          if (gBotVal) gBotVal.textContent = String(rgbBot.g);
+          if (bBotVal) bBotVal.textContent = String(rgbBot.b);
           if (topLbl) topLbl.textContent = gradActive ? '🎨 上側のカラー' : '🎨 メインカラー（タップでカラー選択）';
           if (botWrap) botWrap.style.display = gradActive ? 'block' : 'none';
           if (lockNote) {
@@ -17062,10 +17167,14 @@
         function bindPaletteInputs() {
           const cTop = document.getElementById('palette-color-top');
           const hTop = document.getElementById('palette-hex-top');
-          const hueTop = document.getElementById('palette-hue-top');
+          const rTop = document.getElementById('palette-r-top');
+          const gTop = document.getElementById('palette-g-top');
+          const bTop = document.getElementById('palette-b-top');
           const cBot = document.getElementById('palette-color-bottom');
           const hBot = document.getElementById('palette-hex-bottom');
-          const hueBot = document.getElementById('palette-hue-bottom');
+          const rBot = document.getElementById('palette-r-bottom');
+          const gBot = document.getElementById('palette-g-bottom');
+          const bBot = document.getElementById('palette-b-bottom');
 
           if (cTop) {
             cTop.addEventListener('input', () => {
@@ -17073,12 +17182,15 @@
               commitPaletteChange(false);
             });
           }
-          if (hueTop) {
-            hueTop.addEventListener('input', () => {
-              gameState.paletteColor = hueDegToHex(Number(hueTop.value));
-              commitPaletteChange(false);
-            });
-          }
+          const onTopRgb = () => {
+            if (!rTop || !gTop || !bTop) return;
+            gameState.paletteColor = rgbToHexStr(rTop.value, gTop.value, bTop.value);
+            commitPaletteChange(false);
+          };
+          if (rTop) rTop.addEventListener('input', onTopRgb);
+          if (gTop) gTop.addEventListener('input', onTopRgb);
+          if (bTop) bTop.addEventListener('input', onTopRgb);
+
           if (hTop) {
             const onTopHex = () => {
               const parsed = normalizeHexColor(hTop.value, '');
@@ -17097,12 +17209,14 @@
               commitPaletteChange(false);
             });
           }
-          if (hueBot) {
-            hueBot.addEventListener('input', () => {
-              gameState.paletteColorBottom = hueDegToHex(Number(hueBot.value));
-              commitPaletteChange(false);
-            });
-          }
+          const onBotRgb = () => {
+            if (!rBot || !gBot || !bBot) return;
+            gameState.paletteColorBottom = rgbToHexStr(rBot.value, gBot.value, bBot.value);
+            commitPaletteChange(false);
+          };
+          if (rBot) rBot.addEventListener('input', onBotRgb);
+          if (gBot) gBot.addEventListener('input', onBotRgb);
+          if (bBot) bBot.addEventListener('input', onBotRgb);
           if (hBot) {
             const onBotHex = () => {
               const parsed = normalizeHexColor(hBot.value, '');
@@ -17419,11 +17533,30 @@
           });
         }
 
+        function getExactDefaultTouchLayout() {
+          const W = Math.max(320, window.innerWidth || 390);
+          const H = Math.max(320, window.innerHeight || 844);
+          const cx = W - 20 - 42; // right: 20px, jump width 84px -> center at W - 62
+          const jumpCy = H - 24 - 42; // bottom: 24px, jump height 84px -> center at H - 66
+          const diveCy = jumpCy - 42 - 14 - 34; // gap: 14px, dive height 68px
+          const grabCy = diveCy - 34 - 14 - 31; // gap: 14px, grab height 62px
+          const toX = (px) => Math.round(THREE.MathUtils.clamp((px / W) * 100, 6, 94) * 10) / 10;
+          const toY = (py) => Math.round(THREE.MathUtils.clamp((py / H) * 100, 14, 94) * 10) / 10;
+          return {
+            customized: false,
+            jump: { xPct: toX(cx), yPct: toY(jumpCy), size: 84 },
+            dive: { xPct: toX(cx), yPct: toY(diveCy), size: 68 },
+            grab: { xPct: toX(cx), yPct: toY(grabCy), size: 62 }
+          };
+        }
+
         const btnOpenTouchEd = document.getElementById('btn-open-touch-editor');
         if (btnOpenTouchEd) {
           btnOpenTouchEd.addEventListener('click', () => {
             sfx.unlock();
-            draftTouchLayout = JSON.parse(JSON.stringify(controlConfig.touch));
+            draftTouchLayout = controlConfig.touch && controlConfig.touch.customized
+              ? JSON.parse(JSON.stringify(controlConfig.touch))
+              : getExactDefaultTouchLayout();
             selectedTouchEdKey = 'jump';
             renderTouchEditorButtons();
             document.getElementById('settings-overlay').classList.add('hidden');
@@ -17434,7 +17567,7 @@
         if (btnTouchEdReset) {
           btnTouchEdReset.addEventListener('click', () => {
             sfx.unlock();
-            draftTouchLayout = JSON.parse(JSON.stringify(DEFAULT_CONTROL_CONFIG.touch));
+            draftTouchLayout = getExactDefaultTouchLayout();
             renderTouchEditorButtons();
           });
         }
