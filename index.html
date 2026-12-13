@@ -370,6 +370,10 @@
       backdrop-filter: blur(5px);
     }
 
+    #host-leave-overlay {
+      z-index: 40;
+    }
+
     .fg-card {
       width: 100%;
       max-width: 490px;
@@ -2839,8 +2843,8 @@
           </div>
           <div class="option-desc">当たり判定がONのときのみ設定可能（相手を掴んで減速）</div>
           <div class="toggle-row" id="grab-picker">
-            <button class="mode-btn" data-val="on">🙌 ON</button>
-            <button class="mode-btn active" data-val="off">🚫 OFF</button>
+            <button class="mode-btn active" data-val="on">🙌 ON</button>
+            <button class="mode-btn" data-val="off">🚫 OFF</button>
           </div>
         </div>
 
@@ -6714,7 +6718,7 @@
         minRemainingTiles: 2,
         endlessMode: false,
         playerCollision: true,
-        grabEnabled: false,
+        grabEnabled: true,
         lowGravity: false,
         blastBallCount: 0,
         knockbackMult: 1.0
@@ -6795,7 +6799,7 @@
             minRemainingTiles: minTiles,
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
-            grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false,
+            grabEnabled: col && (typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : DEFAULT_SETTINGS.grabEnabled),
             lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
             blastBallCount: bb,
             knockbackMult: kb
