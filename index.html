@@ -3592,6 +3592,18 @@
           this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step
           this.lowGravBgm = false;
 
+          // Screen-return / interruption recovery state
+          this.needsRecovery = false;
+          this.contextStalled = false;
+          this.wasHidden = false;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+          this._lastReturnRecoverAt = 0;
+          this._recoverSeq = 0;
+          this._verifyTimer = null;
+          this._bounceTimer = null;
+          this._recovering = false;
+
           // 64-step (4-bar) Final-Round Showdown motif (energetic, tense yet competitive, Final Fall vibe)
           this.leadPattern = [
             // Bar 1 (Em7 - punchy competitive showdown riff)
@@ -3634,10 +3646,14 @@
           return 440 * Math.pow(2, (midi - 69) / 12);
         }
 
-        applySilentModeSession() {
+        applySilentModeSession(forceRefresh = false) {
           try {
             if (navigator && navigator.audioSession) {
-              navigator.audioSession.type = this.playInSilentMode ? 'playback' : 'ambient';
+              const target = this.playInSilentMode ? 'playback' : 'ambient';
+              if (forceRefresh && this.playInSilentMode && navigator.audioSession.type === 'playback') {
+                navigator.audioSession.type = 'ambient';
+              }
+              navigator.audioSession.type = target;
             }
           } catch (_) {}
         }
@@ -3647,43 +3663,107 @@
           try {
             localStorage.setItem('fg_js_silent_audio', this.playInSilentMode ? '1' : '0');
           } catch (_) {}
-          this.applySilentModeSession();
+          this.applySilentModeSession(true);
+        }
+
+        _initContextGraph(ctx) {
+          this.ctx = ctx;
+
+          this.compressor = ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+          this.compressor.knee.setValueAtTime(18, ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(4, ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.14, ctx.currentTime);
+
+          this.masterGain = ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.92, ctx.currentTime);
+
+          this.bgmGain = ctx.createGain();
+          this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), ctx.currentTime);
+
+          this.sfxGain = ctx.createGain();
+          this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, ctx.currentTime);
+
+          this.bgmGain.connect(this.compressor);
+          this.sfxGain.connect(this.compressor);
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(ctx.destination);
+
+          const bufLen = ctx.sampleRate;
+          this.noiseBuffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          ctx.onstatechange = () => {
+            if (this.ctx !== ctx) return;
+            if (ctx.state === 'interrupted') {
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+              this._lastKeepAliveTime = -1;
+            } else if (ctx.state === 'suspended') {
+              if (!document.hidden && !gameState.paused && this.bgmRunning && !this._recovering) {
+                this.needsRecovery = true;
+                this._clockConfirmedMoving = false;
+                this.resumeAll();
+              }
+            } else if (ctx.state === 'running') {
+              if (!document.hidden && !gameState.paused && this.bgmRunning) {
+                this.resumeBGM(true);
+              }
+            }
+          };
+        }
+
+        playSilentWake() {
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          try {
+            const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(this.ctx.destination);
+            src.start(0);
+          } catch (_) {}
+        }
+
+        recreateContext() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.applySilentModeSession(true);
+          const oldCtx = this.ctx;
+          if (this.bgmTimerId) {
+            clearInterval(this.bgmTimerId);
+            this.bgmTimerId = null;
+          }
+          if (oldCtx) {
+            try { oldCtx.onstatechange = null; } catch (_) {}
+            try { oldCtx.close().catch(() => {}); } catch (_) {}
+          }
+          this.ctx = null;
+          const newCtx = new AudioCtx();
+          this._initContextGraph(newCtx);
+          this.contextStalled = false;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+          this.playSilentWake();
+          if (newCtx.state !== 'running') {
+            newCtx.resume().catch(() => {});
+          }
+          if (this.bgmRunning) {
+            this.bgmPaused = false;
+            this.resumeBGM(true);
+          }
+          return newCtx;
         }
 
         ensureContext() {
           this.applySilentModeSession();
-          if (!this.ctx) {
+          if (!this.ctx || this.ctx.state === 'closed') {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
-            this.ctx = new AudioCtx();
-
-            this.compressor = this.ctx.createDynamicsCompressor();
-            this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
-            this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
-            this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
-            this.compressor.attack.setValueAtTime(0.004, this.ctx.currentTime);
-            this.compressor.release.setValueAtTime(0.14, this.ctx.currentTime);
-
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.setValueAtTime(0.92, this.ctx.currentTime);
-
-            this.bgmGain = this.ctx.createGain();
-            this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), this.ctx.currentTime);
-
-            this.sfxGain = this.ctx.createGain();
-            this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, this.ctx.currentTime);
-
-            this.bgmGain.connect(this.compressor);
-            this.sfxGain.connect(this.compressor);
-            this.compressor.connect(this.masterGain);
-            this.masterGain.connect(this.ctx.destination);
-
-            const bufLen = this.ctx.sampleRate;
-            this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-            const data = this.noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) {
-              data[i] = Math.random() * 2 - 1;
-            }
+            this._initContextGraph(new AudioCtx());
           }
 
           if (this.ctx.state !== 'running') {
@@ -3780,38 +3860,76 @@
           }
         }
 
-        resumeBGM() {
+        resumeBGM(force = false) {
           const ctx = this.ensureContext();
           if (!ctx) return;
           if (!this.bgmRunning) {
             this.startBGM();
             return;
           }
-          if (!this.bgmPaused) return;
+          if (!this.bgmPaused && !force && this.bgmTimerId) return;
 
+          const wasPaused = this.bgmPaused;
           this.bgmPaused = false;
-          this.bgmNextTime = ctx.currentTime + 0.05;
           const now = ctx.currentTime;
-          this.bgmGain.gain.cancelScheduledValues(now);
-          this.bgmGain.gain.setValueAtTime(0.0001, now);
-          this.bgmGain.gain.linearRampToValueAtTime(this.getMoodVolume(), now + 0.08);
+          if (wasPaused || !this.bgmTimerId || this.bgmNextTime < now - 0.2 || this.bgmNextTime > now + 0.6) {
+            this.bgmNextTime = now + 0.04;
+          }
+          const targetVol = this.getMoodVolume();
+          if (this.masterGain) {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(0.92, now);
+          }
+          if (this.sfxGain) {
+            this.sfxGain.gain.cancelScheduledValues(now);
+            this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, now);
+          }
+          if (this.bgmGain) {
+            this.bgmGain.gain.cancelScheduledValues(now);
+            if (targetVol <= 0.0001) {
+              this.bgmGain.gain.setValueAtTime(0, now);
+            } else {
+              this.bgmGain.gain.setTargetAtTime(targetVol, now, 0.025);
+            }
+          }
 
           if (this.bgmTimerId) clearInterval(this.bgmTimerId);
           this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
         }
 
         suspendAll() {
+          if (this._bounceTimer) {
+            clearTimeout(this._bounceTimer);
+            this._bounceTimer = null;
+          }
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
           this.pauseBGM();
-          if (this.ctx && this.ctx.state === 'running') {
+          if (this.ctx && this.ctx.state !== 'closed' && this.ctx.state !== 'suspended') {
             this.ctx.suspend().catch(() => {});
           }
         }
 
+        handlePageHide() {
+          this.wasHidden = true;
+          this.needsRecovery = true;
+          this.contextStalled = false;
+          this._recoverSeq++;
+          this._recovering = false;
+          this.suspendAll();
+        }
+
         resumeAll() {
-          if (!this.ctx) return;
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          this.applySilentModeSession();
           const doResumeBgm = () => {
-            if (this.bgmRunning) {
-              this.resumeBGM();
+            if (!document.hidden && !gameState.paused && this.bgmRunning) {
+              this.playSilentWake();
+              this.resumeBGM(true);
             }
           };
           if (this.ctx.state !== 'running') {
@@ -3821,20 +3939,193 @@
           }
         }
 
-        // Reliable Pause -> 0.1s wait -> Resume cycle (matching manual ≡ -> Resume)
-        bounceResume() {
-          if (!this.ctx || !this.bgmRunning) return;
+        verifyAudioHealth(seq) {
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          const startTime = this.ctx.currentTime;
+          this._verifyTimer = setTimeout(() => {
+            this._verifyTimer = null;
+            if (seq !== this._recoverSeq || document.hidden || gameState.paused || !this.ctx) return;
+            if (this.ctx.state === 'running' && this.ctx.currentTime > startTime + 0.04) {
+              this._clockConfirmedMoving = true;
+              this.contextStalled = false;
+              this.needsRecovery = false;
+              this.wasHidden = false;
+              if (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId)) {
+                this.resumeBGM(true);
+              }
+            } else if (this.ctx.state === 'running' && this.ctx.currentTime <= startTime + 0.01) {
+              this.contextStalled = true;
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+            } else {
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+            }
+          }, 260);
+        }
+
+        // Automatic Pause -> Resume cycle on screen return (matches manual Pause -> Resume)
+        recoverOnReturn(force = false) {
+          if (!this.ctx || document.hidden || gameState.paused) return;
+          const needsIt = force || this.wasHidden || this.needsRecovery || this.contextStalled ||
+            this.ctx.state !== 'running' || (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId));
+          if (!needsIt) return;
+
+          const nowPerf = performance.now();
+          if (!force && nowPerf - this._lastReturnRecoverAt < 180) return;
+          this._lastReturnRecoverAt = nowPerf;
+
           if (this._bounceTimer) {
             clearTimeout(this._bounceTimer);
             this._bounceTimer = null;
           }
-          this.suspendAll();
-          this._bounceTimer = setTimeout(() => {
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+
+          const seq = ++this._recoverSeq;
+          this._recovering = true;
+          this.needsRecovery = true;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+
+          this.applySilentModeSession(true);
+          this.pauseBGM();
+
+          const finishResume = () => {
+            if (seq !== this._recoverSeq) return;
+            this._bounceTimer = setTimeout(() => {
+              this._bounceTimer = null;
+              if (seq !== this._recoverSeq) return;
+              this._recovering = false;
+              if (document.hidden || gameState.paused || !this.ctx) return;
+
+              this.applySilentModeSession();
+              this.playSilentWake();
+              const onResumed = () => {
+                if (seq !== this._recoverSeq || document.hidden || gameState.paused) return;
+                this.playSilentWake();
+                if (this.bgmRunning) this.resumeBGM(true);
+                this.verifyAudioHealth(seq);
+              };
+              if (this.ctx.state !== 'running') {
+                this.ctx.resume().then(onResumed).catch(() => {});
+                if (this.bgmRunning) this.resumeBGM(true);
+                this.verifyAudioHealth(seq);
+              } else {
+                onResumed();
+              }
+            }, 60);
+          };
+
+          if (this.ctx.state !== 'suspended' && this.ctx.state !== 'closed') {
+            let settled = false;
+            const onceFinish = () => {
+              if (settled) return;
+              settled = true;
+              finishResume();
+            };
+            this.ctx.suspend().then(onceFinish).catch(onceFinish);
+            setTimeout(onceFinish, 100);
+          } else {
+            finishResume();
+          }
+        }
+
+        // Synchronous user-gesture recovery (NEVER defers ctx.resume() into setTimeout)
+        recoverFromGesture(force = false) {
+          this.unlock();
+          if (gameState.paused && !force) return;
+
+          const broken = force || this.needsRecovery || this.wasHidden || this.contextStalled ||
+            !this.ctx || this.ctx.state !== 'running' ||
+            (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId));
+          if (!broken) return;
+
+          if (this._bounceTimer) {
+            clearTimeout(this._bounceTimer);
             this._bounceTimer = null;
-            if (!document.hidden && !gameState.paused) {
-              this.resumeAll();
+          }
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+
+          const seq = ++this._recoverSeq;
+          this._recovering = false;
+          this._lastKeepAliveTime = -1;
+          this.applySilentModeSession(true);
+
+          if (!this.ctx || this.ctx.state === 'closed' || this.contextStalled) {
+            this.recreateContext();
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().then(() => {
+              if (seq !== this._recoverSeq || document.hidden || (gameState.paused && !force)) return;
+              this.playSilentWake();
+              if (this.bgmRunning) this.resumeBGM(true);
+              this.verifyAudioHealth(seq);
+            }).catch(() => {});
+            this.playSilentWake();
+            if (this.bgmRunning) this.resumeBGM(true);
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          // Context claims 'running' after background return without confirmed advancing clock -> rebuild cleanly inside gesture
+          if ((this.wasHidden || this.needsRecovery) && !this._clockConfirmedMoving) {
+            this.recreateContext();
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          this.playSilentWake();
+          if (this.bgmRunning) this.resumeBGM(true);
+          this.verifyAudioHealth(seq);
+        }
+
+        keepAliveTick() {
+          if (!this.ctx || !this.bgmRunning || document.hidden || gameState.paused) return;
+          if (this._recovering) return;
+
+          const curTime = this.ctx.currentTime;
+          if (this.ctx.state === 'running') {
+            if (this._lastKeepAliveTime >= 0) {
+              if (curTime > this._lastKeepAliveTime + 0.05) {
+                this._clockConfirmedMoving = true;
+                this.contextStalled = false;
+                if (this.bgmPaused || !this.bgmTimerId || this.needsRecovery) {
+                  this.resumeBGM(true);
+                  this.needsRecovery = false;
+                  this.wasHidden = false;
+                }
+              } else if (curTime <= this._lastKeepAliveTime + 0.005) {
+                this.contextStalled = true;
+                this.needsRecovery = true;
+                this._clockConfirmedMoving = false;
+                if (performance.now() - this._lastReturnRecoverAt > 1500) {
+                  this.recoverOnReturn(true);
+                }
+              }
             }
-          }, 100);
+          } else {
+            this.needsRecovery = true;
+            this._clockConfirmedMoving = false;
+            this.resumeAll();
+          }
+          this._lastKeepAliveTime = curTime;
+        }
+
+        bounceResume() {
+          this.recoverOnReturn(true);
         }
 
         resetAudio(mood = 'playing') {
@@ -3885,7 +4176,7 @@
           if (this.ctx.state !== 'running') return;
 
           const lookahead = 0.13;
-          if (this.bgmNextTime < this.ctx.currentTime - 0.25) {
+          if (this.bgmNextTime < this.ctx.currentTime - 0.25 || this.bgmNextTime > this.ctx.currentTime + 1.0) {
             this.bgmNextTime = this.ctx.currentTime + 0.04;
           }
 
@@ -10719,28 +11010,23 @@
         const joyKnob = document.getElementById('joystick-knob');
         const maxR = 46;
 
-        // Global gesture audio unlock & recovery (handles iOS/mobile resume after returning to tab)
+        // Global synchronous gesture audio unlock & recovery (never defer ctx.resume() on iOS Safari)
         const unlockAudioOnGesture = () => {
-          sfx.unlock();
-          if (!gameState.paused) {
-            if (sfx.ctx && (sfx.ctx.state !== 'running' || sfx.bgmPaused)) {
-              sfx.bounceResume();
-            } else {
-              sfx.resumeAll();
-            }
-          }
+          sfx.recoverFromGesture(false);
         };
+        window.addEventListener('touchstart', unlockAudioOnGesture, { capture: true, passive: true });
+        window.addEventListener('touchend', unlockAudioOnGesture, { capture: true, passive: true });
+        window.addEventListener('click', unlockAudioOnGesture, { capture: true, passive: true });
         window.addEventListener('pointerdown', (e) => {
+          unlockAudioOnGesture();
           const onUI = isInteractiveUI(e.target);
           if (onUI) {
-            // Defer audio/touch-UI class changes so the very first tap's click event on buttons is never cancelled
+            // Defer only touch-UI class changes so the very first tap's click event on buttons is never cancelled
             setTimeout(() => {
-              unlockAudioOnGesture();
               if (e.pointerType === 'touch') enableTouchMode();
               else if (e.pointerType === 'mouse') disableTouchMode();
             }, 0);
           } else {
-            unlockAudioOnGesture();
             if (e.pointerType === 'touch') enableTouchMode();
             else if (e.pointerType === 'mouse') disableTouchMode();
           }
@@ -13468,8 +13754,10 @@
           if (shouldPause) {
             sfx.suspendAll();
           } else {
-            sfx.resumeAll();
+            sfx.recoverFromGesture(true);
           }
+        } else if (!shouldPause) {
+          sfx.recoverFromGesture(false);
         }
       }
 
@@ -15262,13 +15550,13 @@
 
         const tryResumeAudioOnReturn = () => {
           if (!document.hidden && !gameState.paused) {
-            sfx.bounceResume();
+            sfx.recoverOnReturn(false);
           }
         };
 
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
-            sfx.suspendAll();
+            sfx.handlePageHide();
             if (online.active && !online.spectating) {
               if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
                 handleOnlineForfeit('画面を閉じたため脱落');
@@ -15282,7 +15570,13 @@
         });
 
         window.addEventListener('focus', tryResumeAudioOnReturn);
-        window.addEventListener('pageshow', tryResumeAudioOnReturn);
+        window.addEventListener('pageshow', (e) => {
+          if (e && e.persisted) {
+            sfx.wasHidden = true;
+            sfx.needsRecovery = true;
+          }
+          tryResumeAudioOnReturn();
+        });
 
         window.addEventListener('gamepadconnected', () => {
           const toastEl = document.getElementById('impact-toast');
@@ -15304,6 +15598,7 @@
         });
 
         window.addEventListener('pagehide', () => {
+          sfx.handlePageHide();
           if (online.active && !online.spectating) {
             if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
               handleOnlineForfeit('接続切断のため脱落');
@@ -15663,14 +15958,12 @@
         const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
         lastFrameTime = now;
 
-        // Continuously ensure audio resumes whenever visible & not paused (same as Resume button)
+        // Continuously verify audio clock & resume whenever visible & not paused
         if (!document.hidden && !gameState.paused && sfx.ctx && sfx.bgmRunning) {
           audioKeepAliveAccum += dt;
           if (audioKeepAliveAccum >= 0.45) {
             audioKeepAliveAccum = 0;
-            if (sfx.ctx.state !== 'running' || sfx.bgmPaused) {
-              sfx.resumeAll();
-            }
+            sfx.keepAliveTick();
           }
         }
 
