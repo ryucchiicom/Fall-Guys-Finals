@@ -5292,15 +5292,15 @@
       let iceStageMaterials = null;
 
       const ICE_CFG = {
-        RINGS: 5,
+        RINGS: 3,
         BASE_Y: 0.0,
         MAX_LAYERS: 3,
-        COOLDOWN: 1.0,
-        SHAKE_DURATION: 1.0,
+        COOLDOWN: HEX_CFG.TRIGGER_DURATION,
+        SHAKE_DURATION: HEX_CFG.TRIGGER_DURATION,
         CANNON_FIRE_DELAY: 1.0,
-        CANNON_RADIUS: 23.6,
-        CANNON_Y: 6.4,
-        OUTER_BOUND_R: 25.0
+        CANNON_RADIUS: 16.4,
+        CANNON_Y: 5.8,
+        OUTER_BOUND_R: 17.5
       };
 
       function createSnowboarderBodyTexture() {
@@ -6739,8 +6739,8 @@
 
         // Festive Thin Ice perimeter rim (pink & snow-cyan ring with icicles & rainbow arch matching the screenshots)
         const rimGroup = new THREE.Group();
-        const rimR = 26.5;
-        const rimY = 5.4;
+        const rimR = 18.8;
+        const rimY = 5.2;
         const snowTrimMat = new THREE.MeshPhongMaterial({ color: 0x7ce8ff, shininess: 46 });
         const pinkRailMat = new THREE.MeshPhongMaterial({ color: 0xff62ad, shininess: 50 });
         const icicleMat = new THREE.MeshPhongMaterial({ color: 0xffb3dc, shininess: 65 });
@@ -8594,10 +8594,15 @@
         prevGrabTargetId: null,
         grabStartTime: 0,
         grabDuration: 0,
+        mutualGrabDuration: 0,
+        wasMutualGrab: false,
+        grabWaitRelease: false,
         grabCooldown: 0,
         grabParticleTimer: 0,
         grabPopTargetId: null,
         grabPopTime: 0,
+        grabMutualReleaseTargetId: null,
+        grabMutualReleaseTime: 0,
         heldBallId: null,
         isGrabbed: false,
         grabbedById: null,
@@ -8823,8 +8828,8 @@
         const muzzleX = cannon.x + dirX * 2.15;
         const muzzleY = cannon.y + 0.72;
         const muzzleZ = cannon.z + dirZ * 2.15;
-        const horizSpeed = 12.0 + rSpd * 7.2;
-        const upSpeed = 6.8 + rUp * 4.0;
+        const horizSpeed = 8.4 + rSpd * 5.6;
+        const upSpeed = 6.2 + rUp * 3.4;
 
         ball.active = true;
         ball.pinned = false;
@@ -9673,8 +9678,8 @@
         }
         if (gameState.currentStage === 'thin_ice') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 11.2;
-          const z = Math.sin(ang) * 11.2;
+          const x = Math.cos(ang) * 7.0;
+          const z = Math.sin(ang) * 7.0;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -10714,6 +10719,8 @@
                 grabStartTime: p.grabStartTime || 0,
                 lastHandledGrabStart: 0,
                 lastGrabPopTime: p.grabPopTime || 0,
+                lastMutualReleaseTime: p.grabMutualReleaseTime || 0,
+                mutualEndTime: 0,
                 heldBallId: typeof p.heldBallId === 'number' ? p.heldBallId : null,
                 lastChatTime: p.chatTime || 0,
                 chatTimer: 0,
@@ -10742,6 +10749,37 @@
               rp.grabStartTime = p.grabStartTime || 0;
               rp.heldBallId = nextHeldBallId;
 
+              // Mutual grab >= 3s release sync: if rival released after 3s+, release our grab too without popping
+              if (
+                p.grabMutualReleaseTargetId === online.myId &&
+                p.grabMutualReleaseTime &&
+                p.grabMutualReleaseTime !== rp.lastMutualReleaseTime
+              ) {
+                rp.lastMutualReleaseTime = p.grabMutualReleaseTime;
+                if (
+                  Date.now() - p.grabMutualReleaseTime < 2500 &&
+                  (player.grabTargetId === rp.id || player.prevGrabTargetId === rp.id)
+                ) {
+                  player.grabTargetId = null;
+                  player.prevGrabTargetId = null;
+                  player.grabStartTime = 0;
+                  player.grabDuration = 0;
+                  player.mutualGrabDuration = 0;
+                  player.wasMutualGrab = false;
+                  player.grabCooldown = 0.5;
+                  player.grabWaitRelease = true;
+                  player.grabbing = false;
+                  if (player.touchGrabLocked) {
+                    player.touchGrabLocked = false;
+                    player.touchGrabHeld = false;
+                    const btnGrabEl = document.getElementById('btn-touch-grab');
+                    if (btnGrabEl) btnGrabEl.classList.remove('grabbing', 'grab-locked', 'grab-small-text');
+                    if (window.refreshGrabBtnLabel) window.refreshGrabBtnLabel();
+                  }
+                  sendMyOnlineState(true, false);
+                }
+              }
+
               // Apply mutual pop knockback when a rival's 1-second grab expires on us (deduped with timer pop)
               if (
                 p.grabPopTargetId === online.myId &&
@@ -10757,9 +10795,9 @@
                   const pd = Math.hypot(px, pz);
                   const nx = pd > 1e-3 ? px / pd : Math.sin(player.facing + Math.PI);
                   const nz = pd > 1e-3 ? pz / pd : Math.cos(player.facing + Math.PI);
-                  player.vx += nx * 6.8;
-                  player.vz += nz * 6.8;
-                  player.vy = Math.max(player.vy, 2.8);
+                  player.vx += nx * 4.6;
+                  player.vz += nz * 4.6;
+                  player.vy = Math.max(player.vy, 2.0);
                   player.grounded = false;
                   const midPos = new THREE.Vector3((player.x + rp.x) * 0.5, player.y + 0.95, (player.z + rp.z) * 0.5);
                   spawnWhitePopMark(midPos);
@@ -11113,6 +11151,8 @@
           grabStartTime: (player.grabbing && player.grabTargetId) ? (player.grabStartTime || 0) : 0,
           grabPopTargetId: player.grabPopTargetId || null,
           grabPopTime: player.grabPopTime || 0,
+          grabMutualReleaseTargetId: player.grabMutualReleaseTargetId || null,
+          grabMutualReleaseTime: player.grabMutualReleaseTime || 0,
           heldBallId: typeof player.heldBallId === 'number' ? player.heldBallId : null,
           endlessPref: Boolean(loadSavedSettings().endlessMode),
           chatText: online.myChatText || '',
@@ -12023,6 +12063,9 @@
         player.touchGrabLocked = false;
         player.grabbing = false;
         player.grabTargetId = null;
+        player.grabWaitRelease = false;
+        player.mutualGrabDuration = 0;
+        player.wasMutualGrab = false;
         const btnGrab = document.getElementById('btn-touch-grab');
         if (btnGrab) btnGrab.classList.remove('grabbing', 'grab-locked', 'grab-small-text');
         const grabHint = document.getElementById('grab-swipe-hint');
@@ -13284,7 +13327,11 @@
             const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled && player.grabCooldown <= 0;
             const canGrabBall = !online.spectating && blastBalls.length > 0;
             const canGrabAny = canGrabRival || canGrabBall;
-            const grabInputHeld = canGrabAny && (keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld || gamepadInput.grabHeld);
+            const rawGrabHeld = Boolean(keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld || gamepadInput.grabHeld);
+            if (!rawGrabHeld) {
+              player.grabWaitRelease = false;
+            }
+            const grabInputHeld = canGrabAny && rawGrabHeld && !player.grabWaitRelease;
             player.grabbing = Boolean(grabInputHeld);
             player.grabTargetId = null;
             player.isGrabbed = false;
@@ -13366,10 +13413,13 @@
                     player.prevGrabTargetId = bestRp.id;
                     player.grabStartTime = nowMs;
                     player.grabDuration = 0;
+                    player.mutualGrabDuration = 0;
+                    player.wasMutualGrab = false;
                     player.grabTargetId = bestRp.id;
                     if (online.active) sendMyOnlineState(true, false);
                   }
-                  player.grabDuration = (nowMs - player.grabStartTime) / 1000;
+
+                  const isMutualNow = bestRp.grabTargetId === online.myId;
 
                   // Visually pull grabbed target slightly toward attacker's hands on attacker's screen
                   const desiredRx = player.x + fwdX * 0.95;
@@ -13383,81 +13433,159 @@
                     (player.z + bestRp.z) * 0.5
                   );
 
-                  if (player.grabDuration >= 1.0) {
-                    // Exact 1.0s from grabStartTime: pop & 0.5s cooldown
-                    const px = player.x - bestRp.x;
-                    const pz = player.z - bestRp.z;
-                    const pd = Math.hypot(px, pz);
-                    const nx = pd > 1e-3 ? px / pd : -fwdX;
-                    const nz = pd > 1e-3 ? pz / pd : -fwdZ;
-
-                    player.vx += nx * 6.8;
-                    player.vz += nz * 6.8;
-                    player.vy = Math.max(player.vy, 2.8);
-                    player.grounded = false;
-
-                    player.grabTargetId = null;
-                    player.prevGrabTargetId = null;
-                    player.grabStartTime = 0;
+                  if (isMutualNow) {
+                    // Mutual grab: keep holding without popping; accumulate mutual duration
+                    player.wasMutualGrab = true;
+                    player.mutualGrabDuration += subDt;
+                    player.grabStartTime = nowMs;
                     player.grabDuration = 0;
-                    player.grabCooldown = 0.5; // 1/2 sec cooldown after 1.0s pop
-                    player.grabbing = false;
-                    player.grabPopTargetId = bestRp.id;
-                    player.grabPopTime = nowMs;
-
-                    spawnWhitePopMark(midPos);
-                    sfx.playGrabPop();
-                    if (online.active) sendMyOnlineState(true, false);
-                  } else {
                     player.grabTargetId = bestRp.id;
                     speedScale *= 0.78;
+                  } else if (player.wasMutualGrab) {
+                    // Rival just let go of a mutual grab
+                    if (player.mutualGrabDuration >= 3.0) {
+                      // 3s+ mutual grab -> other player also releases automatically without popping
+                      player.grabTargetId = null;
+                      player.prevGrabTargetId = null;
+                      player.grabStartTime = 0;
+                      player.grabDuration = 0;
+                      player.mutualGrabDuration = 0;
+                      player.wasMutualGrab = false;
+                      player.grabCooldown = 0.5;
+                      player.grabWaitRelease = true;
+                      player.grabbing = false;
+                      if (player.touchGrabLocked) {
+                        player.touchGrabLocked = false;
+                        player.touchGrabHeld = false;
+                        const btnGrabEl = document.getElementById('btn-touch-grab');
+                        if (btnGrabEl) btnGrabEl.classList.remove('grabbing', 'grab-locked', 'grab-small-text');
+                        if (window.refreshGrabBtnLabel) window.refreshGrabBtnLabel();
+                      }
+                      if (online.active) sendMyOnlineState(true, false);
+                    } else {
+                      // < 3s mutual grab -> transitions to one-sided grab and pops 1.0s later
+                      player.wasMutualGrab = false;
+                      player.mutualGrabDuration = 0;
+                      player.grabStartTime = nowMs;
+                      player.grabDuration = 0;
+                      player.grabTargetId = bestRp.id;
+                      speedScale *= 0.78;
+                      if (online.active) sendMyOnlineState(true, false);
+                    }
+                  } else {
+                    player.grabDuration = (nowMs - player.grabStartTime) / 1000;
+                    if (player.grabDuration >= 1.0) {
+                      // Exact 1.0s from grabStartTime: slightly softer pop & 0.5s cooldown
+                      const px = player.x - bestRp.x;
+                      const pz = player.z - bestRp.z;
+                      const pd = Math.hypot(px, pz);
+                      const nx = pd > 1e-3 ? px / pd : -fwdX;
+                      const nz = pd > 1e-3 ? pz / pd : -fwdZ;
+
+                      player.vx += nx * 4.6;
+                      player.vz += nz * 4.6;
+                      player.vy = Math.max(player.vy, 2.0);
+                      player.grounded = false;
+
+                      player.grabTargetId = null;
+                      player.prevGrabTargetId = null;
+                      player.grabStartTime = 0;
+                      player.grabDuration = 0;
+                      player.mutualGrabDuration = 0;
+                      player.wasMutualGrab = false;
+                      player.grabCooldown = 0.5; // 1/2 sec cooldown after 1.0s pop
+                      player.grabbing = false;
+                      player.grabPopTargetId = bestRp.id;
+                      player.grabPopTime = nowMs;
+
+                      spawnWhitePopMark(midPos);
+                      sfx.playGrabPop();
+                      if (online.active) sendMyOnlineState(true, false);
+                    } else {
+                      player.grabTargetId = bestRp.id;
+                      speedScale *= 0.78;
+                    }
                   }
                 } else {
                   if (player.prevGrabTargetId) {
+                    const prevId = player.prevGrabTargetId;
+                    const nowRel = Date.now();
+                    if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
+                      player.grabMutualReleaseTargetId = prevId;
+                      player.grabMutualReleaseTime = nowRel;
+                    } else if (player.wasMutualGrab) {
+                      const prevRp = remotePlayers.get(prevId);
+                      if (prevRp) prevRp.mutualEndTime = nowRel;
+                    }
                     player.grabCooldown = Math.max(player.grabCooldown, 0.25); // 1/4 sec cooldown on release
                     player.prevGrabTargetId = null;
                     player.grabStartTime = 0;
                     player.grabDuration = 0;
+                    player.mutualGrabDuration = 0;
+                    player.wasMutualGrab = false;
                     if (online.active) sendMyOnlineState(true, false);
                   }
                 }
               } else if (player.prevGrabTargetId) {
+                const prevId = player.prevGrabTargetId;
+                const nowRel = Date.now();
+                if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
+                  player.grabMutualReleaseTargetId = prevId;
+                  player.grabMutualReleaseTime = nowRel;
+                } else if (player.wasMutualGrab) {
+                  const prevRp = remotePlayers.get(prevId);
+                  if (prevRp) prevRp.mutualEndTime = nowRel;
+                }
                 player.grabCooldown = Math.max(player.grabCooldown, 0.25);
                 player.prevGrabTargetId = null;
                 player.grabStartTime = 0;
                 player.grabDuration = 0;
+                player.mutualGrabDuration = 0;
+                player.wasMutualGrab = false;
                 if (online.active) sendMyOnlineState(true, false);
               }
             } else if (player.prevGrabTargetId) {
               // Released grab button voluntarily: 1/4 sec cooldown
+              const prevId = player.prevGrabTargetId;
+              const nowRel = Date.now();
+              if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
+                player.grabMutualReleaseTargetId = prevId;
+                player.grabMutualReleaseTime = nowRel;
+              } else if (player.wasMutualGrab) {
+                const prevRp = remotePlayers.get(prevId);
+                if (prevRp) prevRp.mutualEndTime = nowRel;
+              }
               player.grabCooldown = Math.max(player.grabCooldown, 0.25);
               player.prevGrabTargetId = null;
               player.grabStartTime = 0;
               player.grabDuration = 0;
+              player.mutualGrabDuration = 0;
+              player.wasMutualGrab = false;
               if (online.active) sendMyOnlineState(true, false);
             }
 
-            // Victim side: respect attacker's grabTargetId & grabStartTime (gradual pull + fair 1.0s pop)
+            // Victim side: respect attacker's grabTargetId & grabStartTime (no pop during mutual grab, fair 1.0s pop otherwise)
             player.grabbedById = null;
             if (online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled) {
               const nowMs = Date.now();
               for (const rp of remotePlayers.values()) {
                 if (!rp.alive || rp.grabTargetId !== online.myId) continue;
-                const gStart = rp.grabStartTime || 0;
-                const elapsedMs = gStart > 0 ? (nowMs - gStart) : 0;
+                const isMutualVictim = player.grabTargetId === rp.id;
+                const effStart = Math.max(rp.grabStartTime || 0, rp.mutualEndTime || 0);
+                const elapsedMs = effStart > 0 ? (nowMs - effStart) : 0;
 
-                if (gStart > 0 && elapsedMs >= 1000) {
+                if (!isMutualVictim && effStart > 0 && elapsedMs >= 1000) {
                   // 1.0s elapsed since attacker's grabStartTime -> pop immediately on victim side too
-                  if (rp.lastHandledGrabStart !== gStart) {
-                    rp.lastHandledGrabStart = gStart;
+                  if (rp.lastHandledGrabStart !== effStart) {
+                    rp.lastHandledGrabStart = effStart;
                     const px = player.x - rp.x;
                     const pz = player.z - rp.z;
                     const pd = Math.hypot(px, pz);
                     const nx = pd > 1e-3 ? px / pd : Math.sin(player.facing + Math.PI);
                     const nz = pd > 1e-3 ? pz / pd : Math.cos(player.facing + Math.PI);
-                    player.vx += nx * 6.8;
-                    player.vz += nz * 6.8;
-                    player.vy = Math.max(player.vy, 2.8);
+                    player.vx += nx * 4.6;
+                    player.vz += nz * 4.6;
+                    player.vy = Math.max(player.vy, 2.0);
                     player.grounded = false;
                     const midPos = new THREE.Vector3((player.x + rp.x) * 0.5, player.y + 0.95, (player.z + rp.z) * 0.5);
                     spawnWhitePopMark(midPos);
@@ -13513,7 +13641,12 @@
               let diff = targetFacing - player.facing;
               while (diff > Math.PI) diff -= Math.PI * 2;
               while (diff < -Math.PI) diff += Math.PI * 2;
-              player.facing += diff * Math.min(1, 14 * subDt);
+              if (player.isGrabbed) {
+                const maxTurn = 1.35 * subDt;
+                player.facing += THREE.MathUtils.clamp(diff, -maxTurn, maxTurn);
+              } else {
+                player.facing += diff * Math.min(1, 14 * subDt);
+              }
             }
           }
 
@@ -13525,7 +13658,7 @@
             !player.diveActive &&
             player.diveRecoveryTimer <= 0
           ) {
-            player.vy = player.isGrabbed ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
+            player.vy = (player.isGrabbed || Boolean(player.grabTargetId)) ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
             player.grounded = false;
             player.coyoteTimer = 0;
             player.jumpBuffer = 0;
@@ -14277,10 +14410,10 @@
           }
           if (gameState.currentStage === 'thin_ice') {
             gameState.menuOrbitAngle += dt * 0.18;
-            const r = 27.5;
+            const r = 20.5;
             camera.position.set(
               Math.cos(gameState.menuOrbitAngle) * r,
-              11.8,
+              10.2,
               Math.sin(gameState.menuOrbitAngle) * r
             );
             camera.lookAt(0, 1.0, 0);
@@ -15209,7 +15342,11 @@
         player.grabbing = false;
         player.grabTargetId = null;
         player.prevGrabTargetId = null;
+        player.grabStartTime = 0;
         player.grabDuration = 0;
+        player.mutualGrabDuration = 0;
+        player.wasMutualGrab = false;
+        player.grabWaitRelease = false;
         player.grabCooldown = 0;
         player.grabParticleTimer = 0;
         player.isGrabbed = false;
