@@ -703,14 +703,6 @@
       background: radial-gradient(circle at 40% 35%, #ff9100 0%, #e65100 65%, #bf360c 100%);
     }
 
-    .swatch.snowboarder {
-      background: linear-gradient(135deg, #ff2e93 0%, #ff7024 32%, #ffca28 52%, #5e35b1 78%, #2962ff 100%);
-    }
-
-    .swatch.snowman {
-      background: linear-gradient(180deg, #4a148c 0%, #4a148c 28%, #f4f9ff 30%, #e3f2fd 78%, #e53935 80%, #f4f9ff 100%);
-    }
-
     .stage-weight-bar {
       margin-top: 8px;
       background: #fff;
@@ -743,11 +735,6 @@
 
     .stage-weight-ro {
       background: linear-gradient(90deg, #ab47bc, #7b1fa2);
-      height: 100%;
-    }
-
-    .stage-weight-ice {
-      background: linear-gradient(90deg, #4dd0e1, #0097a7);
       height: 100%;
     }
 
@@ -2641,12 +2628,12 @@
 
         <div class="help-item">
           <div class="help-item-title">📖 略称ガイド（ステージ名）</div>
-          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロールオフ（Roll Off）<br />・<strong>Ice</strong>：パキパキアイス（Thin Ice）</div>
+          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロールオフ（Roll Off）</div>
         </div>
 
         <div class="help-item">
           <div class="help-item-title">🏆 限定スキンの解放条件</div>
-          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝 ／ ドラゴン：50勝 ／ スノーボーダー：70勝 ／ ゆきだるま：100勝</div>
+          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝 ／ ドラゴン：50勝</div>
         </div>
 
         <div class="help-item" style="margin-bottom:2px;">
@@ -2724,16 +2711,6 @@
               <span class="swatch dragon"></span>
               <span>ドラゴン</span>
               <span class="costume-lock-sub" id="dragon-lock-label"></span>
-            </button>
-            <button class="costume-btn" data-costume="snowboarder" id="btn-costume-snowboarder">
-              <span class="swatch snowboarder"></span>
-              <span>スノーボーダー</span>
-              <span class="costume-lock-sub" id="snowboarder-lock-label"></span>
-            </button>
-            <button class="costume-btn" data-costume="snowman" id="btn-costume-snowman">
-              <span class="swatch snowman"></span>
-              <span>ゆきだるま</span>
-              <span class="costume-lock-sub" id="snowman-lock-label"></span>
             </button>
           </div>
           <button class="costume-expand-btn" id="btn-toggle-all-skins">📋 全て見る</button>
@@ -2819,7 +2796,6 @@
             <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
             <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
             <button class="mode-btn" data-val="roll_off">🎡 ロールオフ</button>
-            <button class="mode-btn" data-val="thin_ice">🧊 パキパキアイス</button>
             <button class="mode-btn" data-val="random">🎲 ランダム</button>
           </div>
         </div>
@@ -2896,23 +2872,10 @@
           </div>
         </div>
 
-        <div class="option-group" id="opt-group-ice-layers">
-          <div class="option-title">
-            <span>🧊 氷の層数</span>
-            <span style="font-size:0.7rem; color:#0277bd;">隙間なし3段階割れ</span>
-          </div>
-          <div class="option-desc">積み重なる氷タイルの層数を選択します（クイックマッチ・ランダム時は1〜3層からランダム）</div>
-          <div class="toggle-row" id="ice-layers-picker">
-            <button class="mode-btn" data-val="1">1層</button>
-            <button class="mode-btn" data-val="2">2層</button>
-            <button class="mode-btn active" data-val="3">3層（標準）</button>
-          </div>
-        </div>
-
         <div class="option-group" id="opt-group-blastball">
           <div class="option-title">
-            <span id="blastball-title">💣 ブラストボール生成数</span>
-            <span id="blastball-note" style="font-size:0.7rem; color:#8674a6;">1個以上は記録更新なし</span>
+            <span>💣 ブラストボール生成数</span>
+            <span style="font-size:0.7rem; color:#8674a6;">1個以上は記録更新なし</span>
           </div>
           <div class="option-desc" id="blastball-desc">掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）</div>
           <div class="slider-row">
@@ -2973,10 +2936,9 @@
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
-                <div class="stage-weight-js" id="quick-weight-js-bar" style="width:25%;"></div>
-                <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:25%;"></div>
-                <div class="stage-weight-ro" id="quick-weight-ro-bar" style="width:25%;"></div>
-                <div class="stage-weight-ice" id="quick-weight-ice-bar" style="width:25%;"></div>
+                <div class="stage-weight-js" id="quick-weight-js-bar" style="width:34%;"></div>
+                <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:33%;"></div>
+                <div class="stage-weight-ro" id="quick-weight-ro-bar" style="width:33%;"></div>
               </div>
             </div>
           </div>
@@ -3029,10 +2991,9 @@
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
-                <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:25%;"></div>
-                <div class="stage-weight-hex" id="lobby-weight-hex-bar" style="width:25%;"></div>
-                <div class="stage-weight-ro" id="lobby-weight-ro-bar" style="width:25%;"></div>
-                <div class="stage-weight-ice" id="lobby-weight-ice-bar" style="width:25%;"></div>
+                <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:34%;"></div>
+                <div class="stage-weight-hex" id="lobby-weight-hex-bar" style="width:33%;"></div>
+                <div class="stage-weight-ro" id="lobby-weight-ro-bar" style="width:33%;"></div>
               </div>
             </div>
             <div class="lobby-rule-chips" id="lobby-rule-chips" style="margin-bottom:0;"></div>
@@ -3146,7 +3107,6 @@
           <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 JS</button>
           <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Hex</button>
           <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 RO</button>
-          <button class="mode-btn" data-tab="qmp_ice" data-cat="qmp">🧊 Ice</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -4767,82 +4727,6 @@
           }
         }
 
-        playIceCrack(stage = 1) {
-          const ctx = this.ensureContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const isShatter = stage >= 4;
-          const baseFreq = isShatter ? 1850 : (stage === 3 ? 1520 : (stage === 2 ? 1280 : 1080));
-
-          // Crisp icy crystalline snap
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(baseFreq, now);
-          osc.frequency.exponentialRampToValueAtTime(baseFreq * (isShatter ? 0.38 : 0.62), now + (isShatter ? 0.16 : 0.08));
-          gain.gain.setValueAtTime(isShatter ? 0.24 : 0.18, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + (isShatter ? 0.18 : 0.095));
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(now);
-          osc.stop(now + (isShatter ? 0.19 : 0.10));
-
-          if (this.noiseBuffer) {
-            const count = isShatter ? 3 : 1;
-            for (let k = 0; k < count; k++) {
-              const t = now + k * 0.032;
-              const src = ctx.createBufferSource();
-              src.buffer = this.noiseBuffer;
-              const bp = ctx.createBiquadFilter();
-              bp.type = 'bandpass';
-              bp.frequency.setValueAtTime(2400 + k * 520, t);
-              bp.Q.setValueAtTime(2.6, t);
-              const nGain = ctx.createGain();
-              nGain.gain.setValueAtTime(isShatter ? 0.20 : 0.15, t);
-              nGain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
-              src.connect(bp);
-              bp.connect(nGain);
-              nGain.connect(this.sfxGain);
-              src.start(t);
-              src.stop(t + 0.07);
-            }
-          }
-        }
-
-        playCannonFire() {
-          const ctx = this.ensureContext();
-          if (!ctx) return;
-          const now = ctx.currentTime;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(195, now);
-          osc.frequency.exponentialRampToValueAtTime(48, now + 0.22);
-          gain.gain.setValueAtTime(0.32, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
-          osc.connect(gain);
-          gain.connect(this.sfxGain);
-          osc.start(now);
-          osc.stop(now + 0.26);
-
-          if (this.noiseBuffer) {
-            const src = ctx.createBufferSource();
-            src.buffer = this.noiseBuffer;
-            const lp = ctx.createBiquadFilter();
-            lp.type = 'lowpass';
-            lp.frequency.setValueAtTime(900, now);
-            lp.frequency.exponentialRampToValueAtTime(180, now + 0.18);
-            const nGain = ctx.createGain();
-            nGain.gain.setValueAtTime(0.22, now);
-            nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
-            src.connect(lp);
-            lp.connect(nGain);
-            nGain.connect(this.sfxGain);
-            src.start(now);
-            src.stop(now + 0.21);
-          }
-        }
-
         playVictory() {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -5139,167 +5023,6 @@
         return tex;
       }
 
-      // Colorful winter snowboarder jacket texture (matching screenshots: orange/pink/purple/blue/gold stripes)
-      function createSnowboarderTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = '#3f2fa8';
-        ctx.fillRect(0, 0, 256, 256);
-
-        const stripes = [
-          { y: 0,   h: 36, color: '#ff5252' },
-          { y: 36,  h: 34, color: '#ff8a1f' },
-          { y: 70,  h: 28, color: '#ffca28' },
-          { y: 98,  h: 36, color: '#e91e63' },
-          { y: 134, h: 40, color: '#6a1b9a' },
-          { y: 174, h: 42, color: '#2962ff' },
-          { y: 216, h: 40, color: '#4527a0' }
-        ];
-        ctx.save();
-        ctx.translate(128, 128);
-        ctx.rotate(-0.34);
-        ctx.translate(-180, -180);
-        for (let rep = -1; rep <= 1; rep++) {
-          stripes.forEach((st) => {
-            ctx.fillStyle = st.color;
-            ctx.fillRect(0, st.y + rep * 256, 420, st.h + 1);
-          });
-        }
-        ctx.restore();
-
-        // Subtle quilted jacket seams
-        ctx.strokeStyle = 'rgba(25, 12, 60, 0.28)';
-        ctx.lineWidth = 3;
-        for (let y = 32; y < 256; y += 36) {
-          ctx.beginPath();
-          ctx.moveTo(0, y);
-          ctx.lineTo(256, y);
-          ctx.stroke();
-        }
-        // Center zipper accent
-        ctx.fillStyle = '#ffd54f';
-        ctx.fillRect(125, 0, 6, 256);
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      // Thin Ice 3-stage procedural textures (Stage 0 intact bright cyan, Stage 1 cracked blue, Stage 2 deep see-through cracks)
-      function createThinIceTopTexture(stage) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        const cx = 128;
-        const cy = 128;
-
-        // Base glossy ice gradient inspired by Thin Ice screenshots
-        const grad = ctx.createRadialGradient(cx - 24, cy - 28, 12, cx, cy, 132);
-        if (stage === 0) {
-          grad.addColorStop(0.0, '#6ce6ff');
-          grad.addColorStop(0.55, '#26c8fb');
-          grad.addColorStop(1.0, '#0da5e8');
-        } else if (stage === 1) {
-          grad.addColorStop(0.0, '#44b4f5');
-          grad.addColorStop(0.6, '#1f88dc');
-          grad.addColorStop(1.0, '#1367b8');
-        } else {
-          grad.addColorStop(0.0, '#3678c4');
-          grad.addColorStop(0.6, '#235a9e');
-          grad.addColorStop(1.0, '#17407a');
-        }
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 256, 256);
-
-        // Subtle icy sheen bevel near edges
-        ctx.strokeStyle = stage === 0 ? 'rgba(235, 252, 255, 0.55)' : (stage === 1 ? 'rgba(180, 235, 255, 0.36)' : 'rgba(155, 210, 255, 0.28)');
-        ctx.lineWidth = 10;
-        ctx.beginPath();
-        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Frosty crystal facet highlights
-        ctx.fillStyle = stage === 0 ? 'rgba(255, 255, 255, 0.16)' : 'rgba(215, 244, 255, 0.10)';
-        ctx.beginPath();
-        ctx.moveTo(45, 52);
-        ctx.lineTo(132, 34);
-        ctx.lineTo(94, 110);
-        ctx.closePath();
-        ctx.fill();
-
-        const crackPaths = [
-          [[128, 128], [92, 95], [58, 72], [22, 52]],
-          [[128, 128], [164, 96], [202, 74], [238, 62]],
-          [[128, 128], [148, 168], [186, 206], [222, 232]],
-          [[128, 128], [94, 166], [62, 198], [32, 224]],
-          [[128, 128], [122, 76], [134, 34], [126, 6]],
-          [[92, 95], [76, 134], [38, 146]],
-          [[164, 96], [198, 132], [236, 142]]
-        ];
-
-        if (stage === 1) {
-          // Stage 1: clearly visible dark & icy-white surface cracks (solid, not see-through)
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          crackPaths.slice(0, 5).forEach((pts) => {
-            ctx.beginPath();
-            pts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-            ctx.strokeStyle = 'rgba(205, 245, 255, 0.65)';
-            ctx.lineWidth = 6.5;
-            ctx.stroke();
-
-            ctx.strokeStyle = 'rgba(11, 46, 98, 0.72)';
-            ctx.lineWidth = 3.2;
-            ctx.stroke();
-          });
-        } else if (stage >= 2) {
-          // Stage 2 (final crack stage): wide jagged cracks with alpha=0 cutout so players can see underneath!
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-
-          // Bright frost rim outlining each deep crack
-          crackPaths.forEach((pts) => {
-            ctx.beginPath();
-            pts.forEach(([x, y], idx) => idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-            ctx.strokeStyle = stage === 3 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(185, 238, 255, 0.88)';
-            ctx.lineWidth = 22;
-            ctx.stroke();
-          });
-
-          // Punch transparent holes along every main crack & center fracture
-          ctx.save();
-          ctx.globalCompositeOperation = 'destination-out';
-          crackPaths.forEach((pts, idx) => {
-            ctx.beginPath();
-            pts.forEach(([x, y], pIdx) => pIdx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-            ctx.strokeStyle = 'rgba(0, 0, 0, 1)';
-            ctx.lineWidth = idx < 5 ? 12.5 : 8.5;
-            ctx.stroke();
-          });
-          // Small central jagged fracture hole
-          ctx.beginPath();
-          ctx.moveTo(116, 118);
-          ctx.lineTo(138, 114);
-          ctx.lineTo(143, 136);
-          ctx.lineTo(122, 144);
-          ctx.lineTo(112, 130);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(0, 0, 0, 1)';
-          ctx.fill();
-          ctx.restore();
-        }
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
       function createShadowDiscTexture() {
         const canvas = document.createElement('canvas');
         canvas.width = 128;
@@ -5338,24 +5061,6 @@
       let hexLayerTotals = [];
       let rollOffArenaGroup = null;
       let rollOffDrums = []; // [leftBlueDrum, rightOrangeDrum]
-      let thinIceArenaGroup = null;
-      let thinIceTiles = [];
-      let thinIceTileMap = new Map();
-      let thinIceMatSets = [];
-      let thinIceCannons = [];
-
-      const THIN_ICE_CFG = {
-        RADIUS: 2.16,
-        THICKNESS: 0.56,
-        LAYER_STEP_Y: 0.56, // Zero vertical gap between stacked ice layers
-        BASE_Y: 0.0,
-        RINGS: 5,           // 91 hex tiles per layer (up to 273 tiles for 3 layers)
-        MAX_LAYERS: 3,
-        COOLDOWN: 1.0,      // 1.0s cooldown per ice tile between cracks
-        SHAKE_DURATION: 1.0, // 1.0s Jump-Showdown-style shake before disappearing
-        OUTER_BOUND_R: 25.0,
-        CANNON_DIST: 24.4
-      };
 
       const RO_CFG = {
         RADIUS: 14.5,
@@ -5429,7 +5134,6 @@
       const tileTextureBlue = createTileTexture(true);
       const tileTextureYellow = createTileTexture(false);
       const pineappleTexture = createPineappleTexture();
-      const snowboarderTexture = createSnowboarderTexture();
 
       function initScene() {
         scene = new THREE.Scene();
@@ -5481,9 +5185,6 @@
         rollOffArenaGroup = new THREE.Group();
         rollOffArenaGroup.visible = false;
         scene.add(rollOffArenaGroup);
-        thinIceArenaGroup = new THREE.Group();
-        thinIceArenaGroup.visible = false;
-        scene.add(thinIceArenaGroup);
 
         buildSkyAndHorizon();
         buildPinkSlimeSea();
@@ -5493,7 +5194,6 @@
         buildCentralTowerAndBars();
         buildHexArena();
         buildRollOffArena();
-        buildThinIceArena();
         buildPlayerBean();
         initSkinPreviewScene();
         buildMiniRadarSVG();
@@ -5516,15 +5216,6 @@
             HALF_D: RO_CFG.RADIUS + 1.8,
             MIN_Y: ARENA.SLIME_Y,
             MAX_Y: RO_CFG.CENTER_Y + RO_CFG.RADIUS + 22.0
-          };
-        }
-        if (gameState.currentStage === 'thin_ice') {
-          const topY = THIN_ICE_CFG.BASE_Y + THIN_ICE_CFG.MAX_LAYERS * THIN_ICE_CFG.LAYER_STEP_Y;
-          return {
-            HALF_W: THIN_ICE_CFG.OUTER_BOUND_R + 1.5,
-            HALF_D: THIN_ICE_CFG.OUTER_BOUND_R + 1.5,
-            MIN_Y: ARENA.SLIME_Y,
-            MAX_Y: topY + 42.0
           };
         }
         return { ...LOW_GRAV_BOX, HALF_D: LOW_GRAV_BOX.HALF_W };
@@ -5700,9 +5391,7 @@
           tacoGroup: extraAcc.tacoGroup,
           krakenGroup: extraAcc.krakenGroup,
           skierGroup: extraAcc.skierGroup,
-          dragonGroup: extraAcc.dragonGroup,
-          snowboarderGroup: extraAcc.snowboarderGroup,
-          snowmanGroup: extraAcc.snowmanGroup
+          dragonGroup: extraAcc.dragonGroup
         };
       }
 
@@ -6484,214 +6173,6 @@
         });
       }
 
-      function buildThinIceArena() {
-        thinIceTiles = [];
-        thinIceTileMap.clear();
-        thinIceMatSets = [];
-        thinIceCannons = [];
-
-        const topTex0 = createThinIceTopTexture(0);
-        const topTex1 = createThinIceTopTexture(1);
-        const topTex2 = createThinIceTopTexture(2);
-        const topTex3 = createThinIceTopTexture(3);
-
-        const sideMat0 = new THREE.MeshPhongMaterial({ color: 0x0e95d6, shininess: 48 });
-        const topMat0 = new THREE.MeshPhongMaterial({ map: topTex0, color: 0xffffff, shininess: 68 });
-
-        const sideMat1 = new THREE.MeshPhongMaterial({ color: 0x1162b0, shininess: 42 });
-        const topMat1 = new THREE.MeshPhongMaterial({ map: topTex1, color: 0xffffff, shininess: 55 });
-
-        const sideMat2 = new THREE.MeshPhongMaterial({
-          color: 0x153b75,
-          transparent: true,
-          opacity: 0.90,
-          shininess: 38
-        });
-        const topMat2 = new THREE.MeshPhongMaterial({
-          map: topTex2,
-          color: 0xffffff,
-          alphaTest: 0.45,
-          side: THREE.DoubleSide,
-          shininess: 48
-        });
-
-        const sideMat3 = new THREE.MeshPhongMaterial({
-          color: 0x3b78b8,
-          emissive: 0x1e4d80,
-          emissiveIntensity: 0.45,
-          transparent: true,
-          opacity: 0.92,
-          shininess: 55
-        });
-        const topMat3 = new THREE.MeshPhongMaterial({
-          map: topTex3,
-          color: 0xffffff,
-          emissive: 0x4fc3f7,
-          emissiveIntensity: 0.35,
-          alphaTest: 0.45,
-          side: THREE.DoubleSide,
-          shininess: 60
-        });
-
-        // Skip bottom cap on Stage 2 & 3 so looking through the top cracks shows directly through to the layer/slime beneath
-        const invisibleCapMat = new THREE.MeshBasicMaterial({ visible: false });
-
-        thinIceMatSets = [
-          [sideMat0, topMat0, topMat0],
-          [sideMat1, topMat1, topMat1],
-          [sideMat2, topMat2, invisibleCapMat],
-          [sideMat3, topMat3, invisibleCapMat]
-        ];
-
-        const hexR = THIN_ICE_CFG.RADIUS;
-        const hexH = THIN_ICE_CFG.THICKNESS;
-        const iceGeo = new THREE.CylinderGeometry(hexR * 0.96, hexR * 0.97, hexH - 0.004, 6, 1, false);
-        const sqrt3 = Math.sqrt(3);
-        const spacing = hexR * 1.015;
-        const R = THIN_ICE_CFG.RINGS;
-
-        // Build 3 stacked layers with ZERO vertical gap (layer 0 = bottom, layer 2 = top)
-        for (let li = 0; li < THIN_ICE_CFG.MAX_LAYERS; li++) {
-          const layerY = THIN_ICE_CFG.BASE_Y + li * THIN_ICE_CFG.LAYER_STEP_Y;
-          for (let q = -R; q <= R; q++) {
-            const r1 = Math.max(-R, -q - R);
-            const r2 = Math.min(R, -q + R);
-            for (let r = r1; r <= r2; r++) {
-              const wx = spacing * sqrt3 * (q + r * 0.5);
-              const wz = spacing * 1.5 * r;
-              const id = `I${li}_${q}_${r}`;
-              const group = new THREE.Group();
-              const mesh = new THREE.Mesh(iceGeo, thinIceMatSets[0]);
-              mesh.position.y = -hexH * 0.5;
-              mesh.receiveShadow = true;
-              group.add(mesh);
-              group.position.set(wx, layerY, wz);
-              thinIceArenaGroup.add(group);
-
-              const tileObj = {
-                id,
-                layerIdx: li,
-                x: wx,
-                y: layerY,
-                baseY: layerY,
-                z: wz,
-                group,
-                mesh,
-                crackStage: 0,
-                cooldown: 0,
-                state: 'solid', // 'solid' | 'shaking' | 'gone'
-                shakeTimer: 0,
-                warnTickAccum: 0
-              };
-              thinIceTiles.push(tileObj);
-              thinIceTileMap.set(id, tileObj);
-            }
-          }
-        }
-
-        // Winter-themed pink/cyan stadium ring with hanging icicles & rainbow arch (inspired by Thin Ice screenshots)
-        const decoGroup = new THREE.Group();
-        const fenceR = 26.8;
-        const fenceY = 3.8;
-        const pinkRailMat = new THREE.MeshPhongMaterial({ color: 0xf466a8, shininess: 46 });
-        const iceTrimMat = new THREE.MeshPhongMaterial({ color: 0x70e4ff, shininess: 55 });
-        const icicleMat = new THREE.MeshPhongMaterial({ color: 0xffb3da, shininess: 65 });
-        const postMat = new THREE.MeshPhongMaterial({ color: 0xe84895, shininess: 42 });
-
-        const topRing = new THREE.Mesh(new THREE.TorusGeometry(fenceR, 0.52, 12, 48), pinkRailMat);
-        topRing.rotation.x = Math.PI * 0.5;
-        topRing.position.y = fenceY + 0.65;
-        decoGroup.add(topRing);
-
-        const frostRing = new THREE.Mesh(new THREE.TorusGeometry(fenceR, 0.48, 12, 48), iceTrimMat);
-        frostRing.rotation.x = Math.PI * 0.5;
-        frostRing.position.y = fenceY;
-        decoGroup.add(frostRing);
-
-        const icicleGeo = new THREE.ConeGeometry(0.32, 1.8, 6);
-        icicleGeo.rotateX(Math.PI);
-        for (let i = 0; i < 32; i++) {
-          const a = (i / 32) * Math.PI * 2;
-          const ic = new THREE.Mesh(icicleGeo, icicleMat);
-          const sc = 0.72 + (i % 3) * 0.28;
-          ic.scale.set(sc, sc, sc);
-          ic.position.set(Math.cos(a) * fenceR, fenceY - 0.85 * sc, Math.sin(a) * fenceR);
-          decoGroup.add(ic);
-
-          if (i % 4 === 0) {
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.82, 11.5, 12), postMat);
-            post.position.set(Math.cos(a) * (fenceR + 0.2), -1.8, Math.sin(a) * (fenceR + 0.2));
-            decoGroup.add(post);
-          }
-        }
-
-        // Festive rainbow arch in the background
-        const archGroup = new THREE.Group();
-        archGroup.position.set(0, fenceY + 0.4, -fenceR - 0.8);
-        const rainbowColors = [0xff4b8b, 0xff9800, 0xffeb3b, 0x4caf50, 0x29b6f6];
-        rainbowColors.forEach((col, idx) => {
-          const rArc = 7.4 - idx * 0.58;
-          const arcMesh = new THREE.Mesh(
-            new THREE.TorusGeometry(rArc, 0.30, 10, 28, Math.PI),
-            new THREE.MeshPhongMaterial({ color: col, shininess: 48 })
-          );
-          archGroup.add(arcMesh);
-        });
-        decoGroup.add(archGroup);
-        thinIceArenaGroup.add(decoGroup);
-
-        // 4 Blast Ball cannons positioned slightly outside the ice arena (shown dynamically 0..4)
-        const cannonAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
-        const cannonBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
-        const cannonRingMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 65 });
-        const cannonBaseMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
-
-        cannonAngles.forEach((ang, idx) => {
-          const root = new THREE.Group();
-          const cx = Math.cos(ang) * THIN_ICE_CFG.CANNON_DIST;
-          const cz = Math.sin(ang) * THIN_ICE_CFG.CANNON_DIST;
-          root.position.set(cx, 5.2, cz);
-          root.rotation.y = Math.atan2(-cx, -cz);
-
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.78, 12.0, 12), cannonBaseMat);
-          post.position.y = -6.2;
-          root.add(post);
-
-          const mount = new THREE.Mesh(new THREE.SphereGeometry(1.12, 16, 12), cannonBaseMat);
-          root.add(mount);
-
-          const barrelPivot = new THREE.Group();
-          barrelPivot.rotation.x = -0.34; // Tilted slightly upward toward the arena
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 1.04, 3.0, 18), cannonBodyMat);
-          barrel.rotation.x = Math.PI * 0.5;
-          barrel.position.z = 1.25;
-          barrelPivot.add(barrel);
-
-          const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.90, 0.18, 10, 20), cannonRingMat);
-          muzzleRing.position.z = 2.72;
-          barrelPivot.add(muzzleRing);
-
-          const muzzleDark = new THREE.Mesh(
-            new THREE.CircleGeometry(0.76, 16),
-            new THREE.MeshBasicMaterial({ color: 0x160b29 })
-          );
-          muzzleDark.position.z = 2.76;
-          barrelPivot.add(muzzleDark);
-
-          root.add(barrelPivot);
-          root.visible = false;
-          thinIceArenaGroup.add(root);
-
-          thinIceCannons.push({
-            idx,
-            angle: ang,
-            root,
-            barrelPivot,
-            recoil: 0
-          });
-        });
-      }
-
       // =========================================================================
       // 5. PLAYER BEAN CHARACTER & COSTUMES (DEEPER, RICHER TONES)
       // =========================================================================
@@ -6709,16 +6190,14 @@
       };
 
       const COSTUMES = {
-        pineapple:   { useTex: true,  texType: 'pineapple',   color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        pink:        { useTex: false, texType: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        blue:        { useTex: false, texType: null,          color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        lemon:       { useTex: false, texType: null,          color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        taco:        { useTex: false, texType: null,          color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        kraken:      { useTex: false, texType: null,          color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false, snowboarder: false, snowman: false },
-        skier:       { useTex: false, texType: null,          color: 0xff6b2b, limbColor: 0x1e6bd6, crown: false, taco: false, kraken: false, skier: true,  dragon: false, snowboarder: false, snowman: false },
-        dragon:      { useTex: false, texType: null,          color: 0xf57c00, limbColor: 0xd84315, crown: false, taco: false, kraken: false, skier: false, dragon: true,  snowboarder: false, snowman: false },
-        snowboarder: { useTex: true,  texType: 'snowboarder', color: 0xffffff, limbColor: 0xff6d1f, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: true,  snowman: false },
-        snowman:     { useTex: false, texType: null,          color: 0xf4f9ff, limbColor: 0xe53935, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: true }
+        pineapple: { useTex: true,  color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false },
+        pink:      { useTex: false, color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false },
+        blue:      { useTex: false, color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, dragon: false },
+        lemon:     { useTex: false, color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, dragon: false },
+        taco:      { useTex: false, color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false },
+        kraken:    { useTex: false, color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false },
+        skier:     { useTex: false, color: 0xff6b2b, limbColor: 0x1e6bd6, crown: false, taco: false, kraken: false, skier: true,  dragon: false },
+        dragon:    { useTex: false, color: 0xf57c00, limbColor: 0xd84315, crown: false, taco: false, kraken: false, skier: false, dragon: true }
       };
 
       const COSTUME_UNLOCK_WINS = {
@@ -6726,17 +6205,8 @@
         taco: 10,
         kraken: 20,
         skier: 30,
-        dragon: 50,
-        snowboarder: 70,
-        snowman: 100
+        dragon: 50
       };
-
-      function getCostumeBodyTexture(cfg) {
-        if (!cfg) return null;
-        if (cfg.texType === 'snowboarder') return snowboarderTexture;
-        if (cfg.useTex || cfg.texType === 'pineapple') return pineappleTexture;
-        return null;
-      }
 
       function buildExtraCostumeAccessories(parentGroup) {
         // ---- 1) TACO (Blue dorsal hood, googly top eyes, grin, spotted belly, floral lei) ----
@@ -6925,107 +6395,7 @@
         dragonGroup.visible = false;
         parentGroup.add(dragonGroup);
 
-        // ---- 5) SNOWBOARDER (70 wins: colorful ski jacket, red-orange knit hat + big pink pom-pom, glossy gold goggles, purple collar & back board) ----
-        const snowboarderGroup = new THREE.Group();
-        const sbHatMat = new THREE.MeshPhongMaterial({ color: 0xe53935, shininess: 35 });
-        const sbCuffMat = new THREE.MeshPhongMaterial({ color: 0xc97b36, shininess: 30 });
-        const sbPomMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 32 });
-        const sbFrameMat = new THREE.MeshPhongMaterial({ color: 0xff8f00, shininess: 55 });
-        const sbLensMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, emissive: 0x7c4a00, emissiveIntensity: 0.35, shininess: 110 });
-        const sbCollarMat = new THREE.MeshPhongMaterial({ color: 0x7b1fa2, shininess: 40 });
-        const sbBoardMat = new THREE.MeshPhongMaterial({ color: 0xc68b2c, shininess: 48 });
-
-        const sbHat = new THREE.Mesh(new THREE.SphereGeometry(0.50, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.52), sbHatMat);
-        sbHat.position.set(0, 1.28, -0.02);
-        sbHat.rotation.x = -0.18;
-        snowboarderGroup.add(sbHat);
-
-        const sbCuff = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.085, 8, 20), sbCuffMat);
-        sbCuff.rotation.x = Math.PI * 0.5 - 0.18;
-        sbCuff.position.set(0, 1.38, -0.01);
-        snowboarderGroup.add(sbCuff);
-
-        const sbPom = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), sbPomMat);
-        sbPom.position.set(0, 1.80, -0.22);
-        snowboarderGroup.add(sbPom);
-
-        const sbGogFrame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.22, 0.18), sbFrameMat);
-        sbGogFrame.position.set(0, 1.45, 0.37);
-        snowboarderGroup.add(sbGogFrame);
-
-        const sbGogLens = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), sbLensMat);
-        sbGogLens.scale.set(1.12, 0.42, 0.45);
-        sbGogLens.position.set(0, 1.45, 0.44);
-        snowboarderGroup.add(sbGogLens);
-
-        const sbCollar = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.12, 10, 20), sbCollarMat);
-        sbCollar.rotation.x = Math.PI * 0.5;
-        sbCollar.position.set(0, 0.96, 0);
-        snowboarderGroup.add(sbCollar);
-
-        const sbBackBoard = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.24, 0.08), sbBoardMat);
-        sbBackBoard.position.set(0, 0.94, -0.49);
-        sbBackBoard.rotation.z = 0.24;
-        snowboarderGroup.add(sbBackBoard);
-
-        snowboarderGroup.visible = false;
-        parentGroup.add(snowboarderGroup);
-
-        // ---- 6) SNOWMAN (100 wins: white snow body, purple top hat, carrot nose, rosy cheeks, red scarf & charcoal buttons) ----
-        const snowmanGroup = new THREE.Group();
-        const smHatMat = new THREE.MeshPhongMaterial({ color: 0x4a148c, shininess: 48 });
-        const smBandMat = new THREE.MeshPhongMaterial({ color: 0xe91e63, shininess: 45 });
-        const smCarrotMat = new THREE.MeshPhongMaterial({ color: 0xff6d00, shininess: 40 });
-        const smScarfMat = new THREE.MeshPhongMaterial({ color: 0xe53935, shininess: 35 });
-        const smCoalMat = new THREE.MeshPhongMaterial({ color: 0x1a1326, shininess: 70 });
-        const smCheekMat = new THREE.MeshPhongMaterial({ color: 0xff80ab, shininess: 30 });
-
-        const smHatGroup = new THREE.Group();
-        smHatGroup.position.set(0, 1.66, -0.02);
-        smHatGroup.rotation.z = -0.14;
-        smHatGroup.rotation.x = -0.08;
-        const smBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.06, 18), smHatMat);
-        smHatGroup.add(smBrim);
-        const smCrown = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.29, 0.44, 18), smHatMat);
-        smCrown.position.y = 0.24;
-        smHatGroup.add(smCrown);
-        const smRibbon = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.30, 0.09, 18), smBandMat);
-        smRibbon.position.y = 0.08;
-        smHatGroup.add(smRibbon);
-        snowmanGroup.add(smHatGroup);
-
-        const smNose = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.26, 8), smCarrotMat);
-        smNose.rotation.x = Math.PI * 0.5;
-        smNose.position.set(0, 1.14, 0.62);
-        snowmanGroup.add(smNose);
-
-        [-0.17, 0.17].forEach((cx) => {
-          const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), smCheekMat);
-          cheek.scale.set(1.1, 0.7, 0.4);
-          cheek.position.set(cx, 1.11, 0.49);
-          snowmanGroup.add(cheek);
-        });
-
-        const smScarf = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.095, 10, 20), smScarfMat);
-        smScarf.rotation.x = Math.PI * 0.5;
-        smScarf.position.set(0, 0.94, 0);
-        snowmanGroup.add(smScarf);
-
-        const smScarfTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.34, 0.07), smScarfMat);
-        smScarfTail.position.set(0.24, 0.78, 0.45);
-        smScarfTail.rotation.z = 0.16;
-        snowmanGroup.add(smScarfTail);
-
-        [0.76, 0.58, 0.40].forEach((by, idx) => {
-          const btn = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), smCoalMat);
-          btn.position.set(0, by, 0.49 + (idx === 1 ? 0.02 : 0));
-          snowmanGroup.add(btn);
-        });
-
-        snowmanGroup.visible = false;
-        parentGroup.add(snowmanGroup);
-
-        return { tacoGroup, krakenGroup, skierGroup, dragonGroup, snowboarderGroup, snowmanGroup };
+        return { tacoGroup, krakenGroup, skierGroup, dragonGroup };
       }
 
       function buildPlayerBean() {
@@ -7155,8 +6525,6 @@
         playerMesh.krakenGroup = extraAcc.krakenGroup;
         playerMesh.skierGroup = extraAcc.skierGroup;
         playerMesh.dragonGroup = extraAcc.dragonGroup;
-        playerMesh.snowboarderGroup = extraAcc.snowboarderGroup;
-        playerMesh.snowmanGroup = extraAcc.snowmanGroup;
         playerMesh.shadowDisc = shadowDisc;
         playerMesh.chatSprite = null;
         playerMesh.chatTimer = 0;
@@ -7248,8 +6616,7 @@
 
       function applyCostume(key) {
         const cfg = COSTUMES[key] || COSTUMES.pineapple;
-        const bodyTex = getCostumeBodyTexture(cfg);
-        playerMesh.bodyMat.map = bodyTex;
+        playerMesh.bodyMat.map = cfg.useTex ? pineappleTexture : null;
         playerMesh.bodyMat.color.setHex(cfg.color);
         playerMesh.bodyMat.needsUpdate = true;
         playerMesh.limbMat.color.setHex(cfg.limbColor);
@@ -7258,11 +6625,9 @@
         if (playerMesh.krakenGroup) playerMesh.krakenGroup.visible = Boolean(cfg.kraken);
         if (playerMesh.skierGroup) playerMesh.skierGroup.visible = Boolean(cfg.skier);
         if (playerMesh.dragonGroup) playerMesh.dragonGroup.visible = Boolean(cfg.dragon);
-        if (playerMesh.snowboarderGroup) playerMesh.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-        if (playerMesh.snowmanGroup) playerMesh.snowmanGroup.visible = Boolean(cfg.snowman);
 
         if (previewBean) {
-          previewBean.bodyMat.map = bodyTex;
+          previewBean.bodyMat.map = cfg.useTex ? pineappleTexture : null;
           previewBean.bodyMat.color.setHex(cfg.color);
           previewBean.bodyMat.needsUpdate = true;
           previewBean.limbMat.color.setHex(cfg.limbColor);
@@ -7271,8 +6636,6 @@
           if (previewBean.krakenGroup) previewBean.krakenGroup.visible = Boolean(cfg.kraken);
           if (previewBean.skierGroup) previewBean.skierGroup.visible = Boolean(cfg.skier);
           if (previewBean.dragonGroup) previewBean.dragonGroup.visible = Boolean(cfg.dragon);
-          if (previewBean.snowboarderGroup) previewBean.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-          if (previewBean.snowmanGroup) previewBean.snowmanGroup.visible = Boolean(cfg.snowman);
         }
       }
 
@@ -7332,7 +6695,7 @@
         root.add(tiltPivot);
 
         const bodyMat = new THREE.MeshPhongMaterial({
-          map: getCostumeBodyTexture(cfg),
+          map: cfg.useTex ? pineappleTexture : null,
           color: cfg.color,
           shininess: 48
         });
@@ -7429,8 +6792,6 @@
         extraAcc.krakenGroup.visible = Boolean(cfg.kraken);
         extraAcc.skierGroup.visible = Boolean(cfg.skier);
         extraAcc.dragonGroup.visible = Boolean(cfg.dragon);
-        extraAcc.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-        extraAcc.snowmanGroup.visible = Boolean(cfg.snowman);
 
         const nameSprite = createNameTagSprite(playerName);
         root.add(nameSprite);
@@ -7463,8 +6824,6 @@
           krakenGroup: extraAcc.krakenGroup,
           skierGroup: extraAcc.skierGroup,
           dragonGroup: extraAcc.dragonGroup,
-          snowboarderGroup: extraAcc.snowboarderGroup,
-          snowmanGroup: extraAcc.snowmanGroup,
           nameSprite,
           shadowDisc,
           costumeKey,
@@ -7475,7 +6834,7 @@
       function updateRemoteBeanVisualStyle(visual, costumeKey, playerName) {
         if (visual.costumeKey !== costumeKey) {
           const cfg = COSTUMES[costumeKey] || COSTUMES.pineapple;
-          visual.bodyMat.map = getCostumeBodyTexture(cfg);
+          visual.bodyMat.map = cfg.useTex ? pineappleTexture : null;
           visual.bodyMat.color.setHex(cfg.color);
           visual.bodyMat.needsUpdate = true;
           visual.limbMat.color.setHex(cfg.limbColor);
@@ -7484,8 +6843,6 @@
           if (visual.krakenGroup) visual.krakenGroup.visible = Boolean(cfg.kraken);
           if (visual.skierGroup) visual.skierGroup.visible = Boolean(cfg.skier);
           if (visual.dragonGroup) visual.dragonGroup.visible = Boolean(cfg.dragon);
-          if (visual.snowboarderGroup) visual.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-          if (visual.snowmanGroup) visual.snowmanGroup.visible = Boolean(cfg.snowman);
           visual.costumeKey = costumeKey;
         }
         if (visual.playerName !== playerName) {
@@ -7679,52 +7036,46 @@
         grabEnabled: true,
         lowGravity: false,
         roSameDir: false,
-        iceLayers: 3,
         blastBallCount: 0,
         knockbackMult: 1.0
       };
 
-      // Deterministic 30-minute 4-stage probability (minimum 10% each) shared across all clients
+      // Deterministic 30-minute 3-stage probability (minimum 10% each) shared across all clients
       function getStageWeight() {
         const slot = Math.floor(Date.now() / (30 * 60 * 1000));
         const h1 = Math.sin(slot * 9999.91 + 1.234) * 10000;
         const h2 = Math.sin(slot * 5432.17 + 7.891) * 10000;
         const h3 = Math.sin(slot * 3141.59 + 3.456) * 10000;
-        const h4 = Math.sin(slot * 7182.81 + 2.718) * 10000;
         const r1 = (h1 - Math.floor(h1)) + 0.05;
         const r2 = (h2 - Math.floor(h2)) + 0.05;
         const r3 = (h3 - Math.floor(h3)) + 0.05;
-        const r4 = (h4 - Math.floor(h4)) + 0.05;
-        const sum = r1 + r2 + r3 + r4;
-        const rem = 60; // 100 - (10 * 4)
+        const sum = r1 + r2 + r3;
+        const rem = 70; // 100 - (10 * 3)
         const js = 10 + Math.round((r1 / sum) * rem);
         const hex = 10 + Math.round((r2 / sum) * rem);
-        const ro = 10 + Math.round((r3 / sum) * rem);
-        const ice = Math.max(10, 100 - js - hex - ro);
-        const adjJs = 100 - hex - ro - ice;
-        return { js: adjJs, hex, ro, ice, slot };
+        const ro = Math.max(10, 100 - js - hex);
+        const adjJs = 100 - hex - ro;
+        return { js: adjJs, hex, ro, slot };
       }
 
       function pickWeightedQuickStage(w) {
         const r = Math.random() * 100;
         if (r < w.js) return { stage: 'jump_showdown', prob: w.js / 100 };
         if (r < w.js + w.hex) return { stage: 'hex_a_gone', prob: w.hex / 100 };
-        if (r < w.js + w.hex + w.ro) return { stage: 'roll_off', prob: w.ro / 100 };
-        return { stage: 'thin_ice', prob: w.ice / 100 };
+        return { stage: 'roll_off', prob: w.ro / 100 };
       }
 
       function resolveStageChoice(setting) {
         if (setting === 'hex_a_gone') return 'hex_a_gone';
         if (setting === 'roll_off') return 'roll_off';
-        if (setting === 'thin_ice') return 'thin_ice';
         if (setting === 'jump_showdown') return 'jump_showdown';
-        const stages = ['jump_showdown', 'hex_a_gone', 'roll_off', 'thin_ice'];
+        const stages = ['jump_showdown', 'hex_a_gone', 'roll_off'];
         return stages[Math.floor(Math.random() * stages.length)];
       }
 
-      // Unified random Blast Ball rule (10% chance for Blast Ball on JS, RO & Thin Ice)
+      // Unified random Blast Ball rule (10% chance for Blast Ball on JS & RO, matching JS count spec)
       function rollRandomBlastBallCount(stage) {
-        if (stage === 'jump_showdown' || stage === 'roll_off' || stage === 'thin_ice') {
+        if (stage === 'jump_showdown' || stage === 'roll_off') {
           return Math.random() < 0.1 ? 3 : 0;
         }
         return 0;
@@ -7764,12 +7115,9 @@
           } else if (typeof parsed.tileFallEnabled === 'boolean') {
             minTiles = parsed.tileFallEnabled ? 2 : ARENA.TILE_COUNT;
           }
-          const stg = (parsed.stageSetting === 'hex_a_gone' || parsed.stageSetting === 'roll_off' || parsed.stageSetting === 'thin_ice' || parsed.stageSetting === 'random')
+          const stg = (parsed.stageSetting === 'hex_a_gone' || parsed.stageSetting === 'roll_off' || parsed.stageSetting === 'random')
             ? parsed.stageSetting
             : 'jump_showdown';
-          const iceLay = typeof parsed.iceLayers === 'number' && Number.isFinite(parsed.iceLayers)
-            ? THREE.MathUtils.clamp(Math.round(parsed.iceLayers), 1, THIN_ICE_CFG.MAX_LAYERS)
-            : DEFAULT_SETTINGS.iceLayers;
           return {
             stageSetting: stg,
             minRemainingTiles: minTiles,
@@ -7778,7 +7126,6 @@
             grabEnabled: col && (typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : DEFAULT_SETTINGS.grabEnabled),
             lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
             roSameDir: typeof parsed.roSameDir === 'boolean' ? parsed.roSameDir : DEFAULT_SETTINGS.roSameDir,
-            iceLayers: iceLay,
             blastBallCount: bb,
             knockbackMult: kb
           };
@@ -7797,7 +7144,6 @@
             grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
             lowGravity: gameState.lowGravity,
             roSameDir: Boolean(gameState.roSameDir),
-            iceLayers: THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS),
             blastBallCount: gameState.blastBallCount,
             knockbackMult: gameState.knockbackMult
           }));
@@ -7953,12 +7299,10 @@
           qmpJs: gameState.qmpJs || 1000,
           qmpHex: gameState.qmpHex || 1000,
           qmpRo: gameState.qmpRo || 1000,
-          qmpIce: gameState.qmpIce || 1000,
           maxQmp: gameState.maxQmp || 1000,
           maxQmpJs: gameState.maxQmpJs || 1000,
           maxQmpHex: gameState.maxQmpHex || 1000,
           maxQmpRo: gameState.maxQmpRo || 1000,
-          maxQmpIce: gameState.maxQmpIce || 1000,
           bestTime: gameState.bestTime || 0,
           bestTimeLowGrav: gameState.bestTimeLowGrav || 0,
           bestTimeRo: gameState.bestTimeRo || 0,
@@ -7988,8 +7332,7 @@
           (d.qmp || 1000) !== 1000 ||
           (d.qmpJs || 1000) !== 1000 ||
           (d.qmpHex || 1000) !== 1000 ||
-          (d.qmpRo || 1000) !== 1000 ||
-          (d.qmpIce || 1000) !== 1000
+          (d.qmpRo || 1000) !== 1000
         );
       }
 
@@ -8001,7 +7344,6 @@
           (a.qmpJs || 1000) !== (b.qmpJs || 1000) ||
           (a.qmpHex || 1000) !== (b.qmpHex || 1000) ||
           (a.qmpRo || 1000) !== (b.qmpRo || 1000) ||
-          (a.qmpIce || 1000) !== (b.qmpIce || 1000) ||
           Math.abs((a.bestTime || 0) - (b.bestTime || 0)) > 0.05 ||
           Math.abs((a.bestTimeLowGrav || 0) - (b.bestTimeLowGrav || 0)) > 0.05 ||
           Math.abs((a.bestTimeRo || 0) - (b.bestTimeRo || 0)) > 0.05 ||
@@ -8031,12 +7373,10 @@
             ['qmpJs', 'fg_js_qmp_js'],
             ['qmpHex', 'fg_js_qmp_hex'],
             ['qmpRo', 'fg_js_qmp_ro'],
-            ['qmpIce', 'fg_js_qmp_ice'],
             ['maxQmp', 'fg_js_max_qmp_total'],
             ['maxQmpJs', 'fg_js_max_qmp_js'],
             ['maxQmpHex', 'fg_js_max_qmp_hex'],
-            ['maxQmpRo', 'fg_js_max_qmp_ro'],
-            ['maxQmpIce', 'fg_js_max_qmp_ice']
+            ['maxQmpRo', 'fg_js_max_qmp_ro']
           ];
           qmpFields.forEach(([prop, key]) => {
             if (typeof data[prop] === 'number' && Number.isFinite(data[prop]) && data[prop] >= 1000) {
@@ -8118,11 +7458,8 @@
           if (data.settings && typeof data.settings === 'object' && !online.active) {
             const st = data.settings;
             if (st.stageSetting) gameState.stageSetting = st.stageSetting;
-            if (st.stageSetting === 'hex_a_gone' || st.stageSetting === 'roll_off' || st.stageSetting === 'thin_ice' || st.stageSetting === 'jump_showdown') {
+            if (st.stageSetting === 'hex_a_gone' || st.stageSetting === 'roll_off' || st.stageSetting === 'jump_showdown') {
               gameState.currentStage = st.stageSetting;
-            }
-            if (typeof st.iceLayers === 'number') {
-              gameState.iceLayers = THREE.MathUtils.clamp(Math.round(st.iceLayers), 1, THIN_ICE_CFG.MAX_LAYERS);
             }
             if (typeof st.minRemainingTiles === 'number') gameState.minRemainingTiles = st.minRemainingTiles;
             if (typeof st.endlessMode === 'boolean') gameState.endlessMode = st.endlessMode;
@@ -8314,7 +7651,7 @@
         paused: false,
         envTime: 0,    // Accumulated animation clock (freezes cleanly when paused)
         stageSetting: initialSettings.stageSetting,
-        currentStage: (initialSettings.stageSetting === 'hex_a_gone' || initialSettings.stageSetting === 'roll_off' || initialSettings.stageSetting === 'thin_ice')
+        currentStage: (initialSettings.stageSetting === 'hex_a_gone' || initialSettings.stageSetting === 'roll_off')
           ? initialSettings.stageSetting
           : 'jump_showdown',
         minRemainingTiles: initialSettings.minRemainingTiles,
@@ -8324,7 +7661,6 @@
         lowGravity: initialSettings.lowGravity,
         roSameDir: initialSettings.roSameDir,
         roSameDirSign: 1,
-        iceLayers: initialSettings.iceLayers,
         blastBallCount: initialSettings.blastBallCount,
         knockbackMult: initialSettings.knockbackMult,
         showBothBests: false,
@@ -8343,12 +7679,10 @@
         qmpJs: loadQmpKey('fg_js_qmp_js', 'fg_js_qmp'),
         qmpHex: loadQmpKey('fg_js_qmp_hex', null),
         qmpRo: loadQmpKey('fg_js_qmp_ro', null),
-        qmpIce: loadQmpKey('fg_js_qmp_ice', null),
         maxQmp: Math.max(loadQmpKey('fg_js_max_qmp_total', 'fg_js_qmp_total'), loadQmpKey('fg_js_qmp_total', 'fg_js_qmp')),
         maxQmpJs: Math.max(loadQmpKey('fg_js_max_qmp_js', 'fg_js_qmp_js'), loadQmpKey('fg_js_qmp_js', 'fg_js_qmp')),
         maxQmpHex: Math.max(loadQmpKey('fg_js_max_qmp_hex', 'fg_js_qmp_hex'), loadQmpKey('fg_js_qmp_hex', null)),
         maxQmpRo: Math.max(loadQmpKey('fg_js_max_qmp_ro', 'fg_js_qmp_ro'), loadQmpKey('fg_js_qmp_ro', null)),
-        maxQmpIce: Math.max(loadQmpKey('fg_js_max_qmp_ice', 'fg_js_qmp_ice'), loadQmpKey('fg_js_qmp_ice', null)),
         hostLeaveGoTitle: false,
         selectedCostume: (() => {
           const starterList = ['pink', 'blue', 'lemon'];
@@ -8647,58 +7981,6 @@
         blastBalls = [];
         player.heldBallId = null;
         clearRollOffBlastPads();
-        for (const c of thinIceCannons) {
-          c.root.visible = false;
-          c.recoil = 0;
-        }
-      }
-
-      function fireThinIceCannonBall(ball) {
-        const cannon = thinIceCannons[ball.cannonIdx];
-        if (!cannon) return;
-        const dirToCenterX = -Math.cos(cannon.angle);
-        const dirToCenterZ = -Math.sin(cannon.angle);
-        const rAng = (online.active ? nextMatchRand() : Math.random()) * 2 - 1;
-        const rSpd = online.active ? nextMatchRand() : Math.random();
-        const rUp = online.active ? nextMatchRand() : Math.random();
-
-        const spreadAngle = rAng * 0.42; // Random launch angle spread (~±24 deg)
-        const cosS = Math.cos(spreadAngle);
-        const sinS = Math.sin(spreadAngle);
-        const launchDirX = dirToCenterX * cosS - dirToCenterZ * sinS;
-        const launchDirZ = dirToCenterX * sinS + dirToCenterZ * cosS;
-
-        const muzzleX = cannon.root.position.x + dirToCenterX * 2.55;
-        const muzzleY = cannon.root.position.y + 0.95;
-        const muzzleZ = cannon.root.position.z + dirToCenterZ * 2.55;
-
-        const isLg = Boolean(gameState.lowGravity);
-        const horizSpd = (isLg ? 8.0 : 11.5) + rSpd * (isLg ? 3.2 : 4.0);
-        const upVel = (isLg ? 4.5 : 7.5) + rUp * (isLg ? 1.7 : 2.5);
-
-        ball.active = true;
-        ball.pinned = false;
-        ball.cannonWaitTimer = 0;
-        ball.x = muzzleX;
-        ball.y = muzzleY;
-        ball.z = muzzleZ;
-        ball.vx = launchDirX * horizSpd;
-        ball.vy = upVel;
-        ball.vz = launchDirZ * horizSpd;
-        ball.holderId = null;
-        ball.armed = false;
-        ball.fuseTime = 0;
-        ball.lastFlashOn = false;
-        ball.explosionCount = 0;
-        ball.mesh.root.visible = true;
-        ball.mesh.root.position.set(ball.x, ball.y, ball.z);
-        ball.mesh.bodyMat.color.setHex(0xffd52e);
-        ball.mesh.bodyMat.emissive.setHex(0x000000);
-        ball.mesh.bodyMat.emissiveIntensity = 0;
-
-        cannon.recoil = 0.55;
-        sfx.playCannonFire();
-        spawnBurst(new THREE.Vector3(muzzleX, muzzleY, muzzleZ), 14, [0xffffff, 0xffca28, 0xff80ab], 2.0, 5.8, 1.8);
       }
 
       function getValidBlastSpawnSlots() {
@@ -8712,26 +7994,6 @@
       }
 
       function respawnBlastBall(ball) {
-        if (ball.isIceCannonBall) {
-          // Return to original cannon and wait 1.0s before launching again
-          ball.active = false;
-          ball.pinned = false;
-          ball.holderId = null;
-          ball.armed = false;
-          ball.fuseTime = 0;
-          ball.lastFlashOn = false;
-          ball.explosionCount = 0;
-          ball.cannonWaitTimer = 1.0;
-          ball.vx = 0;
-          ball.vy = 0;
-          ball.vz = 0;
-          ball.mesh.root.visible = false;
-          ball.mesh.shadow.visible = false;
-          ball.mesh.bodyMat.color.setHex(0xffd52e);
-          ball.mesh.bodyMat.emissive.setHex(0x000000);
-          ball.mesh.bodyMat.emissiveIntensity = 0;
-          return;
-        }
         if (ball.isRoBall) {
           const pose = getRollOffPadWorldPose(ball.roDrumIdx, ball.roLocalAng, ball.roLocalX);
           ball.active = true;
@@ -8793,48 +8055,6 @@
         clearBlastBalls();
         // Hide BlastBalls in Quick Match lobby until the match actually starts
         if (online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby') {
-          return;
-        }
-
-        if (gameState.currentStage === 'thin_ice') {
-          const count = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
-          const layers = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-          const topY = THIN_ICE_CFG.BASE_Y + (layers - 1) * THIN_ICE_CFG.LAYER_STEP_Y;
-          for (let i = 0; i < thinIceCannons.length; i++) {
-            thinIceCannons[i].root.position.y = topY + 4.4;
-            thinIceCannons[i].root.visible = i < count;
-            thinIceCannons[i].recoil = 0;
-          }
-          if (count <= 0) return;
-
-          for (let i = 0; i < count; i++) {
-            const c = thinIceCannons[i];
-            const mesh = createBlastBallMesh();
-            const ball = {
-              id: i,
-              active: false,
-              isRoBall: false,
-              isIceCannonBall: true,
-              cannonIdx: i,
-              cannonWaitTimer: 1.0, // Launch 1.0s after match start
-              pinned: false,
-              x: c ? c.root.position.x : 0,
-              y: c ? c.root.position.y + 1.0 : 6.0,
-              z: c ? c.root.position.z : 0,
-              vx: 0,
-              vy: 0,
-              vz: 0,
-              holderId: null,
-              armed: false,
-              fuseTime: 0,
-              lastFlashOn: false,
-              explosionCount: 0,
-              mesh
-            };
-            mesh.root.visible = false;
-            mesh.shadow.visible = false;
-            blastBalls.push(ball);
-          }
           return;
         }
 
@@ -9087,15 +8307,7 @@
         const totalFuse = phase1Dur + phase2Dur;
 
         for (const ball of blastBalls) {
-          if (!ball.active) {
-            if (ball.isIceCannonBall && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
-              ball.cannonWaitTimer -= dt;
-              if (ball.cannonWaitTimer <= 0) {
-                fireThinIceCannonBall(ball);
-              }
-            }
-            continue;
-          }
+          if (!ball.active) continue;
 
           // 1) Fuse & flash color update (continues even after release)
           if (ball.armed && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
@@ -9304,26 +8516,6 @@
                 spawnBurst(new THREE.Vector3(ball.x, gameState.slimeY + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
                 respawnBlastBall(ball);
               }
-            } else if (gameState.currentStage === 'thin_ice') {
-              // Thin Ice floor bounce on remaining ice tiles
-              const supY = getSupportingTileHeight(ball.x, ball.z, ball.y - BLAST_CFG.RADIUS + 0.35);
-              if (supY !== null && ball.y - BLAST_CFG.RADIUS <= supY && ball.y - BLAST_CFG.RADIUS >= supY - 0.85 && ball.vy <= 0) {
-                ball.y = supY + BLAST_CFG.RADIUS;
-                if (Math.abs(ball.vy) > 2.2) {
-                  ball.vy = -ball.vy * 0.46;
-                } else {
-                  ball.vy = 0;
-                  ball.vx *= Math.max(0, 1 - 1.9 * dt);
-                  ball.vz *= Math.max(0, 1 - 1.9 * dt);
-                }
-              }
-
-              // Respawn from original cannon 1.0s after falling into slime
-              if (ball.y <= ARENA.SLIME_Y + 0.25) {
-                spawnBurst(new THREE.Vector3(ball.x, ARENA.SLIME_Y + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
-                respawnBlastBall(ball);
-                continue;
-              }
             } else {
               // Tile floor bounce
               const supY = getSupportingTileHeight(ball.x, ball.z);
@@ -9389,7 +8581,7 @@
             ball.mesh.root.rotation.set(0, player.facing, 0);
           }
 
-          const gY = getSupportingTileHeight(ball.x, ball.z, ball.y);
+          const gY = getSupportingTileHeight(ball.x, ball.z);
           if (gY !== null && ball.y >= gY - 0.1) {
             const hAbove = Math.max(0, ball.y - BLAST_CFG.RADIUS - gY);
             ball.mesh.shadow.visible = true;
@@ -9517,14 +8709,6 @@
           const z = (Math.floor(idx / 2) - 1.5) * 0.9;
           return { x, z, facing: Math.PI, camYaw: 0 };
         }
-        if (gameState.currentStage === 'thin_ice') {
-          const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 9.6;
-          const z = Math.sin(ang) * 9.6;
-          const facing = Math.atan2(-x, -z);
-          const camYaw = Math.atan2(x, z);
-          return { x, z, facing, camYaw };
-        }
         const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
         const x = Math.cos(ang) * 8.5;
         const z = Math.sin(ang) * 8.5;
@@ -9637,8 +8821,6 @@
         if (key === 'kraken') return 'radial-gradient(circle at 50% 25%,#5cf2ff,#0d7a9e)';
         if (key === 'skier') return 'linear-gradient(135deg,#ff6b2b,#1e88e5)';
         if (key === 'dragon') return 'radial-gradient(circle at 40% 35%,#ff9100,#bf360c)';
-        if (key === 'snowboarder') return 'linear-gradient(135deg,#ff2e93,#ff7024,#5e35b1)';
-        if (key === 'snowman') return 'linear-gradient(180deg,#4a148c 28%,#f4f9ff 30%,#e53935 84%)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
       }
 
@@ -9780,16 +8962,11 @@
 
         const isQuickLobbySecret = Boolean(online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby');
         const roomStageSetting = online.roomData && online.roomData.stageSetting ? online.roomData.stageSetting : gameState.stageSetting;
-        const iceLayersVal = online.roomData && typeof online.roomData.iceLayers === 'number'
-          ? THREE.MathUtils.clamp(Math.round(online.roomData.iceLayers), 1, THIN_ICE_CFG.MAX_LAYERS)
-          : THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
           : (roomStageSetting === 'roll_off'
               ? '🎡 ロールオフ'
-              : (roomStageSetting === 'thin_ice'
-                  ? '🧊 パキパキアイス'
-                  : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン')));
+              : (roomStageSetting === 'random' ? '🎲 ランダム' : '🔄 ジャンプ・ショーダウン'));
         const lobbyWeightBar = document.getElementById('lobby-quick-weight-bar');
         if (lobbyWeightBar) {
           lobbyWeightBar.style.display = isQuickLobbySecret ? 'block' : 'none';
@@ -9806,25 +8983,12 @@
             ];
           } else if (roomStageSetting === 'random') {
             labels = [
-              '🎲 ランダム (1/4ずつ)',
+              '🎲 ランダム (1/3ずつ)',
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
               '🪶 低重量 20% / 🔁 同方向 20% / 💣 ブラボ 10%'
             ];
-          } else if (roomStageSetting === 'thin_ice') {
-            const iceBb = Math.min(4, Math.max(0, bbCount));
-            labels = [
-              `${stageLabel} (${iceLayersVal}層)`,
-              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
-              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
-              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
-              iceBb > 0 ? `💣 大砲 ${iceBb}門` : '💣 大砲 OFF'
-            ];
-            if (iceBb > 0) {
-              labels.push(`💥 吹っ飛び ${kbMult.toFixed(1)}x`);
-            }
           } else if (roomStageSetting === 'hex_a_gone') {
             labels = [
               stageLabel,
@@ -9937,33 +9101,25 @@
           const roomStageSetting = isPublic ? 'random' : gameState.stageSetting;
           const pickedQuick = isPublic ? pickWeightedQuickStage(stageWeight) : null;
           const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(gameState.stageSetting);
-          const roomStageProb = isPublic ? pickedQuick.prob : 0.25;
-          // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball (JS / RO / Ice)
+          const roomStageProb = isPublic ? pickedQuick.prob : (1 / 3);
+          // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball (JS & RO)
           const isPrivRandom = !isPublic && roomStageSetting === 'random';
           const roomLowGrav = isPublic ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
           const roomRoSameDir = isPublic
             ? (roomStage === 'roll_off' && Math.random() < 0.2)
             : (isPrivRandom ? false : (roomStageSetting === 'roll_off' && Boolean(gameState.roSameDir)));
           const roomRoSameDirSign = Math.random() < 0.5 ? 1 : -1;
-          const roomIceLayers = (isPublic || isPrivRandom)
-            ? (1 + Math.floor(Math.random() * THIN_ICE_CFG.MAX_LAYERS))
-            : THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
           let roomBlastBalls = 0;
           if (isPublic) {
             roomBlastBalls = rollRandomBlastBallCount(roomStage);
           } else if (isPrivRandom || roomStageSetting === 'hex_a_gone') {
             roomBlastBalls = 0;
-          } else if (roomStageSetting === 'roll_off' || roomStageSetting === 'thin_ice') {
+          } else if (roomStageSetting === 'roll_off') {
             roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
           } else {
             roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8);
           }
-          const roomKb = (
-            isPublic ||
-            isPrivRandom ||
-            roomStageSetting === 'hex_a_gone' ||
-            ((roomStageSetting === 'roll_off' || roomStageSetting === 'thin_ice') && roomBlastBalls <= 0)
-          )
+          const roomKb = (isPublic || isPrivRandom || roomStageSetting === 'hex_a_gone' || (roomStageSetting === 'roll_off' && roomBlastBalls <= 0))
             ? 1.0
             : gameState.knockbackMult;
 
@@ -9983,7 +9139,6 @@
               lowGravity: roomLowGrav,
               roSameDir: roomRoSameDir,
               roSameDirSign: roomRoSameDirSign,
-              iceLayers: roomIceLayers,
               blastBallCount: roomBlastBalls,
               knockbackMult: roomKb,
               quickStartAt: null,
@@ -9996,7 +9151,6 @@
               hostUpperAngle: Math.PI * 0.22,
               droppedTiles: [],
               hexGoneTiles: {},
-              iceTilesState: {},
               createdAt: now,
               updatedAt: now
             }),
@@ -10323,33 +9477,13 @@
             gameState.stageSetting = data.stageSetting;
           }
           if (data.stage && data.status !== 'lobby') {
-            gameState.currentStage = (data.stage === 'hex_a_gone' || data.stage === 'roll_off' || data.stage === 'thin_ice') ? data.stage : 'jump_showdown';
+            gameState.currentStage = (data.stage === 'hex_a_gone' || data.stage === 'roll_off') ? data.stage : 'jump_showdown';
           }
           if (data.hexGoneTiles && typeof data.hexGoneTiles === 'object' && gameState.currentStage === 'hex_a_gone') {
             for (const tid of Object.keys(data.hexGoneTiles)) {
               const ht = hexTileMap.get(tid);
               if (ht && ht.state === 'solid') {
                 triggerHexTile(ht, false);
-              }
-            }
-          }
-          if (data.iceTilesState && typeof data.iceTilesState === 'object' && gameState.currentStage === 'thin_ice') {
-            for (const [tid, remoteStage] of Object.entries(data.iceTilesState)) {
-              const it = thinIceTileMap.get(tid);
-              if (!it || it.state === 'gone') continue;
-              const stNum = Number(remoteStage) || 0;
-              if (stNum >= 3 && it.state === 'solid') {
-                it.crackStage = 2;
-                it.state = 'shaking';
-                it.shakeTimer = THIN_ICE_CFG.SHAKE_DURATION;
-                it.warnTickAccum = 0;
-                it.mesh.material = thinIceMatSets[3];
-                sfx.playIceCrack(3);
-              } else if (stNum > it.crackStage && stNum < 3 && it.state === 'solid') {
-                it.crackStage = stNum;
-                it.cooldown = THIN_ICE_CFG.COOLDOWN;
-                it.mesh.material = thinIceMatSets[it.crackStage];
-                sfx.playIceCrack(it.crackStage);
               }
             }
           }
@@ -10362,9 +9496,6 @@
           gameState.roSameDir = Boolean(data.roSameDir);
           if (data.roSameDirSign === 1 || data.roSameDirSign === -1) {
             gameState.roSameDirSign = data.roSameDirSign;
-          }
-          if (typeof data.iceLayers === 'number') {
-            gameState.iceLayers = THREE.MathUtils.clamp(Math.round(data.iceLayers), 1, THIN_ICE_CFG.MAX_LAYERS);
           }
           gameState.blastBallCount = typeof data.blastBallCount === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
@@ -10399,15 +9530,6 @@
               const b = blastBalls.find((x) => x.id === hb.id);
               if (!b || b.holderId === online.myId) continue;
               const wasPinned = Boolean(b.pinned);
-              if (b.isIceCannonBall && typeof hb.act === 'boolean') {
-                b.active = hb.act;
-                b.mesh.root.visible = b.active;
-                if (!b.active) {
-                  b.mesh.shadow.visible = false;
-                  b.cannonWaitTimer = 1.0;
-                  continue;
-                }
-              }
               b.holderId = hb.h || null;
               b.armed = Boolean(hb.a);
               b.explosionCount = hb.e || 0;
@@ -10748,7 +9870,6 @@
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
             lowGravity: Boolean(gameState.lowGravity),
             roSameDir: Boolean(gameState.roSameDir),
-            iceLayers: THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS),
             blastBallCount: THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8),
             knockbackMult: Number((gameState.knockbackMult || 1.0).toFixed(1)),
             updatedAt: Date.now()
@@ -10783,12 +9904,8 @@
           const chosenProb = isQuick
             ? (typeof online.roomData?.stageProb === 'number' && online.roomData.stageProb > 0
                 ? online.roomData.stageProb
-                : (chosenStage === 'hex_a_gone'
-                    ? curWeight.hex / 100
-                    : (chosenStage === 'roll_off'
-                        ? curWeight.ro / 100
-                        : (chosenStage === 'thin_ice' ? curWeight.ice / 100 : curWeight.js / 100))))
-            : 0.25;
+                : (chosenStage === 'hex_a_gone' ? curWeight.hex / 100 : (chosenStage === 'roll_off' ? curWeight.ro / 100 : curWeight.js / 100)))
+            : (1 / 3);
           const startPayload = {
             status: 'countdown',
             stage: chosenStage,
@@ -10803,16 +9920,14 @@
             hostUpperAngle: Math.PI * 0.22,
             droppedTiles: [],
             hexGoneTiles: {},
-            iceTilesState: {},
             updatedAt: now
           };
-          // Private room Random rule: 1/4 stage, 20% low gravity, 20% RO same-dir, 10% blast ball (JS/RO/Ice), 1-3 Ice layers
+          // Private room Random rule: 1/3 stage, 20% low gravity, 20% RO same-dir, 10% blast ball (JS & RO)
           if (!isQuick && gameState.stageSetting === 'random') {
             startPayload.minRemainingTiles = 2;
             startPayload.lowGravity = Math.random() < 0.2;
             startPayload.roSameDir = chosenStage === 'roll_off' && Math.random() < 0.2;
             startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
-            startPayload.iceLayers = 1 + Math.floor(Math.random() * THIN_ICE_CFG.MAX_LAYERS);
             startPayload.blastBallCount = rollRandomBlastBallCount(chosenStage);
             startPayload.knockbackMult = 1.0;
           } else if (!isQuick && gameState.stageSetting === 'roll_off') {
@@ -10821,12 +9936,6 @@
             startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
             startPayload.blastBallCount = roBb;
             startPayload.knockbackMult = roBb > 0 ? Number((gameState.knockbackMult || 1.0).toFixed(1)) : 1.0;
-          } else if (!isQuick && gameState.stageSetting === 'thin_ice') {
-            const iceBb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
-            startPayload.roSameDir = false;
-            startPayload.iceLayers = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-            startPayload.blastBallCount = iceBb;
-            startPayload.knockbackMult = iceBb > 0 ? Number((gameState.knockbackMult || 1.0).toFixed(1)) : 1.0;
           } else if (!isQuick && gameState.stageSetting === 'hex_a_gone') {
             startPayload.roSameDir = false;
             startPayload.blastBallCount = 0;
@@ -10856,10 +9965,7 @@
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
         gameState.paused = false;
-        gameState.currentStage = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off' || roomData.stage === 'thin_ice') ? roomData.stage : 'jump_showdown';
-        if (typeof roomData.iceLayers === 'number') {
-          gameState.iceLayers = THREE.MathUtils.clamp(Math.round(roomData.iceLayers), 1, THIN_ICE_CFG.MAX_LAYERS);
-        }
+        gameState.currentStage = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off') ? roomData.stage : 'jump_showdown';
         gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
           ? THREE.MathUtils.clamp(Math.round(roomData.minRemainingTiles), 0, ARENA.TILE_COUNT)
           : (roomData.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
@@ -10898,11 +10004,7 @@
         // Mark all remote players alive at round start visually
         const spawnStartY = gameState.currentStage === 'hex_a_gone'
           ? (HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y)
-          : (gameState.currentStage === 'roll_off'
-              ? (RO_CFG.CENTER_Y + RO_CFG.RADIUS)
-              : (gameState.currentStage === 'thin_ice'
-                  ? (THIN_ICE_CFG.BASE_Y + (THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS) - 1) * THIN_ICE_CFG.LAYER_STEP_Y)
-                  : 0));
+          : (gameState.currentStage === 'roll_off' ? (RO_CFG.CENTER_Y + RO_CFG.RADIUS) : 0);
         for (const rp of remotePlayers.values()) {
           rp.alive = true;
           const sp = getSpawnForSlot(rp.slot);
@@ -11045,7 +10147,6 @@
                 vx: Number(b.vx.toFixed(2)),
                 vy: Number(b.vy.toFixed(2)),
                 vz: Number(b.vz.toFixed(2)),
-                act: Boolean(b.active),
                 h: b.holderId || null,
                 p: Boolean(b.pinned),
                 a: Boolean(b.armed),
@@ -11512,27 +10613,17 @@
 
           const stgKey = roomData.stage || gameState.currentStage;
           const fallbackW = getStageWeight();
-          const fallbackProb = stgKey === 'hex_a_gone'
-            ? fallbackW.hex / 100
-            : (stgKey === 'roll_off'
-                ? fallbackW.ro / 100
-                : (stgKey === 'thin_ice' ? fallbackW.ice / 100 : fallbackW.js / 100));
+          const fallbackProb = stgKey === 'hex_a_gone' ? fallbackW.hex / 100 : (stgKey === 'roll_off' ? fallbackW.ro / 100 : fallbackW.js / 100);
           const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.08 && roomData.stageProb <= 0.9)
             ? roomData.stageProb
             : fallbackProb;
           const stageMult = 1.0 / probA;
-          const curStageQmp = stgKey === 'hex_a_gone'
-            ? gameState.qmpHex
-            : (stgKey === 'roll_off'
-                ? gameState.qmpRo
-                : (stgKey === 'thin_ice' ? gameState.qmpIce : gameState.qmpJs));
+          const curStageQmp = stgKey === 'hex_a_gone' ? gameState.qmpHex : (stgKey === 'roll_off' ? gameState.qmpRo : gameState.qmpJs);
           const stageRes = calcNextQmp(curStageQmp, online.matchPlayerCount, isVictory, stageMult);
           if (stgKey === 'hex_a_gone') {
             gameState.qmpHex = stageRes.nextQmp;
           } else if (stgKey === 'roll_off') {
             gameState.qmpRo = stageRes.nextQmp;
-          } else if (stgKey === 'thin_ice') {
-            gameState.qmpIce = stageRes.nextQmp;
           } else {
             gameState.qmpJs = stageRes.nextQmp;
           }
@@ -11541,7 +10632,6 @@
           gameState.maxQmpJs = Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs);
           gameState.maxQmpHex = Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex);
           gameState.maxQmpRo = Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo);
-          gameState.maxQmpIce = Math.max(gameState.maxQmpIce || 1000, gameState.qmpIce);
 
           try {
             localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
@@ -11549,17 +10639,15 @@
             localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
             localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
             localStorage.setItem('fg_js_qmp_ro', String(gameState.qmpRo));
-            localStorage.setItem('fg_js_qmp_ice', String(gameState.qmpIce));
             localStorage.setItem('fg_js_max_qmp_total', String(gameState.maxQmp));
             localStorage.setItem('fg_js_max_qmp_js', String(gameState.maxQmpJs));
             localStorage.setItem('fg_js_max_qmp_hex', String(gameState.maxQmpHex));
             localStorage.setItem('fg_js_max_qmp_ro', String(gameState.maxQmpRo));
-            localStorage.setItem('fg_js_max_qmp_ice', String(gameState.maxQmpIce));
           } catch (_) {}
 
           const sTot = totalRes.delta >= 0 ? '+' : '';
           const sStg = stageRes.delta >= 0 ? '+' : '';
-          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'RO' : (stgKey === 'thin_ice' ? 'Ice' : 'JS'));
+          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'RO' : 'JS');
           qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
           syncQuickWinsAndCostumeLocks();
         }
@@ -11730,7 +10818,7 @@
         // Restore saved local settings
         const saved = loadSavedSettings();
         gameState.stageSetting = saved.stageSetting;
-        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off' || saved.stageSetting === 'thin_ice')
+        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off')
           ? saved.stageSetting
           : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
@@ -11739,7 +10827,6 @@
         gameState.grabEnabled = saved.grabEnabled;
         gameState.lowGravity = saved.lowGravity;
         gameState.roSameDir = saved.roSameDir;
-        gameState.iceLayers = saved.iceLayers;
         gameState.blastBallCount = saved.blastBallCount;
         gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
@@ -12639,95 +11726,6 @@
         return best;
       }
 
-      function findIceTileUnder(wx, wz, refY) {
-        const hitR = THIN_ICE_CFG.RADIUS * 1.02;
-        const hitR2 = hitR * hitR;
-        let best = null;
-        for (let i = 0; i < thinIceTiles.length; i++) {
-          const it = thinIceTiles[i];
-          if (it.state === 'gone') continue;
-          if (refY !== undefined && it.y > refY + 0.35) continue;
-          const dx = wx - it.x;
-          const dz = wz - it.z;
-          if (dx * dx + dz * dz <= hitR2) {
-            if (!best || it.y > best.y) {
-              best = it;
-            }
-          }
-        }
-        return best;
-      }
-
-      function stepThinIceTile(it, syncOnline = true) {
-        if (!it || it.state !== 'solid' || it.cooldown > 0) return;
-        let nextStageCode = 0;
-        if (it.crackStage < 2) {
-          it.crackStage += 1;
-          it.cooldown = THIN_ICE_CFG.COOLDOWN;
-          it.mesh.material = thinIceMatSets[it.crackStage];
-          nextStageCode = it.crackStage;
-          sfx.playIceCrack(it.crackStage);
-          spawnBurst(new THREE.Vector3(it.x, it.baseY + 0.08, it.z), 7, [0x90e8ff, 0xffffff, 0x29b6f6], 1.2, 3.6, 1.8);
-        } else {
-          it.state = 'shaking';
-          it.shakeTimer = THIN_ICE_CFG.SHAKE_DURATION;
-          it.warnTickAccum = 0;
-          it.mesh.material = thinIceMatSets[3];
-          nextStageCode = 3;
-          sfx.playIceCrack(3);
-          spawnBurst(new THREE.Vector3(it.x, it.baseY + 0.08, it.z), 10, [0xb3e5fc, 0xffffff, 0x1976d2], 1.5, 4.4, 2.2);
-        }
-
-        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
-          const fb = window.__JS_FIREBASE__;
-          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            [`iceTilesState/${it.id}`]: nextStageCode
-          }).catch(() => {});
-        }
-      }
-
-      function updateThinIceTiles(dt) {
-        let aliveCount = 0;
-        for (let i = 0; i < thinIceTiles.length; i++) {
-          const it = thinIceTiles[i];
-          if (it.state === 'gone') continue;
-          aliveCount++;
-          if (it.state === 'solid') {
-            if (it.cooldown > 0) {
-              it.cooldown = Math.max(0, it.cooldown - dt);
-            }
-          } else if (it.state === 'shaking') {
-            it.shakeTimer -= dt;
-            it.warnTickAccum += dt;
-            if (it.warnTickAccum >= 0.24) {
-              it.warnTickAccum = 0;
-              sfx.playTileWarnTick();
-            }
-            const prog = 1 - Math.max(0, it.shakeTimer) / THIN_ICE_CFG.SHAKE_DURATION;
-            const shakeIntensity = 0.08 + prog * 0.14;
-            it.group.position.x = it.x + (Math.random() - 0.5) * shakeIntensity;
-            it.group.position.z = it.z + (Math.random() - 0.5) * shakeIntensity;
-            it.group.position.y = it.baseY + (Math.random() - 0.5) * shakeIntensity * 0.45;
-            if (it.shakeTimer <= 0) {
-              it.state = 'gone';
-              it.group.visible = false;
-              sfx.playIceCrack(4);
-              spawnBurst(new THREE.Vector3(it.x, it.baseY, it.z), 14, [0x4fc3f7, 0xb3e5fc, 0xffffff], 2.0, 6.2, 2.5);
-            }
-          }
-        }
-        gameState.remainingTiles = aliveCount;
-
-        // Smooth cannon recoil recovery
-        for (let ci = 0; ci < thinIceCannons.length; ci++) {
-          const c = thinIceCannons[ci];
-          if (c.recoil > 0) {
-            c.recoil = Math.max(0, c.recoil - dt * 2.2);
-            c.barrelPivot.position.z = -c.recoil;
-          }
-        }
-      }
-
       function getRollOffSupportInfo(wx, wz) {
         const R = RO_CFG.RADIUS;
         const halfW = RO_CFG.WIDTH * 0.5 + 0.22;
@@ -12761,10 +11759,6 @@
         if (gameState.currentStage === 'hex_a_gone') {
           const ht = findHexTileUnder(wx, wz, refY);
           return ht ? ht.y : null;
-        }
-        if (gameState.currentStage === 'thin_ice') {
-          const it = findIceTileUnder(wx, wz, refY);
-          return it ? it.y : null;
         }
         if (gameState.currentStage === 'roll_off') {
           const info = getRollOffSupportInfo(wx, wz);
@@ -12825,10 +11819,6 @@
       function updateFallingTiles(dt) {
         if (gameState.currentStage === 'hex_a_gone') {
           updateHexTiles(dt);
-          return;
-        }
-        if (gameState.currentStage === 'thin_ice') {
-          updateThinIceTiles(dt);
           return;
         }
         if (gameState.currentStage === 'roll_off') {
@@ -13366,9 +12356,7 @@
           // 6) Outer guardrail soft boundary
           const maxOuter = gameState.currentStage === 'hex_a_gone'
             ? HEX_CFG.OUTER_BOUND_R
-            : (gameState.currentStage === 'thin_ice'
-                ? THIN_ICE_CFG.OUTER_BOUND_R
-                : (gameState.currentStage === 'roll_off' ? 21.5 : (ARENA.FENCE_RADIUS - 1.0)));
+            : (gameState.currentStage === 'roll_off' ? 21.5 : (ARENA.FENCE_RADIUS - 1.0));
           if (distCenter > maxOuter) {
             const nx = player.x / distCenter;
             const nz = player.z / distCenter;
@@ -13450,14 +12438,13 @@
           const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
           const pillarMinDist = 1.0 + pRad;
 
-          // 7A-HEX / 7A-ICE) 3D Solid Hex Tile collision (head-bump underside + side walls)
-          if (gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice') {
-            const activeList = gameState.currentStage === 'thin_ice' ? thinIceTiles : hexTiles;
+          // 7A-HEX) 3D Solid Hex Tile collision (head-bump underside + side walls)
+          if (gameState.currentStage === 'hex_a_gone') {
             const hexBodyR = HEX_CFG.RADIUS * 0.94;
             const hexMinDist = hexBodyR + pRad;
             const hexMinDist2 = hexMinDist * hexMinDist;
-            for (let hi = 0; hi < activeList.length; hi++) {
-              const ht = activeList[hi];
+            for (let hi = 0; hi < hexTiles.length; hi++) {
+              const ht = hexTiles[hi];
               if (ht.state === 'gone') continue;
               const topY = ht.y;
               const botY = ht.y - HEX_CFG.THICKNESS;
@@ -13583,14 +12570,9 @@
           const steppedHex = gameState.currentStage === 'hex_a_gone'
             ? findHexTileUnder(player.x, player.z, player.y)
             : null;
-          const steppedIce = gameState.currentStage === 'thin_ice'
-            ? findIceTileUnder(player.x, player.z, player.y)
-            : null;
           const supportY = gameState.currentStage === 'hex_a_gone'
             ? (steppedHex ? steppedHex.y : null)
-            : (gameState.currentStage === 'thin_ice'
-                ? (steppedIce ? steppedIce.y : null)
-                : getSupportingTileHeight(player.x, player.z));
+            : getSupportingTileHeight(player.x, player.z);
           const floorCatchDepth = gameState.currentStage === 'roll_off' ? 1.35 : 0.45;
           if (supportY !== null && player.y <= supportY + 0.08 && player.y >= supportY - floorCatchDepth && player.vy <= 0.25) {
             const impactVy = player.vy;
@@ -13599,9 +12581,6 @@
             player.y = supportY;
             if (steppedHex && steppedHex.state === 'solid') {
               triggerHexTile(steppedHex, true);
-            }
-            if (steppedIce && steppedIce.state === 'solid' && gameState.phase === 'playing') {
-              stepThinIceTile(steppedIce, true);
             }
             let roSteepSlide = false;
             let roSlideSign = 1;
@@ -14080,17 +13059,6 @@
             camera.lookAt(0, totalH * 0.44, 0);
             return;
           }
-          if (gameState.currentStage === 'thin_ice') {
-            gameState.menuOrbitAngle += dt * 0.18;
-            const r = 34.0;
-            camera.position.set(
-              Math.cos(gameState.menuOrbitAngle) * r,
-              14.5,
-              Math.sin(gameState.menuOrbitAngle) * r
-            );
-            camera.lookAt(0, 1.0, 0);
-            return;
-          }
           gameState.menuOrbitAngle += dt * 0.22;
           const r = 17.5;
           camera.position.set(
@@ -14239,77 +13207,17 @@
         roGroup.setAttribute('id', 'radar-ro-group');
         roGroup.style.display = 'none';
         svg.appendChild(roGroup);
-
-        // 4) Thin Ice 1-3 layer bars group
-        const iceGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        iceGroup.setAttribute('id', 'radar-ice-group');
-        iceGroup.style.display = 'none';
-        svg.appendChild(iceGroup);
       }
 
       function updateRadarVisuals() {
         const jsGroup = document.getElementById('radar-js-group');
         const hexGroup = document.getElementById('radar-hex-group');
         const roGroup = document.getElementById('radar-ro-group');
-        const iceGroup = document.getElementById('radar-ice-group');
         const isHex = gameState.currentStage === 'hex_a_gone';
         const isRo = gameState.currentStage === 'roll_off';
-        const isIce = gameState.currentStage === 'thin_ice';
-        if (jsGroup) jsGroup.style.display = (!isHex && !isRo && !isIce) ? '' : 'none';
+        if (jsGroup) jsGroup.style.display = (!isHex && !isRo) ? '' : 'none';
         if (hexGroup) hexGroup.style.display = isHex ? '' : 'none';
         if (roGroup) roGroup.style.display = isRo ? '' : 'none';
-        if (iceGroup) iceGroup.style.display = isIce ? '' : 'none';
-
-        if (isIce && iceGroup) {
-          iceGroup.innerHTML = '';
-          const ns = 'http://www.w3.org/2000/svg';
-          const layers = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-          const perLayerTotal = thinIceTiles.length / THIN_ICE_CFG.MAX_LAYERS;
-          const counts = new Array(layers).fill(0);
-          for (let i = 0; i < thinIceTiles.length; i++) {
-            const it = thinIceTiles[i];
-            if (it.state !== 'gone' && it.layerIdx >= 0 && it.layerIdx < layers) {
-              counts[it.layerIdx]++;
-            }
-          }
-          const curLayer = THREE.MathUtils.clamp(
-            Math.round((player.y - THIN_ICE_CFG.BASE_Y) / THIN_ICE_CFG.LAYER_STEP_Y),
-            0,
-            layers - 1
-          );
-          const barColors = ['#1976d2', '#26b6eb', '#5ee6ff'];
-          const maxW = 30;
-          const spacingY = 10;
-          const startY = -((layers - 1) * spacingY) * 0.5 - 3;
-
-          for (let dispIdx = 0; dispIdx < layers; dispIdx++) {
-            const li = layers - 1 - dispIdx; // Top layer drawn at top
-            const yPos = startY + dispIdx * spacingY;
-
-            const bg = document.createElementNS(ns, 'rect');
-            bg.setAttribute('x', String(-maxW * 0.5));
-            bg.setAttribute('y', String(yPos));
-            bg.setAttribute('width', String(maxW));
-            bg.setAttribute('height', '6.2');
-            bg.setAttribute('rx', '2.5');
-            bg.setAttribute('fill', 'rgba(255,255,255,0.20)');
-            iceGroup.appendChild(bg);
-
-            const ratio = perLayerTotal > 0 ? counts[li] / perLayerTotal : 0;
-            const w = Math.max(ratio > 0 ? 4 : 0, maxW * ratio);
-            const bar = document.createElementNS(ns, 'rect');
-            bar.setAttribute('x', String((-w * 0.5).toFixed(1)));
-            bar.setAttribute('y', String(yPos));
-            bar.setAttribute('width', String(w.toFixed(1)));
-            bar.setAttribute('height', '6.2');
-            bar.setAttribute('rx', '2.5');
-            bar.setAttribute('fill', barColors[li] || '#4dd0e1');
-            bar.setAttribute('stroke', li === curLayer ? '#ffffff' : 'none');
-            bar.setAttribute('stroke-width', '1.4');
-            iceGroup.appendChild(bar);
-          }
-          return;
-        }
 
         if (isRo && roGroup) {
           roGroup.innerHTML = '';
@@ -14585,9 +13493,6 @@
         if (tab === 'qmp_ro') {
           return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 RO QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
         }
-        if (tab === 'qmp_ice') {
-          return { field: 'qmpIce', isQmp: true, labelHtml: '🧊 最高 Ice QMP', val: Math.max(gameState.maxQmpIce || 1000, gameState.qmpIce || 1000) };
-        }
         return { field: 'bestNormal', isQmp: false, labelHtml: '🔄 JS通常ベスト', val: gameState.bestTime || 0 };
       }
 
@@ -14770,8 +13675,7 @@
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
         const speedPill = document.getElementById('hud-speed-pill');
         const bestRow = document.getElementById('hud-best-row');
-        const isNoRecordStage = gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice';
-        if (bestRow) bestRow.style.display = isNoRecordStage ? 'none' : '';
+        if (bestRow) bestRow.style.display = gameState.currentStage === 'hex_a_gone' ? 'none' : '';
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
           const textWrap = document.getElementById('hud-tiles-text-wrap');
@@ -14779,18 +13683,6 @@
           document.getElementById('hud-tiles-label').textContent = '残り六角タイル';
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(totalMain);
-          if (speedPill) speedPill.style.display = 'none';
-          const radar = document.getElementById('tile-radar');
-          if (radar) radar.style.display = '';
-          updateRadarVisuals();
-        } else if (gameState.currentStage === 'thin_ice') {
-          const layers = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-          const totalIce = Math.round((thinIceTiles.length / THIN_ICE_CFG.MAX_LAYERS) * layers);
-          const textWrap = document.getElementById('hud-tiles-text-wrap');
-          if (textWrap) textWrap.style.display = '';
-          document.getElementById('hud-tiles-label').textContent = '残り氷タイル';
-          document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
-          document.getElementById('hud-tiles-total').textContent = String(totalIce);
           if (speedPill) speedPill.style.display = 'none';
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
@@ -14912,11 +13804,9 @@
       function resetArenaAndPlayer() {
         const isHex = gameState.currentStage === 'hex_a_gone';
         const isRo = gameState.currentStage === 'roll_off';
-        const isIce = gameState.currentStage === 'thin_ice';
-        if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isIce;
+        if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo;
         if (hexArenaGroup) hexArenaGroup.visible = isHex;
         if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
-        if (thinIceArenaGroup) thinIceArenaGroup.visible = isIce;
         if (isRo && rollOffDrums.length === 2) {
           const offX = gameState.lowGravity ? RO_CFG.OFFSET_X_LOWGRAV : RO_CFG.OFFSET_X_NORMAL;
           if (gameState.roSameDir) {
@@ -14973,29 +13863,7 @@
           if (!ht.isSpawnTile) hexMainTotal++;
         }
 
-        const activeIceLayers = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-        let iceTotal = 0;
-        for (let i = 0; i < thinIceTiles.length; i++) {
-          const it = thinIceTiles[i];
-          const enabled = it.layerIdx < activeIceLayers;
-          it.crackStage = 0;
-          it.cooldown = 0;
-          it.shakeTimer = 0;
-          it.warnTickAccum = 0;
-          it.y = it.baseY;
-          it.group.position.set(it.x, it.baseY, it.z);
-          if (thinIceMatSets[0]) it.mesh.material = thinIceMatSets[0];
-          if (enabled) {
-            it.state = 'solid';
-            it.group.visible = true;
-            iceTotal++;
-          } else {
-            it.state = 'gone';
-            it.group.visible = false;
-          }
-        }
-
-        gameState.remainingTiles = isHex ? hexMainTotal : (isIce ? iceTotal : ARENA.TILE_COUNT);
+        gameState.remainingTiles = isHex ? hexMainTotal : ARENA.TILE_COUNT;
         document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
         updateRadarVisuals();
 
@@ -15006,9 +13874,7 @@
         player.x = spawn.x;
         player.y = isHex
           ? (HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y)
-          : (isRo
-              ? (RO_CFG.CENTER_Y + RO_CFG.RADIUS)
-              : (isIce ? (THIN_ICE_CFG.BASE_Y + (activeIceLayers - 1) * THIN_ICE_CFG.LAYER_STEP_Y) : 0));
+          : (isRo ? (RO_CFG.CENTER_Y + RO_CFG.RADIUS) : 0);
         player.z = spawn.z;
         player.vx = 0;
         player.vy = 0;
@@ -15125,8 +13991,8 @@
       }
 
       function saveBestIfHigher() {
-        // Hex-A-Gone & Thin Ice do not save best time records
-        if (gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice') {
+        // Hex-A-Gone does not save best time records
+        if (gameState.currentStage === 'hex_a_gone') {
           syncBestTimeDisplays();
           return false;
         }
@@ -15225,13 +14091,11 @@
         }
 
         const isHexRes = gameState.currentStage === 'hex_a_gone';
-        const isIceRes = gameState.currentStage === 'thin_ice';
-        const isNoBestRes = isHexRes || isIceRes;
-        document.getElementById('new-best-wrap').style.display = (!isNoBestRes && isNewBest) ? 'block' : 'none';
+        document.getElementById('new-best-wrap').style.display = (!isHexRes && isNewBest) ? 'block' : 'none';
         document.getElementById('res-time').textContent = formatTime(gameState.elapsed);
         const resBestEl = document.getElementById('res-best');
         const resBestBox = resBestEl ? resBestEl.closest('.stat-box') : null;
-        if (resBestBox) resBestBox.style.display = isNoBestRes ? 'none' : '';
+        if (resBestBox) resBestBox.style.display = isHexRes ? 'none' : '';
         const activeBestVal = getActiveBestTime();
         const activeBestPref = getActiveBestPrefix();
         if (resBestEl) {
@@ -15239,13 +14103,10 @@
             ? (activeBestPref ? `${activeBestPref} ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
             : '--:--.-';
         }
-        document.getElementById('res-jumps-speed').textContent = isNoBestRes
+        document.getElementById('res-jumps-speed').textContent = isHexRes
           ? `${gameState.jumpsCount}回`
           : `${gameState.jumpsCount}回 / ${gameState.maxSpeedMult.toFixed(1)}x`;
-        const iceLayersRes = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-        const totalTilesRes = isHexRes
-          ? hexLayerTotals.reduce((a, b) => a + b, 0)
-          : (isIceRes ? Math.round((thinIceTiles.length / THIN_ICE_CFG.MAX_LAYERS) * iceLayersRes) : ARENA.TILE_COUNT);
+        const totalTilesRes = isHexRes ? hexLayerTotals.reduce((a, b) => a + b, 0) : ARENA.TILE_COUNT;
         document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / ${totalTilesRes}`;
         document.getElementById('result-overlay').classList.remove('hidden');
       }
@@ -15310,8 +14171,7 @@
           const html =
             `🔄 ジャンプ・ショーダウン <strong style="color:#0288d1;">${w.js}%</strong><br />` +
             `⬡ 止まるなキケン <strong style="color:#f57c00;">${w.hex}%</strong><br />` +
-            `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong><br />` +
-            `🧊 パキパキアイス <strong style="color:#00838f;">${w.ice}%</strong>`;
+            `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong>`;
           ['quick-weight-label', 'lobby-quick-weight-label'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = html;
@@ -15327,10 +14187,6 @@
           ['quick-weight-ro-bar', 'lobby-weight-ro-bar'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.style.width = `${w.ro}%`;
-          });
-          ['quick-weight-ice-bar', 'lobby-weight-ice-bar'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.style.width = `${w.ice}%`;
           });
         }
         syncQuickStageWeightUI();
@@ -15351,7 +14207,6 @@
           const qmpJsVal = typeof gameState.qmpJs === 'number' ? gameState.qmpJs : 1000;
           const qmpHexVal = typeof gameState.qmpHex === 'number' ? gameState.qmpHex : 1000;
           const qmpRoVal = typeof gameState.qmpRo === 'number' ? gameState.qmpRo : 1000;
-          const qmpIceVal = typeof gameState.qmpIce === 'number' ? gameState.qmpIce : 1000;
 
           const compactWins = formatWinsText(wins, false);
           const exactWins = formatWinsText(wins, true);
@@ -15360,7 +14215,6 @@
             `<div>🔄 JS QMP: ${qmpJsVal}</div>` +
             `<div>⬡ Hex QMP: ${qmpHexVal}</div>` +
             `<div>🎡 RO QMP: ${qmpRoVal}</div>` +
-            `<div>🧊 Ice QMP: ${qmpIceVal}</div>` +
             `<div>🏆 ${exactWins}</div>`;
 
           const pillIds = [
@@ -15770,13 +14624,11 @@
           document.getElementById('ranking-overlay').classList.remove('hidden');
           const initTab = gameState.currentStage === 'hex_a_gone'
             ? 'qmp_hex'
-            : (gameState.currentStage === 'thin_ice'
-                ? 'qmp_ice'
-                : buildRankingBestTab(
-                    gameState.currentStage === 'roll_off' ? 'ro' : 'js',
-                    Boolean(gameState.lowGravity),
-                    Boolean(gameState.roSameDir)
-                  ));
+            : buildRankingBestTab(
+                gameState.currentStage === 'roll_off' ? 'ro' : 'js',
+                Boolean(gameState.lowGravity),
+                Boolean(gameState.roSameDir)
+              );
           loadOnlineRanking(initTab);
         });
         document.getElementById('btn-close-ranking').addEventListener('click', () => {
@@ -15979,28 +14831,24 @@
         function syncTitleStageUI() {
           const isHex = gameState.currentStage === 'hex_a_gone';
           const isRo = gameState.currentStage === 'roll_off';
-          const isIce = gameState.currentStage === 'thin_ice';
           const h1 = document.getElementById('title-main-heading');
           const enTitle = document.getElementById('title-main-en');
           const sub = document.getElementById('title-main-subtitle');
-          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRo ? 'ロールオフ' : (isIce ? 'パキパキアイス' : 'ジャンプ・ショーダウン'));
-          if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : (isRo ? 'ROLL OFF' : (isIce ? 'THIN ICE' : 'JUMP SHOWDOWN'));
+          if (h1) h1.textContent = isHex ? '止まるなキケン' : (isRo ? 'ロールオフ' : 'ジャンプ・ショーダウン');
+          if (enTitle) enTitle.textContent = isHex ? 'HEX-A-GONE' : (isRo ? 'ROLL OFF' : 'JUMP SHOWDOWN');
           if (sub) {
             sub.textContent = isHex
-              ? '全6層の消える六角形タイルを踏み渡り、スライムに落ちずに生き残れ！'
+              ? '全8層の消える六角形タイルを踏み渡り、スライムに落ちずに生き残れ！'
               : (isRo
                   ? '逆回転する2本の巨大ドラムの上を走り続け、迫り上がるスライムを耐え抜け！'
-                  : (isIce
-                      ? '3段階で割れていく極薄の氷タイルを踏み割り合い、最後まで落ちずに生き残れ！'
-                      : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード'));
+                  : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード');
           }
-          if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isIce;
+          if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo;
           if (hexArenaGroup) hexArenaGroup.visible = isHex;
           if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
-          if (thinIceArenaGroup) thinIceArenaGroup.visible = isIce;
           const btnBestTitle = document.getElementById('btn-title-best');
           const btnRankTitle = document.getElementById('btn-open-ranking');
-          if (btnBestTitle) btnBestTitle.style.display = (isHex || isIce) ? 'none' : '';
+          if (btnBestTitle) btnBestTitle.style.display = isHex ? 'none' : '';
           if (btnRankTitle) btnRankTitle.style.display = '';
         }
         window.syncTitleStageUI = syncTitleStageUI;
@@ -16023,22 +14871,18 @@
           if (summary) {
             const isJs = gameState.currentStage === 'jump_showdown';
             const isRo = gameState.currentStage === 'roll_off';
-            const isIce = gameState.currentStage === 'thin_ice';
-            const effBb = (isRo || isIce) ? Math.min(4, Math.max(0, gameState.blastBallCount || 0)) : (gameState.blastBallCount || 0);
-            const iceL = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
+            const effBb = isRo ? Math.min(4, Math.max(0, gameState.blastBallCount || 0)) : (gameState.blastBallCount || 0);
             const stgTxt = gameState.currentStage === 'hex_a_gone'
               ? '止まるなキケン(6層)'
               : (isRo
                   ? 'ロールオフ'
-                  : (isIce
-                      ? `パキパキアイス(${iceL}層)`
-                      : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)));
+                  : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const sdTxt = (isRo && gameState.roSameDir) ? ' / 同方向回転' : '';
-            const bbTxt = ((isJs || isRo || isIce) && effBb > 0)
-              ? (isIce ? ` / 大砲 ${effBb}門` : ` / ブラボ ${effBb}個`)
+            const bbTxt = ((isJs || isRo) && effBb > 0)
+              ? ` / ブラボ ${effBb}個`
               : '';
-            const kbTxt = ((isJs || ((isRo || isIce) && effBb > 0)) && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
+            const kbTxt = ((isJs || (isRo && effBb > 0)) && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
             summary.textContent = stgTxt + lgTxt + sdTxt + bbTxt + kbTxt;
@@ -16093,16 +14937,13 @@
           if (!isLobbySettings && gameState.stageSetting === 'random') {
             gameState.stageSetting = gameState.currentStage === 'hex_a_gone'
               ? 'hex_a_gone'
-              : (gameState.currentStage === 'roll_off'
-                  ? 'roll_off'
-                  : (gameState.currentStage === 'thin_ice' ? 'thin_ice' : 'jump_showdown'));
+              : (gameState.currentStage === 'roll_off' ? 'roll_off' : 'jump_showdown');
           }
 
           const hideQuickSecret = isQuickLobby && online.roomData && online.roomData.status === 'lobby';
           const activeStageSet = gameState.stageSetting || 'jump_showdown';
           const isHexOnly = activeStageSet === 'hex_a_gone';
           const isRoOnly = activeStageSet === 'roll_off';
-          const isIceOnly = activeStageSet === 'thin_ice';
           const isRandomRule = !isQuickLobby && activeStageSet === 'random';
           const dividerEl = document.getElementById('stage-rules-divider');
           if (dividerEl) {
@@ -16110,56 +14951,41 @@
               ? '▼ 止まるなキケン のルール設定 ▼'
               : (isRoOnly
                   ? '▼ ロールオフ のルール設定 ▼'
-                  : (isIceOnly
-                      ? '▼ パキパキアイス のルール設定 ▼'
-                      : (isRandomRule ? '▼ ランダム（1/4ずつ・低重量20%・同方向20%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')));
+                  : (isRandomRule ? '▼ ランダム（1/3ずつ・低重量20%・同方向20%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
           const optLg = document.getElementById('opt-group-low-gravity');
           const optRoSame = document.getElementById('opt-group-ro-samedir');
-          const optIceLayers = document.getElementById('opt-group-ice-layers');
           const optBb = document.getElementById('opt-group-blastball');
           const optKb = document.getElementById('opt-group-knockback');
-          if (optTileFall) optTileFall.style.display = (isHexOnly || isRoOnly || isIceOnly || isRandomRule) ? 'none' : '';
+          if (optTileFall) optTileFall.style.display = (isHexOnly || isRoOnly || isRandomRule) ? 'none' : '';
           if (optLg) optLg.style.display = (hideQuickSecret || isRandomRule) ? 'none' : '';
           if (optRoSame) optRoSame.style.display = (hideQuickSecret || !isRoOnly) ? 'none' : '';
-          if (optIceLayers) optIceLayers.style.display = (hideQuickSecret || !isIceOnly) ? 'none' : '';
           if (optBb) optBb.style.display = (hideQuickSecret || isHexOnly || isRandomRule) ? 'none' : '';
           if (optKb) optKb.style.display = (isHexOnly || isRandomRule || isQuickLobby) ? 'none' : '';
           const lowGravHint = document.getElementById('low-grav-hint');
           if (lowGravHint) {
-            lowGravHint.textContent = (isHexOnly || isIceOnly) ? '滞空時間が伸びる' : '低重力ベストとして別保存';
+            lowGravHint.textContent = isHexOnly ? '滞空時間が伸びる' : '低重力ベストとして別保存';
           }
 
-          const is4MaxBb = isRoOnly || isIceOnly;
-          const bbMax = is4MaxBb ? 4 : 8;
-          if (is4MaxBb && (gameState.blastBallCount || 0) > 4) {
+          const bbMax = isRoOnly ? 4 : 8;
+          if (isRoOnly && (gameState.blastBallCount || 0) > 4) {
             gameState.blastBallCount = 4;
           }
-          if (is4MaxBb && (gameState.blastBallCount || 0) <= 0 && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
+          if (isRoOnly && (gameState.blastBallCount || 0) <= 0 && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
             gameState.knockbackMult = 1.0;
           }
 
-          const bbTitle = document.getElementById('blastball-title');
-          const bbNote = document.getElementById('blastball-note');
-          if (bbTitle) {
-            bbTitle.textContent = isIceOnly ? '💣 ブラストボール大砲数' : '💣 ブラストボール生成数';
-          }
-          if (bbNote) {
-            bbNote.textContent = isIceOnly ? '1秒ごとに大砲から発射' : '1個以上は記録更新なし';
-          }
           const bbDesc = document.getElementById('blastball-desc');
           if (bbDesc) {
             bbDesc.textContent = isRoOnly
               ? 'ドラム上にスポーンする爆弾ボールを生成します（0でOFF / 1〜4個・1ドラム最大2個）'
-              : (isIceOnly
-                  ? '周囲の大砲から爆弾ボールが飛んできます（0でOFF / 1〜4門）'
-                  : '掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）');
+              : '掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）';
           }
           const kbDesc = document.getElementById('knockback-desc');
           if (kbDesc) {
-            kbDesc.textContent = is4MaxBb
+            kbDesc.textContent = isRoOnly
               ? 'ブラストボールがONのときのみ設定可能（爆風の吹っ飛びの強さを変更します）'
               : 'バーやブラストボールの吹っ飛びの強さを変更します';
           }
@@ -16172,11 +14998,6 @@
             b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.roSameDir));
             b.disabled = readOnly;
           });
-          const curIceL = THREE.MathUtils.clamp(Math.round(gameState.iceLayers || 3), 1, THIN_ICE_CFG.MAX_LAYERS);
-          document.querySelectorAll('#ice-layers-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', parseInt(b.dataset.val, 10) === curIceL);
-            b.disabled = readOnly;
-          });
 
           const bbSlider = document.getElementById('blastball-slider');
           const bbValEl = document.getElementById('blastball-val');
@@ -16184,21 +15005,21 @@
             bbSlider.max = String(bbMax);
             const bb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, bbMax);
             bbSlider.value = String(bb);
-            bbValEl.textContent = bb === 0 ? 'OFF' : (isIceOnly ? `${bb}門` : `${bb}個`);
+            bbValEl.textContent = bb === 0 ? 'OFF' : `${bb}個`;
             bbSlider.disabled = readOnly;
           }
 
-          const kbDisabled = readOnly || (is4MaxBb && (gameState.blastBallCount || 0) <= 0);
+          const kbDisabled = readOnly || (isRoOnly && (gameState.blastBallCount || 0) <= 0);
           const kbSlider = document.getElementById('knockback-slider');
           const kbValEl = document.getElementById('knockback-val');
           if (kbSlider && kbValEl) {
-            const effKb = (is4MaxBb && (gameState.blastBallCount || 0) <= 0) ? 1.0 : (gameState.knockbackMult || 1.0);
+            const effKb = (isRoOnly && (gameState.blastBallCount || 0) <= 0) ? 1.0 : (gameState.knockbackMult || 1.0);
             kbSlider.value = String(effKb.toFixed(1));
             kbValEl.textContent = `${effKb.toFixed(1)}x`;
             kbSlider.disabled = kbDisabled;
           }
 
-          ['opt-group-tile-fall', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-ro-samedir', 'opt-group-ice-layers', 'opt-group-blastball'].forEach((id) => {
+          ['opt-group-tile-fall', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-ro-samedir', 'opt-group-blastball'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
@@ -16333,26 +15154,13 @@
           });
         });
 
-        document.querySelectorAll('#ice-layers-picker .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            sfx.unlock();
-            gameState.iceLayers = THREE.MathUtils.clamp(parseInt(btn.dataset.val, 10) || 3, 1, THIN_ICE_CFG.MAX_LAYERS);
-            applySettingChange();
-            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'thin_ice') {
-              resetArenaAndPlayer();
-            }
-          });
-        });
-
         const blastballSlider = document.getElementById('blastball-slider');
         if (blastballSlider) {
           blastballSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            const is4Max = gameState.stageSetting === 'roll_off' || gameState.stageSetting === 'thin_ice';
-            const maxBb = is4Max ? 4 : 8;
+            const maxBb = gameState.stageSetting === 'roll_off' ? 4 : 8;
             gameState.blastBallCount = THREE.MathUtils.clamp(parseInt(blastballSlider.value, 10) || 0, 0, maxBb);
-            if (is4Max && gameState.blastBallCount <= 0) {
+            if (gameState.stageSetting === 'roll_off' && gameState.blastBallCount <= 0) {
               gameState.knockbackMult = 1.0;
             }
             applySettingChange();
@@ -16367,8 +15175,7 @@
         if (knockbackSlider) {
           knockbackSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            const is4Max = gameState.stageSetting === 'roll_off' || gameState.stageSetting === 'thin_ice';
-            if (is4Max && (gameState.blastBallCount || 0) <= 0) return;
+            if (gameState.stageSetting === 'roll_off' && (gameState.blastBallCount || 0) <= 0) return;
             gameState.knockbackMult = parseFloat(knockbackSlider.value) || 1.0;
             applySettingChange();
           });
@@ -16416,7 +15223,6 @@
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
             gameState.lowGravity = DEFAULT_SETTINGS.lowGravity;
             gameState.roSameDir = DEFAULT_SETTINGS.roSameDir;
-            gameState.iceLayers = DEFAULT_SETTINGS.iceLayers;
             gameState.blastBallCount = DEFAULT_SETTINGS.blastBallCount;
             gameState.knockbackMult = DEFAULT_SETTINGS.knockbackMult;
             applySettingChange();
