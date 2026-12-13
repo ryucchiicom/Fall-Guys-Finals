@@ -3001,9 +3001,10 @@
             ホストが対戦を開始するのを待っています...
           </div>
           <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
-          <div class="title-sub-actions">
+          <div class="title-sub-actions-3">
             <button class="fg-secondary-btn" id="btn-lobby-leave" style="width:100%;">退出</button>
             <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ 設定</button>
+            <button class="fg-settings-btn" id="btn-lobby-settings" style="width:100%;">🎨 カスタマイズ</button>
           </div>
         </div>
       </div>
@@ -3015,7 +3016,7 @@
     <div class="fg-card" style="max-width:380px;">
       <div class="modal-banner">
         <div class="modal-en">SHARE ROOM</div>
-        <div class="modal-jp">招待リンクを共有</div>
+        <div class="modal-jp" id="room-share-subtitle">招待リンクを共有</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -7329,6 +7330,7 @@
         showBothBests: false,
         showAllQmp: false,
         customizeSource: 'title', // 'title' | 'lobby'
+        settingsSource: 'title', // 'title' | 'lobby'
         quickWins: (() => {
           try {
             const v = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
@@ -8112,6 +8114,14 @@
         try {
           localStorage.setItem('fg_js_name', finalName);
         } catch (_) {}
+        if (online.active && online.roomCode) {
+          const myDoc = online.playersMap.get(online.myId);
+          if (myDoc) myDoc.name = finalName;
+          sendMyOnlineState(true, false);
+          if (online.roomData && online.roomData.status === 'lobby') {
+            renderLobbyUI();
+          }
+        }
         scheduleCloudUpload();
         return finalName;
       }
@@ -8194,7 +8204,7 @@
         }
         const shareLinkWrap = document.getElementById('lobby-share-link-wrap');
         if (shareLinkWrap) {
-          shareLinkWrap.style.display = isQuickRoomTop ? 'none' : 'block';
+          shareLinkWrap.style.display = 'block';
         }
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
 
@@ -8698,6 +8708,11 @@
               return;
             }
             leaveOnlineRoom(false);
+            if (!online.merging) {
+              document.getElementById('settings-overlay').classList.add('hidden');
+              document.getElementById('customize-overlay').classList.add('hidden');
+              document.getElementById('online-overlay').classList.remove('hidden');
+            }
             showOnlineMessage('ルームが閉じられました。');
             return;
           }
@@ -9188,6 +9203,11 @@
         clearAllInputs();
         updateTouchGrabVisibility();
 
+        const settingsOvBeforeStart = document.getElementById('settings-overlay');
+        if (settingsOvBeforeStart && !settingsOvBeforeStart.classList.contains('hidden')) {
+          getSanitizedName();
+          settingsOvBeforeStart.classList.add('hidden');
+        }
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.add('hidden');
@@ -13380,6 +13400,14 @@
               localStorage.setItem('fg_js_costume', gameState.selectedCostume);
             } catch (_) {}
             applyCostume(gameState.selectedCostume);
+            if (online.active && online.roomCode) {
+              const myDoc = online.playersMap.get(online.myId);
+              if (myDoc) myDoc.costume = gameState.selectedCostume;
+              sendMyOnlineState(true, false);
+              if (online.roomData && online.roomData.status === 'lobby') {
+                renderLobbyUI();
+              }
+            }
             sfx.playJump();
             scheduleCloudUpload();
           });
@@ -13749,10 +13777,23 @@
 
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           sfx.unlock();
+          gameState.settingsSource = 'title';
           syncBestTimeDisplays();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('settings-overlay').classList.remove('hidden');
         });
+
+        const btnLobbySettings = document.getElementById('btn-lobby-settings');
+        if (btnLobbySettings) {
+          btnLobbySettings.addEventListener('click', () => {
+            sfx.unlock();
+            gameState.settingsSource = 'lobby';
+            syncBestTimeDisplays();
+            syncQuickWinsAndCostumeLocks();
+            document.getElementById('online-overlay').classList.add('hidden');
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          });
+        }
 
         // Double-jump-to-dive setting
         function syncDoubleJumpDiveUI() {
@@ -13845,8 +13886,14 @@
         }
 
         document.getElementById('btn-close-settings').addEventListener('click', () => {
+          getSanitizedName();
           document.getElementById('settings-overlay').classList.add('hidden');
-          document.getElementById('start-overlay').classList.remove('hidden');
+          if (gameState.settingsSource === 'lobby' && online.active) {
+            renderLobbyUI();
+            document.getElementById('online-overlay').classList.remove('hidden');
+          } else {
+            document.getElementById('start-overlay').classList.remove('hidden');
+          }
         });
 
         function updateTouchGrabVisibility() {
@@ -14298,10 +14345,17 @@
         let roomShareQrReqId = 0;
         let roomShareCopyTimer = null;
 
+        function isQuickMatchShareMode() {
+          return Boolean(online.roomData && online.roomData.isPublic);
+        }
+
         function getRoomShareUrl(code) {
           const url = new URL(window.location.href);
           url.search = '';
           url.hash = '';
+          if (isQuickMatchShareMode()) {
+            return url.toString() + '?qm';
+          }
           url.searchParams.set('room', code);
           return url.toString();
         }
@@ -14337,6 +14391,11 @@
           const copyBtn = document.getElementById('btn-room-share-copy');
           if (!overlay || !qrImg || !qrLoading) return;
 
+          const isQuickShare = isQuickMatchShareMode();
+          const shareSubEl = document.getElementById('room-share-subtitle');
+          if (shareSubEl) {
+            shareSubEl.textContent = isQuickShare ? 'クイックマッチのリンクを共有' : '招待リンクを共有';
+          }
           const shareUrl = getRoomShareUrl(online.roomCode);
           const reqId = ++roomShareQrReqId;
 
@@ -14441,9 +14500,10 @@
             const shareUrl = getRoomShareUrl(online.roomCode);
             if (navigator.share) {
               try {
+                const isQuickShare = isQuickMatchShareMode();
                 await navigator.share({
                   title: 'フォールガイズファイナル',
-                  text: `ルーム「${online.roomCode}」で対戦しよう！`,
+                  text: isQuickShare ? 'クイックマッチで対戦しよう！' : `ルーム「${online.roomCode}」で対戦しよう！`,
                   url: shareUrl
                 });
                 return;
@@ -15071,21 +15131,23 @@
       }
 
       function handleUrlRoomParam() {
+        let hasQm = false;
         let roomParam = null;
         try {
           const params = new URLSearchParams(window.location.search);
+          hasQm = params.has('qm');
           roomParam = params.get('room');
         } catch (_) {
           return;
         }
-        if (roomParam === null) return;
+        if (!hasQm && roomParam === null) return;
         try {
           const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('qm');
           cleanUrl.searchParams.delete('room');
           window.history.replaceState({}, '', cleanUrl.toString());
         } catch (_) {}
 
-        const code = String(roomParam).trim().toUpperCase();
         setOnlineButtonsDisabled(false);
         showOnlineMessage('');
         if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
@@ -15094,6 +15156,12 @@
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.remove('hidden');
 
+        if (hasQm) {
+          quickMatchOnline();
+          return;
+        }
+
+        const code = String(roomParam).trim().toUpperCase();
         const codeInput = document.getElementById('online-code-input');
         if (codeInput) codeInput.value = code;
 
