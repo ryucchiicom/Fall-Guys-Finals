@@ -1462,10 +1462,48 @@
       color: #7c4700;
     }
 
-    .option-group.is-disabled {
+    .option-group.is-disabled,
+    .stage-selector-header.is-disabled {
       opacity: 0.45;
       pointer-events: none;
       filter: grayscale(0.45);
+    }
+
+    #stage-rule-picker {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 2px 2px 6px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
+    }
+
+    #stage-rule-picker::-webkit-scrollbar {
+      height: 5px;
+    }
+
+    #stage-rule-picker::-webkit-scrollbar-thumb {
+      background: rgba(106, 44, 145, 0.28);
+      border-radius: 999px;
+    }
+
+    #stage-rule-picker .mode-btn {
+      flex: 0 0 auto;
+      white-space: nowrap;
+      padding: 9px 13px;
+    }
+
+    #ranking-best-ro-picker {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    #ranking-best-ro-picker .mode-btn {
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      white-space: nowrap;
     }
 
     .online-only-badge {
@@ -2641,12 +2679,12 @@
 
         <div class="help-item">
           <div class="help-item-title">📖 略称ガイド（ステージ名）</div>
-          <div class="help-item-body">・<strong>JS</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>RO</strong>：ロールオフ（Roll Off）<br />・<strong>TI</strong>：パキパキアイス（Thin Ice）</div>
+          <div class="help-item-body">・<strong>Jump</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>Roll</strong>：ロールオフ（Roll Off）<br />・<strong>Ice</strong>：パキパキアイス（Thin Ice）</div>
         </div>
 
         <div class="help-item">
           <div class="help-item-title">🏆 限定スキンの解放条件</div>
-          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：30勝 ／ ドラゴン：50勝 ／ スノボ：70勝 ／ 雪だるま：100勝</div>
+          <div class="help-item-body">クイックマッチの通算勝利数に応じてスキンが解放されます。<br />・パイナップル：3勝 ／ タコ：10勝 ／ クラーケン：20勝 ／ スキーヤー：50勝 ／ ドラゴン：100勝 ／ スノボ：200勝 ／ 雪だるま：300勝</div>
         </div>
 
         <div class="help-item" style="margin-bottom:2px;">
@@ -2815,7 +2853,7 @@
             <span style="font-size:0.7rem; color:#6d28d9; background:#fff; padding:2px 8px; border-radius:999px; border:1.5px solid #c4b5fd;">下の設定が連動</span>
           </div>
           <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
-          <div class="toggle-row" id="stage-rule-picker" style="flex-wrap:wrap;">
+          <div class="toggle-row" id="stage-rule-picker">
             <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
             <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
             <button class="mode-btn" data-val="roll_off">🎡 ロールオフ</button>
@@ -2968,7 +3006,7 @@
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
             <div class="stage-weight-bar">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
-                <span id="quick-weight-label">🔄 JS 34% / ⬡ 止まるな 33% / 🎡 ロールオフ 33%</span>
+                <span id="quick-weight-label">🔄 Jump 25% / ⬡ Hex 25% / 🎡 Roll 25% / 🧊 Ice 25%</span>
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低5%)</span>
               </div>
               <div class="stage-weight-track">
@@ -3135,17 +3173,19 @@
             <button class="mode-btn active" data-bgrav="normal">通常</button>
             <button class="mode-btn" data-bgrav="lowgrav">🪶 低重力</button>
           </div>
-          <div class="toggle-row" id="ranking-best-rot-picker" style="margin-top:6px; display:none;">
-            <button class="mode-btn active" data-brot="opposite"><img class="ui-icon" src="images/different direction.png" alt="" />逆回転（通常）</button>
-            <button class="mode-btn" data-brot="same"><img class="ui-icon" src="images/same direction.png" alt="" />同方向回転</button>
+          <div id="ranking-best-ro-picker" style="display:none;">
+            <button class="mode-btn active" data-rotab="ro_normal">通常</button>
+            <button class="mode-btn" data-rotab="ro_lowgrav">🪶 低重力</button>
+            <button class="mode-btn" data-rotab="ro_same"><img class="ui-icon" src="images/same direction.png" alt="" />同方向回転</button>
+            <button class="mode-btn" data-rotab="ro_lowgrav_same">🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転</button>
           </div>
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
           <button class="mode-btn" data-tab="qmp_total" data-cat="qmp">⚡ Total</button>
-          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 JS</button>
+          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 Jump</button>
           <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Hex</button>
-          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 RO</button>
-          <button class="mode-btn" data-tab="qmp_ti" data-cat="qmp">🧊 TI</button>
+          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 Roll</button>
+          <button class="mode-btn" data-tab="qmp_ti" data-cat="qmp">🧊 Ice</button>
         </div>
         <div id="ranking-status" style="font-size:0.82rem; font-weight:800; color:#6b5b8a; padding:8px 0;">読み込み中...</div>
         <div class="ranking-list" id="ranking-list"></div>
@@ -5367,7 +5407,7 @@
 
       const snowboarderTexture = createSnowboarderBodyTexture();
 
-      // Hex-aligned procedural Thin Ice textures reproducing the frosty chunky beveled ice & 3 crack stages from the screenshots
+      // Clean, simple 3-stage Thin Ice visuals (Stage 0 & 1: smooth beveled hex textures; Stage 2: true 3D split wedges with clean smooth gaps)
       function createIceHexTopTexture(stage) {
         const canvas = document.createElement('canvas');
         canvas.width = 512;
@@ -5375,7 +5415,6 @@
         const ctx = canvas.getContext('2d');
         const cx = 256, cy = 256, rad = 250;
 
-        // Three.js CylinderGeometry(..., 6) cap UV vertices sit at angle k * PI / 3
         const hexVerts = (r) => {
           const pts = [];
           for (let k = 0; k < 6; k++) {
@@ -5392,30 +5431,22 @@
           ctx.closePath();
         };
 
-        // Base frosty ice gradient (bright luminous cyan -> medium cerulean -> deep slate blue)
-        const baseGrad = ctx.createRadialGradient(cx - 32, cy - 36, 18, cx, cy, rad);
+        const baseGrad = ctx.createRadialGradient(cx - 26, cy - 30, 16, cx, cy, rad);
         if (stage === 0) {
-          baseGrad.addColorStop(0.0, '#62ebff');
-          baseGrad.addColorStop(0.58, '#36d2fc');
-          baseGrad.addColorStop(0.88, '#1fb7ef');
-          baseGrad.addColorStop(1.0, '#1397d6');
-        } else if (stage === 1) {
-          baseGrad.addColorStop(0.0, '#44a8f2');
-          baseGrad.addColorStop(0.55, '#2b84d6');
-          baseGrad.addColorStop(0.88, '#1f6bb8');
-          baseGrad.addColorStop(1.0, '#154e94');
+          baseGrad.addColorStop(0.0, '#5ce6ff');
+          baseGrad.addColorStop(0.65, '#34caf8');
+          baseGrad.addColorStop(1.0, '#1daee8');
         } else {
-          baseGrad.addColorStop(0.0, '#3276c2');
-          baseGrad.addColorStop(0.55, '#225ba3');
-          baseGrad.addColorStop(0.88, '#194580');
-          baseGrad.addColorStop(1.0, '#102e5e');
+          baseGrad.addColorStop(0.0, '#49a3f2');
+          baseGrad.addColorStop(0.65, '#2f82d6');
+          baseGrad.addColorStop(1.0, '#1e63b3');
         }
         ctx.fillStyle = baseGrad;
         ctx.fillRect(0, 0, 512, 512);
 
-        // Tactile carved-ice crystal facet shading & frosty micro-grain
+        // Simple clean bevel rim around the 6 hex sides (matching the Fall Guys Thin Ice look)
         const outerPts = hexVerts(rad);
-        const innerPts = hexVerts(rad * 0.86);
+        const innerPts = hexVerts(rad * 0.87);
         for (let k = 0; k < 6; k++) {
           const nk = (k + 1) % 6;
           ctx.beginPath();
@@ -5426,108 +5457,43 @@
           ctx.closePath();
           const lightFace = (k === 3 || k === 4 || k === 5);
           ctx.fillStyle = lightFace
-            ? (stage === 0 ? 'rgba(210, 252, 255, 0.28)' : 'rgba(175, 228, 255, 0.20)')
-            : (stage === 0 ? 'rgba(8, 108, 168, 0.20)' : 'rgba(6, 36, 84, 0.26)');
+            ? (stage === 0 ? 'rgba(215, 252, 255, 0.28)' : 'rgba(180, 226, 255, 0.18)')
+            : (stage === 0 ? 'rgba(12, 114, 178, 0.16)' : 'rgba(10, 44, 98, 0.22)');
           ctx.fill();
         }
 
-        // Subtle internal crystalline planes (gives glossy frozen ice tactile depth)
-        ctx.save();
         drawPoly(innerPts);
-        ctx.clip();
-        for (let i = 0; i < 14; i++) {
-          const a = (i * 2.39996) % (Math.PI * 2);
-          const dist = 35 + (i % 4) * 44;
-          const px = cx + Math.cos(a) * dist;
-          const py = cy + Math.sin(a) * dist;
-          ctx.beginPath();
-          ctx.moveTo(px - 45, py - 18);
-          ctx.lineTo(px + 38, py - 32);
-          ctx.lineTo(px + 22, py + 42);
-          ctx.closePath();
-          ctx.fillStyle = i % 2 === 0
-            ? (stage === 0 ? 'rgba(220, 254, 255, 0.08)' : 'rgba(170, 224, 255, 0.06)')
-            : 'rgba(10, 52, 112, 0.06)';
-          ctx.fill();
-        }
-        // Soft frosty speckles
-        for (let s = 0; s < 90; s++) {
-          const sx = ((s * 73 + 29) % 440) + 36;
-          const sy = ((s * 137 + 53) % 440) + 36;
-          ctx.fillStyle = s % 3 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(160,235,255,0.09)';
-          ctx.fillRect(sx, sy, 4 + (s % 4), 2 + (s % 3));
-        }
-        ctx.restore();
-
-        // Crisp bevel ring highlight along inner hex shoulder
-        drawPoly(innerPts);
-        ctx.lineWidth = stage === 0 ? 7 : 5;
-        ctx.strokeStyle = stage === 0
-          ? 'rgba(205, 252, 255, 0.58)'
-          : (stage === 1 ? 'rgba(155, 218, 255, 0.34)' : 'rgba(130, 194, 255, 0.28)');
+        ctx.lineWidth = stage === 0 ? 6 : 5;
+        ctx.strokeStyle = stage === 0 ? 'rgba(220, 254, 255, 0.56)' : 'rgba(165, 220, 255, 0.34)';
         ctx.stroke();
 
-        // Outer hex seam rim
         drawPoly(outerPts);
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = stage === 0 ? '#118ec9' : (stage === 1 ? '#11417a' : '#0a2552');
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = stage === 0 ? '#1490cc' : '#134685';
         ctx.stroke();
-
-        // Fracture paths designed cleanly inside the hexagon (connecting hub to hex edge midpoints/vertices)
-        const crackPathsStage1 = [
-          [[244, 248], [295, 205], [362, 178], [468, 128]],
-          [[244, 248], [218, 304], [190, 382], [148, 466]],
-          [[244, 248], [176, 226], [108, 190], [34, 152]],
-          [[295, 205], [336, 266], [398, 286], [492, 268]],
-          [[218, 304], [272, 344], [322, 412]]
-        ];
-
-        const crackPathsStage2 = [
-          ...crackPathsStage1,
-          [[244, 248], [262, 154], [250, 74], [256, 10]],
-          [[176, 226], [144, 294], [62, 342], [28, 370]],
-          [[336, 266], [312, 348], [368, 424], [392, 468]],
-          [[262, 154], [194, 124], [140, 62]],
-          [[144, 294], [202, 342]]
-        ];
-
-        const drawPathList = (paths, strokeStyle, width, ox = 0, oy = 0) => {
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          ctx.strokeStyle = strokeStyle;
-          ctx.lineWidth = width;
-          for (const pts of paths) {
-            ctx.beginPath();
-            ctx.moveTo(pts[0][0] + ox, pts[0][1] + oy);
-            for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] + ox, pts[i][1] + oy);
-            ctx.stroke();
-          }
-        };
 
         if (stage === 1) {
-          // Carved icy highlight edge + dark-blue crack crevice (opaque)
-          drawPathList(crackPathsStage1, 'rgba(185, 236, 255, 0.65)', 14, 2, 2);
-          drawPathList(crackPathsStage1, '#103c73', 9, 0, 0);
-          drawPathList(crackPathsStage1, '#08234a', 4, 0, 0);
-        } else if (stage === 2) {
-          // Heavy fractured bevels + ACTUAL SEE-THROUGH TRANSPARENT CRACK GAPS!
-          drawPathList(crackPathsStage2, 'rgba(175, 230, 255, 0.72)', 26, 2, 2);
-          drawPathList(crackPathsStage2, '#0c2d5c', 20, 0, 0);
-
-          // Punch transparent cracks right through the ice surface so players see below!
-          ctx.save();
-          ctx.globalCompositeOperation = 'destination-out';
-          drawPathList(crackPathsStage2, 'rgba(0,0,0,1)', 12, 0, 0);
-          // Central fracture void chip
-          ctx.beginPath();
-          ctx.moveTo(234, 236);
-          ctx.lineTo(260, 234);
-          ctx.lineTo(264, 260);
-          ctx.lineTo(238, 266);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(0,0,0,1)';
-          ctx.fill();
-          ctx.restore();
+          // Simple clean 3-way crack (matches the medium-blue cracked tiles in the reference image)
+          const simpleCracks = [
+            [[256, 256], [356, 198], [468, 134]],
+            [[256, 256], [254, 368], [256, 496]],
+            [[256, 256], [150, 194], [44, 134]]
+          ];
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const strokeAll = (style, w, ox = 0, oy = 0) => {
+            ctx.strokeStyle = style;
+            ctx.lineWidth = w;
+            for (const pts of simpleCracks) {
+              ctx.beginPath();
+              ctx.moveTo(pts[0][0] + ox, pts[0][1] + oy);
+              for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0] + ox, pts[i][1] + oy);
+              ctx.stroke();
+            }
+          };
+          strokeAll('rgba(185, 232, 255, 0.55)', 12, 2, 2);
+          strokeAll('#134582', 8, 0, 0);
+          strokeAll('#0c2e5c', 3.5, 0, 0);
         }
 
         const tex = new THREE.CanvasTexture(canvas);
@@ -5537,65 +5503,36 @@
 
       function createIceHexSideTexture(stage) {
         const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 128;
+        canvas.width = 256;
+        canvas.height = 64;
         const ctx = canvas.getContext('2d');
 
-        const grad = ctx.createLinearGradient(0, 0, 0, 128);
+        const grad = ctx.createLinearGradient(0, 0, 0, 64);
         if (stage === 0) {
-          grad.addColorStop(0.0, '#38d2fc');
-          grad.addColorStop(0.25, '#1ca6e3');
-          grad.addColorStop(1.0, '#0f73b8');
-        } else if (stage === 1) {
-          grad.addColorStop(0.0, '#2e88d6');
-          grad.addColorStop(0.25, '#1d65b0');
-          grad.addColorStop(1.0, '#103f7d');
+          grad.addColorStop(0.0, '#36cdfa');
+          grad.addColorStop(0.3, '#1fa6e3');
+          grad.addColorStop(1.0, '#1276bd');
         } else {
-          grad.addColorStop(0.0, '#245ea3');
-          grad.addColorStop(0.25, '#194580');
-          grad.addColorStop(1.0, '#0d2954');
+          grad.addColorStop(0.0, '#3185d6');
+          grad.addColorStop(0.3, '#2065b2');
+          grad.addColorStop(1.0, '#124282');
         }
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 512, 128);
+        ctx.fillRect(0, 0, 256, 64);
 
-        // Top icy lip highlight
-        ctx.fillStyle = stage === 0 ? 'rgba(215, 252, 255, 0.48)' : 'rgba(170, 224, 255, 0.28)';
-        ctx.fillRect(0, 0, 512, 14);
+        ctx.fillStyle = stage === 0 ? 'rgba(220, 252, 255, 0.42)' : 'rgba(175, 224, 255, 0.24)';
+        ctx.fillRect(0, 0, 256, 7);
 
-        if (stage >= 1) {
-          const xs = stage === 1 ? [76, 214, 386] : [48, 128, 214, 298, 386, 462];
-          for (const x of xs) {
-            ctx.strokeStyle = 'rgba(175, 230, 255, 0.52)';
-            ctx.lineWidth = stage === 2 ? 14 : 9;
+        if (stage === 1) {
+          ctx.strokeStyle = '#0e3264';
+          ctx.lineWidth = 4;
+          [42, 128, 214].forEach((x) => {
             ctx.beginPath();
             ctx.moveTo(x, 0);
-            ctx.lineTo(x + 8, 60);
-            ctx.lineTo(x - 6, 128);
+            ctx.lineTo(x + 3, 32);
+            ctx.lineTo(x - 2, 64);
             ctx.stroke();
-
-            ctx.strokeStyle = '#09234a';
-            ctx.lineWidth = stage === 2 ? 9 : 5;
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x + 8, 60);
-            ctx.lineTo(x - 6, 128);
-            ctx.stroke();
-          }
-        }
-        if (stage === 2) {
-          ctx.save();
-          ctx.globalCompositeOperation = 'destination-out';
-          const xs = [48, 128, 214, 298, 386, 462];
-          ctx.lineWidth = 6;
-          ctx.strokeStyle = 'rgba(0,0,0,1)';
-          for (const x of xs) {
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x + 8, 60);
-            ctx.lineTo(x - 6, 128);
-            ctx.stroke();
-          }
-          ctx.restore();
+          });
         }
 
         const tex = new THREE.CanvasTexture(canvas);
@@ -5604,31 +5541,124 @@
         return tex;
       }
 
+      function createIceSplitChunkGeometries(hexR, hexH) {
+        // Build 3 clean solid beveled 3D wedge chunks with crisp smooth gaps so Stage 2 shows cleanly underneath with zero aliasing
+        const R = hexR * 0.91;
+        const gapShift = 0.14;
+        const verts = [];
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          // CylinderGeometry(r, r, h, 6) places vertex k at (R*sin(a), R*cos(a)) in XZ
+          verts.push([Math.sin(a) * R, Math.cos(a) * R]);
+        }
+        const bevel = 0.045;
+        const depth = Math.max(0.12, hexH - bevel * 2);
+        const geos = [];
+        for (let p = 0; p < 3; p++) {
+          const vA = verts[(p * 2) % 6];
+          const vB = verts[(p * 2 + 1) % 6];
+          const vC = verts[(p * 2 + 2) % 6];
+          // Outward bisector points toward vB
+          const bLen = Math.hypot(vB[0], vB[1]) || 1;
+          const bx = vB[0] / bLen;
+          const bz = vB[1] / bLen;
+
+          // Pull inner center outward & pull outer vertices slightly inward so chunk stays inside hex footprint with clean wide gap
+          const c0 = [bx * gapShift * 1.45, bz * gapShift * 1.45];
+          const pA = [vA[0] * 0.88 + bx * gapShift * 0.72, vA[1] * 0.88 + bz * gapShift * 0.72];
+          const pB = [vB[0] * 0.96, vB[1] * 0.96];
+          const pC = [vC[0] * 0.88 + bx * gapShift * 0.72, vC[1] * 0.88 + bz * gapShift * 0.72];
+
+          const shape = new THREE.Shape();
+          // Map world (x, z) -> shape (x, -z) so rotateX(-PI/2) restores exact (x, y, z)
+          shape.moveTo(c0[0], -c0[1]);
+          shape.lineTo(pA[0], -pA[1]);
+          shape.lineTo(pB[0], -pB[1]);
+          shape.lineTo(pC[0], -pC[1]);
+          shape.closePath();
+
+          const g = new THREE.ExtrudeGeometry(shape, {
+            depth,
+            bevelEnabled: true,
+            bevelThickness: bevel,
+            bevelSize: bevel,
+            bevelSegments: 1
+          });
+          g.rotateX(-Math.PI / 2);
+          g.translate(0, -hexH * 0.5 + bevel, 0);
+          geos.push(g);
+        }
+        return geos;
+      }
+
       function getIceStageMaterials() {
         if (iceStageMaterials) return iceStageMaterials;
-        iceStageMaterials = [0, 1, 2].map((st) => {
+        const makeSolidMats = (st) => {
           const topTex = createIceHexTopTexture(st);
           const sideTex = createIceHexSideTexture(st);
-          const isSeeThrough = st === 2;
           const topMat = new THREE.MeshPhongMaterial({
             map: topTex,
             color: 0xffffff,
-            specular: st === 0 ? 0xc8f6ff : 0x8ccfff,
-            shininess: st === 0 ? 78 : (st === 1 ? 58 : 44),
-            alphaTest: isSeeThrough ? 0.45 : 0,
-            side: isSeeThrough ? THREE.DoubleSide : THREE.FrontSide
+            specular: st === 0 ? 0xd2f7ff : 0x9cd2ff,
+            shininess: st === 0 ? 74 : 56
           });
           const sideMat = new THREE.MeshPhongMaterial({
             map: sideTex,
             color: 0xffffff,
             specular: 0x9ce8ff,
-            shininess: st === 0 ? 64 : 42,
-            alphaTest: isSeeThrough ? 0.45 : 0,
-            side: isSeeThrough ? THREE.DoubleSide : THREE.FrontSide
+            shininess: st === 0 ? 60 : 44
           });
           return [sideMat, topMat, topMat];
+        };
+        const stage2TopMat = new THREE.MeshPhongMaterial({
+          color: 0x356cc2,
+          specular: 0x94c6ff,
+          shininess: 52
         });
+        const stage2SideMat = new THREE.MeshPhongMaterial({
+          color: 0x1e478c,
+          specular: 0x6ea6e6,
+          shininess: 38
+        });
+        iceStageMaterials = [
+          makeSolidMats(0),
+          makeSolidMats(1),
+          [stage2TopMat, stage2SideMat]
+        ];
         return iceStageMaterials;
+      }
+
+      function createCannonBalloonTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const colors = ['#ff2e93', '#ffffff', '#ffca28', '#ffffff', '#29b6f6', '#ffffff', '#ab47bc', '#ffffff'];
+        const stripeW = 512 / colors.length;
+        for (let i = 0; i < colors.length; i++) {
+          ctx.fillStyle = colors[i];
+          ctx.fillRect(i * stripeW, 0, stripeW + 1, 256);
+        }
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.fillRect(0, 112, 512, 24);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      function setThinIceTileVisualStage(it, stage) {
+        if (!it) return;
+        const stageMats = getIceStageMaterials();
+        const st = Math.min(2, Math.max(0, stage));
+        if (st < 2) {
+          it.solidMesh.material = stageMats[st];
+          it.solidMesh.visible = true;
+          it.splitGroup.visible = false;
+        } else {
+          it.solidMesh.visible = false;
+          it.splitGroup.visible = true;
+        }
       }
 
       function initScene() {
@@ -6694,6 +6724,7 @@
         const sqrt3 = Math.sqrt(3);
         const spacing = hexR * 1.02;
         const tileGeo = new THREE.CylinderGeometry(hexR * 0.94, hexR * 0.96, hexH, 6);
+        const splitChunkGeos = createIceSplitChunkGeometries(hexR, hexH);
         const stageMats = getIceStageMaterials();
 
         // 3 stacked layers of identical hexagonal tiles (ZERO vertical gap between layers!)
@@ -6709,10 +6740,23 @@
               const wy = ICE_CFG.BASE_Y + (ICE_CFG.MAX_LAYERS - 1 - li) * hexH;
               const id = `TI_L${li}_${q}_${r}`;
 
-              const mesh = new THREE.Mesh(tileGeo, stageMats[0]);
-              mesh.position.set(wx, wy - hexH * 0.5, wz);
-              mesh.receiveShadow = true;
-              thinIceArenaGroup.add(mesh);
+              const group = new THREE.Group();
+              group.position.set(wx, wy - hexH * 0.5, wz);
+
+              const solidMesh = new THREE.Mesh(tileGeo, stageMats[0]);
+              solidMesh.receiveShadow = true;
+              group.add(solidMesh);
+
+              const splitGroup = new THREE.Group();
+              for (let ci = 0; ci < splitChunkGeos.length; ci++) {
+                const chunk = new THREE.Mesh(splitChunkGeos[ci], stageMats[2]);
+                chunk.receiveShadow = true;
+                splitGroup.add(chunk);
+              }
+              splitGroup.visible = false;
+              group.add(splitGroup);
+
+              thinIceArenaGroup.add(group);
 
               const tileObj = {
                 id,
@@ -6723,7 +6767,9 @@
                 y: wy,
                 baseY: wy,
                 z: wz,
-                mesh,
+                group,
+                solidMesh,
+                splitGroup,
                 cracks: 0,
                 cooldown: 0,
                 shakeTimer: 0,
@@ -6787,11 +6833,14 @@
 
         thinIceArenaGroup.add(rimGroup);
 
-        // 4 Blast Ball cannons positioned slightly outside the Thin Ice arena
+        // 4 floating hot-air-balloon Blast Ball cannons positioned slightly outside the Thin Ice arena
         const cannonAngles = [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75];
         const cannonBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
         const cannonRimMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 65 });
-        const cannonMountMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 45 });
+        const balloonTex = createCannonBalloonTexture();
+        const balloonMat = new THREE.MeshPhongMaterial({ map: balloonTex, shininess: 46 });
+        const balloonNeckMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
+        const ropeMat = new THREE.MeshPhongMaterial({ color: 0xf5e6c8, shininess: 20 });
 
         cannonAngles.forEach((ang, idx) => {
           const cx = Math.cos(ang) * ICE_CFG.CANNON_RADIUS;
@@ -6803,9 +6852,47 @@
           const baseYaw = Math.atan2(-cx, -cz);
           baseGroup.rotation.y = baseYaw;
 
-          const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.45, 2.2, 16), cannonMountMat);
-          pedestal.position.y = -1.3;
-          baseGroup.add(pedestal);
+          // Hot-air balloon floating above the cannon (suspending it in midair, no pedestal below)
+          const balloonGroup = new THREE.Group();
+          const envelope = new THREE.Mesh(new THREE.SphereGeometry(2.15, 22, 16), balloonMat);
+          envelope.scale.set(1.0, 1.18, 1.0);
+          envelope.position.y = 5.4;
+          balloonGroup.add(envelope);
+
+          const lowerCone = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.56, 0.95, 18), balloonNeckMat);
+          lowerCone.position.y = 3.15;
+          balloonGroup.add(lowerCone);
+
+          const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.11, 8, 20), cannonRimMat);
+          neckRing.rotation.x = Math.PI * 0.5;
+          neckRing.position.y = 2.66;
+          balloonGroup.add(neckRing);
+
+          // 4 suspension ropes connecting the balloon down to the cannon harness
+          const ropeOffsets = [
+            [-0.44, -0.44, -0.78, -0.65],
+            [0.44, -0.44, 0.78, -0.65],
+            [-0.44, 0.44, -0.78, 0.65],
+            [0.44, 0.44, 0.78, 0.65]
+          ];
+          ropeOffsets.forEach(([tx, tz, bx, bz]) => {
+            const topP = new THREE.Vector3(tx, 2.66, tz);
+            const botP = new THREE.Vector3(bx, 0.35, bz);
+            const midP = topP.clone().add(botP).multiplyScalar(0.5);
+            const dir = botP.clone().sub(topP);
+            const len = dir.length();
+            const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 6), ropeMat);
+            rope.position.copy(midP);
+            rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+            balloonGroup.add(rope);
+          });
+
+          const harnessRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.10, 8, 20), cannonRimMat);
+          harnessRing.rotation.y = Math.PI * 0.5;
+          harnessRing.position.set(0, 0.02, 0.0);
+          balloonGroup.add(harnessRing);
+
+          baseGroup.add(balloonGroup);
 
           const barrelPivot = new THREE.Group();
           barrelPivot.rotation.x = -0.34; // Aimed upward toward the ice arena
@@ -6872,10 +6959,10 @@
         pineapple: 3,
         taco: 10,
         kraken: 20,
-        skier: 30,
-        dragon: 50,
-        snowboarder: 70,
-        snowman: 100
+        skier: 50,
+        dragon: 100,
+        snowboarder: 200,
+        snowman: 300
       };
 
       function getCostumeBodyMap(cfg) {
@@ -8350,9 +8437,9 @@
           `<div>名前: <strong>${String(d.name || 'ビーン').replace(/</g, '&lt;')}</strong></div>` +
           `<div>勝利数: <strong>${d.quickWins || 0}勝</strong></div>` +
           `<div>Total QMP: <strong>${d.qmp || 1000}</strong></div>` +
-          `<div style="font-size:0.68rem; color:#6b5b8a;">(JS ${d.qmpJs || 1000} / Hex ${d.qmpHex || 1000} / RO ${d.qmpRo || 1000})</div>` +
-          `<div>JS BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
-          `<div>RO BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / 🔁${f(d.bestTimeRoSameDir)} / 🪶🔁${f(d.bestTimeRoLowGravSameDir)}</div>`
+          `<div style="font-size:0.68rem; color:#6b5b8a;">(Jump ${d.qmpJs || 1000} / Hex ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000})</div>` +
+          `<div>Jump BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
+          `<div>Roll BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / 🔁${f(d.bestTimeRoSameDir)} / 🪶🔁${f(d.bestTimeRoLowGravSameDir)}</div>`
         );
       }
 
@@ -8845,7 +8932,7 @@
         const dirX = Math.sin(fireYaw);
         const dirZ = Math.cos(fireYaw);
         const muzzleX = cannon.x + dirX * 2.15;
-        const muzzleY = cannon.y + 0.72;
+        const muzzleY = cannon.baseGroup.position.y + 0.72;
         const muzzleZ = cannon.z + dirZ * 2.15;
         const horizSpeed = 8.4 + rSpd * 5.6;
         const upSpeed = 6.2 + rUp * 3.4;
@@ -9211,6 +9298,29 @@
           }
         }
 
+        // Thin Ice: blast explosion cracks topmost exposed ice tiles within blast radius by 1 stage (excluding tiles on cooldown or covered by an upper layer)
+        if (gameState.currentStage === 'thin_ice' && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+          const topByCell = new Map();
+          for (let i = 0; i < thinIceTiles.length; i++) {
+            const it = thinIceTiles[i];
+            if (!it.activeInMatch || it.state === 'gone') continue;
+            const key = `${it.q}_${it.r}`;
+            const curTop = topByCell.get(key);
+            if (!curTop || it.y > curTop.y) {
+              topByCell.set(key, it);
+            }
+          }
+          const syncHost = !online.active || online.isHost;
+          for (const it of topByCell.values()) {
+            if (it.state !== 'solid' || it.cooldown > 0) continue;
+            const hDist = Math.max(0, Math.hypot(it.x - ball.x, it.z - ball.z) - HEX_CFG.RADIUS * 0.65);
+            const dist3D = Math.hypot(hDist, it.y - ball.y);
+            if (dist3D < BLAST_CFG.EXPLODE_RADIUS) {
+              touchThinIceTile(it, syncHost);
+            }
+          }
+        }
+
         // Reset to yellow without respawning, increment explosionCount for purple cycle
         ball.armed = false;
         ball.fuseTime = 0;
@@ -9261,6 +9371,9 @@
         if (gameState.currentStage === 'thin_ice' && thinIceCannons.length > 0) {
           for (let ci = 0; ci < thinIceCannons.length; ci++) {
             const c = thinIceCannons[ci];
+            if (c.baseGroup.visible) {
+              c.baseGroup.position.y = c.y + Math.sin(gameState.envTime * 1.85 + c.idx * 1.55) * 0.42;
+            }
             if (c.recoil > 0) {
               c.recoil = Math.max(0, c.recoil - dt * 3.8);
               c.barrelPivot.position.z = -c.recoil * 0.72;
@@ -11774,7 +11887,7 @@
 
           const sTot = totalRes.delta >= 0 ? '+' : '';
           const sStg = stageRes.delta >= 0 ? '+' : '';
-          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'RO' : (stgKey === 'thin_ice' ? 'TI' : 'JS'));
+          const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'Roll' : (stgKey === 'thin_ice' ? 'Ice' : 'Jump'));
           qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
           syncQuickWinsAndCostumeLocks();
         }
@@ -12878,33 +12991,31 @@
 
       function applyThinIceRemoteState(it, stVal) {
         if (!it || !stVal || it.state === 'gone') return;
-        const stageMats = getIceStageMaterials();
         const nextCracks = Math.min(2, Math.max(0, Number(stVal.c) || 0));
         if (nextCracks > it.cracks) {
           it.cracks = nextCracks;
-          it.mesh.material = stageMats[it.cracks];
+          setThinIceTileVisualStage(it, it.cracks);
           it.cooldown = ICE_CFG.COOLDOWN;
         }
         if (stVal.s === 1 && it.state === 'solid') {
           it.cracks = 2;
-          it.mesh.material = stageMats[2];
+          setThinIceTileVisualStage(it, 2);
           it.state = 'shaking';
           it.shakeTimer = ICE_CFG.SHAKE_DURATION;
           it.warnTickAccum = 0;
         } else if (stVal.s === 2) {
           it.state = 'gone';
-          it.mesh.visible = false;
+          it.group.visible = false;
         }
       }
 
       function touchThinIceTile(it, syncOnline = true) {
         if (!it || !it.activeInMatch || it.state !== 'solid' || it.cooldown > 0) return;
-        const stageMats = getIceStageMaterials();
 
         if (it.cracks < 2) {
           it.cracks += 1;
           it.cooldown = ICE_CFG.COOLDOWN;
-          it.mesh.material = stageMats[it.cracks];
+          setThinIceTileVisualStage(it, it.cracks);
           sfx.playIceCrack(it.cracks);
           spawnBurst(
             new THREE.Vector3(it.x, it.y + 0.08, it.z),
@@ -12921,7 +13032,7 @@
             }).catch(() => {});
           }
         } else {
-          // Final stage touched: shake like Jump Showdown tile for 1.0s (still solid hitbox!) then vanish
+          // Final stage touched: shake for SHAKE_DURATION (still solid hitbox!) then vanish
           it.state = 'shaking';
           it.shakeTimer = ICE_CFG.SHAKE_DURATION;
           it.warnTickAccum = 0;
@@ -12962,21 +13073,21 @@
             }
             const t = ICE_CFG.SHAKE_DURATION - it.shakeTimer;
             const intensity = 0.055 + (t / ICE_CFG.SHAKE_DURATION) * 0.055;
-            it.mesh.position.set(
+            it.group.position.set(
               it.x + Math.sin(t * 54 + i) * intensity,
               it.baseY - hexH * 0.5 + Math.cos(t * 62) * (intensity * 0.45),
               it.z + Math.cos(t * 50 + i) * intensity
             );
-            it.mesh.rotation.set(
+            it.group.rotation.set(
               Math.sin(t * 42) * 0.075,
               0,
               Math.cos(t * 46) * 0.075
             );
             if (it.shakeTimer <= 0) {
               it.state = 'gone';
-              it.mesh.visible = false;
-              it.mesh.position.set(it.x, it.baseY - hexH * 0.5, it.z);
-              it.mesh.rotation.set(0, 0, 0);
+              it.group.visible = false;
+              it.group.position.set(it.x, it.baseY - hexH * 0.5, it.z);
+              it.group.rotation.set(0, 0, 0);
               sfx.playIceShatter();
               spawnBurst(
                 new THREE.Vector3(it.x, it.y, it.z),
@@ -14672,18 +14783,22 @@
               const cnt = cellCounts.get(key) || 0;
               cell.classList.remove('shaking');
               if (cnt >= 3) {
-                cell.setAttribute('fill', '#0277bd');
+                cell.setAttribute('fill', '#0d47a1');
                 cell.setAttribute('opacity', '1');
+                cell.setAttribute('stroke', 'rgba(255,255,255,0.45)');
               } else if (cnt === 2) {
-                cell.setAttribute('fill', '#29b6f6');
-                cell.setAttribute('opacity', '0.88');
+                cell.setAttribute('fill', '#00b0ff');
+                cell.setAttribute('opacity', '1');
+                cell.setAttribute('stroke', 'rgba(255,255,255,0.38)');
               } else if (cnt === 1) {
-                cell.setAttribute('fill', '#80e8ff');
-                cell.setAttribute('opacity', '0.62');
+                cell.setAttribute('fill', '#c8f7ff');
+                cell.setAttribute('opacity', '0.96');
+                cell.setAttribute('stroke', 'rgba(255,255,255,0.42)');
                 if (cellShaking.has(key)) cell.classList.add('shaking');
               } else {
-                cell.setAttribute('fill', '#4b3b66');
-                cell.setAttribute('opacity', '0.24');
+                cell.setAttribute('fill', '#26183d');
+                cell.setAttribute('opacity', '0.22');
+                cell.setAttribute('stroke', 'rgba(255,255,255,0.10)');
               }
             }
           }
@@ -14952,7 +15067,7 @@
         const settingsBestTitle = document.getElementById('settings-best-title');
         if (settingsBestTitle) {
           settingsBestTitle.innerHTML = isRo
-            ? '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（RO 4種）'
+            ? '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（Roll 4種）'
             : '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）';
         }
         const settingsBest = document.getElementById('settings-best-display');
@@ -14978,36 +15093,36 @@
 
       function getRankingTabConfig(tab) {
         if (tab === 'lowgrav') {
-          return { field: 'bestLowGrav', isQmp: false, labelHtml: '🔄 JS低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
+          return { field: 'bestLowGrav', isQmp: false, labelHtml: '🔄 Jump 低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
         }
         if (tab === 'ro_normal') {
-          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 RO 通常ベスト', val: gameState.bestTimeRo || 0 };
+          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 Roll 通常ベスト', val: gameState.bestTimeRo || 0 };
         }
         if (tab === 'ro_lowgrav') {
-          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🎡 RO 低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
+          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🎡 Roll 低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
         }
         if (tab === 'ro_same') {
-          return { field: 'bestRoSameDir', isQmp: false, labelHtml: '🎡 RO <img class="ui-icon" src="images/same direction.png" alt="" />同方向ベスト', val: gameState.bestTimeRoSameDir || 0 };
+          return { field: 'bestRoSameDir', isQmp: false, labelHtml: '🎡 Roll <img class="ui-icon" src="images/same direction.png" alt="" />同方向回転ベスト', val: gameState.bestTimeRoSameDir || 0 };
         }
         if (tab === 'ro_lowgrav_same') {
-          return { field: 'bestRoLowGravSameDir', isQmp: false, labelHtml: '🎡 RO 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力・同方向ベスト', val: gameState.bestTimeRoLowGravSameDir || 0 };
+          return { field: 'bestRoLowGravSameDir', isQmp: false, labelHtml: '🎡 Roll 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転ベスト', val: gameState.bestTimeRoLowGravSameDir || 0 };
         }
         if (tab === 'qmp_total') {
           return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
         }
         if (tab === 'qmp_js') {
-          return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 JS QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
+          return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 Jump QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
         }
         if (tab === 'qmp_hex') {
           return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Hex QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
         }
         if (tab === 'qmp_ro') {
-          return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 RO QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
+          return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 Roll QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
         }
         if (tab === 'qmp_ti') {
-          return { field: 'qmpTi', isQmp: true, labelHtml: '🧊 最高 TI QMP', val: Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi || 1000) };
+          return { field: 'qmpTi', isQmp: true, labelHtml: '🧊 最高 Ice QMP', val: Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi || 1000) };
         }
-        return { field: 'bestNormal', isQmp: false, labelHtml: '🔄 JS通常ベスト', val: gameState.bestTime || 0 };
+        return { field: 'bestNormal', isQmp: false, labelHtml: '🔄 Jump 通常ベスト', val: gameState.bestTime || 0 };
       }
 
       function syncUploadRankingButton() {
@@ -15086,22 +15201,19 @@
 
         if (activeCat === 'best') {
           const curBStage = gameState.rankingTab.startsWith('ro_') ? 'ro' : 'js';
-          const curBGrav = (gameState.rankingTab === 'lowgrav' || gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same')
-            ? 'lowgrav'
-            : 'normal';
-          const curBRot = (gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same')
-            ? 'same'
-            : 'opposite';
+          const curBGrav = gameState.rankingTab === 'lowgrav' ? 'lowgrav' : 'normal';
           document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.bstage === curBStage);
           });
+          const gravPicker = document.getElementById('ranking-best-grav-picker');
+          const roPicker = document.getElementById('ranking-best-ro-picker');
+          if (gravPicker) gravPicker.style.display = curBStage === 'ro' ? 'none' : 'flex';
+          if (roPicker) roPicker.style.display = curBStage === 'ro' ? 'grid' : 'none';
           document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.bgrav === curBGrav);
           });
-          const rotPicker = document.getElementById('ranking-best-rot-picker');
-          if (rotPicker) rotPicker.style.display = curBStage === 'ro' ? 'flex' : 'none';
-          document.querySelectorAll('#ranking-best-rot-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.brot === curBRot);
+          document.querySelectorAll('#ranking-best-ro-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.rotab === gameState.rankingTab);
           });
         } else {
           document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
@@ -15409,10 +15521,10 @@
           const wy = ICE_CFG.BASE_Y + (activeIceLayers - 1 - it.layerIdx) * hexH;
           it.baseY = wy;
           it.y = wy;
-          it.mesh.visible = isActiveLayer;
-          it.mesh.material = stageMats[0];
-          it.mesh.position.set(it.x, wy - hexH * 0.5, it.z);
-          it.mesh.rotation.set(0, 0, 0);
+          it.group.visible = isActiveLayer;
+          setThinIceTileVisualStage(it, 0);
+          it.group.position.set(it.x, wy - hexH * 0.5, it.z);
+          it.group.rotation.set(0, 0, 0);
           if (isActiveLayer) tiTotal++;
         }
 
@@ -15786,10 +15898,10 @@
           const exactWins = formatWinsText(wins, true);
           const expandedHtml =
             `<div>⚡ Total QMP: ${qmpVal}</div>` +
-            `<div>🔄 JS QMP: ${qmpJsVal}</div>` +
+            `<div>🔄 Jump QMP: ${qmpJsVal}</div>` +
             `<div>⬡ Hex QMP: ${qmpHexVal}</div>` +
-            `<div>🎡 RO QMP: ${qmpRoVal}</div>` +
-            `<div>🧊 TI QMP: ${qmpTiVal}</div>` +
+            `<div>🎡 Roll QMP: ${qmpRoVal}</div>` +
+            `<div>🧊 Ice QMP: ${qmpTiVal}</div>` +
             `<div>🏆 ${exactWins}</div>`;
 
           const pillIds = [
@@ -16241,16 +16353,13 @@
         document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            const isRo = gameState.rankingTab.startsWith('ro_');
-            const isSame = gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same';
-            loadOnlineRanking(buildRankingBestTab(isRo ? 'ro' : 'js', btn.dataset.bgrav === 'lowgrav', isSame));
+            loadOnlineRanking(btn.dataset.bgrav === 'lowgrav' ? 'lowgrav' : 'normal');
           });
         });
-        document.querySelectorAll('#ranking-best-rot-picker .mode-btn').forEach((btn) => {
+        document.querySelectorAll('#ranking-best-ro-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            const isLg = gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same';
-            loadOnlineRanking(buildRankingBestTab('ro', isLg, btn.dataset.brot === 'same'));
+            loadOnlineRanking(btn.dataset.rotab || 'ro_normal');
           });
         });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
