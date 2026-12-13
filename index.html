@@ -2394,7 +2394,7 @@
   <!-- ================= START OVERLAY ================= -->
   <div class="overlay" id="start-overlay">
     <div class="fg-card">
-      <button class="google-auth-btn" id="btn-google-auth" title="Googleログインでデータ同期">
+      <button class="google-auth-btn" id="btn-google-auth" title="Google連携（現在機能停止中）">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path fill="#EA4335" d="M12 5.04c1.94 0 3.68.67 5.05 1.98l3.77-3.77C18.54 1.19 15.55 0 12 0 7.31 0 3.25 2.69 1.27 6.61l4.4 3.41C6.71 7.12 9.14 5.04 12 5.04z"/>
           <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.71 2.88c2.17-2 3.71-4.94 3.71-8.7z"/>
@@ -2441,36 +2441,24 @@
     </div>
   </div>
 
-  <!-- ================= AUTH CHOICE OVERLAY (NOT LOGGED IN) ================= -->
+  <!-- ================= AUTH CHOICE OVERLAY (DISABLED) ================= -->
   <div class="overlay hidden" id="auth-choice-overlay">
     <div class="fg-card" style="max-width:420px;">
-      <div class="modal-banner" style="background:linear-gradient(135deg,#4285F4 0%,#34A853 100%);">
-        <div class="modal-en">CLOUD LOGIN</div>
-        <div class="modal-jp">ログイン方法を選択</div>
+      <div class="modal-banner" style="background:linear-gradient(135deg,#78909c 0%,#546e7a 100%);">
+        <div class="modal-en">CLOUD SYNC</div>
+        <div class="modal-jp">機能停止中</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="option-group" style="margin-bottom:10px;">
-          <div class="option-title">
-            <span>🌐 通常ログイン</span>
-            <span style="font-size:0.7rem; color:#8674a6;">Safari / PC向け</span>
+        <div class="option-group" style="margin-bottom:2px; text-align:center; padding:18px 14px;">
+          <div style="font-size:0.95rem; font-weight:900; color:#4b3a66; line-height:1.6;">
+            現在使い物にならないので機能を停止しています
           </div>
-          <div class="option-desc">Googleアカウントでログインしてクラウド同期します。</div>
-          <button class="fg-online-btn" id="btn-auth-google-normal" style="width:100%; font-size:0.95rem; padding:10px 12px;">Googleでログイン</button>
-        </div>
-
-        <div class="option-group" style="margin-bottom:2px;">
-          <div class="option-title">
-            <span>📋 擬似ログイン（コード連携）</span>
-            <span style="font-size:0.7rem; color:#8674a6;">アプリ版向け</span>
-          </div>
-          <div class="option-desc">別端末でコピーした連携コードを、画面に表示せずクリップボードからそのまま貼り付けて同期します。</div>
-          <button class="fg-primary-btn" id="btn-auth-pseudo-paste" style="font-size:0.95rem; padding:10px 12px;">📋 クリップボードから貼り付けて連携</button>
         </div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-secondary-btn" id="btn-close-auth-choice" style="width:100%;">キャンセル</button>
+        <button class="fg-primary-btn" id="btn-close-auth-choice" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
       </div>
     </div>
   </div>
@@ -4680,7 +4668,7 @@
         SEGMENTS: 12,
         MAX_STAND_SLOPE_RAD: (48 * Math.PI) / 180, // Steeper than 48 deg -> slide down & no jump
         OMEGA_MIN: 0.22,
-        OMEGA_MAX: 0.58,
+        OMEGA_ACCEL: 0.0036, // Unbounded angular acceleration (rad/s^2)
         SLIME_RISE_MAX: 9.4, // Rises from -6.5 up to +2.9
         SLIME_RISE_TIME: 145.0,
         // 12-segment ring patterns including huge 2-segment gaps
@@ -7152,6 +7140,12 @@
       }
 
       async function initCloudAuth() {
+        cloudSync.uid = null;
+        cloudSync.isPseudo = false;
+        cloudSync.syncCode = null;
+        cloudSync.ready = true;
+        updateGoogleAuthButtonUI();
+        return;
         try {
           const fb = await waitForFirebase(8000);
           if (!fb || !fb.auth || !fb.onAuthStateChanged) return;
@@ -11037,8 +11031,7 @@
         }
         if (gameState.currentStage === 'roll_off') {
           if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
-            const roProg = 1 - Math.exp(-gameState.elapsed / 95.0);
-            gameState.roOmega = RO_CFG.OMEGA_MIN + (RO_CFG.OMEGA_MAX - RO_CFG.OMEGA_MIN) * roProg;
+            gameState.roOmega = RO_CFG.OMEGA_MIN + RO_CFG.OMEGA_ACCEL * gameState.elapsed;
             const slimeProg = Math.min(1, gameState.elapsed / RO_CFG.SLIME_RISE_TIME);
             gameState.slimeY = ARENA.SLIME_Y + RO_CFG.SLIME_RISE_MAX * slimeProg;
             const roMult = gameState.roOmega / RO_CFG.OMEGA_MIN;
@@ -12738,7 +12731,7 @@
           const roMult = gameState.roOmega / RO_CFG.OMEGA_MIN;
           const slimePct = Math.round(Math.min(100, Math.max(0, ((gameState.slimeY - ARENA.SLIME_Y) / RO_CFG.SLIME_RISE_MAX) * 100)));
           document.getElementById('hud-speed-mult').textContent = `${roMult.toFixed(1)}x`;
-          document.getElementById('hud-speed-ms').textContent = `(上昇 ${slimePct}%)`;
+          document.getElementById('hud-speed-ms').textContent = `/ ${slimePct}%`;
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
           updateRadarVisuals();
@@ -13283,15 +13276,7 @@
           btnGoogleAuth.addEventListener('click', () => {
             sfx.unlock();
             document.getElementById('start-overlay').classList.add('hidden');
-            if (cloudSync.uid) {
-              const subEl = document.getElementById('account-mode-subtitle');
-              if (subEl) {
-                subEl.textContent = cloudSync.isPseudo ? '擬似ログインで連携中' : 'Googleアカウント連携中';
-              }
-              document.getElementById('account-overlay').classList.remove('hidden');
-            } else {
-              document.getElementById('auth-choice-overlay').classList.remove('hidden');
-            }
+            document.getElementById('auth-choice-overlay').classList.remove('hidden');
           });
         }
 
