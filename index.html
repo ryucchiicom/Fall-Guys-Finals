@@ -1726,16 +1726,408 @@
       box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.16);
     }
 
-    #skin-preview-canvas {
+    #skin-preview-canvas,
+    #all-skins-preview-canvas {
       width: 100%;
       height: 100%;
       display: block;
       cursor: grab;
+      touch-action: pan-y;
+    }
+
+    #all-skins-preview-canvas {
       touch-action: none;
     }
 
-    #skin-preview-canvas:active {
+    #skin-preview-canvas:active,
+    #all-skins-preview-canvas:active {
       cursor: grabbing;
+    }
+
+    .all-skins-preview-header {
+      flex-shrink: 0;
+      padding: 8px 20px 6px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.96) 100%);
+      border-bottom: 2px solid #dce6ff;
+    }
+
+    .all-skins-preview-header .skin-preview-wrap {
+      margin-bottom: 0;
+    }
+
+    .all-skins-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .all-skins-grid .costume-btn {
+      flex: initial;
+      width: 100%;
+    }
+
+    .color-palette-panel {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 2px solid #c9d8fa;
+      border-radius: 16px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .native-color-input {
+      width: 44px;
+      height: 36px;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 12px;
+      padding: 2px;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .hex-color-input {
+      width: 98px;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-family: 'Fredoka', monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--fg-dark);
+      background: #f8faff;
+      text-transform: uppercase;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .hex-color-input:focus {
+      outline: none;
+      border-color: var(--fg-blue);
+    }
+
+    .hue-slider {
+      flex: 1;
+      min-width: 90px;
+      height: 12px;
+      border-radius: 999px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: linear-gradient(90deg, #ff2e4c, #ff9900, #ffee00, #38d948, #00c8ff, #2962ff, #9c27b0, #ff2e93, #ff2e4c);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .hue-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #6a2c91;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+    }
+
+    .preset-dots-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .preset-dot-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid #fff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s;
+    }
+
+    .preset-dot-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .grad-lock-note {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #b50d55;
+      margin-top: 4px;
+    }
+
+    .best-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .best-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f2f6ff;
+      border: 2.5px solid #dce6ff;
+      border-radius: 16px;
+      padding: 9px 12px;
+    }
+
+    .best-manage-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .best-manage-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--fg-purple);
+    }
+
+    .best-manage-time {
+      font-family: 'Fredoka', monospace;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #01579b;
+    }
+
+    .best-del-one-btn {
+      flex-shrink: 0;
+      border: 2px solid #ffb3cf;
+      border-radius: 12px;
+      background: #fff0f5;
+      color: #c9146c;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+
+    .best-del-one-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .bind-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .bind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #f2f6ff;
+      border: 2px solid #dce6ff;
+      border-radius: 14px;
+      padding: 7px 10px;
+    }
+
+    .bind-label {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--fg-dark);
+      min-width: 92px;
+    }
+
+    .bind-slots {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .bind-slot-btn {
+      border: 2px solid #b8cef8;
+      border-radius: 10px;
+      background: #fff;
+      color: #3c2a5e;
+      font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 5px 9px;
+      min-width: 68px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .bind-slot-btn.listening {
+      border-color: var(--fg-pink);
+      background: #fff0f7;
+      color: #c9146c;
+      box-shadow: 0 0 0 3px rgba(255, 46, 147, 0.22);
+    }
+
+    .bind-clear-btn {
+      border: 2px solid #e2d5f5;
+      border-radius: 8px;
+      background: #fff;
+      color: #8674a6;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .controls-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    /* ================= VIRTUAL SCREEN TOUCH LAYOUT EDITOR ================= */
+    #touch-editor-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(16, 10, 34, 0.56);
+      backdrop-filter: blur(2px);
+      touch-action: none;
+    }
+
+    .te-mock-hud {
+      position: fixed;
+      left: 16px;
+      top: 14px;
+      background: rgba(255, 46, 147, 0.65);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      border-radius: 18px;
+      padding: 6px 16px;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      pointer-events: none;
+    }
+
+    .te-mock-pause {
+      position: fixed;
+      right: 16px;
+      top: 14px;
+      width: 44px;
+      height: 42px;
+      border-radius: 14px;
+      background: rgba(255, 46, 147, 0.65);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      font-weight: 900;
+      pointer-events: none;
+    }
+
+    .te-mock-stick {
+      position: fixed;
+      left: 92px;
+      top: calc(100vh - 96px);
+      width: 120px;
+      height: 120px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 3px dashed rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.7rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .te-toolbar {
+      position: fixed;
+      left: 50%;
+      top: 16px;
+      transform: translateX(-50%);
+      width: min(360px, calc(100vw - 140px));
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #fff;
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+      color: var(--fg-dark);
+      text-align: center;
+      z-index: 52;
+    }
+
+    @media (max-width: 560px) {
+      .te-toolbar {
+        top: 66px;
+        width: calc(100vw - 24px);
+      }
+    }
+
+    .te-btn {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      border: 4px solid #fff;
+      border-radius: 50%;
+      color: #fff;
+      font-family: inherit;
+      font-weight: 900;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      z-index: 51;
+    }
+
+    .te-btn.selected {
+      box-shadow: 0 0 0 5px #ffca28, 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .te-btn-jump { background: linear-gradient(180deg, #ff4ca6, #d91474); }
+    .te-btn-dive { background: linear-gradient(180deg, #29b6f6, #0277bd); }
+    .te-btn-grab { background: linear-gradient(180deg, #ffca28, #ef6c00); }
+
+    .touch-btns.custom-layout {
+      position: fixed;
+      inset: 0;
+      right: auto;
+      bottom: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .touch-btns.custom-layout .touch-action-btn {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+    }
+
+    .touch-btns.custom-layout .touch-action-btn:active {
+      transform: translate(-50%, calc(-50% + 3px));
+    }
+
+    .touch-btns.custom-layout #grab-swipe-hint {
+      position: fixed;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -100%);
     }
 
     .skin-preview-label {
@@ -2417,296 +2809,6 @@
         padding: 6px;
       }
     }
-    .swatch.palette {
-      background: conic-gradient(#e62984, #ffca28, #4cd964, #1295db, #9c27b0, #e62984);
-    }
-
-    .palette-editor-box {
-      margin-top: 8px;
-      background: #ffffff;
-      border: 2.5px solid #d5dff7;
-      border-radius: 16px;
-      padding: 10px 11px;
-      text-align: left;
-    }
-
-    .palette-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .palette-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .palette-label {
-      font-size: 0.74rem;
-      font-weight: 900;
-      color: #5b487a;
-    }
-
-    .palette-controls-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .palette-color-input {
-      width: 36px;
-      height: 30px;
-      border: 2.5px solid #c9d8fa;
-      border-radius: 10px;
-      background: #fff;
-      padding: 2px;
-      cursor: pointer;
-    }
-
-    .palette-preset-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      border: 2px solid #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.1s;
-    }
-
-    .palette-preset-dot:hover {
-      transform: scale(1.12);
-    }
-
-    .palette-grad-lock-note {
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: #b50d55;
-      margin-top: 2px;
-    }
-
-    .skin-select-fixed-top {
-      flex-shrink: 0;
-      padding: 6px 22px 10px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.95) 100%);
-      border-bottom: 2px solid #dce6ff;
-    }
-
-    .skin-select-fixed-top .skin-preview-wrap {
-      margin-bottom: 0;
-    }
-
-    #skin-preview-canvas-full {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-      touch-action: none;
-    }
-
-    #skin-preview-canvas-full:active {
-      cursor: grabbing;
-    }
-
-    .best-manage-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .best-manage-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #f2f6ff;
-      border: 2.5px solid #dce6ff;
-      border-radius: 16px;
-      padding: 9px 12px;
-    }
-
-    .best-manage-info {
-      min-width: 0;
-    }
-
-    .best-manage-label {
-      font-size: 0.78rem;
-      font-weight: 900;
-      color: #4b3a66;
-      line-height: 1.3;
-    }
-
-    .best-manage-val {
-      font-family: 'Fredoka', monospace;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #6a2c91;
-      margin-top: 2px;
-    }
-
-    .best-manage-del-btn {
-      flex-shrink: 0;
-      border: 2px solid #ffb3cf;
-      border-radius: 12px;
-      background: #fff0f5;
-      color: #c9146c;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 7px 12px;
-      cursor: pointer;
-    }
-
-    .best-manage-del-btn:disabled {
-      opacity: 0.38;
-      cursor: not-allowed;
-    }
-
-    .bind-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      text-align: left;
-    }
-
-    .bind-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #fff;
-      border: 2px solid #dce6ff;
-      border-radius: 14px;
-      padding: 7px 10px;
-    }
-
-    .bind-action-name {
-      font-size: 0.8rem;
-      font-weight: 900;
-      color: #3c2a5e;
-    }
-
-    .bind-key-btn {
-      min-width: 112px;
-      border: 2.5px solid #c9d8fa;
-      border-radius: 12px;
-      background: #eef6ff;
-      color: #01579b;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 900;
-      padding: 6px 10px;
-      cursor: pointer;
-      transition: all 0.12s;
-    }
-
-    .bind-key-btn.listening {
-      background: #fff0f7;
-      border-color: var(--fg-pink);
-      color: #c9146c;
-      box-shadow: 0 0 0 3px rgba(255, 46, 147, 0.22);
-    }
-
-    /* Full-screen Touch Layout Editor */
-    #touch-editor-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      background: rgba(18, 10, 38, 0.72);
-      backdrop-filter: blur(4px);
-      touch-action: none;
-    }
-
-    #touch-editor-overlay.hidden {
-      display: none !important;
-    }
-
-    .touch-editor-toolbar {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92vw, 400px);
-      background: rgba(255, 255, 255, 0.96);
-      border: 4px solid #fff;
-      border-radius: 22px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      color: var(--fg-dark);
-      z-index: 58;
-    }
-
-    .touch-editor-title {
-      font-size: 0.84rem;
-      font-weight: 900;
-      color: var(--fg-purple);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-
-    .touch-editor-btn-proxy {
-      position: fixed;
-      border: 4px solid #fff;
-      border-radius: 50%;
-      color: #fff;
-      font-family: inherit;
-      font-weight: 900;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: move;
-      touch-action: none;
-      transform: translate(-50%, -50%);
-      z-index: 56;
-    }
-
-    .touch-editor-btn-proxy.selected {
-      outline: 4px solid #ffca28;
-      outline-offset: 3px;
-      box-shadow: 0 0 0 8px rgba(255, 202, 40, 0.32), 0 6px 0 rgba(0, 0, 0, 0.3);
-    }
-
-    .touch-btns.custom-layout {
-      position: fixed;
-      inset: 0;
-      right: auto;
-      bottom: auto;
-      display: block;
-      pointer-events: none;
-    }
-
-    .touch-btns.custom-layout .touch-action-btn {
-      position: fixed;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-    }
-
-    .touch-btns.custom-layout .touch-action-btn:active {
-      transform: translate(-50%, calc(-50% + 3px));
-    }
-
-    .touch-btns.custom-layout #grab-swipe-hint {
-      position: fixed;
-      right: auto;
-      bottom: auto;
-      transform: translate(-50%, -100%);
-    }
-
-    @media (max-height: 540px) {
-      .skin-select-fixed-top {
-        padding: 4px 14px 6px;
-      }
-      .skin-select-fixed-top .skin-preview-wrap {
-        height: 106px;
-      }
-    }
   </style>
 </head>
 <body>
@@ -3017,8 +3119,8 @@
           </div>
           <div class="costume-grid" id="costume-picker">
             <button class="costume-btn" data-costume="custom" id="btn-costume-custom">
-              <span class="swatch palette" id="custom-swatch-main"></span>
-              <span>カラーパレット</span>
+              <span class="swatch custom-swatch" id="custom-swatch-preview"></span>
+              <span>カラー</span>
             </button>
             <button class="costume-btn" data-costume="pineapple" id="btn-costume-pineapple">
               <span class="swatch pineapple"></span>
@@ -3056,66 +3158,59 @@
               <span class="costume-lock-sub" id="snowman-lock-label"></span>
             </button>
           </div>
-
-          <div class="palette-editor-box" id="palette-editor-settings">
-            <div class="palette-row">
-              <span class="palette-label" data-pal-c1-label>🎨 カラー</span>
-              <div class="palette-controls-inline">
-                <input type="color" class="palette-color-input" data-pal-c1 value="#e62984" />
-                <button class="palette-preset-dot" data-pal-preset1="#e62984" style="background:#e62984;" title="ピンク"></button>
-                <button class="palette-preset-dot" data-pal-preset1="#1295db" style="background:#1295db;" title="スカイブルー"></button>
-                <button class="palette-preset-dot" data-pal-preset1="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
-                <button class="palette-preset-dot" data-pal-preset1="#4cd964" style="background:#4cd964;" title="グリーン"></button>
-                <button class="palette-preset-dot" data-pal-preset1="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
-                <button class="palette-preset-dot" data-pal-preset1="#ffffff" style="background:#ffffff;" title="ホワイト"></button>
-              </div>
+          <div class="color-palette-panel" id="custom-color-panel">
+            <div style="font-size:0.74rem; font-weight:900; color:#6a2c91; display:flex; justify-content:space-between; align-items:center;">
+              <span id="custom-c1-title">🎨 キャラカラー</span>
+              <span style="font-size:0.68rem; color:#8674a6;">パレット / 色相 / #RGB・#RRGGBB</span>
             </div>
-            <div class="palette-row">
-              <div>
-                <div class="palette-label">🌈 グラデーション（上から下）</div>
-                <div class="palette-grad-lock-note" data-pal-grad-lock></div>
-              </div>
-              <div class="toggle-row" style="min-width:136px;" data-pal-grad-picker>
-                <button class="mode-btn" data-grad="on" style="padding:5px 8px; font-size:0.74rem;">ON</button>
-                <button class="mode-btn active" data-grad="off" style="padding:5px 8px; font-size:0.74rem;">OFF</button>
-              </div>
+            <div class="color-row">
+              <input type="color" id="custom-color1-native" class="native-color-input" value="#e62984" title="カラーパレットを開く" />
+              <input type="text" id="custom-color1-hex" class="hex-color-input" maxlength="7" value="#E62984" placeholder="#E62984" />
+              <input type="range" id="custom-color1-hue" class="hue-slider" min="0" max="360" step="1" value="331" />
             </div>
-            <div class="palette-row" data-pal-c2-row style="display:none;">
-              <span class="palette-label">🎨 下の色</span>
-              <div class="palette-controls-inline">
-                <input type="color" class="palette-color-input" data-pal-c2 value="#1295db" />
-                <button class="palette-preset-dot" data-pal-preset2="#e62984" style="background:#e62984;" title="ピンク"></button>
-                <button class="palette-preset-dot" data-pal-preset2="#1295db" style="background:#1295db;" title="スカイブルー"></button>
-                <button class="palette-preset-dot" data-pal-preset2="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
-                <button class="palette-preset-dot" data-pal-preset2="#4cd964" style="background:#4cd964;" title="グリーン"></button>
-                <button class="palette-preset-dot" data-pal-preset2="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
-                <button class="palette-preset-dot" data-pal-preset2="#22143a" style="background:#22143a;" title="ダーク"></button>
+            <div class="preset-dots-row" id="custom-c1-presets"></div>
+            <div style="margin-top:8px; padding-top:8px; border-top:1.5px solid #e6eeff;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <span style="font-size:0.74rem; font-weight:900; color:#6a2c91;">🌈 グラデーション（上→下）</span>
+                <button class="mode-btn" id="btn-toggle-gradient" style="flex:0 0 auto; padding:5px 12px; font-size:0.74rem;">OFF</button>
+              </div>
+              <div class="grad-lock-note" id="custom-grad-lock-note" style="display:none;">🔒 最高Total QMP 2000以上で解放</div>
+              <div id="custom-c2-wrap" style="display:none; margin-top:6px;">
+                <div style="font-size:0.72rem; font-weight:800; color:#5b487a;">下の色</div>
+                <div class="color-row">
+                  <input type="color" id="custom-color2-native" class="native-color-input" value="#1295db" title="下の色を選択" />
+                  <input type="text" id="custom-color2-hex" class="hex-color-input" maxlength="7" value="#1295DB" placeholder="#1295DB" />
+                  <input type="range" id="custom-color2-hue" class="hue-slider" min="0" max="360" step="1" value="201" />
+                </div>
+                <div class="preset-dots-row" id="custom-c2-presets"></div>
               </div>
             </div>
           </div>
-
           <button class="costume-expand-btn" id="btn-toggle-all-skins">📋 全て見る</button>
         </div>
 
         <div class="option-group">
           <div class="option-title">
             <span>📷 カメラ感度</span>
-            <span style="font-size:0.7rem; color:#8674a6;">0.2x 〜 3.0x</span>
+            <span style="font-size:0.72rem; color:#8674a6;">20% 〜 300%</span>
           </div>
-          <div class="option-desc">マウス・タッチ・キー・コントローラーの視点移動スピードを調整します</div>
+          <div class="option-desc">マウス・タップ・キーボード・コントローラーの視点回転速度を変更します</div>
           <div class="slider-row">
-            <input type="range" id="cam-sens-slider" class="fg-slider" min="0.2" max="3.0" step="0.1" value="1.0" />
-            <span class="slider-val-badge" id="cam-sens-val">1.0x</span>
+            <input type="range" id="cam-sens-slider" class="fg-slider" min="20" max="300" step="5" value="100" />
+            <span class="slider-val-badge" id="cam-sens-val">100%</span>
           </div>
         </div>
 
         <div class="option-group">
           <div class="option-title">
-            <span>🎮 操作カスタマイズ</span>
+            <span>🎮 操作・ボタン配置の編集</span>
             <span style="font-size:0.7rem; color:#8674a6;">キーマウ / パッド / タップ</span>
           </div>
-          <div class="option-desc">キー・クリック・サイドボタン、コントローラーボタン、タップボタンの位置と大きさを編集できます</div>
-          <button class="fg-online-btn" id="btn-open-controls" style="width:100%; font-size:0.9rem; padding:9px 12px;">🎮 操作設定を編集する</button>
+          <div class="controls-menu-grid">
+            <button class="fg-custom-btn" id="btn-open-keybinds" style="width:100%; font-size:0.86rem; padding:9px 12px;">⌨️ キーボード・マウス設定</button>
+            <button class="fg-custom-btn" id="btn-open-gpbinds" style="width:100%; font-size:0.86rem; padding:9px 12px;">🎮 コントローラー設定</button>
+            <button class="fg-online-btn" id="btn-open-touch-editor" style="width:100%; font-size:0.86rem; padding:9px 12px;">📱 タップ配置編集（仮想画面）</button>
+          </div>
         </div>
 
         <div class="option-group">
@@ -3145,7 +3240,7 @@
         <div class="option-group">
           <div class="option-title">
             <span>🔊 サウンド設定</span>
-            <span style="font-size:0.72rem; color:#8674a6;">0 〜 200%</span>
+            <span style="font-size:0.72rem; color:#8674a6;">0% 〜 200%</span>
           </div>
           <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-top:2px;">🎵 BGM 音量</div>
           <div class="slider-row" style="margin-bottom:8px;">
@@ -3169,7 +3264,7 @@
             <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録</span>
             <span id="settings-best-display" style="font-size:0.72rem; color:#7c4700;">--:--.- / --:--.-</span>
           </div>
-          <button class="fg-custom-btn" id="btn-open-best-manage" style="width:100%;">🏆 ベスト記録を管理</button>
+          <button class="fg-custom-btn" id="btn-manage-best" style="width:100%; font-size:0.88rem; padding:10px 14px;">🏆 ベスト記録を管理</button>
         </div>
       </div>
 
@@ -3179,114 +3274,38 @@
     </div>
   </div>
 
-  <!-- ================= FULL-SCREEN SKIN SELECT OVERLAY ================= -->
-  <div class="overlay hidden" id="skin-select-overlay">
+  <!-- ================= ALL SKINS OVERLAY (FIXED TOP PREVIEW) ================= -->
+  <div class="overlay hidden" id="skins-overlay">
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner settings">
-        <div class="modal-en">SKINS</div>
-        <div class="modal-jp">スキン一覧（プレビュー固定）</div>
+        <div class="modal-en">ALL SKINS</div>
+        <div class="modal-jp">スキン一覧</div>
       </div>
 
-      <div class="skin-select-fixed-top">
+      <div class="all-skins-preview-header">
         <div class="skin-preview-wrap">
-          <canvas id="skin-preview-canvas-full" width="380" height="168"></canvas>
+          <canvas id="all-skins-preview-canvas" width="380" height="168"></canvas>
           <span class="skin-preview-label">3D PREVIEW</span>
         </div>
       </div>
 
       <div class="fg-card-body" style="padding-top:12px;">
-        <div class="palette-editor-box" id="palette-editor-full" style="margin-top:0; margin-bottom:12px;">
-          <div class="palette-row">
-            <span class="palette-label" data-pal-c1-label>🎨 カラー</span>
-            <div class="palette-controls-inline">
-              <input type="color" class="palette-color-input" data-pal-c1 value="#e62984" />
-              <button class="palette-preset-dot" data-pal-preset1="#e62984" style="background:#e62984;" title="ピンク"></button>
-              <button class="palette-preset-dot" data-pal-preset1="#1295db" style="background:#1295db;" title="スカイブルー"></button>
-              <button class="palette-preset-dot" data-pal-preset1="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
-              <button class="palette-preset-dot" data-pal-preset1="#4cd964" style="background:#4cd964;" title="グリーン"></button>
-              <button class="palette-preset-dot" data-pal-preset1="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
-              <button class="palette-preset-dot" data-pal-preset1="#ffffff" style="background:#ffffff;" title="ホワイト"></button>
-            </div>
-          </div>
-          <div class="palette-row">
-            <div>
-              <div class="palette-label">🌈 グラデーション（上から下）</div>
-              <div class="palette-grad-lock-note" data-pal-grad-lock></div>
-            </div>
-            <div class="toggle-row" style="min-width:136px;" data-pal-grad-picker>
-              <button class="mode-btn" data-grad="on" style="padding:5px 8px; font-size:0.74rem;">ON</button>
-              <button class="mode-btn active" data-grad="off" style="padding:5px 8px; font-size:0.74rem;">OFF</button>
-            </div>
-          </div>
-          <div class="palette-row" data-pal-c2-row style="display:none;">
-            <span class="palette-label">🎨 下の色</span>
-            <div class="palette-controls-inline">
-              <input type="color" class="palette-color-input" data-pal-c2 value="#1295db" />
-              <button class="palette-preset-dot" data-pal-preset2="#e62984" style="background:#e62984;" title="ピンク"></button>
-              <button class="palette-preset-dot" data-pal-preset2="#1295db" style="background:#1295db;" title="スカイブルー"></button>
-              <button class="palette-preset-dot" data-pal-preset2="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
-              <button class="palette-preset-dot" data-pal-preset2="#4cd964" style="background:#4cd964;" title="グリーン"></button>
-              <button class="palette-preset-dot" data-pal-preset2="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
-              <button class="palette-preset-dot" data-pal-preset2="#22143a" style="background:#22143a;" title="ダーク"></button>
-            </div>
-          </div>
-        </div>
-
-        <div class="costume-grid expanded" id="skin-select-grid">
-          <button class="costume-btn" data-costume="custom">
-            <span class="swatch palette" id="custom-swatch-full"></span>
-            <span>カラーパレット</span>
-          </button>
-          <button class="costume-btn" data-costume="pineapple">
-            <span class="swatch pineapple"></span>
-            <span>パイナップル</span>
-            <span class="costume-lock-sub" data-lock-key="pineapple"></span>
-          </button>
-          <button class="costume-btn" data-costume="taco">
-            <span class="swatch taco"></span>
-            <span>タコ</span>
-            <span class="costume-lock-sub" data-lock-key="taco"></span>
-          </button>
-          <button class="costume-btn" data-costume="kraken">
-            <span class="swatch kraken"></span>
-            <span>クラーケン</span>
-            <span class="costume-lock-sub" data-lock-key="kraken"></span>
-          </button>
-          <button class="costume-btn" data-costume="skier">
-            <span class="swatch skier"></span>
-            <span>スキーヤー</span>
-            <span class="costume-lock-sub" data-lock-key="skier"></span>
-          </button>
-          <button class="costume-btn" data-costume="dragon">
-            <span class="swatch dragon"></span>
-            <span>ドラゴン</span>
-            <span class="costume-lock-sub" data-lock-key="dragon"></span>
-          </button>
-          <button class="costume-btn" data-costume="snowboarder">
-            <span class="swatch snowboarder"></span>
-            <span>スノボ</span>
-            <span class="costume-lock-sub" data-lock-key="snowboarder"></span>
-          </button>
-          <button class="costume-btn" data-costume="snowman">
-            <span class="swatch snowman"></span>
-            <span>雪だるま</span>
-            <span class="costume-lock-sub" data-lock-key="snowman"></span>
-          </button>
-        </div>
+        <div class="all-skins-grid" id="all-skins-grid"></div>
+        <div id="all-skins-color-anchor"></div>
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-primary-btn" id="btn-close-skin-select" style="font-size:1.1rem; padding:12px 20px;">完了</button>
+        <button class="fg-primary-btn" id="btn-close-all-skins" style="font-size:1.1rem; padding:12px 20px;">完了</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= BEST RECORD MANAGEMENT OVERLAY ================= -->
+  <!-- ================= BEST RECORDS MANAGER OVERLAY (6 INDIVIDUAL RECORDS) ================= -->
   <div class="overlay hidden" id="best-manage-overlay">
-    <div class="fg-card" style="max-width:450px;">
+    <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner" style="background:linear-gradient(135deg,#ffb300 0%,#f57c00 100%);">
         <div class="modal-en">BEST RECORDS</div>
-        <div class="modal-jp">ベスト記録を管理（個別削除）</div>
+        <div class="modal-jp">ベスト記録を管理（全6種）</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -3294,89 +3313,81 @@
       </div>
 
       <div class="fg-card-footer">
-        <button class="fg-primary-btn" id="btn-close-best-manage" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
+        <button class="fg-primary-btn" id="btn-close-best-manage" style="font-size:1.08rem; padding:11px 20px;">戻る</button>
       </div>
     </div>
   </div>
 
-  <!-- ================= CONTROLS CUSTOMIZATION OVERLAY ================= -->
-  <div class="overlay hidden" id="controls-overlay">
-    <div class="fg-card" style="max-width:460px;">
+  <!-- ================= KEYBOARD & MOUSE BINDINGS OVERLAY ================= -->
+  <div class="overlay hidden" id="keybind-overlay">
+    <div class="fg-card" style="max-width:470px;">
       <div class="modal-banner customize">
-        <div class="modal-en">CONTROLS</div>
-        <div class="modal-jp">操作カスタマイズ</div>
+        <div class="modal-en">KEY &amp; MOUSE</div>
+        <div class="modal-jp">キーボード・マウス操作設定</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="toggle-row" id="controls-tab-picker" style="margin-bottom:12px;">
-          <button class="mode-btn active" data-ctab="km">🖱️ キーマウ</button>
-          <button class="mode-btn" data-ctab="gp">🎮 コントローラー</button>
-          <button class="mode-btn" data-ctab="touch">📱 タップ</button>
+        <div class="option-desc" style="text-align:left; margin-top:0; margin-bottom:8px;">
+          変更したい枠をタップしてから、割り当てたいキー・マウスクリック・サイドボタンを押してください。
         </div>
-
-        <div id="controls-panel-km">
-          <div class="option-desc" style="margin-bottom:8px;">項目をタップして任意のキー・クリック・サイドボタン（戻る/進む）を押すと割り当てられます（Escでキャンセル）</div>
-          <div class="bind-list" id="km-bind-list"></div>
-        </div>
-
-        <div id="controls-panel-gp" style="display:none;">
-          <div class="option-desc" style="margin-bottom:8px;">項目をタップしてコントローラーのボタンを押すと割り当てられます</div>
-          <div class="bind-list" id="gp-bind-list"></div>
-        </div>
-
-        <div id="controls-panel-touch" style="display:none;">
-          <div class="option-desc" style="margin-bottom:10px;">各ボタンの大きさと画面上の位置を自由に調整できます</div>
-          <button class="fg-primary-btn" id="btn-open-touch-editor" style="font-size:0.98rem; padding:11px 14px; margin-bottom:12px;">✋ 画面上で位置と大きさを編集</button>
-          <div class="option-group" style="margin-bottom:4px;">
-            <div class="option-title"><span>📐 ボタンの大きさ</span><span style="font-size:0.7rem; color:#8674a6;">44 〜 130px</span></div>
-            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">ジャンプ</div>
-            <div class="slider-row" style="margin-bottom:6px;">
-              <input type="range" id="touch-size-jump" class="fg-slider" min="44" max="130" step="2" value="84" />
-              <span class="slider-val-badge" id="touch-size-jump-val">84px</span>
-            </div>
-            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">ダイブ</div>
-            <div class="slider-row" style="margin-bottom:6px;">
-              <input type="range" id="touch-size-dive" class="fg-slider" min="44" max="130" step="2" value="68" />
-              <span class="slider-val-badge" id="touch-size-dive-val">68px</span>
-            </div>
-            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">掴み</div>
-            <div class="slider-row">
-              <input type="range" id="touch-size-grab" class="fg-slider" min="44" max="130" step="2" value="62" />
-              <span class="slider-val-badge" id="touch-size-grab-val">62px</span>
-            </div>
-          </div>
-        </div>
+        <div class="bind-list" id="keybind-list"></div>
       </div>
 
       <div class="fg-card-footer">
         <div class="customize-footer-row">
-          <button class="fg-reset-btn" id="btn-reset-controls">🔄 初期設定に戻す</button>
-          <button class="fg-primary-btn" id="btn-close-controls" style="flex:1; font-size:1.05rem; padding:11px 14px;">完了</button>
+          <button class="fg-reset-btn" id="btn-reset-keybinds">🔄 初期設定</button>
+          <button class="fg-primary-btn" id="btn-close-keybinds" style="flex:1; font-size:1.05rem; padding:11px 16px;">完了</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= LIVE TOUCH LAYOUT EDITOR OVERLAY ================= -->
-  <div id="touch-editor-overlay" class="hidden">
-    <div class="touch-editor-toolbar">
-      <div class="touch-editor-title">
-        <span>✋ ドラッグで移動 / タップで選択</span>
-        <span id="touch-editor-selected-name" style="color:#ff2e93;">ジャンプ</span>
+  <!-- ================= CONTROLLER BINDINGS OVERLAY ================= -->
+  <div class="overlay hidden" id="gpbind-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner customize">
+        <div class="modal-en">CONTROLLER</div>
+        <div class="modal-jp">コントローラー設定</div>
       </div>
-      <div class="slider-row" style="margin-bottom:8px;">
-        <span style="font-size:0.74rem; font-weight:900; color:#5b487a;">サイズ</span>
-        <input type="range" id="touch-editor-size-slider" class="fg-slider" min="44" max="130" step="2" value="84" />
-        <span class="slider-val-badge" id="touch-editor-size-val">84px</span>
+
+      <div class="fg-card-body after-banner">
+        <div class="option-desc" style="text-align:left; margin-top:0; margin-bottom:8px;">
+          変更したい枠をタップしてから、コントローラーの割り当てたいボタンを押してください。
+        </div>
+        <div class="bind-list" id="gpbind-list"></div>
       </div>
-      <div style="display:flex; gap:8px;">
-        <button class="fg-secondary-btn" id="btn-touch-editor-reset" style="flex:1; padding:8px 10px; font-size:0.82rem;">🔄 配置リセット</button>
-        <button class="fg-primary-btn" id="btn-touch-editor-done" style="flex:1; padding:8px 10px; font-size:0.9rem;">完了</button>
+
+      <div class="fg-card-footer">
+        <div class="customize-footer-row">
+          <button class="fg-reset-btn" id="btn-reset-gpbinds">🔄 初期設定</button>
+          <button class="fg-primary-btn" id="btn-close-gpbinds" style="flex:1; font-size:1.05rem; padding:11px 16px;">完了</button>
+        </div>
       </div>
     </div>
-    <button class="touch-editor-btn-proxy selected" data-tbtn="jump" id="proxy-touch-jump" style="background:linear-gradient(180deg,#ff4ca6,#d91474);">ジャンプ</button>
-    <button class="touch-editor-btn-proxy" data-tbtn="dive" id="proxy-touch-dive" style="background:linear-gradient(180deg,#29b6f6,#0277bd);">ダイブ</button>
-    <button class="touch-editor-btn-proxy" data-tbtn="grab" id="proxy-touch-grab" style="background:linear-gradient(180deg,#ffca28,#ef6c00);">掴み</button>
+  </div>
+
+  <!-- ================= VIRTUAL SCREEN TOUCH LAYOUT EDITOR ================= -->
+  <div class="hidden" id="touch-editor-overlay">
+    <div class="te-mock-hud">00:00.0</div>
+    <div class="te-mock-pause">≡</div>
+    <div class="te-mock-stick">左側タップで<br />スティック移動</div>
+    <div class="te-toolbar">
+      <div style="font-size:0.84rem; font-weight:900; color:#6a2c91; margin-bottom:4px;">
+        📱 ドラッグで位置変更：<span id="te-selected-name">ジャンプ</span>
+      </div>
+      <div class="slider-row" style="margin-bottom:8px;">
+        <span style="font-size:0.74rem; font-weight:800; color:#5b487a;">大きさ</span>
+        <input type="range" id="te-size-slider" class="fg-slider" min="60" max="160" step="5" value="100" />
+        <span class="slider-val-badge" id="te-size-val">100%</span>
+      </div>
+      <div class="customize-footer-row">
+        <button class="fg-reset-btn" id="btn-te-reset" style="padding:8px 8px;">🔄 初期化</button>
+        <button class="fg-primary-btn" id="btn-te-done" style="flex:1; font-size:0.95rem; padding:9px 14px;">✅ 完了</button>
+      </div>
+    </div>
+    <button type="button" class="te-btn te-btn-grab" id="te-btn-grab" data-tbtn="grab">掴み</button>
+    <button type="button" class="te-btn te-btn-dive" id="te-btn-dive" data-tbtn="dive">ダイブ</button>
+    <button type="button" class="te-btn te-btn-jump" id="te-btn-jump" data-tbtn="jump">ジャンプ</button>
   </div>
 
   <!-- ================= RULE SETTINGS OVERLAY ================= -->
@@ -5978,9 +5989,9 @@
           baseGrad.addColorStop(0.65, '#34caf8');
           baseGrad.addColorStop(1.0, '#1daee8');
         } else {
-          baseGrad.addColorStop(0.0, '#49a3f2');
-          baseGrad.addColorStop(0.65, '#2f82d6');
-          baseGrad.addColorStop(1.0, '#1e63b3');
+          baseGrad.addColorStop(0.0, '#5cc0fb');
+          baseGrad.addColorStop(0.65, '#3b9ee9');
+          baseGrad.addColorStop(1.0, '#267fd0');
         }
         ctx.fillStyle = baseGrad;
         ctx.fillRect(0, 0, 512, 512);
@@ -6054,9 +6065,9 @@
           grad.addColorStop(0.3, '#1fa6e3');
           grad.addColorStop(1.0, '#1276bd');
         } else {
-          grad.addColorStop(0.0, '#3185d6');
-          grad.addColorStop(0.3, '#2065b2');
-          grad.addColorStop(1.0, '#124282');
+          grad.addColorStop(0.0, '#42a3f0');
+          grad.addColorStop(0.3, '#2b82d4');
+          grad.addColorStop(1.0, '#195aa3');
         }
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 256, 64);
@@ -6152,14 +6163,14 @@
           return [sideMat, topMat, topMat];
         };
         const stage2TopMat = new THREE.MeshPhongMaterial({
-          color: 0x356cc2,
-          specular: 0x94c6ff,
-          shininess: 52
+          color: 0x368ae0,
+          specular: 0xa4d4ff,
+          shininess: 56
         });
         const stage2SideMat = new THREE.MeshPhongMaterial({
-          color: 0x1e478c,
-          specular: 0x6ea6e6,
-          shininess: 38
+          color: 0x1e60ad,
+          specular: 0x7cb4ee,
+          shininess: 42
         });
         iceStageMaterials = [
           makeSolidMats(0),
@@ -6392,18 +6403,15 @@
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const pCylGeo = remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), 0.86);
-        const cyl = new THREE.Mesh(pCylGeo, bodyMat);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
         cyl.position.y = 0.86;
         root.add(cyl);
 
-        const pTopGeo = remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 18, 14), 1.22);
-        const topDome = new THREE.Mesh(pTopGeo, bodyMat);
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
         topDome.position.y = 1.22;
         root.add(topDome);
 
-        const pBotGeo = remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 18, 14), 0.50);
-        const botDome = new THREE.Mesh(pBotGeo, bodyMat);
+        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
         botDome.position.y = 0.50;
         root.add(botDome);
 
@@ -6467,6 +6475,9 @@
         previewScene.add(root);
         previewBean = {
           root,
+          cylMesh: cyl,
+          topDomeMesh: topDome,
+          botDomeMesh: botDome,
           bodyMat,
           limbMat,
           crownGroup,
@@ -7486,67 +7497,83 @@
         shadowDisc: null
       };
 
-      const STARTER_PALETTE_COLORS = ['#e62984', '#1295db', '#ebb81c'];
-      const LEGACY_STARTER_HEX = { pink: '#e62984', blue: '#1295db', lemon: '#ebb81c' };
-      const customGradTexCache = new Map();
+      const STARTER_PALETTE_HEXES = ['#e62984', '#1295db', '#ebb81c'];
+      const LEGACY_STARTER_MAP = { pink: '#e62984', blue: '#1295db', lemon: '#ebb81c' };
+      const COLOR_PRESETS = ['#e62984', '#1295db', '#ebb81c', '#ff5252', '#ff7b1a', '#2ecc71', '#9b59b6', '#ffffff', '#22143a'];
+      const gradientMatCache = new Map();
 
-      function normalizeHexColor(val, fallback = '#e62984') {
-        if (typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim())) {
-          return val.trim().toLowerCase();
+      function normalizeHexColor(raw, fallback = '#e62984') {
+        const s = String(raw || '').trim();
+        const m3 = s.match(/^#?([0-9a-fA-F]{3})$/);
+        if (m3) {
+          const h = m3[1].toLowerCase();
+          return '#' + h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
         }
+        const m6 = s.match(/^#?([0-9a-fA-F]{6})$/);
+        if (m6) return '#' + m6[1].toLowerCase();
         return fallback;
       }
 
-      function hexStrToInt(hexStr) {
-        return parseInt(normalizeHexColor(hexStr).slice(1), 16);
+      function hexToInt(hex) {
+        return parseInt(normalizeHexColor(hex).slice(1), 16);
       }
 
-      function darkenHexInt(hexStr, factor = 0.78) {
-        const c = hexStrToInt(hexStr);
-        const r = Math.min(255, Math.max(0, Math.round(((c >> 16) & 255) * factor)));
-        const g = Math.min(255, Math.max(0, Math.round(((c >> 8) & 255) * factor)));
-        const b = Math.min(255, Math.max(0, Math.round((c & 255) * factor)));
-        return (r << 16) | (g << 8) | b;
+      function darkenHexInt(hex, mult = 0.80) {
+        const c = new THREE.Color(normalizeHexColor(hex));
+        c.multiplyScalar(mult);
+        return c.getHex();
       }
 
-      function remapBeanBodyVerticalUV(geo, offsetY) {
-        const pos = geo.attributes.position;
-        const uv = geo.attributes.uv;
-        if (pos && uv) {
-          for (let i = 0; i < pos.count; i++) {
-            const worldY = pos.getY(i) + offsetY;
-            const v = THREE.MathUtils.clamp(worldY / 1.69, 0.0, 1.0);
-            uv.setY(i, v);
-          }
-          uv.needsUpdate = true;
+      function hslToHex(h, s, l) {
+        const c = new THREE.Color();
+        c.setHSL(((h % 360) + 360) % 360 / 360, s, l);
+        return '#' + c.getHexString();
+      }
+
+      function hexToHue(hex) {
+        const c = new THREE.Color(normalizeHexColor(hex));
+        const hsl = { h: 0, s: 0, l: 0 };
+        c.getHSL(hsl);
+        return Math.round(hsl.h * 360);
+      }
+
+      function getGradientBeanMaterials(c1Hex, c2Hex) {
+        const k = `${c1Hex}-${c2Hex}`;
+        if (gradientMatCache.has(k)) return gradientMatCache.get(k);
+
+        const colTop = new THREE.Color(c1Hex);
+        const colBot = new THREE.Color(c2Hex);
+        const makeBandMat = (tTop, tBot) => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 16;
+          canvas.height = 256;
+          const ctx = canvas.getContext('2d');
+          const g = ctx.createLinearGradient(0, 0, 0, 256);
+          const a = colTop.clone().lerp(colBot, tTop);
+          const b = colTop.clone().lerp(colBot, tBot);
+          g.addColorStop(0, '#' + a.getHexString());
+          g.addColorStop(1, '#' + b.getHexString());
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 16, 256);
+          const tex = new THREE.CanvasTexture(canvas);
+          tex.encoding = THREE.sRGBEncoding;
+          return new THREE.MeshPhongMaterial({ map: tex, color: 0xffffff, shininess: 48 });
+        };
+
+        const mats = {
+          topMat: makeBandMat(0.0, 0.56),
+          cylMat: makeBandMat(0.28, 0.72),
+          botMat: makeBandMat(0.42, 1.0)
+        };
+        if (gradientMatCache.size > 40) {
+          const firstKey = gradientMatCache.keys().next().value;
+          gradientMatCache.delete(firstKey);
         }
-        return geo;
-      }
-
-      function getCustomGradientTexture(topHex, botHex) {
-        const c1 = normalizeHexColor(topHex, '#e62984');
-        const c2 = normalizeHexColor(botHex, '#1295db');
-        const key = `${c1}_${c2}`;
-        if (customGradTexCache.has(key)) return customGradTexCache.get(key);
-        const canvas = document.createElement('canvas');
-        canvas.width = 64;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0.0, c1);
-        grad.addColorStop(1.0, c2);
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 64, 256);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.ClampToEdgeWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        customGradTexCache.set(key, tex);
-        return tex;
+        gradientMatCache.set(k, mats);
+        return mats;
       }
 
       const COSTUMES = {
-        custom:      { texKey: 'custom',      color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         pineapple:   { texKey: 'pineapple',   color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         taco:        { texKey: null,          color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         kraken:      { texKey: null,          color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false, snowboarder: false, snowman: false },
@@ -7566,44 +7593,64 @@
         snowman: 300
       };
 
-      function resolveBeanAppearance(key, customOpts) {
-        let resolvedKey = key;
-        let c1 = customOpts && customOpts.c1 ? normalizeHexColor(customOpts.c1) : null;
-        let c2 = customOpts && customOpts.c2 ? normalizeHexColor(customOpts.c2) : null;
-        let cg = Boolean(customOpts && customOpts.cg);
-        if (LEGACY_STARTER_HEX[resolvedKey]) {
-          c1 = LEGACY_STARTER_HEX[resolvedKey];
-          cg = false;
-          resolvedKey = 'custom';
-        }
-        const cfg = COSTUMES[resolvedKey] || COSTUMES.custom;
-        if (cfg.texKey === 'custom') {
-          const topHex = c1 || (typeof gameState !== 'undefined' ? gameState.customColor1 : '#e62984') || '#e62984';
-          const botHex = c2 || (typeof gameState !== 'undefined' ? gameState.customColor2 : '#1295db') || '#1295db';
-          if (cg) {
-            return {
-              cfg,
-              map: getCustomGradientTexture(topHex, botHex),
-              color: 0xffffff,
-              limbColor: darkenHexInt(botHex, 0.82)
-            };
-          }
+      function parseCostumeSpec(key) {
+        if (typeof key === 'string' && key.startsWith('custom:')) {
+          const rest = key.slice(7);
+          const parts = rest.split('-');
+          const c1 = normalizeHexColor(parts[0], '#e62984');
+          const hasGrad = parts.length >= 2 && /^#?[0-9a-fA-F]{3,6}$/.test(parts[1]);
+          const c2 = hasGrad ? normalizeHexColor(parts[1], '#1295db') : null;
           return {
-            cfg,
-            map: null,
-            color: hexStrToInt(topHex),
-            limbColor: darkenHexInt(topHex, 0.80)
+            isCustom: true,
+            c1,
+            c2,
+            isGrad: Boolean(c2),
+            texKey: null,
+            color: hexToInt(c1),
+            limbColor: darkenHexInt(c2 || c1, 0.80),
+            crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false
           };
         }
-        let map = null;
-        if (cfg.texKey === 'pineapple') map = pineappleTexture;
-        else if (cfg.texKey === 'snowboarder') map = snowboarderTexture;
-        return {
-          cfg,
-          map,
-          color: cfg.color,
-          limbColor: cfg.limbColor
-        };
+        if (LEGACY_STARTER_MAP[key]) {
+          return parseCostumeSpec('custom:' + LEGACY_STARTER_MAP[key]);
+        }
+        if (COSTUMES[key]) {
+          return { isCustom: false, isGrad: false, ...COSTUMES[key] };
+        }
+        return parseCostumeSpec('custom:#e62984');
+      }
+
+      function getCostumeBodyMap(cfg) {
+        if (cfg.texKey === 'pineapple') return pineappleTexture;
+        if (cfg.texKey === 'snowboarder') return snowboarderTexture;
+        return null;
+      }
+
+      function applyBeanStyleToTarget(target, costumeKey) {
+        if (!target) return;
+        const spec = parseCostumeSpec(costumeKey);
+        if (spec.isCustom && spec.isGrad && target.cylMesh && target.topDomeMesh && target.botDomeMesh) {
+          const gm = getGradientBeanMaterials(spec.c1, spec.c2);
+          target.topDomeMesh.material = gm.topMat;
+          target.cylMesh.material = gm.cylMat;
+          target.botDomeMesh.material = gm.botMat;
+        } else {
+          if (target.cylMesh) target.cylMesh.material = target.bodyMat;
+          if (target.topDomeMesh) target.topDomeMesh.material = target.bodyMat;
+          if (target.botDomeMesh) target.botDomeMesh.material = target.bodyMat;
+          target.bodyMat.map = getCostumeBodyMap(spec);
+          target.bodyMat.color.setHex(spec.color);
+          target.bodyMat.needsUpdate = true;
+        }
+        target.limbMat.color.setHex(spec.limbColor);
+        const crown = target.pineappleCrown || target.crownGroup;
+        if (crown) crown.visible = Boolean(spec.crown);
+        if (target.tacoGroup) target.tacoGroup.visible = Boolean(spec.taco);
+        if (target.krakenGroup) target.krakenGroup.visible = Boolean(spec.kraken);
+        if (target.skierGroup) target.skierGroup.visible = Boolean(spec.skier);
+        if (target.dragonGroup) target.dragonGroup.visible = Boolean(spec.dragon);
+        if (target.snowboarderGroup) target.snowboarderGroup.visible = Boolean(spec.snowboarder);
+        if (target.snowmanGroup) target.snowmanGroup.visible = Boolean(spec.snowman);
       }
 
       function buildExtraCostumeAccessories(parentGroup) {
@@ -7928,17 +7975,17 @@
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const cyl = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), 0.86), bodyMat);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
         cyl.position.y = 0.86;
         cyl.castShadow = true;
         tiltPivot.add(cyl);
 
-        const topDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 18, 14), 1.22), bodyMat);
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
         topDome.position.y = 1.22;
         topDome.castShadow = true;
         tiltPivot.add(topDome);
 
-        const botDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 18, 14), 0.50), bodyMat);
+        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
         botDome.position.y = 0.50;
         botDome.castShadow = true;
         tiltPivot.add(botDome);
@@ -8026,6 +8073,9 @@
 
         playerMesh.root = root;
         playerMesh.tiltPivot = tiltPivot;
+        playerMesh.cylMesh = cyl;
+        playerMesh.topDomeMesh = topDome;
+        playerMesh.botDomeMesh = botDome;
         playerMesh.bodyMat = bodyMat;
         playerMesh.limbMat = limbMat;
         playerMesh.armL = armL;
@@ -8130,37 +8180,9 @@
       }
 
       function applyCostume(key) {
-        const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-        const app = resolveBeanAppearance(key, {
-          c1: gameState.customColor1,
-          c2: gameState.customColor2,
-          cg: gradUnlocked && Boolean(gameState.customGradEnabled)
-        });
-        const cfg = app.cfg;
-        playerMesh.bodyMat.map = app.map;
-        playerMesh.bodyMat.color.setHex(app.color);
-        playerMesh.bodyMat.needsUpdate = true;
-        playerMesh.limbMat.color.setHex(app.limbColor);
-        playerMesh.pineappleCrown.visible = Boolean(cfg.crown);
-        if (playerMesh.tacoGroup) playerMesh.tacoGroup.visible = Boolean(cfg.taco);
-        if (playerMesh.krakenGroup) playerMesh.krakenGroup.visible = Boolean(cfg.kraken);
-        if (playerMesh.skierGroup) playerMesh.skierGroup.visible = Boolean(cfg.skier);
-        if (playerMesh.dragonGroup) playerMesh.dragonGroup.visible = Boolean(cfg.dragon);
-        if (playerMesh.snowboarderGroup) playerMesh.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-        if (playerMesh.snowmanGroup) playerMesh.snowmanGroup.visible = Boolean(cfg.snowman);
-
+        applyBeanStyleToTarget(playerMesh, key);
         if (previewBean) {
-          previewBean.bodyMat.map = app.map;
-          previewBean.bodyMat.color.setHex(app.color);
-          previewBean.bodyMat.needsUpdate = true;
-          previewBean.limbMat.color.setHex(app.limbColor);
-          previewBean.crownGroup.visible = Boolean(cfg.crown);
-          if (previewBean.tacoGroup) previewBean.tacoGroup.visible = Boolean(cfg.taco);
-          if (previewBean.krakenGroup) previewBean.krakenGroup.visible = Boolean(cfg.kraken);
-          if (previewBean.skierGroup) previewBean.skierGroup.visible = Boolean(cfg.skier);
-          if (previewBean.dragonGroup) previewBean.dragonGroup.visible = Boolean(cfg.dragon);
-          if (previewBean.snowboarderGroup) previewBean.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-          if (previewBean.snowmanGroup) previewBean.snowmanGroup.visible = Boolean(cfg.snowman);
+          applyBeanStyleToTarget(previewBean, key);
         }
       }
 
@@ -8213,36 +8235,35 @@
         return sprite;
       }
 
-      function createRemoteBeanVisual(costumeKey, playerName, customOpts) {
-        const app = resolveBeanAppearance(costumeKey, customOpts);
-        const cfg = app.cfg;
+      function createRemoteBeanVisual(costumeKey, playerName) {
+        const cfg = parseCostumeSpec(costumeKey);
         const root = new THREE.Group();
         const tiltPivot = new THREE.Group();
         root.add(tiltPivot);
 
         const bodyMat = new THREE.MeshPhongMaterial({
-          map: app.map,
-          color: app.color,
+          map: getCostumeBodyMap(cfg),
+          color: cfg.color,
           shininess: 48
         });
         const limbMat = new THREE.MeshPhongMaterial({
-          color: app.limbColor,
+          color: cfg.limbColor,
           shininess: 42
         });
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const cyl = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 14), 0.86), bodyMat);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 14), bodyMat);
         cyl.position.y = 0.86;
         cyl.castShadow = true;
         tiltPivot.add(cyl);
 
-        const topDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 14, 10), 1.22), bodyMat);
+        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 10), bodyMat);
         topDome.position.y = 1.22;
         topDome.castShadow = true;
         tiltPivot.add(topDome);
 
-        const botDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 14, 10), 0.50), bodyMat);
+        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 14, 10), bodyMat);
         botDome.position.y = 0.50;
         botDome.castShadow = true;
         tiltPivot.add(botDome);
@@ -8338,9 +8359,12 @@
         shadowDisc.position.y = 0.03;
         scene.add(shadowDisc);
 
-        return {
+        const visualObj = {
           root,
           tiltPivot,
+          cylMesh: cyl,
+          topDomeMesh: topDome,
+          botDomeMesh: botDome,
           bodyMat,
           limbMat,
           armL,
@@ -8357,29 +8381,16 @@
           nameSprite,
           shadowDisc,
           costumeKey,
-          styleSig: `${costumeKey}|${customOpts?.c1 || ''}|${customOpts?.c2 || ''}|${customOpts?.cg ? 1 : 0}`,
           playerName
         };
+        applyBeanStyleToTarget(visualObj, costumeKey);
+        return visualObj;
       }
 
-      function updateRemoteBeanVisualStyle(visual, costumeKey, playerName, customOpts) {
-        const nextSig = `${costumeKey}|${customOpts?.c1 || ''}|${customOpts?.c2 || ''}|${customOpts?.cg ? 1 : 0}`;
-        if (visual.styleSig !== nextSig) {
-          const app = resolveBeanAppearance(costumeKey, customOpts);
-          const cfg = app.cfg;
-          visual.bodyMat.map = app.map;
-          visual.bodyMat.color.setHex(app.color);
-          visual.bodyMat.needsUpdate = true;
-          visual.limbMat.color.setHex(app.limbColor);
-          visual.crownGroup.visible = Boolean(cfg.crown);
-          if (visual.tacoGroup) visual.tacoGroup.visible = Boolean(cfg.taco);
-          if (visual.krakenGroup) visual.krakenGroup.visible = Boolean(cfg.kraken);
-          if (visual.skierGroup) visual.skierGroup.visible = Boolean(cfg.skier);
-          if (visual.dragonGroup) visual.dragonGroup.visible = Boolean(cfg.dragon);
-          if (visual.snowboarderGroup) visual.snowboarderGroup.visible = Boolean(cfg.snowboarder);
-          if (visual.snowmanGroup) visual.snowmanGroup.visible = Boolean(cfg.snowman);
+      function updateRemoteBeanVisualStyle(visual, costumeKey, playerName) {
+        if (visual.costumeKey !== costumeKey) {
+          applyBeanStyleToTarget(visual, costumeKey);
           visual.costumeKey = costumeKey;
-          visual.styleSig = nextSig;
         }
         if (visual.playerName !== playerName) {
           visual.root.remove(visual.nameSprite);
@@ -8857,12 +8868,7 @@
       function collectLocalSaveData() {
         return {
           name: online.myName || 'ビーン',
-          costume: gameState.selectedCostume || 'custom',
-          customColor1: gameState.customColor1 || '#e62984',
-          customColor2: gameState.customColor2 || '#1295db',
-          customGradEnabled: Boolean(gameState.customGradEnabled),
-          cameraSensitivity: gameState.cameraSensitivity || 1.0,
-          controls: controlsCfg,
+          costume: gameState.selectedCostume || 'pink',
           quickWins: gameState.quickWins || 0,
           qmp: gameState.qmp || 1000,
           qmpJs: gameState.qmpJs || 1000,
@@ -8979,43 +8985,27 @@
             }
           });
 
-          if (typeof data.customColor1 === 'string') {
-            gameState.customColor1 = normalizeHexColor(data.customColor1, gameState.customColor1);
-            try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
-          }
-          if (typeof data.customColor2 === 'string') {
-            gameState.customColor2 = normalizeHexColor(data.customColor2, gameState.customColor2);
-            try { localStorage.setItem('fg_js_custom_c2', gameState.customColor2); } catch (_) {}
-          }
-          if (typeof data.customGradEnabled === 'boolean') {
-            gameState.customGradEnabled = data.customGradEnabled && Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-            try { localStorage.setItem('fg_js_custom_grad', gameState.customGradEnabled ? '1' : '0'); } catch (_) {}
-          }
-          if (typeof data.cameraSensitivity === 'number' && Number.isFinite(data.cameraSensitivity)) {
-            gameState.cameraSensitivity = THREE.MathUtils.clamp(Math.round(data.cameraSensitivity * 10) / 10, 0.2, 3.0);
-            try { localStorage.setItem('fg_js_cam_sens', String(gameState.cameraSensitivity)); } catch (_) {}
-            const sensS = document.getElementById('cam-sens-slider');
-            const sensV = document.getElementById('cam-sens-val');
-            if (sensS) sensS.value = gameState.cameraSensitivity.toFixed(1);
-            if (sensV) sensV.textContent = `${gameState.cameraSensitivity.toFixed(1)}x`;
-          }
-          if (data.controls && typeof data.controls === 'object') {
-            mergeAndSaveControls(data.controls);
-          }
           if (data.costume) {
-            let nextCostume = data.costume;
-            if (LEGACY_STARTER_HEX[nextCostume]) {
-              gameState.customColor1 = LEGACY_STARTER_HEX[nextCostume];
-              try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
-              nextCostume = 'custom';
-            }
-            if (COSTUMES[nextCostume]) {
-              const reqWins = COSTUME_UNLOCK_WINS[nextCostume] || 0;
+            let loadedC = data.costume;
+            if (LEGACY_STARTER_MAP[loadedC]) loadedC = 'custom:' + LEGACY_STARTER_MAP[loadedC];
+            const isCustomLoaded = typeof loadedC === 'string' && loadedC.startsWith('custom:');
+            if (isCustomLoaded || COSTUMES[loadedC]) {
+              const reqWins = isCustomLoaded ? 0 : (COSTUME_UNLOCK_WINS[loadedC] || 0);
               if (gameState.quickWins >= reqWins) {
-                gameState.selectedCostume = nextCostume;
+                if (isCustomLoaded) {
+                  const sp = parseCostumeSpec(loadedC);
+                  gameState.customColor1 = sp.c1;
+                  if (sp.c2) gameState.customColor2 = sp.c2;
+                  gameState.customGradient = sp.isGrad && Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+                  gameState.selectedCostume = gameState.customGradient
+                    ? `custom:${gameState.customColor1}-${gameState.customColor2}`
+                    : `custom:${gameState.customColor1}`;
+                } else {
+                  gameState.selectedCostume = loadedC;
+                }
                 try { localStorage.setItem('fg_js_costume', gameState.selectedCostume); } catch (_) {}
                 applyCostume(gameState.selectedCostume);
-                if (window.syncSkinSelectionUI) window.syncSkinSelectionUI();
+                if (window.syncSkinUIAll) window.syncSkinUIAll();
               }
             }
           }
@@ -9040,19 +9030,19 @@
 
           if (typeof data.bgmVolume === 'number') {
             sfx.setBgmVolume(data.bgmVolume);
-            const bPct = Math.round(sfx.bgmVolume * 100);
             const s = document.getElementById('bgm-volume-slider');
             const v = document.getElementById('bgm-volume-val');
-            if (s) s.value = String(bPct);
-            if (v) v.textContent = `${bPct}%`;
+            const pct = Math.min(200, Math.max(0, Math.round(data.bgmVolume)));
+            if (s) s.value = String(pct);
+            if (v) v.textContent = `${pct}%`;
           }
           if (typeof data.sfxVolume === 'number') {
             sfx.setSfxVolume(data.sfxVolume);
-            const xPct = Math.round(sfx.sfxVolume * 100);
             const s = document.getElementById('sfx-volume-slider');
             const v = document.getElementById('sfx-volume-val');
-            if (s) s.value = String(xPct);
-            if (v) v.textContent = `${xPct}%`;
+            const pct = Math.min(200, Math.max(0, Math.round(data.sfxVolume)));
+            if (s) s.value = String(pct);
+            if (v) v.textContent = `${pct}%`;
           }
           if (typeof data.playInSilentMode === 'boolean') {
             sfx.setPlayInSilentMode(data.playInSilentMode);
@@ -9297,47 +9287,68 @@
         customColor1: (() => {
           try {
             const saved = localStorage.getItem('fg_js_custom_c1');
-            if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) return saved.toLowerCase();
+            if (saved) return normalizeHexColor(saved, '#e62984');
             const oldC = localStorage.getItem('fg_js_costume');
-            const picked = LEGACY_STARTER_HEX[oldC] || STARTER_PALETTE_COLORS[Math.floor(Math.random() * STARTER_PALETTE_COLORS.length)];
-            localStorage.setItem('fg_js_custom_c1', picked);
-            return picked;
-          } catch (_) {
-            return STARTER_PALETTE_COLORS[Math.floor(Math.random() * STARTER_PALETTE_COLORS.length)];
-          }
+            if (oldC && LEGACY_STARTER_MAP[oldC]) return LEGACY_STARTER_MAP[oldC];
+            if (oldC && oldC.startsWith('custom:')) return parseCostumeSpec(oldC).c1;
+          } catch (_) {}
+          const picked = STARTER_PALETTE_HEXES[Math.floor(Math.random() * STARTER_PALETTE_HEXES.length)];
+          try { localStorage.setItem('fg_js_custom_c1', picked); } catch (_) {}
+          return picked;
         })(),
         customColor2: (() => {
           try {
             const saved = localStorage.getItem('fg_js_custom_c2');
-            if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) return saved.toLowerCase();
+            if (saved) return normalizeHexColor(saved, '#1295db');
+            const oldC = localStorage.getItem('fg_js_costume');
+            if (oldC && oldC.startsWith('custom:')) {
+              const sp = parseCostumeSpec(oldC);
+              if (sp.c2) return sp.c2;
+            }
           } catch (_) {}
           return '#1295db';
         })(),
-        customGradEnabled: (() => {
+        customGradient: (() => {
           try {
-            return localStorage.getItem('fg_js_custom_grad') === '1';
-          } catch (_) {
-            return false;
-          }
-        })(),
-        selectedCostume: (() => {
-          try {
-            const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
-            const c = localStorage.getItem('fg_js_costume');
-            if (LEGACY_STARTER_HEX[c]) return 'custom';
-            const reqWins = COSTUME_UNLOCK_WINS[c] || 0;
-            if (reqWins > 0 && wins < reqWins) return 'custom';
-            return COSTUMES[c] ? c : 'custom';
-          } catch (_) {
-            return 'custom';
-          }
+            const saved = localStorage.getItem('fg_js_custom_grad');
+            if (saved !== null) return saved === '1';
+            const oldC = localStorage.getItem('fg_js_costume');
+            if (oldC && oldC.startsWith('custom:')) return parseCostumeSpec(oldC).isGrad;
+          } catch (_) {}
+          return false;
         })(),
         cameraSensitivity: (() => {
           try {
             const v = parseFloat(localStorage.getItem('fg_js_cam_sens'));
-            return Number.isFinite(v) ? THREE.MathUtils.clamp(Math.round(v * 10) / 10, 0.2, 3.0) : 1.0;
+            return Number.isFinite(v) ? THREE.MathUtils.clamp(v, 0.2, 3.0) : 1.0;
           } catch (_) {
             return 1.0;
+          }
+        })(),
+        selectedCostume: (() => {
+          const getFallbackCustom = () => {
+            let c1 = STARTER_PALETTE_HEXES[Math.floor(Math.random() * STARTER_PALETTE_HEXES.length)];
+            try {
+              const saved1 = localStorage.getItem('fg_js_custom_c1');
+              if (saved1) c1 = normalizeHexColor(saved1, c1);
+              else localStorage.setItem('fg_js_custom_c1', c1);
+            } catch (_) {}
+            return 'custom:' + c1;
+          };
+          try {
+            const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
+            const c = localStorage.getItem('fg_js_costume');
+            if (!c) return getFallbackCustom();
+            if (LEGACY_STARTER_MAP[c]) return 'custom:' + LEGACY_STARTER_MAP[c];
+            if (c.startsWith('custom:')) {
+              const sp = parseCostumeSpec(c);
+              return sp.isGrad ? `custom:${sp.c1}-${sp.c2}` : `custom:${sp.c1}`;
+            }
+            const reqWins = COSTUME_UNLOCK_WINS[c] || 0;
+            if (reqWins > 0 && wins < reqWins) return getFallbackCustom();
+            return COSTUMES[c] ? c : getFallbackCustom();
+          } catch (_) {
+            return getFallbackCustom();
           }
         })(),
         elapsed: 0,
@@ -10642,15 +10653,15 @@
         return finalName;
       }
 
-      function getCostumeSwatchCss(key, c1, c2, cg) {
-        if (key === 'custom') {
-          const topC = normalizeHexColor(c1, '#e62984');
-          const botC = normalizeHexColor(c2, '#1295db');
-          return cg ? `linear-gradient(180deg,${topC} 0%,${botC} 100%)` : topC;
+      function getCostumeSwatchCss(key) {
+        if (typeof key === 'string' && key.startsWith('custom:')) {
+          const sp = parseCostumeSpec(key);
+          if (sp.isGrad) return `linear-gradient(180deg, ${sp.c1} 0%, ${sp.c2} 100%)`;
+          return sp.c1;
         }
-        if (key === 'pink') return 'linear-gradient(135deg,#f0469b,#c9126d)';
-        if (key === 'blue') return 'linear-gradient(135deg,#25a0e0,#0165a3)';
-        if (key === 'lemon') return 'linear-gradient(135deg,#f5cc38,#d98a0b)';
+        if (key === 'pink') return '#e62984';
+        if (key === 'blue') return '#1295db';
+        if (key === 'lemon') return '#ebb81c';
         if (key === 'taco') return 'linear-gradient(180deg,#3550d4,#f7a61c)';
         if (key === 'kraken') return 'radial-gradient(circle at 50% 25%,#5cf2ff,#0d7a9e)';
         if (key === 'skier') return 'linear-gradient(135deg,#ff6b2b,#1e88e5)';
@@ -10658,15 +10669,6 @@
         if (key === 'snowboarder') return 'linear-gradient(135deg,#ff3d57,#ff8f00,#ff2e93,#4527a0)';
         if (key === 'snowman') return 'linear-gradient(180deg,#5e2ca5 30%,#ffffff 32%,#ff2e63 72%,#e3f2fd 74%)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
-      }
-
-      function getMyCustomPaletteSyncFields() {
-        const gradOk = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-        return {
-          c1: gameState.customColor1 || '#e62984',
-          c2: gameState.customColor2 || '#1295db',
-          cg: Boolean(gradOk && gameState.customGradEnabled)
-        };
       }
 
       function clearRemotePlayers() {
@@ -10754,7 +10756,7 @@
 
           const dot = document.createElement('span');
           dot.className = 'lobby-dot';
-          dot.style.background = getCostumeSwatchCss(p.costume, p.c1, p.c2, p.cg);
+          dot.style.background = getCostumeSwatchCss(p.costume);
 
           const nameSpan = document.createElement('span');
           nameSpan.textContent = p.name || 'ビーン';
@@ -11036,7 +11038,6 @@
               id: online.myId,
               name,
               costume: gameState.selectedCostume,
-              ...getMyCustomPaletteSyncFields(),
               slot: myRandomSlot,
               wins: 0,
               x: Number(spawn.x.toFixed(2)),
@@ -11127,7 +11128,6 @@
               id: online.myId,
               name,
               costume: gameState.selectedCostume,
-              ...getMyCustomPaletteSyncFields(),
               slot,
               wins: 0,
               x: Number(spawn.x.toFixed(2)),
@@ -11321,10 +11321,8 @@
             }
             leaveOnlineRoom(false);
             if (!online.merging) {
-              ['settings-overlay', 'skin-select-overlay', 'best-manage-overlay', 'controls-overlay', 'touch-editor-overlay', 'customize-overlay'].forEach((id) => {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-              });
+              document.getElementById('settings-overlay').classList.add('hidden');
+              document.getElementById('customize-overlay').classList.add('hidden');
               document.getElementById('online-overlay').classList.remove('hidden');
             }
             showOnlineMessage('ルームが閉じられました。');
@@ -11345,7 +11343,7 @@
             });
             return;
           }
-          const isQuickLobbySecretNow = Boolean(data.isPublic && data.status === 'lobby');
+          const isQuickSecretLobby = Boolean(data.isPublic && data.status === 'lobby');
           gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
             : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
@@ -11355,7 +11353,7 @@
           if (data.stage && data.status !== 'lobby') {
             gameState.currentStage = (data.stage === 'hex_a_gone' || data.stage === 'roll_off' || data.stage === 'thin_ice') ? data.stage : 'jump_showdown';
           }
-          if (!isQuickLobbySecretNow && typeof data.thinIceLayers === 'number') {
+          if (!isQuickSecretLobby && typeof data.thinIceLayers === 'number') {
             gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(data.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
           }
           if (data.hexGoneTiles && typeof data.hexGoneTiles === 'object' && gameState.currentStage === 'hex_a_gone') {
@@ -11379,8 +11377,8 @@
             : Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
-          if (isQuickLobbySecretNow) {
-            // Prevent leaking upcoming Quick Match modifiers (low gravity / same-dir / blast balls) in top-left HUD or 3D background before start
+          if (isQuickSecretLobby) {
+            // Do not reveal Quick Match random modifiers (Low Gravity / Same-Dir / BlastBall) before match starts
             gameState.lowGravity = false;
             gameState.roSameDir = false;
             gameState.blastBallCount = 0;
@@ -11575,14 +11573,11 @@
 
             let rp = remotePlayers.get(p.id);
             if (!rp) {
-              const visual = createRemoteBeanVisual(p.costume || 'custom', p.name || 'ビーン', { c1: p.c1, c2: p.c2, cg: p.cg });
+              const visual = createRemoteBeanVisual(p.costume || 'pineapple', p.name || 'ビーン');
               rp = {
                 id: p.id,
                 name: p.name || 'ビーン',
-                costume: p.costume || 'custom',
-                c1: p.c1 || null,
-                c2: p.c2 || null,
-                cg: Boolean(p.cg),
+                costume: p.costume || 'pineapple',
                 slot: p.slot || 0,
                 alive: p.alive !== false,
                 eliminatedAt: p.eliminatedAt || null,
@@ -11619,10 +11614,7 @@
               const prevHeldBallId = rp.heldBallId;
               const nextHeldBallId = typeof p.heldBallId === 'number' ? p.heldBallId : null;
               rp.name = p.name || 'ビーン';
-              rp.costume = p.costume || 'custom';
-              rp.c1 = p.c1 || null;
-              rp.c2 = p.c2 || null;
-              rp.cg = Boolean(p.cg);
+              rp.costume = p.costume || 'pineapple';
               rp.slot = p.slot || 0;
               rp.alive = p.alive !== false;
               rp.eliminatedAt = p.eliminatedAt || null;
@@ -11728,7 +11720,7 @@
                 }
               }
               rp.lastNetUpdate = performance.now();
-              updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name, { c1: rp.c1, c2: rp.c2, cg: rp.cg });
+              updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name);
             }
           });
 
@@ -11957,10 +11949,6 @@
           getSanitizedName();
           settingsOvBeforeStart.classList.add('hidden');
         }
-        ['skin-select-overlay', 'best-manage-overlay', 'controls-overlay', 'touch-editor-overlay'].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.classList.add('hidden');
-        });
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.add('hidden');
@@ -12030,7 +12018,6 @@
           id: online.myId,
           name: online.myName,
           costume: gameState.selectedCostume,
-          ...getMyCustomPaletteSyncFields(),
           slot: online.mySlot,
           round: online.lastRoundHandled,
           x: Number(player.x.toFixed(2)),
@@ -12917,260 +12904,247 @@
       }
 
       // =========================================================================
-      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, AUTO-ENABLED LEFT-TAP JOYSTICK)
+      // 7D. CUSTOMIZABLE CONTROLS (KEYBOARD/MOUSE, GAMEPAD, VIRTUAL TOUCH LAYOUT)
       // =========================================================================
       const CONTROLS_STORAGE_KEY = 'fg_js_controls_v1';
-      const DEFAULT_CONTROLS = {
-        km: {
-          up: 'KeyW',
-          down: 'KeyS',
-          left: 'KeyA',
-          right: 'KeyD',
-          jump: 'Space',
-          dive: 'ShiftLeft',
-          diveAlt: 'Mouse2',
-          grab: 'KeyG',
-          camLeft: 'KeyQ',
-          camRight: 'KeyE',
-          pause: 'KeyP',
-          restart: 'KeyR'
-        },
-        gp: {
-          jump: 0,
-          dive: 2,
-          grab: 5,
-          pause: 9,
-          restart: 8
-        },
-        touch: {
-          jump: { xPct: null, yPct: null, size: 84 },
-          dive: { xPct: null, yPct: null, size: 68 },
-          grab: { xPct: null, yPct: null, size: 62 }
-        }
+      const DEFAULT_KEY_BINDS = {
+        moveUp:   ['KeyW', 'ArrowUp'],
+        moveDown: ['KeyS', 'ArrowDown'],
+        moveLeft: ['KeyA', 'ArrowLeft'],
+        moveRight:['KeyD', 'ArrowRight'],
+        jump:     ['Space', null],
+        dive:     ['ShiftLeft', 'Mouse2'],
+        grab:     ['KeyG', 'KeyC'],
+        camLeft:  ['KeyQ', null],
+        camRight: ['KeyE', null],
+        camDrag:  ['Mouse0', null],
+        pause:    ['Escape', 'KeyP'],
+        retry:    ['KeyR', null]
+      };
+      const DEFAULT_GP_BINDS = {
+        jump:  [0, null],
+        dive:  [2, 1],
+        grab:  [7, 5],
+        pause: [9, null]
+      };
+      const DEFAULT_TOUCH_LAYOUT = {
+        customized: false,
+        jump: { xPct: 86, yPct: 86, scale: 1.0 },
+        dive: { xPct: 86, yPct: 68, scale: 1.0 },
+        grab: { xPct: 86, yPct: 52, scale: 1.0 }
       };
 
-      function cloneDefaultControls() {
+      const KEY_ACTION_META = [
+        { id: 'moveUp',    label: '前進' },
+        { id: 'moveDown',  label: '後退' },
+        { id: 'moveLeft',  label: '左移動' },
+        { id: 'moveRight', label: '右移動' },
+        { id: 'jump',      label: 'ジャンプ' },
+        { id: 'dive',      label: 'ダイブ' },
+        { id: 'grab',      label: '掴み' },
+        { id: 'camLeft',   label: 'カメラ左回転' },
+        { id: 'camRight',  label: 'カメラ右回転' },
+        { id: 'camDrag',   label: 'カメラドラッグ' },
+        { id: 'pause',     label: 'ポーズ' },
+        { id: 'retry',     label: 'リトライ' }
+      ];
+      const GP_ACTION_META = [
+        { id: 'jump',  label: 'ジャンプ' },
+        { id: 'dive',  label: 'ダイブ' },
+        { id: 'grab',  label: '掴み' },
+        { id: 'pause', label: 'ポーズ' }
+      ];
+
+      function cloneControlsDefaults() {
         return {
-          km: { ...DEFAULT_CONTROLS.km },
-          gp: { ...DEFAULT_CONTROLS.gp },
-          touch: {
-            jump: { ...DEFAULT_CONTROLS.touch.jump },
-            dive: { ...DEFAULT_CONTROLS.touch.dive },
-            grab: { ...DEFAULT_CONTROLS.touch.grab }
+          keyBinds: Object.fromEntries(Object.entries(DEFAULT_KEY_BINDS).map(([k, v]) => [k, [...v]])),
+          gpBinds: Object.fromEntries(Object.entries(DEFAULT_GP_BINDS).map(([k, v]) => [k, [...v]])),
+          touchLayout: {
+            customized: false,
+            jump: { ...DEFAULT_TOUCH_LAYOUT.jump },
+            dive: { ...DEFAULT_TOUCH_LAYOUT.dive },
+            grab: { ...DEFAULT_TOUCH_LAYOUT.grab }
           }
         };
       }
 
-      function sanitizeControlsObj(raw) {
-        const res = cloneDefaultControls();
-        if (!raw || typeof raw !== 'object') return res;
-        if (raw.km && typeof raw.km === 'object') {
-          for (const k of Object.keys(DEFAULT_CONTROLS.km)) {
-            if (typeof raw.km[k] === 'string' && raw.km[k].trim()) {
-              res.km[k] = raw.km[k].trim();
-            }
-          }
-        }
-        if (raw.gp && typeof raw.gp === 'object') {
-          for (const k of Object.keys(DEFAULT_CONTROLS.gp)) {
-            if (typeof raw.gp[k] === 'number' && Number.isFinite(raw.gp[k]) && raw.gp[k] >= 0 && raw.gp[k] <= 20) {
-              res.gp[k] = Math.round(raw.gp[k]);
-            }
-          }
-        }
-        if (raw.touch && typeof raw.touch === 'object') {
-          for (const k of ['jump', 'dive', 'grab']) {
-            const t = raw.touch[k];
-            if (t && typeof t === 'object') {
-              if (typeof t.size === 'number' && Number.isFinite(t.size)) {
-                res.touch[k].size = THREE.MathUtils.clamp(Math.round(t.size), 44, 130);
-              }
-              if (typeof t.xPct === 'number' && Number.isFinite(t.xPct) && typeof t.yPct === 'number' && Number.isFinite(t.yPct)) {
-                res.touch[k].xPct = THREE.MathUtils.clamp(t.xPct, 3, 97);
-                res.touch[k].yPct = THREE.MathUtils.clamp(t.yPct, 5, 96);
-              }
-            }
-          }
-        }
-        return res;
-      }
-
-      function loadControlsConfig() {
+      function loadControlConfigs() {
+        const base = cloneControlsDefaults();
         try {
           const raw = localStorage.getItem(CONTROLS_STORAGE_KEY);
-          if (!raw) return cloneDefaultControls();
-          return sanitizeControlsObj(JSON.parse(raw));
-        } catch (_) {
-          return cloneDefaultControls();
-        }
-      }
-
-      let controlsCfg = loadControlsConfig();
-      const mouseButtonsDown = {};
-      let kmListeningAction = null;
-      let gpListeningAction = null;
-
-      function saveControlsConfig() {
-        try {
-          localStorage.setItem(CONTROLS_STORAGE_KEY, JSON.stringify(controlsCfg));
-        } catch (_) {}
-      }
-
-      function mergeAndSaveControls(obj) {
-        controlsCfg = sanitizeControlsObj(obj);
-        saveControlsConfig();
-        applyTouchButtonsLayout();
-        if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
-      }
-
-      function formatKmCode(code) {
-        if (!code) return '未設定';
-        const map = {
-          Space: 'Space',
-          ShiftLeft: '左Shift',
-          ShiftRight: '右Shift',
-          ControlLeft: '左Ctrl',
-          ControlRight: '右Ctrl',
-          AltLeft: '左Alt',
-          AltRight: '右Alt',
-          Tab: 'Tab',
-          Enter: 'Enter',
-          Backspace: 'Backspace',
-          ArrowUp: '↑',
-          ArrowDown: '↓',
-          ArrowLeft: '←',
-          ArrowRight: '→',
-          Mouse0: '左クリック',
-          Mouse1: '中クリック',
-          Mouse2: '右クリック',
-          Mouse3: 'サイド(戻る)',
-          Mouse4: 'サイド(進む)'
-        };
-        if (map[code]) return map[code];
-        if (code.startsWith('Key')) return code.slice(3);
-        if (code.startsWith('Digit')) return code.slice(5);
-        return code;
-      }
-
-      function formatGpButton(idx) {
-        const names = {
-          0: 'A / × (0)',
-          1: 'B / ○ (1)',
-          2: 'X / □ (2)',
-          3: 'Y / △ (3)',
-          4: 'LB / L1 (4)',
-          5: 'RB / R1 (5)',
-          6: 'LT / L2 (6)',
-          7: 'RT / R2 (7)',
-          8: 'Back / Share (8)',
-          9: 'Start / Opt (9)',
-          10: 'L3 (10)',
-          11: 'R3 (11)',
-          12: '十字↑ (12)',
-          13: '十字↓ (13)',
-          14: '十字← (14)',
-          15: '十字→ (15)'
-        };
-        return names[idx] || `Button ${idx}`;
-      }
-
-      function isKmCodeBoundElsewhere(code, ignoreActions) {
-        for (const [act, val] of Object.entries(controlsCfg.km)) {
-          if (ignoreActions && ignoreActions.includes(act)) continue;
-          if (val === code) return true;
-        }
-        return false;
-      }
-
-      function isKmActionDown(action) {
-        const code = controlsCfg.km[action];
-        if (code && (keys[code] || mouseButtonsDown[code])) return true;
-        if (action === 'dive') {
-          const alt = controlsCfg.km.diveAlt;
-          if (alt && (keys[alt] || mouseButtonsDown[alt])) return true;
-        }
-        // Keep Arrow keys working as fallback for movement unless explicitly rebound to another action
-        if (action === 'up' && !isKmCodeBoundElsewhere('ArrowUp', ['up']) && keys['ArrowUp']) return true;
-        if (action === 'down' && !isKmCodeBoundElsewhere('ArrowDown', ['down']) && keys['ArrowDown']) return true;
-        if (action === 'left' && !isKmCodeBoundElsewhere('ArrowLeft', ['left']) && keys['ArrowLeft']) return true;
-        if (action === 'right' && !isKmCodeBoundElsewhere('ArrowRight', ['right']) && keys['ArrowRight']) return true;
-        return false;
-      }
-
-      function getTouchButtonCenterPx(name) {
-        const vw = window.innerWidth || 390;
-        const vh = window.innerHeight || 844;
-        const cfg = controlsCfg.touch[name];
-        const size = cfg ? cfg.size : 72;
-        if (cfg && typeof cfg.xPct === 'number' && typeof cfg.yPct === 'number') {
-          return {
-            x: THREE.MathUtils.clamp((cfg.xPct / 100) * vw, size * 0.5 + 8, vw - size * 0.5 - 8),
-            y: THREE.MathUtils.clamp((cfg.yPct / 100) * vh, size * 0.5 + 8, vh - size * 0.5 - 8),
-            size
-          };
-        }
-        const jumpSz = controlsCfg.touch.jump.size;
-        const diveSz = controlsCfg.touch.dive.size;
-        const grabSz = controlsCfg.touch.grab.size;
-        const baseX = vw - 20 - Math.max(jumpSz, diveSz, grabSz) * 0.5;
-        const jumpY = vh - 24 - jumpSz * 0.5;
-        const diveY = jumpY - jumpSz * 0.5 - 14 - diveSz * 0.5;
-        const grabY = diveY - diveSz * 0.5 - 14 - grabSz * 0.5;
-        if (name === 'jump') return { x: baseX, y: jumpY, size: jumpSz };
-        if (name === 'dive') return { x: baseX, y: diveY, size: diveSz };
-        return { x: baseX, y: grabY, size: grabSz };
-      }
-
-      function applyTouchButtonsLayout() {
-        const wrap = document.querySelector('.touch-btns');
-        if (!wrap) return;
-        const t = controlsCfg.touch;
-        const hasCustomPos = (
-          typeof t.jump.xPct === 'number' ||
-          typeof t.dive.xPct === 'number' ||
-          typeof t.grab.xPct === 'number'
-        );
-        wrap.classList.toggle('custom-layout', hasCustomPos);
-
-        const map = [
-          { name: 'jump', id: 'btn-touch-jump', baseFont: 0.95, baseSize: 84 },
-          { name: 'dive', id: 'btn-touch-dive', baseFont: 0.84, baseSize: 68 },
-          { name: 'grab', id: 'btn-touch-grab', baseFont: 0.80, baseSize: 62 }
-        ];
-        map.forEach((m) => {
-          const el = document.getElementById(m.id);
-          if (!el) return;
-          const pos = getTouchButtonCenterPx(m.name);
-          el.style.width = `${pos.size}px`;
-          el.style.height = `${pos.size}px`;
-          const fontScale = THREE.MathUtils.clamp(pos.size / m.baseSize, 0.72, 1.35);
-          if (m.name !== 'grab' || !el.classList.contains('grab-small-text')) {
-            el.style.fontSize = `${(m.baseFont * fontScale).toFixed(2)}rem`;
-          } else {
-            el.style.fontSize = '';
+          if (!raw) return base;
+          const p = JSON.parse(raw);
+          if (p.keyBinds && typeof p.keyBinds === 'object') {
+            for (const k of Object.keys(base.keyBinds)) {
+              if (Array.isArray(p.keyBinds[k])) {
+                base.keyBinds[k] = [p.keyBinds[k][0] || null, p.keyBinds[k][1] || null];
+              }
+            }
           }
-          if (hasCustomPos) {
-            el.style.left = `${pos.x.toFixed(1)}px`;
-            el.style.top = `${pos.y.toFixed(1)}px`;
-          } else {
+          if (p.gpBinds && typeof p.gpBinds === 'object') {
+            for (const k of Object.keys(base.gpBinds)) {
+              if (Array.isArray(p.gpBinds[k])) {
+                base.gpBinds[k] = [
+                  typeof p.gpBinds[k][0] === 'number' ? p.gpBinds[k][0] : null,
+                  typeof p.gpBinds[k][1] === 'number' ? p.gpBinds[k][1] : null
+                ];
+              }
+            }
+          }
+          if (p.touchLayout && typeof p.touchLayout === 'object') {
+            base.touchLayout.customized = Boolean(p.touchLayout.customized);
+            ['jump', 'dive', 'grab'].forEach((btnKey) => {
+              const s = p.touchLayout[btnKey];
+              if (s && typeof s === 'object') {
+                base.touchLayout[btnKey] = {
+                  xPct: THREE.MathUtils.clamp(Number(s.xPct) || DEFAULT_TOUCH_LAYOUT[btnKey].xPct, 6, 94),
+                  yPct: THREE.MathUtils.clamp(Number(s.yPct) || DEFAULT_TOUCH_LAYOUT[btnKey].yPct, 10, 94),
+                  scale: THREE.MathUtils.clamp(Number(s.scale) || 1.0, 0.6, 1.6)
+                };
+              }
+            });
+          }
+        } catch (_) {}
+        return base;
+      }
+
+      const controlCfg = loadControlConfigs();
+      let activeKeyBindListen = null; // { action, slot }
+      let activeGpBindListen = null;  // { action, slot }
+
+      function saveControlConfigs() {
+        try {
+          localStorage.setItem(CONTROLS_STORAGE_KEY, JSON.stringify(controlCfg));
+        } catch (_) {}
+        updateControlsHintUI();
+      }
+
+      function formatInputTokenLabel(tok) {
+        if (!tok) return '未設定';
+        if (tok === 'Mouse0') return '左クリック';
+        if (tok === 'Mouse1') return '中クリック';
+        if (tok === 'Mouse2') return '右クリック';
+        if (tok === 'Mouse3') return 'サイド戻る';
+        if (tok === 'Mouse4') return 'サイド進む';
+        if (tok === 'Space') return 'Space';
+        if (tok === 'ShiftLeft') return '左Shift';
+        if (tok === 'ShiftRight') return '右Shift';
+        if (tok === 'ControlLeft') return '左Ctrl';
+        if (tok === 'ControlRight') return '右Ctrl';
+        if (tok === 'Escape') return 'Esc';
+        if (tok === 'ArrowUp') return '↑';
+        if (tok === 'ArrowDown') return '↓';
+        if (tok === 'ArrowLeft') return '←';
+        if (tok === 'ArrowRight') return '→';
+        if (tok.startsWith('Key')) return tok.slice(3);
+        if (tok.startsWith('Digit')) return tok.slice(5);
+        return tok;
+      }
+
+      function formatGamepadBtnLabel(idx) {
+        if (typeof idx !== 'number') return '未設定';
+        const names = {
+          0: 'A / ×', 1: 'B / ○', 2: 'X / □', 3: 'Y / △',
+          4: 'LB / L1', 5: 'RB / R1', 6: 'LT / L2', 7: 'RT / R2',
+          8: 'Back', 9: 'Start', 10: 'L3', 11: 'R3',
+          12: '↑', 13: '↓', 14: '←', 15: '→'
+        };
+        return names[idx] ? `${names[idx]} (${idx})` : `Btn ${idx}`;
+      }
+
+      function isTokenBoundToAction(action, tok) {
+        const arr = controlCfg.keyBinds[action];
+        if (!arr) return false;
+        if (arr[0] === tok || arr[1] === tok) return true;
+        if ((arr[0] === 'ShiftLeft' || arr[1] === 'ShiftLeft') && tok === 'ShiftRight') return true;
+        if ((arr[0] === 'ControlLeft' || arr[1] === 'ControlLeft') && tok === 'ControlRight') return true;
+        return false;
+      }
+
+      function isActionHeld(action) {
+        const arr = controlCfg.keyBinds[action];
+        if (!arr) return false;
+        for (let i = 0; i < arr.length; i++) {
+          const tok = arr[i];
+          if (!tok) continue;
+          if (keys[tok]) return true;
+          if (tok === 'ShiftLeft' && keys['ShiftRight']) return true;
+          if (tok === 'ControlLeft' && keys['ControlRight']) return true;
+        }
+        return false;
+      }
+
+      function updateControlsHintUI() {
+        const el = document.querySelector('.controls-hint');
+        if (!el) return;
+        const fmtAct = (a) => {
+          const arr = (controlCfg.keyBinds[a] || []).filter(Boolean);
+          if (arr.length === 0) return '<span class="key-cap">未設定</span>';
+          return arr.map((t) => `<span class="key-cap">${formatInputTokenLabel(t)}</span>`).join(' / ');
+        };
+        const mv = [controlCfg.keyBinds.moveUp[0], controlCfg.keyBinds.moveLeft[0], controlCfg.keyBinds.moveDown[0], controlCfg.keyBinds.moveRight[0]]
+          .filter(Boolean).map(formatInputTokenLabel).join('');
+        el.innerHTML =
+          `<span class="key-cap">${mv || '移動'}</span> 移動　` +
+          `${fmtAct('jump')} ジャンプ　` +
+          `${fmtAct('dive')} ダイブ　` +
+          `${fmtAct('grab')} 掴み<br />` +
+          `${fmtAct('camDrag')} ドラッグ / ${fmtAct('camLeft')} ${fmtAct('camRight')} カメラ回転　` +
+          `<span class="key-cap">ホイール</span> ズーム　` +
+          `${fmtAct('pause')} ポーズ　` +
+          `${fmtAct('retry')} リトライ`;
+      }
+
+      function applyTouchButtonLayout() {
+        const wrap = document.querySelector('.touch-btns');
+        const btnMap = {
+          jump: { el: document.getElementById('btn-touch-jump'), base: 84, font: 0.95 },
+          dive: { el: document.getElementById('btn-touch-dive'), base: 68, font: 0.84 },
+          grab: { el: document.getElementById('btn-touch-grab'), base: 62, font: 0.80 }
+        };
+        if (!wrap) return;
+        const tl = controlCfg.touchLayout;
+        if (!tl.customized) {
+          wrap.classList.remove('custom-layout');
+          Object.values(btnMap).forEach(({ el }) => {
+            if (!el) return;
             el.style.left = '';
             el.style.top = '';
+            el.style.width = '';
+            el.style.height = '';
+            el.style.fontSize = '';
+          });
+          const gh = document.getElementById('grab-swipe-hint');
+          if (gh) { gh.style.left = ''; gh.style.top = ''; }
+          return;
+        }
+        wrap.classList.add('custom-layout');
+        const W = window.innerWidth;
+        const H = window.innerHeight;
+        Object.entries(btnMap).forEach(([k, info]) => {
+          if (!info.el) return;
+          const cfg = tl[k];
+          const px = Math.round(info.base * cfg.scale);
+          const cx = (cfg.xPct / 100) * W;
+          const cy = (cfg.yPct / 100) * H;
+          info.el.style.left = `${cx.toFixed(1)}px`;
+          info.el.style.top = `${cy.toFixed(1)}px`;
+          info.el.style.width = `${px}px`;
+          info.el.style.height = `${px}px`;
+          info.el.style.fontSize = `${(info.font * cfg.scale).toFixed(2)}rem`;
+          if (k === 'grab') {
+            const gh = document.getElementById('grab-swipe-hint');
+            if (gh) {
+              gh.style.left = `${Math.min(W - 92, Math.max(92, cx)).toFixed(1)}px`;
+              gh.style.top = `${Math.max(36, cy - px * 0.5 - 10).toFixed(1)}px`;
+            }
           }
         });
-
-        const grabHintEl = document.getElementById('grab-swipe-hint');
-        if (grabHintEl) {
-          if (hasCustomPos) {
-            const gPos = getTouchButtonCenterPx('grab');
-            grabHintEl.style.left = `${THREE.MathUtils.clamp(gPos.x, 86, (window.innerWidth || 390) - 86).toFixed(1)}px`;
-            grabHintEl.style.top = `${Math.max(40, gPos.y - gPos.size * 0.5 - 10).toFixed(1)}px`;
-          } else {
-            grabHintEl.style.left = '';
-            grabHintEl.style.top = '';
-          }
-        }
       }
 
+      // =========================================================================
+      // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, AUTO-ENABLED LEFT-TAP JOYSTICK)
+      // =========================================================================
       const keys = {};
       const touchInput = {
         enabled: false, // Automatically turns true upon the very first touch gesture
@@ -13204,9 +13178,6 @@
       function clearAllInputs() {
         for (const k in keys) {
           keys[k] = false;
-        }
-        for (const m in mouseButtonsDown) {
-          mouseButtonsDown[m] = false;
         }
         player.touchGrabHeld = false;
         player.touchGrabLocked = false;
@@ -13333,8 +13304,8 @@
 
         resetFloatingJoyFn = endFloatingJoy;
 
-        function triggerKmCodePress(code) {
-          if (code === controlsCfg.km.pause || code === 'Escape') {
+        function triggerBoundInputPress(tok, isRepeat = false) {
+          if (isTokenBoundToAction('pause', tok) && !isRepeat) {
             if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
               togglePause();
               return true;
@@ -13343,52 +13314,39 @@
           if (gameState.paused) return false;
 
           if (gameState.phase === 'spectating') {
-            if (code === controlsCfg.km.jump || code === controlsCfg.km.right || code === 'ArrowRight') cycleSpectateTarget(1);
-            if (code === controlsCfg.km.left || code === 'ArrowLeft') cycleSpectateTarget(-1);
+            if (!keys[tok]) {
+              if (isTokenBoundToAction('jump', tok) || isTokenBoundToAction('moveRight', tok)) cycleSpectateTarget(1);
+              if (isTokenBoundToAction('moveLeft', tok)) cycleSpectateTarget(-1);
+            }
             return false;
           }
 
-          if (code === controlsCfg.km.jump) {
-            if (gameState.phase === 'playing') {
-              triggerJumpInput();
-            } else if (!online.active && (gameState.phase === 'eliminated' || gameState.phase === 'victory')) {
-              startGame();
+          if (!keys[tok]) {
+            if (isTokenBoundToAction('jump', tok)) {
+              if (gameState.phase === 'playing') {
+                triggerJumpInput();
+              } else if (!online.active && (gameState.phase === 'eliminated' || gameState.phase === 'victory')) {
+                startGame();
+              }
             }
-            return true;
-          }
-          if (code === controlsCfg.km.dive || code === controlsCfg.km.diveAlt) {
-            if (gameState.phase === 'playing') {
-              triggerDiveInput();
-              return true;
+            if (isTokenBoundToAction('dive', tok)) {
+              if (gameState.phase === 'playing') triggerDiveInput();
             }
-          }
-          if (code === controlsCfg.km.restart) {
-            if (!online.active && gameState.phase !== 'menu') {
-              startGame();
-              return true;
+            if (isTokenBoundToAction('retry', tok)) {
+              if (!online.active && gameState.phase !== 'menu') startGame();
             }
           }
           return false;
         }
 
-        // Keyboard controls (customizable + fallback)
+        // Keyboard controls (customizable keybindings)
         window.addEventListener('keydown', (e) => {
-          if (kmListeningAction) {
+          if (activeKeyBindListen) {
             e.preventDefault();
             e.stopPropagation();
-            if (e.code === 'Escape') {
-              kmListeningAction = null;
-              if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
-              return;
-            }
-            controlsCfg.km[kmListeningAction] = e.code;
-            kmListeningAction = null;
-            saveControlsConfig();
-            scheduleCloudUpload();
-            if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+            if (window.finishKeyBindCapture) window.finishKeyBindCapture(e.code);
             return;
           }
-
           if (
             document.activeElement &&
             (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')
@@ -13401,18 +13359,7 @@
             e.preventDefault();
           }
 
-          if ((code === 'Escape' || code === controlsCfg.km.pause) && !e.repeat) {
-            if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
-              togglePause();
-              return;
-            }
-          }
-
-          if (gameState.paused) return;
-
-          if (!keys[code]) {
-            triggerKmCodePress(code);
-          }
+          if (triggerBoundInputPress(code, e.repeat)) return;
           keys[code] = true;
         });
 
@@ -13420,52 +13367,44 @@
           keys[e.code] = false;
         });
 
-        // Mouse interactions (left-drag camera rotation, customizable clicks & side buttons, wheel zoom)
+        // Mouse interactions (customizable clicks + side buttons Mouse0..Mouse4, drag camera rotation, wheel zoom)
         const dom = renderer.domElement;
         window.addEventListener('mousedown', (e) => {
-          if (kmListeningAction) {
+          const mTok = `Mouse${e.button}`;
+          if (activeKeyBindListen) {
             e.preventDefault();
             e.stopPropagation();
-            const mCode = `Mouse${e.button}`;
-            controlsCfg.km[kmListeningAction] = mCode;
-            kmListeningAction = null;
-            saveControlsConfig();
-            scheduleCloudUpload();
-            if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+            if (window.finishKeyBindCapture) window.finishKeyBindCapture(mTok);
             return;
+          }
+          // Prevent browser Back/Forward navigation on side buttons during gameplay
+          if ((e.button === 3 || e.button === 4) && gameState.phase !== 'menu') {
+            e.preventDefault();
           }
           if (gameState.paused) return;
           if (isInteractiveUI(e.target)) return;
 
-          const mCode = `Mouse${e.button}`;
-          if (e.button === 3 || e.button === 4) {
-            e.preventDefault();
-          }
-          if (!mouseButtonsDown[mCode]) {
-            triggerKmCodePress(mCode);
-          }
-          mouseButtonsDown[mCode] = true;
+          triggerBoundInputPress(mTok, false);
+          keys[mTok] = true;
 
-          if (e.button === 0) {
+          if (isTokenBoundToAction('camDrag', mTok)) {
             isMouseDragging = true;
             lastMouseX = e.clientX;
             lastMouseY = e.clientY;
           }
-        }, true);
+        });
 
         dom.addEventListener('contextmenu', (e) => e.preventDefault());
         window.addEventListener('auxclick', (e) => {
-          if (e.button === 3 || e.button === 4 || kmListeningAction) {
-            e.preventDefault();
-          }
+          if (e.button === 3 || e.button === 4) e.preventDefault();
         });
 
         window.addEventListener('mouseup', (e) => {
-          if (e.button === 3 || e.button === 4) {
-            e.preventDefault();
+          const mTok = `Mouse${e.button}`;
+          keys[mTok] = false;
+          if (isTokenBoundToAction('camDrag', mTok)) {
+            isMouseDragging = false;
           }
-          mouseButtonsDown[`Mouse${e.button}`] = false;
-          if (e.button === 0) isMouseDragging = false;
         });
 
         window.addEventListener('mousemove', (e) => {
@@ -13552,9 +13491,8 @@
             joyZone.style.left = '92px';
             joyZone.style.top = `${window.innerHeight - 96}px`;
           }
-          applyTouchButtonsLayout();
+          applyTouchButtonLayout();
         });
-        applyTouchButtonsLayout();
 
         // Bottom-right Jump & Dive touch buttons
         const btnJump = document.getElementById('btn-touch-jump');
@@ -14376,8 +14314,8 @@
       // =========================================================================
       function updateGameplay(dt) {
         const keyCamSens = gameState.cameraSensitivity || 1.0;
-        if (isKmActionDown('camLeft')) gameState.camYaw += 2.1 * keyCamSens * dt;
-        if (isKmActionDown('camRight')) gameState.camYaw -= 2.1 * keyCamSens * dt;
+        if (isActionHeld('camLeft')) gameState.camYaw += 2.1 * dt * keyCamSens;
+        if (isActionHeld('camRight')) gameState.camYaw -= 2.1 * dt * keyCamSens;
 
         if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
           gameState.elapsed += dt;
@@ -14420,10 +14358,10 @@
         let inX = 0;
         let inZ = 0;
         if (gameState.phase === 'playing') {
-          if (isKmActionDown('up')) inZ -= 1;
-          if (isKmActionDown('down')) inZ += 1;
-          if (isKmActionDown('left')) inX -= 1;
-          if (isKmActionDown('right')) inX += 1;
+          if (isActionHeld('moveUp')) inZ -= 1;
+          if (isActionHeld('moveDown')) inZ += 1;
+          if (isActionHeld('moveLeft')) inX -= 1;
+          if (isActionHeld('moveRight')) inX += 1;
           if (touchInput.active) {
             inX += touchInput.moveX;
             inZ += touchInput.moveY;
@@ -14533,7 +14471,7 @@
             const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled && player.grabCooldown <= 0;
             const canGrabBall = !online.spectating && blastBalls.length > 0;
             const canGrabAny = canGrabRival || canGrabBall;
-            const rawGrabHeld = Boolean(isKmActionDown('grab') || player.touchGrabHeld || gamepadInput.grabHeld);
+            const rawGrabHeld = Boolean(isActionHeld('grab') || player.touchGrabHeld || gamepadInput.grabHeld);
             if (!rawGrabHeld) {
               player.grabWaitRelease = false;
             }
@@ -16110,10 +16048,11 @@
       }
 
       function syncBestTimeDisplays() {
+        const isQuickSecret = online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby';
         const isRo = gameState.currentStage === 'roll_off';
         const activeBest = getActiveBestTime();
         const activeStr = activeBest > 0 ? formatTime(activeBest) : '--:--.-';
-        const prefix = getActiveBestPrefix();
+        const prefix = isQuickSecret ? '' : getActiveBestPrefix();
         const nVal = isRo ? gameState.bestTimeRo : gameState.bestTime;
         const lgVal = isRo ? gameState.bestTimeRoLowGrav : gameState.bestTimeLowGrav;
         const sdVal = gameState.bestTimeRoSameDir || 0;
@@ -16122,7 +16061,7 @@
         const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
         const sdStr = sdVal > 0 ? formatTime(sdVal) : '--:--.-';
         const lgsdStr = lgsdVal > 0 ? formatTime(lgsdVal) : '--:--.-';
-        document.getElementById('hud-best').textContent = `${prefix}${activeStr}`;
+        document.getElementById('hud-best').textContent = isQuickSecret ? '--:--.-' : `${prefix}${activeStr}`;
         if (gameState.showBothBests) {
           document.getElementById('title-best').textContent = isRo
             ? `通常 ${normalStr} / 🪶 ${lgStr} / 🔁 ${sdStr} / 🪶🔁 ${lgsdStr}`
@@ -16230,7 +16169,6 @@
             id: rankUid,
             name: getSanitizedName(),
             costume: gameState.selectedCostume,
-            ...getMyCustomPaletteSyncFields(),
             [cfg.field]: cfg.isQmp ? Math.round(cfg.val) : Number(cfg.val.toFixed(2)),
             updatedAt: Date.now()
           };
@@ -16313,10 +16251,7 @@
               entries.push({
                 id: data.id || d.id,
                 name: data.name || 'ビーン',
-                costume: data.costume || 'custom',
-                c1: data.c1 || null,
-                c2: data.c2 || null,
-                cg: Boolean(data.cg),
+                costume: data.costume || 'pink',
                 score: val
               });
             }
@@ -16343,7 +16278,7 @@
 
             const dot = document.createElement('span');
             dot.className = 'lobby-dot';
-            dot.style.background = getCostumeSwatchCss(item.costume, item.c1, item.c2, item.cg);
+            dot.style.background = getCostumeSwatchCss(item.costume);
 
             const nm = document.createElement('span');
             nm.textContent = item.name + (isMe ? ' (あなた)' : '');
@@ -16371,8 +16306,8 @@
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
         const speedPill = document.getElementById('hud-speed-pill');
         const bestRow = document.getElementById('hud-best-row');
-        const isQuickLobbyWaitHud = online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby';
-        const noBestStage = gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || isQuickLobbyWaitHud;
+        const isQuickLobbyHud = online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby';
+        const noBestStage = gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || isQuickLobbyHud;
         if (bestRow) bestRow.style.display = noBestStage ? 'none' : '';
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
@@ -16992,176 +16927,235 @@
           });
 
           Object.entries(COSTUME_UNLOCK_WINS).forEach(([key, reqWins]) => {
-            const unlocked = wins >= reqWins;
             const btn = document.getElementById(`btn-costume-${key}`);
             const lockLbl = document.getElementById(`${key}-lock-label`);
+            const unlocked = wins >= reqWins;
             if (btn) btn.classList.toggle('locked', !unlocked);
             if (lockLbl) lockLbl.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
-            document.querySelectorAll(`#skin-select-grid .costume-btn[data-costume="${key}"]`).forEach((b) => {
-              b.classList.toggle('locked', !unlocked);
-            });
-            document.querySelectorAll(`#skin-select-grid [data-lock-key="${key}"]`).forEach((lbl) => {
-              lbl.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
-            });
           });
-          if (window.syncSkinSelectionUI) window.syncSkinSelectionUI();
+          if (window.syncSkinUIAll) window.syncSkinUIAll();
         }
         window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
         window.syncQuickStageWeightUI = syncQuickStageWeightUI;
+        syncQuickWinsAndCostumeLocks();
 
-        function syncOnlineMySkinNow() {
+        function isGradientUnlocked() {
+          return Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+        }
+
+        function getCurrentCustomCostumeKey() {
+          const c1 = normalizeHexColor(gameState.customColor1, '#e62984');
+          const c2 = normalizeHexColor(gameState.customColor2, '#1295db');
+          const useGrad = Boolean(gameState.customGradient) && isGradientUnlocked();
+          return useGrad ? `custom:${c1}-${c2}` : `custom:${c1}`;
+        }
+
+        function persistAndApplyCostume(nextKey, playSound = true) {
+          gameState.selectedCostume = nextKey;
+          try {
+            localStorage.setItem('fg_js_costume', gameState.selectedCostume);
+            localStorage.setItem('fg_js_custom_c1', gameState.customColor1);
+            localStorage.setItem('fg_js_custom_c2', gameState.customColor2);
+            localStorage.setItem('fg_js_custom_grad', gameState.customGradient ? '1' : '0');
+          } catch (_) {}
+          applyCostume(gameState.selectedCostume);
+          syncSkinUIAll();
           if (online.active && online.roomCode) {
             const myDoc = online.playersMap.get(online.myId);
-            if (myDoc) {
-              myDoc.costume = gameState.selectedCostume;
-              const pal = getMyCustomPaletteSyncFields();
-              myDoc.c1 = pal.c1;
-              myDoc.c2 = pal.c2;
-              myDoc.cg = pal.cg;
-            }
+            if (myDoc) myDoc.costume = gameState.selectedCostume;
             sendMyOnlineState(true, false);
             if (online.roomData && online.roomData.status === 'lobby') {
               renderLobbyUI();
             }
           }
+          if (playSound) sfx.playJump();
+          scheduleCloudUpload();
         }
 
-        function syncSkinSelectionUI() {
-          const cur = gameState.selectedCostume;
-          const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-          if (!gradUnlocked && gameState.customGradEnabled) {
-            gameState.customGradEnabled = false;
+        function selectSkinChoice(rawChoice) {
+          if (rawChoice === 'custom') {
+            sfx.unlock();
+            persistAndApplyCostume(getCurrentCustomCostumeKey(), true);
+            return;
           }
-          const gradOn = gradUnlocked && Boolean(gameState.customGradEnabled);
-          const swatchBg = getCostumeSwatchCss('custom', gameState.customColor1, gameState.customColor2, gradOn);
+          const reqWins = COSTUME_UNLOCK_WINS[rawChoice] || 0;
+          if (reqWins > 0 && (gameState.quickWins || 0) < reqWins) return;
+          sfx.unlock();
+          persistAndApplyCostume(rawChoice, true);
+        }
 
-          ['custom-swatch-main', 'custom-swatch-full'].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.style.background = swatchBg;
+        function syncSkinUIAll() {
+          const isCustomSel = typeof gameState.selectedCostume === 'string' && gameState.selectedCostume.startsWith('custom:');
+          const activeChoice = isCustomSel ? 'custom' : gameState.selectedCostume;
+          const swatchCss = getCostumeSwatchCss(getCurrentCustomCostumeKey());
+
+          document.querySelectorAll('.custom-swatch').forEach((sw) => {
+            sw.style.background = swatchCss;
           });
 
-          document.querySelectorAll('#costume-picker .costume-btn, #skin-select-grid .costume-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.costume === cur);
-          });
-
-          const showPal = cur === 'custom';
-          ['palette-editor-settings', 'palette-editor-full'].forEach((boxId) => {
-            const box = document.getElementById(boxId);
-            if (!box) return;
-            box.style.display = showPal ? 'block' : 'none';
-            const c1Inp = box.querySelector('[data-pal-c1]');
-            const c2Inp = box.querySelector('[data-pal-c2]');
-            const c1Lbl = box.querySelector('[data-pal-c1-label]');
-            const c2Row = box.querySelector('[data-pal-c2-row]');
-            const lockNote = box.querySelector('[data-pal-grad-lock]');
-            if (c1Inp) c1Inp.value = gameState.customColor1;
-            if (c2Inp) c2Inp.value = gameState.customColor2;
-            if (c1Lbl) c1Lbl.textContent = gradOn ? '🎨 上の色' : '🎨 カラー';
-            if (c2Row) c2Row.style.display = gradOn ? 'flex' : 'none';
-            if (lockNote) {
-              lockNote.textContent = gradUnlocked ? '✨ 解放済み' : `🔒 Total QMP 2000以上で解放 (最高 ${Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000)})`;
-              lockNote.style.color = gradUnlocked ? '#2e7d32' : '#b50d55';
+          const wins = gameState.quickWins || 0;
+          document.querySelectorAll('#costume-picker .costume-btn, #all-skins-grid .costume-btn').forEach((b) => {
+            const c = b.dataset.costume;
+            b.classList.toggle('active', c === activeChoice);
+            const reqWins = COSTUME_UNLOCK_WINS[c] || 0;
+            if (reqWins > 0) {
+              const unlocked = wins >= reqWins;
+              b.classList.toggle('locked', !unlocked);
+              const sub = b.querySelector('.costume-lock-sub');
+              if (sub) sub.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
             }
-            box.querySelectorAll('[data-pal-grad-picker] .mode-btn').forEach((gb) => {
-              gb.classList.toggle('active', (gb.dataset.grad === 'on') === gradOn);
-              gb.disabled = !gradUnlocked;
+          });
+
+          const panel = document.getElementById('custom-color-panel');
+          if (panel) panel.style.display = isCustomSel ? 'block' : 'none';
+
+          const c1 = normalizeHexColor(gameState.customColor1, '#e62984');
+          const c2 = normalizeHexColor(gameState.customColor2, '#1295db');
+          const n1 = document.getElementById('custom-color1-native');
+          const h1 = document.getElementById('custom-color1-hex');
+          const hue1 = document.getElementById('custom-color1-hue');
+          const n2 = document.getElementById('custom-color2-native');
+          const h2 = document.getElementById('custom-color2-hex');
+          const hue2 = document.getElementById('custom-color2-hue');
+          if (n1) n1.value = c1;
+          if (h1 && document.activeElement !== h1) h1.value = c1.toUpperCase();
+          if (hue1) hue1.value = String(hexToHue(c1));
+          if (n2) n2.value = c2;
+          if (h2 && document.activeElement !== h2) h2.value = c2.toUpperCase();
+          if (hue2) hue2.value = String(hexToHue(c2));
+
+          const gradUnlocked = isGradientUnlocked();
+          const gradActive = Boolean(gameState.customGradient) && gradUnlocked;
+          const btnGrad = document.getElementById('btn-toggle-gradient');
+          const lockNote = document.getElementById('custom-grad-lock-note');
+          const c2Wrap = document.getElementById('custom-c2-wrap');
+          const c1Title = document.getElementById('custom-c1-title');
+          if (c1Title) c1Title.textContent = gradActive ? '🎨 上の色' : '🎨 キャラカラー';
+          if (btnGrad) {
+            btnGrad.disabled = !gradUnlocked;
+            btnGrad.classList.toggle('active', gradActive);
+            btnGrad.textContent = gradUnlocked ? (gradActive ? '✨ ON' : 'OFF') : '🔒 未解放';
+          }
+          if (lockNote) lockNote.style.display = gradUnlocked ? 'none' : 'block';
+          if (c2Wrap) c2Wrap.style.display = gradActive ? 'block' : 'none';
+        }
+        window.syncSkinUIAll = syncSkinUIAll;
+
+        // Build preset color dots for C1 and C2
+        function buildColorPresetRow(containerId, which) {
+          const wrap = document.getElementById(containerId);
+          if (!wrap) return;
+          wrap.innerHTML = '';
+          COLOR_PRESETS.forEach((hex) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'preset-dot-btn';
+            btn.style.background = hex;
+            btn.title = hex.toUpperCase();
+            btn.addEventListener('click', () => {
+              sfx.unlock();
+              if (which === 1) gameState.customColor1 = hex;
+              else gameState.customColor2 = hex;
+              persistAndApplyCostume(getCurrentCustomCostumeKey(), false);
             });
+            wrap.appendChild(btn);
           });
         }
-        window.syncSkinSelectionUI = syncSkinSelectionUI;
-        syncQuickWinsAndCostumeLocks();
+        buildColorPresetRow('custom-c1-presets', 1);
+        buildColorPresetRow('custom-c2-presets', 2);
 
+        function bindColorPickerTriple(nativeId, hexId, hueId, which) {
+          const nEl = document.getElementById(nativeId);
+          const hEl = document.getElementById(hexId);
+          const hueEl = document.getElementById(hueId);
+          const applyHex = (rawHex) => {
+            const norm = normalizeHexColor(rawHex, which === 1 ? gameState.customColor1 : gameState.customColor2);
+            if (which === 1) gameState.customColor1 = norm;
+            else gameState.customColor2 = norm;
+            persistAndApplyCostume(getCurrentCustomCostumeKey(), false);
+          };
+          if (nEl) {
+            nEl.addEventListener('input', () => applyHex(nEl.value));
+          }
+          if (hueEl) {
+            hueEl.addEventListener('input', () => {
+              const hex = hslToHex(Number(hueEl.value) || 0, 0.84, 0.52);
+              applyHex(hex);
+            });
+          }
+          if (hEl) {
+            const handleHexEdit = () => {
+              const s = hEl.value.trim();
+              if (/^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(s)) {
+                applyHex(s);
+              }
+            };
+            hEl.addEventListener('input', handleHexEdit);
+            hEl.addEventListener('change', () => {
+              handleHexEdit();
+              syncSkinUIAll();
+            });
+          }
+        }
+        bindColorPickerTriple('custom-color1-native', 'custom-color1-hex', 'custom-color1-hue', 1);
+        bindColorPickerTriple('custom-color2-native', 'custom-color2-hex', 'custom-color2-hue', 2);
+
+        const btnToggleGrad = document.getElementById('btn-toggle-gradient');
+        if (btnToggleGrad) {
+          btnToggleGrad.addEventListener('click', () => {
+            if (!isGradientUnlocked()) return;
+            sfx.unlock();
+            gameState.customGradient = !gameState.customGradient;
+            persistAndApplyCostume(getCurrentCustomCostumeKey(), true);
+          });
+        }
+
+        // Populate dedicated All Skins grid from the main costume-picker buttons
+        const allSkinsGridEl = document.getElementById('all-skins-grid');
+        const costumePickerEl = document.getElementById('costume-picker');
+        if (allSkinsGridEl && costumePickerEl) {
+          allSkinsGridEl.innerHTML = '';
+          costumePickerEl.querySelectorAll('.costume-btn').forEach((origBtn) => {
+            const clone = origBtn.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach((child) => child.removeAttribute('id'));
+            clone.addEventListener('click', () => selectSkinChoice(clone.dataset.costume));
+            allSkinsGridEl.appendChild(clone);
+          });
+        }
+
+        document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
+          btn.addEventListener('click', () => selectSkinChoice(btn.dataset.costume));
+        });
+
+        // Open dedicated All Skins overlay (moves custom color panel seamlessly into the active screen)
         const btnToggleSkins = document.getElementById('btn-toggle-all-skins');
+        const customColorPanelEl = document.getElementById('custom-color-panel');
+        const allSkinsColorAnchor = document.getElementById('all-skins-color-anchor');
         if (btnToggleSkins) {
           btnToggleSkins.addEventListener('click', () => {
             sfx.unlock();
-            syncQuickWinsAndCostumeLocks();
-            syncSkinSelectionUI();
+            if (customColorPanelEl && allSkinsColorAnchor) {
+              allSkinsColorAnchor.appendChild(customColorPanelEl);
+            }
+            syncSkinUIAll();
             document.getElementById('settings-overlay').classList.add('hidden');
-            document.getElementById('skin-select-overlay').classList.remove('hidden');
+            document.getElementById('skins-overlay').classList.remove('hidden');
           });
         }
-
-        const btnCloseSkinSelect = document.getElementById('btn-close-skin-select');
-        if (btnCloseSkinSelect) {
-          btnCloseSkinSelect.addEventListener('click', () => {
+        const btnCloseAllSkins = document.getElementById('btn-close-all-skins');
+        if (btnCloseAllSkins) {
+          btnCloseAllSkins.addEventListener('click', () => {
             sfx.unlock();
-            document.getElementById('skin-select-overlay').classList.add('hidden');
+            if (customColorPanelEl && btnToggleSkins && btnToggleSkins.parentNode) {
+              btnToggleSkins.parentNode.insertBefore(customColorPanelEl, btnToggleSkins);
+            }
+            syncSkinUIAll();
+            document.getElementById('skins-overlay').classList.add('hidden');
             document.getElementById('settings-overlay').classList.remove('hidden');
           });
         }
-
-        function handleSelectSkin(costumeKey) {
-          const reqWins = COSTUME_UNLOCK_WINS[costumeKey] || 0;
-          if (reqWins > 0 && (gameState.quickWins || 0) < reqWins) {
-            return;
-          }
-          sfx.unlock();
-          gameState.selectedCostume = costumeKey;
-          try {
-            localStorage.setItem('fg_js_costume', gameState.selectedCostume);
-          } catch (_) {}
-          applyCostume(gameState.selectedCostume);
-          syncSkinSelectionUI();
-          syncOnlineMySkinNow();
-          sfx.playJump();
-          scheduleCloudUpload();
-        }
-
-        document.querySelectorAll('#costume-picker .costume-btn, #skin-select-grid .costume-btn').forEach((btn) => {
-          btn.addEventListener('click', () => handleSelectSkin(btn.dataset.costume));
-        });
-
-        function setCustomPaletteValues(c1, c2, gradEnabled) {
-          if (c1 !== undefined) {
-            gameState.customColor1 = normalizeHexColor(c1, gameState.customColor1);
-            try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
-          }
-          if (c2 !== undefined) {
-            gameState.customColor2 = normalizeHexColor(c2, gameState.customColor2);
-            try { localStorage.setItem('fg_js_custom_c2', gameState.customColor2); } catch (_) {}
-          }
-          if (gradEnabled !== undefined) {
-            const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-            gameState.customGradEnabled = gradUnlocked && Boolean(gradEnabled);
-            try { localStorage.setItem('fg_js_custom_grad', gameState.customGradEnabled ? '1' : '0'); } catch (_) {}
-          }
-          gameState.selectedCostume = 'custom';
-          try { localStorage.setItem('fg_js_costume', 'custom'); } catch (_) {}
-          applyCostume('custom');
-          syncSkinSelectionUI();
-          syncOnlineMySkinNow();
-          scheduleCloudUpload();
-        }
-
-        ['palette-editor-settings', 'palette-editor-full'].forEach((boxId) => {
-          const box = document.getElementById(boxId);
-          if (!box) return;
-          const c1Inp = box.querySelector('[data-pal-c1]');
-          const c2Inp = box.querySelector('[data-pal-c2]');
-          if (c1Inp) c1Inp.addEventListener('input', () => setCustomPaletteValues(c1Inp.value, undefined, undefined));
-          if (c2Inp) c2Inp.addEventListener('input', () => setCustomPaletteValues(undefined, c2Inp.value, undefined));
-          box.querySelectorAll('[data-pal-preset1]').forEach((pBtn) => {
-            pBtn.addEventListener('click', () => {
-              sfx.unlock();
-              setCustomPaletteValues(pBtn.dataset.palPreset1, undefined, undefined);
-            });
-          });
-          box.querySelectorAll('[data-pal-preset2]').forEach((pBtn) => {
-            pBtn.addEventListener('click', () => {
-              sfx.unlock();
-              setCustomPaletteValues(undefined, pBtn.dataset.palPreset2, undefined);
-            });
-          });
-          box.querySelectorAll('[data-pal-grad-picker] .mode-btn').forEach((gBtn) => {
-            gBtn.addEventListener('click', () => {
-              const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
-              if (!gradUnlocked) return;
-              sfx.unlock();
-              setCustomPaletteValues(undefined, undefined, gBtn.dataset.grad === 'on');
-            });
-          });
-        });
+        syncSkinUIAll();
 
         // Google Login / Pseudo-Login Choice, Account & Conflict Modal listeners
         const btnGoogleAuth = document.getElementById('btn-google-auth');
@@ -17383,18 +17377,18 @@
           });
         }
 
-        // Personal Settings overlay (Skin, Sensitivity, Controls, BGM/SFX volume 0-200%, Best Records Manager)
+        // Personal Settings overlay (Camera Sensitivity, BGM/SFX volume 0-200%, 6-record Best Manager, Control Editors)
         const camSensSlider = document.getElementById('cam-sens-slider');
         const camSensValEl = document.getElementById('cam-sens-val');
         if (camSensSlider && camSensValEl) {
-          camSensSlider.value = (gameState.cameraSensitivity || 1.0).toFixed(1);
-          camSensValEl.textContent = `${(gameState.cameraSensitivity || 1.0).toFixed(1)}x`;
+          const initSensPct = Math.round((gameState.cameraSensitivity || 1.0) * 100);
+          camSensSlider.value = String(initSensPct);
+          camSensValEl.textContent = `${initSensPct}%`;
           camSensSlider.addEventListener('input', () => {
-            const v = THREE.MathUtils.clamp(Math.round((parseFloat(camSensSlider.value) || 1.0) * 10) / 10, 0.2, 3.0);
-            gameState.cameraSensitivity = v;
-            camSensValEl.textContent = `${v.toFixed(1)}x`;
-            try { localStorage.setItem('fg_js_cam_sens', String(v)); } catch (_) {}
-            scheduleCloudUpload();
+            const pct = THREE.MathUtils.clamp(parseInt(camSensSlider.value, 10) || 100, 20, 300);
+            gameState.cameraSensitivity = pct / 100;
+            camSensValEl.textContent = `${pct}%`;
+            try { localStorage.setItem('fg_js_cam_sens', String(gameState.cameraSensitivity)); } catch (_) {}
           });
         }
 
@@ -17429,22 +17423,22 @@
           if (Number(sfxSlider.value) > 0) sfx.playJump();
         });
 
-        // Best Records Manager (6 records listed individually with individual delete buttons)
-        const BEST_RECORD_ITEMS = [
-          { labelHtml: '🔄 Jump 通常', prop: 'bestTime', storageKey: 'fg_js_best_time', confirmName: 'Jump 通常' },
-          { labelHtml: '🔄 Jump 🪶 低重力', prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', confirmName: 'Jump 低重力' },
-          { labelHtml: '🎡 Roll 通常', prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', confirmName: 'Roll 通常' },
-          { labelHtml: '🎡 Roll 🪶 低重力', prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', confirmName: 'Roll 低重力' },
-          { labelHtml: '🎡 Roll <img class="ui-icon" src="images/same direction.png" alt="" />同方向回転', prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', confirmName: 'Roll 同方向回転' },
-          { labelHtml: '🎡 Roll 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転', prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', confirmName: 'Roll 低重力同方向回転' }
+        // 6-record individual Best Manager
+        const BEST_MANAGE_DEFS = [
+          { prop: 'bestTime',                 lsKey: 'fg_js_best_time',                 label: '🔄 Jump 通常' },
+          { prop: 'bestTimeLowGrav',          lsKey: 'fg_js_best_time_lowgrav',         label: '🔄 Jump 🪶 低重力' },
+          { prop: 'bestTimeRo',               lsKey: 'fg_ro_best_time',                 label: '🎡 Roll 通常' },
+          { prop: 'bestTimeRoLowGrav',        lsKey: 'fg_ro_best_time_lowgrav',         label: '🎡 Roll 🪶 低重力' },
+          { prop: 'bestTimeRoSameDir',        lsKey: 'fg_ro_best_time_samedir',         label: '🎡 Roll <img class="ui-icon" src="images/same direction.png" alt="" />同方向回転' },
+          { prop: 'bestTimeRoLowGravSameDir', lsKey: 'fg_ro_best_time_lowgrav_samedir', label: '🎡 Roll 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転' }
         ];
 
         function renderBestManageList() {
           const listEl = document.getElementById('best-manage-list');
           if (!listEl) return;
           listEl.innerHTML = '';
-          BEST_RECORD_ITEMS.forEach((item) => {
-            const val = Number(gameState[item.prop] || 0);
+          BEST_MANAGE_DEFS.forEach((item) => {
+            const val = gameState[item.prop] || 0;
             const row = document.createElement('div');
             row.className = 'best-manage-row';
 
@@ -17452,22 +17446,23 @@
             info.className = 'best-manage-info';
             const lbl = document.createElement('div');
             lbl.className = 'best-manage-label';
-            lbl.innerHTML = item.labelHtml;
-            const vEl = document.createElement('div');
-            vEl.className = 'best-manage-val';
-            vEl.textContent = val > 0 ? formatTime(val) : '記録なし';
+            lbl.innerHTML = item.label;
+            const tm = document.createElement('div');
+            tm.className = 'best-manage-time';
+            tm.textContent = val > 0 ? formatTime(val) : '記録なし';
             info.appendChild(lbl);
-            info.appendChild(vEl);
+            info.appendChild(tm);
 
             const delBtn = document.createElement('button');
-            delBtn.className = 'best-manage-del-btn';
+            delBtn.className = 'best-del-one-btn';
             delBtn.textContent = '🗑️ 削除';
             delBtn.disabled = val <= 0;
             delBtn.addEventListener('click', () => {
               sfx.unlock();
-              if (!window.confirm(`「${item.confirmName}」のベスト記録（${formatTime(val)}）を削除しますか？`)) return;
+              const plainLabel = item.label.replace(/<[^>]+>/g, '');
+              if (!window.confirm(`「${plainLabel}」のベスト記録（${formatTime(val)}）を削除しますか？`)) return;
               gameState[item.prop] = 0;
-              try { localStorage.removeItem(item.storageKey); } catch (_) {}
+              try { localStorage.removeItem(item.lsKey); } catch (_) {}
               syncBestTimeDisplays();
               renderBestManageList();
               scheduleCloudUpload();
@@ -17479,9 +17474,9 @@
           });
         }
 
-        const btnOpenBestManage = document.getElementById('btn-open-best-manage');
-        if (btnOpenBestManage) {
-          btnOpenBestManage.addEventListener('click', () => {
+        const btnManageBest = document.getElementById('btn-manage-best');
+        if (btnManageBest) {
+          btnManageBest.addEventListener('click', () => {
             sfx.unlock();
             renderBestManageList();
             document.getElementById('settings-overlay').classList.add('hidden');
@@ -17491,294 +17486,253 @@
         const btnCloseBestManage = document.getElementById('btn-close-best-manage');
         if (btnCloseBestManage) {
           btnCloseBestManage.addEventListener('click', () => {
-            sfx.unlock();
             document.getElementById('best-manage-overlay').classList.add('hidden');
             document.getElementById('settings-overlay').classList.remove('hidden');
           });
         }
 
-        // Controls Customization Modal (Keyboard/Mouse, Gamepad, Touch Layout Editor)
-        const KM_BIND_DEFS = [
-          { key: 'up', label: '前進' },
-          { key: 'down', label: '後退' },
-          { key: 'left', label: '左移動' },
-          { key: 'right', label: '右移動' },
-          { key: 'jump', label: 'ジャンプ' },
-          { key: 'dive', label: 'ダイブ（メイン）' },
-          { key: 'diveAlt', label: 'ダイブ（サブ）' },
-          { key: 'grab', label: '掴み' },
-          { key: 'camLeft', label: 'カメラ左回転' },
-          { key: 'camRight', label: 'カメラ右回転' },
-          { key: 'pause', label: 'ポーズ' },
-          { key: 'restart', label: 'リスタート' }
-        ];
-        const GP_BIND_DEFS = [
-          { key: 'jump', label: 'ジャンプ' },
-          { key: 'dive', label: 'ダイブ' },
-          { key: 'grab', label: '掴み' },
-          { key: 'pause', label: 'ポーズ' },
-          { key: 'restart', label: 'リスタート' }
-        ];
+        // Keyboard & Mouse bindings editor
+        function renderKeybindList() {
+          const listEl = document.getElementById('keybind-list');
+          if (!listEl) return;
+          listEl.innerHTML = '';
+          KEY_ACTION_META.forEach((meta) => {
+            const row = document.createElement('div');
+            row.className = 'bind-row';
+            const lbl = document.createElement('span');
+            lbl.className = 'bind-label';
+            lbl.textContent = meta.label;
+            const slots = document.createElement('div');
+            slots.className = 'bind-slots';
 
-        function renderControlsBindingsUI() {
-          const kmList = document.getElementById('km-bind-list');
-          if (kmList) {
-            kmList.innerHTML = '';
-            KM_BIND_DEFS.forEach((def) => {
-              const row = document.createElement('div');
-              row.className = 'bind-row';
-              const nm = document.createElement('span');
-              nm.className = 'bind-action-name';
-              nm.textContent = def.label;
-              const btn = document.createElement('button');
-              const isListening = kmListeningAction === def.key;
-              btn.className = 'bind-key-btn' + (isListening ? ' listening' : '');
-              btn.textContent = isListening ? 'キー/クリック待ち…' : formatKmCode(controlsCfg.km[def.key]);
-              btn.addEventListener('click', (e) => {
+            [0, 1].forEach((slotIdx) => {
+              const curTok = (controlCfg.keyBinds[meta.id] || [])[slotIdx] || null;
+              const isLis = activeKeyBindListen && activeKeyBindListen.action === meta.id && activeKeyBindListen.slot === slotIdx;
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'bind-slot-btn' + (isLis ? ' listening' : '');
+              b.textContent = isLis ? '入力待ち…' : formatInputTokenLabel(curTok);
+              b.addEventListener('click', (e) => {
                 e.stopPropagation();
                 sfx.unlock();
-                gpListeningAction = null;
-                setTimeout(() => {
-                  kmListeningAction = isListening ? null : def.key;
-                  renderControlsBindingsUI();
-                }, 0);
+                activeKeyBindListen = isLis ? null : { action: meta.id, slot: slotIdx };
+                renderKeybindList();
               });
-              row.appendChild(nm);
-              row.appendChild(btn);
-              kmList.appendChild(row);
-            });
-          }
+              slots.appendChild(b);
 
-          const gpList = document.getElementById('gp-bind-list');
-          if (gpList) {
-            gpList.innerHTML = '';
-            GP_BIND_DEFS.forEach((def) => {
-              const row = document.createElement('div');
-              row.className = 'bind-row';
-              const nm = document.createElement('span');
-              nm.className = 'bind-action-name';
-              nm.textContent = def.label;
-              const btn = document.createElement('button');
-              const isListening = gpListeningAction === def.key;
-              btn.className = 'bind-key-btn' + (isListening ? ' listening' : '');
-              btn.textContent = isListening ? 'ボタン入力待ち…' : formatGpButton(controlsCfg.gp[def.key]);
-              btn.addEventListener('click', () => {
+              if (curTok && slotIdx === 1) {
+                const clr = document.createElement('button');
+                clr.type = 'button';
+                clr.className = 'bind-clear-btn';
+                clr.textContent = '×';
+                clr.title = 'サブ割り当てを解除';
+                clr.addEventListener('click', (e) => {
+                  e.stopPropagation();
+                  controlCfg.keyBinds[meta.id][1] = null;
+                  saveControlConfigs();
+                  renderKeybindList();
+                });
+                slots.appendChild(clr);
+              }
+            });
+
+            row.appendChild(lbl);
+            row.appendChild(slots);
+            listEl.appendChild(row);
+          });
+        }
+
+        window.finishKeyBindCapture = (tok) => {
+          if (!activeKeyBindListen) return;
+          const { action, slot } = activeKeyBindListen;
+          activeKeyBindListen = null;
+          controlCfg.keyBinds[action][slot] = tok;
+          saveControlConfigs();
+          renderKeybindList();
+        };
+
+        document.getElementById('btn-open-keybinds')?.addEventListener('click', () => {
+          sfx.unlock();
+          activeKeyBindListen = null;
+          renderKeybindList();
+          document.getElementById('settings-overlay').classList.add('hidden');
+          document.getElementById('keybind-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-keybinds')?.addEventListener('click', () => {
+          activeKeyBindListen = null;
+          document.getElementById('keybind-overlay').classList.add('hidden');
+          document.getElementById('settings-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-keybinds')?.addEventListener('click', () => {
+          sfx.unlock();
+          activeKeyBindListen = null;
+          controlCfg.keyBinds = cloneControlsDefaults().keyBinds;
+          saveControlConfigs();
+          renderKeybindList();
+        });
+
+        // Controller bindings editor
+        function renderGpBindList() {
+          const listEl = document.getElementById('gpbind-list');
+          if (!listEl) return;
+          listEl.innerHTML = '';
+          GP_ACTION_META.forEach((meta) => {
+            const row = document.createElement('div');
+            row.className = 'bind-row';
+            const lbl = document.createElement('span');
+            lbl.className = 'bind-label';
+            lbl.textContent = meta.label;
+            const slots = document.createElement('div');
+            slots.className = 'bind-slots';
+
+            [0, 1].forEach((slotIdx) => {
+              const curIdx = (controlCfg.gpBinds[meta.id] || [])[slotIdx];
+              const isLis = activeGpBindListen && activeGpBindListen.action === meta.id && activeGpBindListen.slot === slotIdx;
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'bind-slot-btn' + (isLis ? ' listening' : '');
+              b.textContent = isLis ? 'ボタン待ち…' : formatGamepadBtnLabel(curIdx);
+              b.addEventListener('click', () => {
                 sfx.unlock();
-                kmListeningAction = null;
-                gpListeningAction = isListening ? null : def.key;
-                renderControlsBindingsUI();
+                activeGpBindListen = isLis ? null : { action: meta.id, slot: slotIdx };
+                renderGpBindList();
               });
-              row.appendChild(nm);
-              row.appendChild(btn);
-              gpList.appendChild(row);
-            });
-          }
+              slots.appendChild(b);
 
-          ['jump', 'dive', 'grab'].forEach((tName) => {
-            const sl = document.getElementById(`touch-size-${tName}`);
-            const vl = document.getElementById(`touch-size-${tName}-val`);
-            const sz = controlsCfg.touch[tName].size;
-            if (sl) sl.value = String(sz);
-            if (vl) vl.textContent = `${sz}px`;
+              if (typeof curIdx === 'number' && slotIdx === 1) {
+                const clr = document.createElement('button');
+                clr.type = 'button';
+                clr.className = 'bind-clear-btn';
+                clr.textContent = '×';
+                clr.addEventListener('click', () => {
+                  controlCfg.gpBinds[meta.id][1] = null;
+                  saveControlConfigs();
+                  renderGpBindList();
+                });
+                slots.appendChild(clr);
+              }
+            });
+
+            row.appendChild(lbl);
+            row.appendChild(slots);
+            listEl.appendChild(row);
           });
         }
-        window.renderControlsBindingsUI = renderControlsBindingsUI;
+        window.renderGpBindList = renderGpBindList;
 
-        ['jump', 'dive', 'grab'].forEach((tName) => {
-          const sl = document.getElementById(`touch-size-${tName}`);
-          const vl = document.getElementById(`touch-size-${tName}-val`);
-          if (sl) {
-            sl.addEventListener('input', () => {
-              const sz = THREE.MathUtils.clamp(parseInt(sl.value, 10) || 72, 44, 130);
-              controlsCfg.touch[tName].size = sz;
-              if (vl) vl.textContent = `${sz}px`;
-              saveControlsConfig();
-              applyTouchButtonsLayout();
-              scheduleCloudUpload();
-            });
-          }
+        document.getElementById('btn-open-gpbinds')?.addEventListener('click', () => {
+          sfx.unlock();
+          activeGpBindListen = null;
+          renderGpBindList();
+          document.getElementById('settings-overlay').classList.add('hidden');
+          document.getElementById('gpbind-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-gpbinds')?.addEventListener('click', () => {
+          activeGpBindListen = null;
+          document.getElementById('gpbind-overlay').classList.add('hidden');
+          document.getElementById('settings-overlay').classList.remove('hidden');
+        });
+        document.getElementById('btn-reset-gpbinds')?.addEventListener('click', () => {
+          sfx.unlock();
+          activeGpBindListen = null;
+          controlCfg.gpBinds = cloneControlsDefaults().gpBinds;
+          saveControlConfigs();
+          renderGpBindList();
         });
 
-        let activeControlsTab = 'km';
-        function setControlsTab(tab) {
-          activeControlsTab = tab;
-          kmListeningAction = null;
-          gpListeningAction = null;
-          document.querySelectorAll('#controls-tab-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.ctab === tab);
-          });
-          document.getElementById('controls-panel-km').style.display = tab === 'km' ? '' : 'none';
-          document.getElementById('controls-panel-gp').style.display = tab === 'gp' ? '' : 'none';
-          document.getElementById('controls-panel-touch').style.display = tab === 'touch' ? '' : 'none';
-          renderControlsBindingsUI();
-        }
-        document.querySelectorAll('#controls-tab-picker .mode-btn').forEach((b) => {
-          b.addEventListener('click', () => {
-            sfx.unlock();
-            setControlsTab(b.dataset.ctab);
-          });
-        });
+        // Virtual-screen Touch Button Layout Editor
+        let teSelectedBtn = 'jump';
+        const teNames = { jump: 'ジャンプ', dive: 'ダイブ', grab: '掴み' };
+        const teBases = { jump: 84, dive: 68, grab: 62 };
+        const teFonts = { jump: 0.95, dive: 0.84, grab: 0.80 };
 
-        const btnOpenControls = document.getElementById('btn-open-controls');
-        if (btnOpenControls) {
-          btnOpenControls.addEventListener('click', () => {
-            sfx.unlock();
-            setControlsTab(touchInput.enabled ? 'touch' : activeControlsTab);
-            document.getElementById('settings-overlay').classList.add('hidden');
-            document.getElementById('controls-overlay').classList.remove('hidden');
+        function syncTouchEditorUI() {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const tl = controlCfg.touchLayout;
+          ['jump', 'dive', 'grab'].forEach((k) => {
+            const el = document.getElementById(`te-btn-${k}`);
+            if (!el) return;
+            const c = tl[k];
+            const px = Math.round(teBases[k] * c.scale);
+            el.style.left = `${((c.xPct / 100) * W).toFixed(1)}px`;
+            el.style.top = `${((c.yPct / 100) * H).toFixed(1)}px`;
+            el.style.width = `${px}px`;
+            el.style.height = `${px}px`;
+            el.style.fontSize = `${(teFonts[k] * c.scale).toFixed(2)}rem`;
+            el.classList.toggle('selected', teSelectedBtn === k);
           });
-        }
-        const btnCloseControls = document.getElementById('btn-close-controls');
-        if (btnCloseControls) {
-          btnCloseControls.addEventListener('click', () => {
-            sfx.unlock();
-            kmListeningAction = null;
-            gpListeningAction = null;
-            document.getElementById('controls-overlay').classList.add('hidden');
-            document.getElementById('settings-overlay').classList.remove('hidden');
-          });
-        }
-        const btnResetControls = document.getElementById('btn-reset-controls');
-        if (btnResetControls) {
-          btnResetControls.addEventListener('click', () => {
-            sfx.unlock();
-            kmListeningAction = null;
-            gpListeningAction = null;
-            if (activeControlsTab === 'km') {
-              controlsCfg.km = { ...DEFAULT_CONTROLS.km };
-            } else if (activeControlsTab === 'gp') {
-              controlsCfg.gp = { ...DEFAULT_CONTROLS.gp };
-            } else {
-              controlsCfg.touch = {
-                jump: { ...DEFAULT_CONTROLS.touch.jump },
-                dive: { ...DEFAULT_CONTROLS.touch.dive },
-                grab: { ...DEFAULT_CONTROLS.touch.grab }
-              };
-            }
-            saveControlsConfig();
-            applyTouchButtonsLayout();
-            renderControlsBindingsUI();
-            scheduleCloudUpload();
-            showSyncToast('操作設定を初期値に戻しました');
-          });
+          const selLbl = document.getElementById('te-selected-name');
+          const szSlider = document.getElementById('te-size-slider');
+          const szVal = document.getElementById('te-size-val');
+          const selCfg = tl[teSelectedBtn];
+          if (selLbl) selLbl.textContent = teNames[teSelectedBtn];
+          if (szSlider && selCfg) szSlider.value = String(Math.round(selCfg.scale * 100));
+          if (szVal && selCfg) szVal.textContent = `${Math.round(selCfg.scale * 100)}%`;
         }
 
-        // Interactive Full-Screen Touch Layout Editor
-        let selectedTouchBtnName = 'jump';
-        const touchEditorNames = { jump: 'ジャンプ', dive: 'ダイブ', grab: '掴み' };
-
-        function syncTouchEditorProxies() {
-          ['jump', 'dive', 'grab'].forEach((name) => {
-            const proxy = document.getElementById(`proxy-touch-${name}`);
-            if (!proxy) return;
-            const pos = getTouchButtonCenterPx(name);
-            proxy.style.left = `${pos.x.toFixed(1)}px`;
-            proxy.style.top = `${pos.y.toFixed(1)}px`;
-            proxy.style.width = `${pos.size}px`;
-            proxy.style.height = `${pos.size}px`;
-            proxy.style.fontSize = `${THREE.MathUtils.clamp((pos.size / 84) * 0.95, 0.62, 1.25).toFixed(2)}rem`;
-            proxy.classList.toggle('selected', name === selectedTouchBtnName);
-          });
-          const nmEl = document.getElementById('touch-editor-selected-name');
-          const szSl = document.getElementById('touch-editor-size-slider');
-          const szVal = document.getElementById('touch-editor-size-val');
-          const curSz = controlsCfg.touch[selectedTouchBtnName].size;
-          if (nmEl) nmEl.textContent = touchEditorNames[selectedTouchBtnName] || selectedTouchBtnName;
-          if (szSl) szSl.value = String(curSz);
-          if (szVal) szVal.textContent = `${curSz}px`;
-        }
-
-        const btnOpenTouchEditor = document.getElementById('btn-open-touch-editor');
-        if (btnOpenTouchEditor) {
-          btnOpenTouchEditor.addEventListener('click', () => {
-            sfx.unlock();
-            document.getElementById('controls-overlay').classList.add('hidden');
-            document.getElementById('touch-editor-overlay').classList.remove('hidden');
-            syncTouchEditorProxies();
-          });
-        }
-
-        const touchEditorSizeSlider = document.getElementById('touch-editor-size-slider');
-        if (touchEditorSizeSlider) {
-          touchEditorSizeSlider.addEventListener('input', () => {
-            const sz = THREE.MathUtils.clamp(parseInt(touchEditorSizeSlider.value, 10) || 72, 44, 130);
-            controlsCfg.touch[selectedTouchBtnName].size = sz;
-            saveControlsConfig();
-            applyTouchButtonsLayout();
-            syncTouchEditorProxies();
-            renderControlsBindingsUI();
-            scheduleCloudUpload();
-          });
-        }
-
-        ['jump', 'dive', 'grab'].forEach((name) => {
-          const proxy = document.getElementById(`proxy-touch-${name}`);
-          if (!proxy) return;
+        ['jump', 'dive', 'grab'].forEach((k) => {
+          const btn = document.getElementById(`te-btn-${k}`);
+          if (!btn) return;
           let dragging = false;
-          let offX = 0;
-          let offY = 0;
-          proxy.addEventListener('pointerdown', (e) => {
+          let ptrId = null;
+          btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            selectedTouchBtnName = name;
-            syncTouchEditorProxies();
-            const pos = getTouchButtonCenterPx(name);
-            offX = e.clientX - pos.x;
-            offY = e.clientY - pos.y;
+            teSelectedBtn = k;
             dragging = true;
-            if (proxy.setPointerCapture) proxy.setPointerCapture(e.pointerId);
+            ptrId = e.pointerId;
+            if (btn.setPointerCapture) btn.setPointerCapture(e.pointerId);
+            syncTouchEditorUI();
           });
-          proxy.addEventListener('pointermove', (e) => {
-            if (!dragging) return;
-            e.preventDefault();
-            const vw = window.innerWidth || 390;
-            const vh = window.innerHeight || 844;
-            const sz = controlsCfg.touch[name].size;
-            const nx = THREE.MathUtils.clamp(e.clientX - offX, sz * 0.5 + 8, vw - sz * 0.5 - 8);
-            const ny = THREE.MathUtils.clamp(e.clientY - offY, sz * 0.5 + 8, vh - sz * 0.5 - 8);
-            controlsCfg.touch[name].xPct = Number(((nx / vw) * 100).toFixed(2));
-            controlsCfg.touch[name].yPct = Number(((ny / vh) * 100).toFixed(2));
-            syncTouchEditorProxies();
+          btn.addEventListener('pointermove', (e) => {
+            if (!dragging || e.pointerId !== ptrId) return;
+            const W = Math.max(1, window.innerWidth);
+            const H = Math.max(1, window.innerHeight);
+            controlCfg.touchLayout.customized = true;
+            controlCfg.touchLayout[k].xPct = THREE.MathUtils.clamp((e.clientX / W) * 100, 6, 94);
+            controlCfg.touchLayout[k].yPct = THREE.MathUtils.clamp((e.clientY / H) * 100, 10, 94);
+            syncTouchEditorUI();
           });
-          const endProxyDrag = () => {
-            if (!dragging) return;
+          const stopDrag = (e) => {
+            if (e.pointerId !== ptrId) return;
             dragging = false;
-            saveControlsConfig();
-            applyTouchButtonsLayout();
-            scheduleCloudUpload();
+            ptrId = null;
           };
-          proxy.addEventListener('pointerup', endProxyDrag);
-          proxy.addEventListener('pointercancel', endProxyDrag);
+          btn.addEventListener('pointerup', stopDrag);
+          btn.addEventListener('pointercancel', stopDrag);
         });
 
-        const btnTouchEditorReset = document.getElementById('btn-touch-editor-reset');
-        if (btnTouchEditorReset) {
-          btnTouchEditorReset.addEventListener('click', () => {
-            sfx.unlock();
-            controlsCfg.touch = {
-              jump: { ...DEFAULT_CONTROLS.touch.jump },
-              dive: { ...DEFAULT_CONTROLS.touch.dive },
-              grab: { ...DEFAULT_CONTROLS.touch.grab }
-            };
-            saveControlsConfig();
-            applyTouchButtonsLayout();
-            syncTouchEditorProxies();
-            renderControlsBindingsUI();
-            scheduleCloudUpload();
+        const teSizeSlider = document.getElementById('te-size-slider');
+        if (teSizeSlider) {
+          teSizeSlider.addEventListener('input', () => {
+            const pct = THREE.MathUtils.clamp(parseInt(teSizeSlider.value, 10) || 100, 60, 160);
+            controlCfg.touchLayout.customized = true;
+            controlCfg.touchLayout[teSelectedBtn].scale = pct / 100;
+            syncTouchEditorUI();
           });
         }
 
-        const btnTouchEditorDone = document.getElementById('btn-touch-editor-done');
-        if (btnTouchEditorDone) {
-          btnTouchEditorDone.addEventListener('click', () => {
-            sfx.unlock();
-            saveControlsConfig();
-            applyTouchButtonsLayout();
-            document.getElementById('touch-editor-overlay').classList.add('hidden');
-            document.getElementById('controls-overlay').classList.remove('hidden');
-            renderControlsBindingsUI();
-          });
-        }
+        document.getElementById('btn-open-touch-editor')?.addEventListener('click', () => {
+          sfx.unlock();
+          teSelectedBtn = 'jump';
+          document.getElementById('settings-overlay').classList.add('hidden');
+          document.getElementById('touch-editor-overlay').classList.remove('hidden');
+          syncTouchEditorUI();
+        });
+        document.getElementById('btn-te-reset')?.addEventListener('click', () => {
+          sfx.unlock();
+          controlCfg.touchLayout = cloneControlsDefaults().touchLayout;
+          syncTouchEditorUI();
+          applyTouchButtonLayout();
+        });
+        document.getElementById('btn-te-done')?.addEventListener('click', () => {
+          sfx.unlock();
+          saveControlConfigs();
+          applyTouchButtonLayout();
+          document.getElementById('touch-editor-overlay').classList.add('hidden');
+          document.getElementById('settings-overlay').classList.remove('hidden');
+        });
 
         // Tap BEST pill on title to toggle showing both Normal & Low Gravity bests
         const btnTitleBest = document.getElementById('btn-title-best');
@@ -17981,8 +17935,8 @@
           btn.addEventListener('click', () => scheduleCloudUpload());
         });
 
-        // 3D Skin Preview drag/swipe rotation (both Customize & Full Skin Select screens)
-        ['skin-preview-canvas', 'skin-preview-canvas-full'].forEach((cid) => {
+        // 3D Skin Preview drag/swipe rotation (both Customize & All Skins screens)
+        ['skin-preview-canvas', 'all-skins-preview-canvas'].forEach((cid) => {
           const prevCanvas = document.getElementById(cid);
           if (!prevCanvas) return;
           let prevDragging = false;
@@ -17990,7 +17944,9 @@
           prevCanvas.addEventListener('pointerdown', (e) => {
             prevDragging = true;
             prevLastX = e.clientX;
-            if (prevCanvas.setPointerCapture) prevCanvas.setPointerCapture(e.pointerId);
+            if (cid === 'all-skins-preview-canvas' && prevCanvas.setPointerCapture) {
+              prevCanvas.setPointerCapture(e.pointerId);
+            }
           });
           prevCanvas.addEventListener('pointermove', (e) => {
             if (!prevDragging) return;
@@ -19030,9 +18986,11 @@
       // =========================================================================
       function getActiveOverlayElement() {
         const ids = [
-          'controls-overlay',
+          'touch-editor-overlay',
+          'keybind-overlay',
+          'gpbind-overlay',
           'best-manage-overlay',
-          'skin-select-overlay',
+          'skins-overlay',
           'room-share-overlay',
           'host-leave-overlay',
           'help-overlay',
@@ -19111,16 +19069,15 @@
           disableTouchMode();
         }
 
-        const activeOverlay = getActiveOverlayElement();
-
-        if (gpListeningAction) {
+        // Gamepad button rebind listening mode
+        if (activeGpBindListen) {
           for (let bi = 0; bi < gp.buttons.length; bi++) {
             if (btnJustPressed(bi)) {
-              controlsCfg.gp[gpListeningAction] = bi;
-              gpListeningAction = null;
-              saveControlsConfig();
-              scheduleCloudUpload();
-              if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+              const { action, slot } = activeGpBindListen;
+              activeGpBindListen = null;
+              controlCfg.gpBinds[action][slot] = bi;
+              saveControlConfigs();
+              if (window.renderGpBindList) window.renderGpBindList();
               break;
             }
           }
@@ -19128,7 +19085,18 @@
           return;
         }
 
-        if (btnJustPressed(controlsCfg.gp.pause)) {
+        const gpActionPressed = (action) => {
+          const arr = controlCfg.gpBinds[action] || [];
+          return arr.some((idx) => typeof idx === 'number' && btnPressed(idx));
+        };
+        const gpActionJustPressed = (action) => {
+          const arr = controlCfg.gpBinds[action] || [];
+          return arr.some((idx) => typeof idx === 'number' && btnJustPressed(idx));
+        };
+
+        const activeOverlay = getActiveOverlayElement();
+
+        if (gpActionJustPressed('pause')) {
           if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
             togglePause();
           }
@@ -19139,8 +19107,8 @@
           gamepadInput.moveY = 0;
           gamepadInput.grabHeld = false;
 
-          // Rotate 3D preview with R-stick while Settings or Skin Select overlay is open
-          if ((activeOverlay.id === 'settings-overlay' || activeOverlay.id === 'skin-select-overlay') && Math.abs(rx) > 0.05) {
+          // Rotate 3D preview with R-stick while Customize or All Skins overlay is open
+          if ((activeOverlay.id === 'settings-overlay' || activeOverlay.id === 'skins-overlay') && Math.abs(rx) > 0.05) {
             gameState.previewYaw += rx * 2.6 * dt;
           }
 
@@ -19187,11 +19155,13 @@
 
             if (btnJustPressed(1)) {
               if (activeOverlay.id === 'pause-overlay') setPaused(false);
-              else if (activeOverlay.id === 'controls-overlay') document.getElementById('btn-close-controls').click();
-              else if (activeOverlay.id === 'best-manage-overlay') document.getElementById('btn-close-best-manage').click();
-              else if (activeOverlay.id === 'skin-select-overlay') document.getElementById('btn-close-skin-select').click();
               else if (activeOverlay.id === 'help-overlay') document.getElementById('btn-close-help').click();
               else if (activeOverlay.id === 'ranking-overlay') document.getElementById('btn-close-ranking').click();
+              else if (activeOverlay.id === 'skins-overlay') document.getElementById('btn-close-all-skins').click();
+              else if (activeOverlay.id === 'best-manage-overlay') document.getElementById('btn-close-best-manage').click();
+              else if (activeOverlay.id === 'keybind-overlay') document.getElementById('btn-close-keybinds').click();
+              else if (activeOverlay.id === 'gpbind-overlay') document.getElementById('btn-close-gpbinds').click();
+              else if (activeOverlay.id === 'touch-editor-overlay') document.getElementById('btn-te-done').click();
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
               else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
               else if (activeOverlay.id === 'host-leave-overlay') document.getElementById('btn-host-leave-cancel').click();
@@ -19206,19 +19176,18 @@
           if (gameState.phase === 'playing') {
             gamepadInput.moveX = lx;
             gamepadInput.moveY = ly;
-            gameState.camYaw -= rx * 2.5 * gpSens * dt;
-            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * gpSens * dt, 0.12, 1.05);
+            gameState.camYaw -= rx * 2.5 * dt * gpSens;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt * gpSens, 0.12, 1.05);
 
-            if (btnJustPressed(controlsCfg.gp.jump)) triggerJumpInput();
-            if (btnJustPressed(controlsCfg.gp.dive)) triggerDiveInput();
-            if (btnJustPressed(controlsCfg.gp.restart) && !online.active) startGame();
-            gamepadInput.grabHeld = btnPressed(controlsCfg.gp.grab);
+            if (gpActionJustPressed('jump')) triggerJumpInput();
+            if (gpActionJustPressed('dive')) triggerDiveInput();
+            gamepadInput.grabHeld = gpActionPressed('grab');
           } else if (gameState.phase === 'spectating') {
             gamepadInput.moveX = 0;
             gamepadInput.moveY = 0;
             gamepadInput.grabHeld = false;
-            gameState.camYaw -= rx * 2.5 * gpSens * dt;
-            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * gpSens * dt, 0.12, 1.05);
+            gameState.camYaw -= rx * 2.5 * dt * gpSens;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt * gpSens, 0.12, 1.05);
             if (btnJustPressed(5) || btnJustPressed(15)) cycleSpectateTarget(1);
             if (btnJustPressed(4) || btnJustPressed(14)) cycleSpectateTarget(-1);
           }
@@ -19330,16 +19299,16 @@
           }
         }
 
-        // Dedicated 3D Skin Preview rendering (isolated studio scene, fixed camera, user-rotatable bean)
-        const skinFullOverlay = document.getElementById('skin-select-overlay');
+        // Dedicated 3D Skin Preview rendering (supports both Customize & All Skins overlays)
         const settingsOverlay = document.getElementById('settings-overlay');
-        const isSkinFullOpen = Boolean(skinFullOverlay && !skinFullOverlay.classList.contains('hidden'));
-        const isSettingsOpen = Boolean(settingsOverlay && !settingsOverlay.classList.contains('hidden'));
-        if ((isSkinFullOpen || isSettingsOpen) && previewScene && previewBean) {
+        const skinsOverlay = document.getElementById('skins-overlay');
+        const isSettingsVis = settingsOverlay && !settingsOverlay.classList.contains('hidden');
+        const isSkinsVis = skinsOverlay && !skinsOverlay.classList.contains('hidden');
+        if ((isSettingsVis || isSkinsVis) && previewScene && previewBean) {
           if (keys['KeyA'] || keys['ArrowLeft']) gameState.previewYaw -= 2.4 * dt;
           if (keys['KeyD'] || keys['ArrowRight']) gameState.previewYaw += 2.4 * dt;
 
-          const prevCanvas = document.getElementById(isSkinFullOpen ? 'skin-preview-canvas-full' : 'skin-preview-canvas');
+          const prevCanvas = document.getElementById(isSkinsVis ? 'all-skins-preview-canvas' : 'skin-preview-canvas');
           if (prevCanvas) {
             const rect = prevCanvas.getBoundingClientRect();
             const cw = Math.max(120, Math.round(rect.width || 380));
@@ -19439,6 +19408,8 @@
           setupUIListeners();
           applyCostume(gameState.selectedCostume);
           resetArenaAndPlayer();
+          updateControlsHintUI();
+          applyTouchButtonLayout();
           syncBestTimeDisplays();
           updatePauseButtonVisibility();
           window.addEventListener('resize', onWindowResize);
