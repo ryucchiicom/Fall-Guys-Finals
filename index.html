@@ -592,7 +592,7 @@
       gap: 8px;
       padding: 2px 2px 6px;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
+      touch-action: pan-x pan-y;
     }
 
     .costume-grid::-webkit-scrollbar {
@@ -1476,7 +1476,7 @@
       gap: 8px;
       padding: 2px 2px 6px;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
+      touch-action: pan-x pan-y;
     }
 
     #stage-rule-picker::-webkit-scrollbar {
@@ -1969,7 +1969,7 @@
       gap: 8px;
       padding: 2px 2px 6px;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-x;
+      touch-action: pan-x pan-y;
     }
 
     #ranking-tab-picker::-webkit-scrollbar {
@@ -2417,6 +2417,296 @@
         padding: 6px;
       }
     }
+    .swatch.palette {
+      background: conic-gradient(#e62984, #ffca28, #4cd964, #1295db, #9c27b0, #e62984);
+    }
+
+    .palette-editor-box {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 2.5px solid #d5dff7;
+      border-radius: 16px;
+      padding: 10px 11px;
+      text-align: left;
+    }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .palette-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .palette-label {
+      font-size: 0.74rem;
+      font-weight: 900;
+      color: #5b487a;
+    }
+
+    .palette-controls-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .palette-color-input {
+      width: 36px;
+      height: 30px;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 10px;
+      background: #fff;
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    .palette-preset-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s;
+    }
+
+    .palette-preset-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .palette-grad-lock-note {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: #b50d55;
+      margin-top: 2px;
+    }
+
+    .skin-select-fixed-top {
+      flex-shrink: 0;
+      padding: 6px 22px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 248, 255, 0.95) 100%);
+      border-bottom: 2px solid #dce6ff;
+    }
+
+    .skin-select-fixed-top .skin-preview-wrap {
+      margin-bottom: 0;
+    }
+
+    #skin-preview-canvas-full {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #skin-preview-canvas-full:active {
+      cursor: grabbing;
+    }
+
+    .best-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .best-manage-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f2f6ff;
+      border: 2.5px solid #dce6ff;
+      border-radius: 16px;
+      padding: 9px 12px;
+    }
+
+    .best-manage-info {
+      min-width: 0;
+    }
+
+    .best-manage-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #4b3a66;
+      line-height: 1.3;
+    }
+
+    .best-manage-val {
+      font-family: 'Fredoka', monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #6a2c91;
+      margin-top: 2px;
+    }
+
+    .best-manage-del-btn {
+      flex-shrink: 0;
+      border: 2px solid #ffb3cf;
+      border-radius: 12px;
+      background: #fff0f5;
+      color: #c9146c;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .best-manage-del-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .bind-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      text-align: left;
+    }
+
+    .bind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid #dce6ff;
+      border-radius: 14px;
+      padding: 7px 10px;
+    }
+
+    .bind-action-name {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #3c2a5e;
+    }
+
+    .bind-key-btn {
+      min-width: 112px;
+      border: 2.5px solid #c9d8fa;
+      border-radius: 12px;
+      background: #eef6ff;
+      color: #01579b;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 900;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .bind-key-btn.listening {
+      background: #fff0f7;
+      border-color: var(--fg-pink);
+      color: #c9146c;
+      box-shadow: 0 0 0 3px rgba(255, 46, 147, 0.22);
+    }
+
+    /* Full-screen Touch Layout Editor */
+    #touch-editor-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(18, 10, 38, 0.72);
+      backdrop-filter: blur(4px);
+      touch-action: none;
+    }
+
+    #touch-editor-overlay.hidden {
+      display: none !important;
+    }
+
+    .touch-editor-toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 400px);
+      background: rgba(255, 255, 255, 0.96);
+      border: 4px solid #fff;
+      border-radius: 22px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      color: var(--fg-dark);
+      z-index: 58;
+    }
+
+    .touch-editor-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--fg-purple);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .touch-editor-btn-proxy {
+      position: fixed;
+      border: 4px solid #fff;
+      border-radius: 50%;
+      color: #fff;
+      font-family: inherit;
+      font-weight: 900;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: move;
+      touch-action: none;
+      transform: translate(-50%, -50%);
+      z-index: 56;
+    }
+
+    .touch-editor-btn-proxy.selected {
+      outline: 4px solid #ffca28;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 8px rgba(255, 202, 40, 0.32), 0 6px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .touch-btns.custom-layout {
+      position: fixed;
+      inset: 0;
+      right: auto;
+      bottom: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .touch-btns.custom-layout .touch-action-btn {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+    }
+
+    .touch-btns.custom-layout .touch-action-btn:active {
+      transform: translate(-50%, calc(-50% + 3px));
+    }
+
+    .touch-btns.custom-layout #grab-swipe-hint {
+      position: fixed;
+      right: auto;
+      bottom: auto;
+      transform: translate(-50%, -100%);
+    }
+
+    @media (max-height: 540px) {
+      .skin-select-fixed-top {
+        padding: 4px 14px 6px;
+      }
+      .skin-select-fixed-top .skin-preview-wrap {
+        height: 106px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2726,17 +3016,9 @@
             <span class="skin-preview-label">3D PREVIEW</span>
           </div>
           <div class="costume-grid" id="costume-picker">
-            <button class="costume-btn" data-costume="pink">
-              <span class="swatch" style="background:linear-gradient(135deg,#f0469b,#c9126d);"></span>
-              <span>ピンク</span>
-            </button>
-            <button class="costume-btn" data-costume="blue">
-              <span class="swatch" style="background:linear-gradient(135deg,#25a0e0,#0165a3);"></span>
-              <span>スカイブルー</span>
-            </button>
-            <button class="costume-btn" data-costume="lemon">
-              <span class="swatch" style="background:linear-gradient(135deg,#f5cc38,#d98a0b);"></span>
-              <span>レモン</span>
+            <button class="costume-btn" data-costume="custom" id="btn-costume-custom">
+              <span class="swatch palette" id="custom-swatch-main"></span>
+              <span>カラーパレット</span>
             </button>
             <button class="costume-btn" data-costume="pineapple" id="btn-costume-pineapple">
               <span class="swatch pineapple"></span>
@@ -2774,7 +3056,66 @@
               <span class="costume-lock-sub" id="snowman-lock-label"></span>
             </button>
           </div>
+
+          <div class="palette-editor-box" id="palette-editor-settings">
+            <div class="palette-row">
+              <span class="palette-label" data-pal-c1-label>🎨 カラー</span>
+              <div class="palette-controls-inline">
+                <input type="color" class="palette-color-input" data-pal-c1 value="#e62984" />
+                <button class="palette-preset-dot" data-pal-preset1="#e62984" style="background:#e62984;" title="ピンク"></button>
+                <button class="palette-preset-dot" data-pal-preset1="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+                <button class="palette-preset-dot" data-pal-preset1="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
+                <button class="palette-preset-dot" data-pal-preset1="#4cd964" style="background:#4cd964;" title="グリーン"></button>
+                <button class="palette-preset-dot" data-pal-preset1="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
+                <button class="palette-preset-dot" data-pal-preset1="#ffffff" style="background:#ffffff;" title="ホワイト"></button>
+              </div>
+            </div>
+            <div class="palette-row">
+              <div>
+                <div class="palette-label">🌈 グラデーション（上から下）</div>
+                <div class="palette-grad-lock-note" data-pal-grad-lock></div>
+              </div>
+              <div class="toggle-row" style="min-width:136px;" data-pal-grad-picker>
+                <button class="mode-btn" data-grad="on" style="padding:5px 8px; font-size:0.74rem;">ON</button>
+                <button class="mode-btn active" data-grad="off" style="padding:5px 8px; font-size:0.74rem;">OFF</button>
+              </div>
+            </div>
+            <div class="palette-row" data-pal-c2-row style="display:none;">
+              <span class="palette-label">🎨 下の色</span>
+              <div class="palette-controls-inline">
+                <input type="color" class="palette-color-input" data-pal-c2 value="#1295db" />
+                <button class="palette-preset-dot" data-pal-preset2="#e62984" style="background:#e62984;" title="ピンク"></button>
+                <button class="palette-preset-dot" data-pal-preset2="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+                <button class="palette-preset-dot" data-pal-preset2="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
+                <button class="palette-preset-dot" data-pal-preset2="#4cd964" style="background:#4cd964;" title="グリーン"></button>
+                <button class="palette-preset-dot" data-pal-preset2="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
+                <button class="palette-preset-dot" data-pal-preset2="#22143a" style="background:#22143a;" title="ダーク"></button>
+              </div>
+            </div>
+          </div>
+
           <button class="costume-expand-btn" id="btn-toggle-all-skins">📋 全て見る</button>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">
+            <span>📷 カメラ感度</span>
+            <span style="font-size:0.7rem; color:#8674a6;">0.2x 〜 3.0x</span>
+          </div>
+          <div class="option-desc">マウス・タッチ・キー・コントローラーの視点移動スピードを調整します</div>
+          <div class="slider-row">
+            <input type="range" id="cam-sens-slider" class="fg-slider" min="0.2" max="3.0" step="0.1" value="1.0" />
+            <span class="slider-val-badge" id="cam-sens-val">1.0x</span>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <div class="option-title">
+            <span>🎮 操作カスタマイズ</span>
+            <span style="font-size:0.7rem; color:#8674a6;">キーマウ / パッド / タップ</span>
+          </div>
+          <div class="option-desc">キー・クリック・サイドボタン、コントローラーボタン、タップボタンの位置と大きさを編集できます</div>
+          <button class="fg-online-btn" id="btn-open-controls" style="width:100%; font-size:0.9rem; padding:9px 12px;">🎮 操作設定を編集する</button>
         </div>
 
         <div class="option-group">
@@ -2804,17 +3145,17 @@
         <div class="option-group">
           <div class="option-title">
             <span>🔊 サウンド設定</span>
-            <span style="font-size:0.72rem; color:#8674a6;">0 〜 100</span>
+            <span style="font-size:0.72rem; color:#8674a6;">0 〜 200%</span>
           </div>
           <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-top:2px;">🎵 BGM 音量</div>
           <div class="slider-row" style="margin-bottom:8px;">
-            <input type="range" id="bgm-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
-            <span class="slider-val-badge" id="bgm-volume-val">100</span>
+            <input type="range" id="bgm-volume-slider" class="fg-slider" min="0" max="200" step="1" value="100" />
+            <span class="slider-val-badge" id="bgm-volume-val">100%</span>
           </div>
           <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">💥 効果音 音量</div>
           <div class="slider-row" style="margin-bottom:10px;">
-            <input type="range" id="sfx-volume-slider" class="fg-slider" min="0" max="100" step="1" value="100" />
-            <span class="slider-val-badge" id="sfx-volume-val">100</span>
+            <input type="range" id="sfx-volume-slider" class="fg-slider" min="0" max="200" step="1" value="100" />
+            <span class="slider-val-badge" id="sfx-volume-val">100%</span>
           </div>
           <div style="font-size:0.74rem; font-weight:800; color:#5b487a; margin-bottom:4px;">🔕 マナーモードでも音を鳴らす</div>
           <div class="toggle-row" id="silent-mode-audio-picker">
@@ -2825,10 +3166,10 @@
 
         <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title" style="flex-wrap:wrap; gap:4px;">
-            <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）</span>
+            <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録</span>
             <span id="settings-best-display" style="font-size:0.72rem; color:#7c4700;">--:--.- / --:--.-</span>
           </div>
-          <button class="fg-danger-btn" id="btn-delete-best">🗑️ ベスト記録を削除</button>
+          <button class="fg-custom-btn" id="btn-open-best-manage" style="width:100%;">🏆 ベスト記録を管理</button>
         </div>
       </div>
 
@@ -2836,6 +3177,206 @@
         <button class="fg-primary-btn" id="btn-close-settings" style="font-size:1.1rem; padding:12px 20px;">閉じて戻る</button>
       </div>
     </div>
+  </div>
+
+  <!-- ================= FULL-SCREEN SKIN SELECT OVERLAY ================= -->
+  <div class="overlay hidden" id="skin-select-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner settings">
+        <div class="modal-en">SKINS</div>
+        <div class="modal-jp">スキン一覧（プレビュー固定）</div>
+      </div>
+
+      <div class="skin-select-fixed-top">
+        <div class="skin-preview-wrap">
+          <canvas id="skin-preview-canvas-full" width="380" height="168"></canvas>
+          <span class="skin-preview-label">3D PREVIEW</span>
+        </div>
+      </div>
+
+      <div class="fg-card-body" style="padding-top:12px;">
+        <div class="palette-editor-box" id="palette-editor-full" style="margin-top:0; margin-bottom:12px;">
+          <div class="palette-row">
+            <span class="palette-label" data-pal-c1-label>🎨 カラー</span>
+            <div class="palette-controls-inline">
+              <input type="color" class="palette-color-input" data-pal-c1 value="#e62984" />
+              <button class="palette-preset-dot" data-pal-preset1="#e62984" style="background:#e62984;" title="ピンク"></button>
+              <button class="palette-preset-dot" data-pal-preset1="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+              <button class="palette-preset-dot" data-pal-preset1="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
+              <button class="palette-preset-dot" data-pal-preset1="#4cd964" style="background:#4cd964;" title="グリーン"></button>
+              <button class="palette-preset-dot" data-pal-preset1="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
+              <button class="palette-preset-dot" data-pal-preset1="#ffffff" style="background:#ffffff;" title="ホワイト"></button>
+            </div>
+          </div>
+          <div class="palette-row">
+            <div>
+              <div class="palette-label">🌈 グラデーション（上から下）</div>
+              <div class="palette-grad-lock-note" data-pal-grad-lock></div>
+            </div>
+            <div class="toggle-row" style="min-width:136px;" data-pal-grad-picker>
+              <button class="mode-btn" data-grad="on" style="padding:5px 8px; font-size:0.74rem;">ON</button>
+              <button class="mode-btn active" data-grad="off" style="padding:5px 8px; font-size:0.74rem;">OFF</button>
+            </div>
+          </div>
+          <div class="palette-row" data-pal-c2-row style="display:none;">
+            <span class="palette-label">🎨 下の色</span>
+            <div class="palette-controls-inline">
+              <input type="color" class="palette-color-input" data-pal-c2 value="#1295db" />
+              <button class="palette-preset-dot" data-pal-preset2="#e62984" style="background:#e62984;" title="ピンク"></button>
+              <button class="palette-preset-dot" data-pal-preset2="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+              <button class="palette-preset-dot" data-pal-preset2="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
+              <button class="palette-preset-dot" data-pal-preset2="#4cd964" style="background:#4cd964;" title="グリーン"></button>
+              <button class="palette-preset-dot" data-pal-preset2="#8e24aa" style="background:#8e24aa;" title="パープル"></button>
+              <button class="palette-preset-dot" data-pal-preset2="#22143a" style="background:#22143a;" title="ダーク"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="costume-grid expanded" id="skin-select-grid">
+          <button class="costume-btn" data-costume="custom">
+            <span class="swatch palette" id="custom-swatch-full"></span>
+            <span>カラーパレット</span>
+          </button>
+          <button class="costume-btn" data-costume="pineapple">
+            <span class="swatch pineapple"></span>
+            <span>パイナップル</span>
+            <span class="costume-lock-sub" data-lock-key="pineapple"></span>
+          </button>
+          <button class="costume-btn" data-costume="taco">
+            <span class="swatch taco"></span>
+            <span>タコ</span>
+            <span class="costume-lock-sub" data-lock-key="taco"></span>
+          </button>
+          <button class="costume-btn" data-costume="kraken">
+            <span class="swatch kraken"></span>
+            <span>クラーケン</span>
+            <span class="costume-lock-sub" data-lock-key="kraken"></span>
+          </button>
+          <button class="costume-btn" data-costume="skier">
+            <span class="swatch skier"></span>
+            <span>スキーヤー</span>
+            <span class="costume-lock-sub" data-lock-key="skier"></span>
+          </button>
+          <button class="costume-btn" data-costume="dragon">
+            <span class="swatch dragon"></span>
+            <span>ドラゴン</span>
+            <span class="costume-lock-sub" data-lock-key="dragon"></span>
+          </button>
+          <button class="costume-btn" data-costume="snowboarder">
+            <span class="swatch snowboarder"></span>
+            <span>スノボ</span>
+            <span class="costume-lock-sub" data-lock-key="snowboarder"></span>
+          </button>
+          <button class="costume-btn" data-costume="snowman">
+            <span class="swatch snowman"></span>
+            <span>雪だるま</span>
+            <span class="costume-lock-sub" data-lock-key="snowman"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-skin-select" style="font-size:1.1rem; padding:12px 20px;">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BEST RECORD MANAGEMENT OVERLAY ================= -->
+  <div class="overlay hidden" id="best-manage-overlay">
+    <div class="fg-card" style="max-width:450px;">
+      <div class="modal-banner" style="background:linear-gradient(135deg,#ffb300 0%,#f57c00 100%);">
+        <div class="modal-en">BEST RECORDS</div>
+        <div class="modal-jp">ベスト記録を管理（個別削除）</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="best-manage-list" id="best-manage-list"></div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-best-manage" style="font-size:1.05rem; padding:11px 20px;">閉じて戻る</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONTROLS CUSTOMIZATION OVERLAY ================= -->
+  <div class="overlay hidden" id="controls-overlay">
+    <div class="fg-card" style="max-width:460px;">
+      <div class="modal-banner customize">
+        <div class="modal-en">CONTROLS</div>
+        <div class="modal-jp">操作カスタマイズ</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="toggle-row" id="controls-tab-picker" style="margin-bottom:12px;">
+          <button class="mode-btn active" data-ctab="km">🖱️ キーマウ</button>
+          <button class="mode-btn" data-ctab="gp">🎮 コントローラー</button>
+          <button class="mode-btn" data-ctab="touch">📱 タップ</button>
+        </div>
+
+        <div id="controls-panel-km">
+          <div class="option-desc" style="margin-bottom:8px;">項目をタップして任意のキー・クリック・サイドボタン（戻る/進む）を押すと割り当てられます（Escでキャンセル）</div>
+          <div class="bind-list" id="km-bind-list"></div>
+        </div>
+
+        <div id="controls-panel-gp" style="display:none;">
+          <div class="option-desc" style="margin-bottom:8px;">項目をタップしてコントローラーのボタンを押すと割り当てられます</div>
+          <div class="bind-list" id="gp-bind-list"></div>
+        </div>
+
+        <div id="controls-panel-touch" style="display:none;">
+          <div class="option-desc" style="margin-bottom:10px;">各ボタンの大きさと画面上の位置を自由に調整できます</div>
+          <button class="fg-primary-btn" id="btn-open-touch-editor" style="font-size:0.98rem; padding:11px 14px; margin-bottom:12px;">✋ 画面上で位置と大きさを編集</button>
+          <div class="option-group" style="margin-bottom:4px;">
+            <div class="option-title"><span>📐 ボタンの大きさ</span><span style="font-size:0.7rem; color:#8674a6;">44 〜 130px</span></div>
+            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">ジャンプ</div>
+            <div class="slider-row" style="margin-bottom:6px;">
+              <input type="range" id="touch-size-jump" class="fg-slider" min="44" max="130" step="2" value="84" />
+              <span class="slider-val-badge" id="touch-size-jump-val">84px</span>
+            </div>
+            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">ダイブ</div>
+            <div class="slider-row" style="margin-bottom:6px;">
+              <input type="range" id="touch-size-dive" class="fg-slider" min="44" max="130" step="2" value="68" />
+              <span class="slider-val-badge" id="touch-size-dive-val">68px</span>
+            </div>
+            <div style="font-size:0.74rem; font-weight:800; color:#5b487a;">掴み</div>
+            <div class="slider-row">
+              <input type="range" id="touch-size-grab" class="fg-slider" min="44" max="130" step="2" value="62" />
+              <span class="slider-val-badge" id="touch-size-grab-val">62px</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <div class="customize-footer-row">
+          <button class="fg-reset-btn" id="btn-reset-controls">🔄 初期設定に戻す</button>
+          <button class="fg-primary-btn" id="btn-close-controls" style="flex:1; font-size:1.05rem; padding:11px 14px;">完了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LIVE TOUCH LAYOUT EDITOR OVERLAY ================= -->
+  <div id="touch-editor-overlay" class="hidden">
+    <div class="touch-editor-toolbar">
+      <div class="touch-editor-title">
+        <span>✋ ドラッグで移動 / タップで選択</span>
+        <span id="touch-editor-selected-name" style="color:#ff2e93;">ジャンプ</span>
+      </div>
+      <div class="slider-row" style="margin-bottom:8px;">
+        <span style="font-size:0.74rem; font-weight:900; color:#5b487a;">サイズ</span>
+        <input type="range" id="touch-editor-size-slider" class="fg-slider" min="44" max="130" step="2" value="84" />
+        <span class="slider-val-badge" id="touch-editor-size-val">84px</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="fg-secondary-btn" id="btn-touch-editor-reset" style="flex:1; padding:8px 10px; font-size:0.82rem;">🔄 配置リセット</button>
+        <button class="fg-primary-btn" id="btn-touch-editor-done" style="flex:1; padding:8px 10px; font-size:0.9rem;">完了</button>
+      </div>
+    </div>
+    <button class="touch-editor-btn-proxy selected" data-tbtn="jump" id="proxy-touch-jump" style="background:linear-gradient(180deg,#ff4ca6,#d91474);">ジャンプ</button>
+    <button class="touch-editor-btn-proxy" data-tbtn="dive" id="proxy-touch-dive" style="background:linear-gradient(180deg,#29b6f6,#0277bd);">ダイブ</button>
+    <button class="touch-editor-btn-proxy" data-tbtn="grab" id="proxy-touch-grab" style="background:linear-gradient(180deg,#ffca28,#ef6c00);">掴み</button>
   </div>
 
   <!-- ================= RULE SETTINGS OVERLAY ================= -->
@@ -3632,11 +4173,11 @@
           this.sfxGain = null;
           this.noiseBuffer = null;
 
-          // User volume controls (0..100 persisted in localStorage)
+          // User volume controls (0..200% persisted in localStorage)
           this.bgmVolume = (() => {
             try {
               const v = parseInt(localStorage.getItem('fg_js_bgm_vol'), 10);
-              return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1.0;
+              return Number.isFinite(v) ? Math.min(200, Math.max(0, v)) / 100 : 1.0;
             } catch (_) {
               return 1.0;
             }
@@ -3644,7 +4185,7 @@
           this.sfxVolume = (() => {
             try {
               const v = parseInt(localStorage.getItem('fg_js_sfx_vol'), 10);
-              return Number.isFinite(v) ? Math.min(100, Math.max(0, v)) / 100 : 1.0;
+              return Number.isFinite(v) ? Math.min(200, Math.max(0, v)) / 100 : 1.0;
             } catch (_) {
               return 1.0;
             }
@@ -3857,7 +4398,7 @@
         }
 
         setBgmVolume(pct) {
-          const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+          const clamped = Math.min(200, Math.max(0, Math.round(pct)));
           this.bgmVolume = clamped / 100;
           try {
             localStorage.setItem('fg_js_bgm_vol', String(clamped));
@@ -3870,7 +4411,7 @@
         }
 
         setSfxVolume(pct) {
-          const clamped = Math.min(100, Math.max(0, Math.round(pct)));
+          const clamped = Math.min(200, Math.max(0, Math.round(pct)));
           this.sfxVolume = clamped / 100;
           try {
             localStorage.setItem('fg_js_sfx_vol', String(clamped));
@@ -5851,15 +6392,18 @@
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
+        const pCylGeo = remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), 0.86);
+        const cyl = new THREE.Mesh(pCylGeo, bodyMat);
         cyl.position.y = 0.86;
         root.add(cyl);
 
-        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
+        const pTopGeo = remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 18, 14), 1.22);
+        const topDome = new THREE.Mesh(pTopGeo, bodyMat);
         topDome.position.y = 1.22;
         root.add(topDome);
 
-        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
+        const pBotGeo = remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 18, 14), 0.50);
+        const botDome = new THREE.Mesh(pBotGeo, bodyMat);
         botDome.position.y = 0.50;
         root.add(botDome);
 
@@ -6942,11 +7486,68 @@
         shadowDisc: null
       };
 
+      const STARTER_PALETTE_COLORS = ['#e62984', '#1295db', '#ebb81c'];
+      const LEGACY_STARTER_HEX = { pink: '#e62984', blue: '#1295db', lemon: '#ebb81c' };
+      const customGradTexCache = new Map();
+
+      function normalizeHexColor(val, fallback = '#e62984') {
+        if (typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim())) {
+          return val.trim().toLowerCase();
+        }
+        return fallback;
+      }
+
+      function hexStrToInt(hexStr) {
+        return parseInt(normalizeHexColor(hexStr).slice(1), 16);
+      }
+
+      function darkenHexInt(hexStr, factor = 0.78) {
+        const c = hexStrToInt(hexStr);
+        const r = Math.min(255, Math.max(0, Math.round(((c >> 16) & 255) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(((c >> 8) & 255) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round((c & 255) * factor)));
+        return (r << 16) | (g << 8) | b;
+      }
+
+      function remapBeanBodyVerticalUV(geo, offsetY) {
+        const pos = geo.attributes.position;
+        const uv = geo.attributes.uv;
+        if (pos && uv) {
+          for (let i = 0; i < pos.count; i++) {
+            const worldY = pos.getY(i) + offsetY;
+            const v = THREE.MathUtils.clamp(worldY / 1.69, 0.0, 1.0);
+            uv.setY(i, v);
+          }
+          uv.needsUpdate = true;
+        }
+        return geo;
+      }
+
+      function getCustomGradientTexture(topHex, botHex) {
+        const c1 = normalizeHexColor(topHex, '#e62984');
+        const c2 = normalizeHexColor(botHex, '#1295db');
+        const key = `${c1}_${c2}`;
+        if (customGradTexCache.has(key)) return customGradTexCache.get(key);
+        const canvas = document.createElement('canvas');
+        canvas.width = 64;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0.0, c1);
+        grad.addColorStop(1.0, c2);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 256);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        customGradTexCache.set(key, tex);
+        return tex;
+      }
+
       const COSTUMES = {
+        custom:      { texKey: 'custom',      color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         pineapple:   { texKey: 'pineapple',   color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        pink:        { texKey: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        blue:        { texKey: null,          color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
-        lemon:       { texKey: null,          color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         taco:        { texKey: null,          color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false },
         kraken:      { texKey: null,          color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false, snowboarder: false, snowman: false },
         skier:       { texKey: null,          color: 0xff6b2b, limbColor: 0x1e6bd6, crown: false, taco: false, kraken: false, skier: true,  dragon: false, snowboarder: false, snowman: false },
@@ -6965,10 +7566,44 @@
         snowman: 300
       };
 
-      function getCostumeBodyMap(cfg) {
-        if (cfg.texKey === 'pineapple') return pineappleTexture;
-        if (cfg.texKey === 'snowboarder') return snowboarderTexture;
-        return null;
+      function resolveBeanAppearance(key, customOpts) {
+        let resolvedKey = key;
+        let c1 = customOpts && customOpts.c1 ? normalizeHexColor(customOpts.c1) : null;
+        let c2 = customOpts && customOpts.c2 ? normalizeHexColor(customOpts.c2) : null;
+        let cg = Boolean(customOpts && customOpts.cg);
+        if (LEGACY_STARTER_HEX[resolvedKey]) {
+          c1 = LEGACY_STARTER_HEX[resolvedKey];
+          cg = false;
+          resolvedKey = 'custom';
+        }
+        const cfg = COSTUMES[resolvedKey] || COSTUMES.custom;
+        if (cfg.texKey === 'custom') {
+          const topHex = c1 || (typeof gameState !== 'undefined' ? gameState.customColor1 : '#e62984') || '#e62984';
+          const botHex = c2 || (typeof gameState !== 'undefined' ? gameState.customColor2 : '#1295db') || '#1295db';
+          if (cg) {
+            return {
+              cfg,
+              map: getCustomGradientTexture(topHex, botHex),
+              color: 0xffffff,
+              limbColor: darkenHexInt(botHex, 0.82)
+            };
+          }
+          return {
+            cfg,
+            map: null,
+            color: hexStrToInt(topHex),
+            limbColor: darkenHexInt(topHex, 0.80)
+          };
+        }
+        let map = null;
+        if (cfg.texKey === 'pineapple') map = pineappleTexture;
+        else if (cfg.texKey === 'snowboarder') map = snowboarderTexture;
+        return {
+          cfg,
+          map,
+          color: cfg.color,
+          limbColor: cfg.limbColor
+        };
       }
 
       function buildExtraCostumeAccessories(parentGroup) {
@@ -7293,17 +7928,17 @@
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), bodyMat);
+        const cyl = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 18), 0.86), bodyMat);
         cyl.position.y = 0.86;
         cyl.castShadow = true;
         tiltPivot.add(cyl);
 
-        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 18, 14), bodyMat);
+        const topDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 18, 14), 1.22), bodyMat);
         topDome.position.y = 1.22;
         topDome.castShadow = true;
         tiltPivot.add(topDome);
 
-        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 18, 14), bodyMat);
+        const botDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 18, 14), 0.50), bodyMat);
         botDome.position.y = 0.50;
         botDome.castShadow = true;
         tiltPivot.add(botDome);
@@ -7495,12 +8130,17 @@
       }
 
       function applyCostume(key) {
-        const cfg = COSTUMES[key] || COSTUMES.pineapple;
-        const bMap = getCostumeBodyMap(cfg);
-        playerMesh.bodyMat.map = bMap;
-        playerMesh.bodyMat.color.setHex(cfg.color);
+        const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+        const app = resolveBeanAppearance(key, {
+          c1: gameState.customColor1,
+          c2: gameState.customColor2,
+          cg: gradUnlocked && Boolean(gameState.customGradEnabled)
+        });
+        const cfg = app.cfg;
+        playerMesh.bodyMat.map = app.map;
+        playerMesh.bodyMat.color.setHex(app.color);
         playerMesh.bodyMat.needsUpdate = true;
-        playerMesh.limbMat.color.setHex(cfg.limbColor);
+        playerMesh.limbMat.color.setHex(app.limbColor);
         playerMesh.pineappleCrown.visible = Boolean(cfg.crown);
         if (playerMesh.tacoGroup) playerMesh.tacoGroup.visible = Boolean(cfg.taco);
         if (playerMesh.krakenGroup) playerMesh.krakenGroup.visible = Boolean(cfg.kraken);
@@ -7510,10 +8150,10 @@
         if (playerMesh.snowmanGroup) playerMesh.snowmanGroup.visible = Boolean(cfg.snowman);
 
         if (previewBean) {
-          previewBean.bodyMat.map = bMap;
-          previewBean.bodyMat.color.setHex(cfg.color);
+          previewBean.bodyMat.map = app.map;
+          previewBean.bodyMat.color.setHex(app.color);
           previewBean.bodyMat.needsUpdate = true;
-          previewBean.limbMat.color.setHex(cfg.limbColor);
+          previewBean.limbMat.color.setHex(app.limbColor);
           previewBean.crownGroup.visible = Boolean(cfg.crown);
           if (previewBean.tacoGroup) previewBean.tacoGroup.visible = Boolean(cfg.taco);
           if (previewBean.krakenGroup) previewBean.krakenGroup.visible = Boolean(cfg.kraken);
@@ -7573,35 +8213,36 @@
         return sprite;
       }
 
-      function createRemoteBeanVisual(costumeKey, playerName) {
-        const cfg = COSTUMES[costumeKey] || COSTUMES.pineapple;
+      function createRemoteBeanVisual(costumeKey, playerName, customOpts) {
+        const app = resolveBeanAppearance(costumeKey, customOpts);
+        const cfg = app.cfg;
         const root = new THREE.Group();
         const tiltPivot = new THREE.Group();
         root.add(tiltPivot);
 
         const bodyMat = new THREE.MeshPhongMaterial({
-          map: getCostumeBodyMap(cfg),
-          color: cfg.color,
+          map: app.map,
+          color: app.color,
           shininess: 48
         });
         const limbMat = new THREE.MeshPhongMaterial({
-          color: cfg.limbColor,
+          color: app.limbColor,
           shininess: 42
         });
         const faceMat = new THREE.MeshPhongMaterial({ color: 0xebe0d6, shininess: 30 });
         const eyeMat = new THREE.MeshPhongMaterial({ color: 0x160f26, shininess: 90 });
 
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 14), bodyMat);
+        const cyl = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.CylinderGeometry(0.47, 0.50, 0.72, 14), 0.86), bodyMat);
         cyl.position.y = 0.86;
         cyl.castShadow = true;
         tiltPivot.add(cyl);
 
-        const topDome = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 10), bodyMat);
+        const topDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.47, 14, 10), 1.22), bodyMat);
         topDome.position.y = 1.22;
         topDome.castShadow = true;
         tiltPivot.add(topDome);
 
-        const botDome = new THREE.Mesh(new THREE.SphereGeometry(0.50, 14, 10), bodyMat);
+        const botDome = new THREE.Mesh(remapBeanBodyVerticalUV(new THREE.SphereGeometry(0.50, 14, 10), 0.50), bodyMat);
         botDome.position.y = 0.50;
         botDome.castShadow = true;
         tiltPivot.add(botDome);
@@ -7716,17 +8357,20 @@
           nameSprite,
           shadowDisc,
           costumeKey,
+          styleSig: `${costumeKey}|${customOpts?.c1 || ''}|${customOpts?.c2 || ''}|${customOpts?.cg ? 1 : 0}`,
           playerName
         };
       }
 
-      function updateRemoteBeanVisualStyle(visual, costumeKey, playerName) {
-        if (visual.costumeKey !== costumeKey) {
-          const cfg = COSTUMES[costumeKey] || COSTUMES.pineapple;
-          visual.bodyMat.map = getCostumeBodyMap(cfg);
-          visual.bodyMat.color.setHex(cfg.color);
+      function updateRemoteBeanVisualStyle(visual, costumeKey, playerName, customOpts) {
+        const nextSig = `${costumeKey}|${customOpts?.c1 || ''}|${customOpts?.c2 || ''}|${customOpts?.cg ? 1 : 0}`;
+        if (visual.styleSig !== nextSig) {
+          const app = resolveBeanAppearance(costumeKey, customOpts);
+          const cfg = app.cfg;
+          visual.bodyMat.map = app.map;
+          visual.bodyMat.color.setHex(app.color);
           visual.bodyMat.needsUpdate = true;
-          visual.limbMat.color.setHex(cfg.limbColor);
+          visual.limbMat.color.setHex(app.limbColor);
           visual.crownGroup.visible = Boolean(cfg.crown);
           if (visual.tacoGroup) visual.tacoGroup.visible = Boolean(cfg.taco);
           if (visual.krakenGroup) visual.krakenGroup.visible = Boolean(cfg.kraken);
@@ -7735,6 +8379,7 @@
           if (visual.snowboarderGroup) visual.snowboarderGroup.visible = Boolean(cfg.snowboarder);
           if (visual.snowmanGroup) visual.snowmanGroup.visible = Boolean(cfg.snowman);
           visual.costumeKey = costumeKey;
+          visual.styleSig = nextSig;
         }
         if (visual.playerName !== playerName) {
           visual.root.remove(visual.nameSprite);
@@ -8212,7 +8857,12 @@
       function collectLocalSaveData() {
         return {
           name: online.myName || 'ビーン',
-          costume: gameState.selectedCostume || 'pink',
+          costume: gameState.selectedCostume || 'custom',
+          customColor1: gameState.customColor1 || '#e62984',
+          customColor2: gameState.customColor2 || '#1295db',
+          customGradEnabled: Boolean(gameState.customGradEnabled),
+          cameraSensitivity: gameState.cameraSensitivity || 1.0,
+          controls: controlsCfg,
           quickWins: gameState.quickWins || 0,
           qmp: gameState.qmp || 1000,
           qmpJs: gameState.qmpJs || 1000,
@@ -8329,15 +8979,44 @@
             }
           });
 
-          if (data.costume && COSTUMES[data.costume]) {
-            const reqWins = COSTUME_UNLOCK_WINS[data.costume] || 0;
-            if (gameState.quickWins >= reqWins) {
-              gameState.selectedCostume = data.costume;
-              try { localStorage.setItem('fg_js_costume', gameState.selectedCostume); } catch (_) {}
-              applyCostume(gameState.selectedCostume);
-              document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => {
-                b.classList.toggle('active', b.dataset.costume === gameState.selectedCostume);
-              });
+          if (typeof data.customColor1 === 'string') {
+            gameState.customColor1 = normalizeHexColor(data.customColor1, gameState.customColor1);
+            try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
+          }
+          if (typeof data.customColor2 === 'string') {
+            gameState.customColor2 = normalizeHexColor(data.customColor2, gameState.customColor2);
+            try { localStorage.setItem('fg_js_custom_c2', gameState.customColor2); } catch (_) {}
+          }
+          if (typeof data.customGradEnabled === 'boolean') {
+            gameState.customGradEnabled = data.customGradEnabled && Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+            try { localStorage.setItem('fg_js_custom_grad', gameState.customGradEnabled ? '1' : '0'); } catch (_) {}
+          }
+          if (typeof data.cameraSensitivity === 'number' && Number.isFinite(data.cameraSensitivity)) {
+            gameState.cameraSensitivity = THREE.MathUtils.clamp(Math.round(data.cameraSensitivity * 10) / 10, 0.2, 3.0);
+            try { localStorage.setItem('fg_js_cam_sens', String(gameState.cameraSensitivity)); } catch (_) {}
+            const sensS = document.getElementById('cam-sens-slider');
+            const sensV = document.getElementById('cam-sens-val');
+            if (sensS) sensS.value = gameState.cameraSensitivity.toFixed(1);
+            if (sensV) sensV.textContent = `${gameState.cameraSensitivity.toFixed(1)}x`;
+          }
+          if (data.controls && typeof data.controls === 'object') {
+            mergeAndSaveControls(data.controls);
+          }
+          if (data.costume) {
+            let nextCostume = data.costume;
+            if (LEGACY_STARTER_HEX[nextCostume]) {
+              gameState.customColor1 = LEGACY_STARTER_HEX[nextCostume];
+              try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
+              nextCostume = 'custom';
+            }
+            if (COSTUMES[nextCostume]) {
+              const reqWins = COSTUME_UNLOCK_WINS[nextCostume] || 0;
+              if (gameState.quickWins >= reqWins) {
+                gameState.selectedCostume = nextCostume;
+                try { localStorage.setItem('fg_js_costume', gameState.selectedCostume); } catch (_) {}
+                applyCostume(gameState.selectedCostume);
+                if (window.syncSkinSelectionUI) window.syncSkinSelectionUI();
+              }
             }
           }
 
@@ -8361,17 +9040,19 @@
 
           if (typeof data.bgmVolume === 'number') {
             sfx.setBgmVolume(data.bgmVolume);
+            const bPct = Math.round(sfx.bgmVolume * 100);
             const s = document.getElementById('bgm-volume-slider');
             const v = document.getElementById('bgm-volume-val');
-            if (s) s.value = String(Math.round(data.bgmVolume));
-            if (v) v.textContent = String(Math.round(data.bgmVolume));
+            if (s) s.value = String(bPct);
+            if (v) v.textContent = `${bPct}%`;
           }
           if (typeof data.sfxVolume === 'number') {
             sfx.setSfxVolume(data.sfxVolume);
+            const xPct = Math.round(sfx.sfxVolume * 100);
             const s = document.getElementById('sfx-volume-slider');
             const v = document.getElementById('sfx-volume-val');
-            if (s) s.value = String(Math.round(data.sfxVolume));
-            if (v) v.textContent = String(Math.round(data.sfxVolume));
+            if (s) s.value = String(xPct);
+            if (v) v.textContent = `${xPct}%`;
           }
           if (typeof data.playInSilentMode === 'boolean') {
             sfx.setPlayInSilentMode(data.playInSilentMode);
@@ -8613,17 +9294,50 @@
         maxQmpRo: Math.max(loadQmpKey('fg_js_max_qmp_ro', 'fg_js_qmp_ro'), loadQmpKey('fg_js_qmp_ro', null)),
         maxQmpTi: Math.max(loadQmpKey('fg_js_max_qmp_ti', 'fg_js_qmp_ti'), loadQmpKey('fg_js_qmp_ti', null)),
         hostLeaveGoTitle: false,
+        customColor1: (() => {
+          try {
+            const saved = localStorage.getItem('fg_js_custom_c1');
+            if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) return saved.toLowerCase();
+            const oldC = localStorage.getItem('fg_js_costume');
+            const picked = LEGACY_STARTER_HEX[oldC] || STARTER_PALETTE_COLORS[Math.floor(Math.random() * STARTER_PALETTE_COLORS.length)];
+            localStorage.setItem('fg_js_custom_c1', picked);
+            return picked;
+          } catch (_) {
+            return STARTER_PALETTE_COLORS[Math.floor(Math.random() * STARTER_PALETTE_COLORS.length)];
+          }
+        })(),
+        customColor2: (() => {
+          try {
+            const saved = localStorage.getItem('fg_js_custom_c2');
+            if (saved && /^#[0-9a-fA-F]{6}$/.test(saved)) return saved.toLowerCase();
+          } catch (_) {}
+          return '#1295db';
+        })(),
+        customGradEnabled: (() => {
+          try {
+            return localStorage.getItem('fg_js_custom_grad') === '1';
+          } catch (_) {
+            return false;
+          }
+        })(),
         selectedCostume: (() => {
-          const starterList = ['pink', 'blue', 'lemon'];
-          const randomStarter = () => starterList[Math.floor(Math.random() * starterList.length)];
           try {
             const wins = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10) || 0;
             const c = localStorage.getItem('fg_js_costume');
+            if (LEGACY_STARTER_HEX[c]) return 'custom';
             const reqWins = COSTUME_UNLOCK_WINS[c] || 0;
-            if (reqWins > 0 && wins < reqWins) return randomStarter();
-            return COSTUMES[c] ? c : randomStarter();
+            if (reqWins > 0 && wins < reqWins) return 'custom';
+            return COSTUMES[c] ? c : 'custom';
           } catch (_) {
-            return randomStarter();
+            return 'custom';
+          }
+        })(),
+        cameraSensitivity: (() => {
+          try {
+            const v = parseFloat(localStorage.getItem('fg_js_cam_sens'));
+            return Number.isFinite(v) ? THREE.MathUtils.clamp(Math.round(v * 10) / 10, 0.2, 3.0) : 1.0;
+          } catch (_) {
+            return 1.0;
           }
         })(),
         elapsed: 0,
@@ -9928,7 +10642,12 @@
         return finalName;
       }
 
-      function getCostumeSwatchCss(key) {
+      function getCostumeSwatchCss(key, c1, c2, cg) {
+        if (key === 'custom') {
+          const topC = normalizeHexColor(c1, '#e62984');
+          const botC = normalizeHexColor(c2, '#1295db');
+          return cg ? `linear-gradient(180deg,${topC} 0%,${botC} 100%)` : topC;
+        }
         if (key === 'pink') return 'linear-gradient(135deg,#f0469b,#c9126d)';
         if (key === 'blue') return 'linear-gradient(135deg,#25a0e0,#0165a3)';
         if (key === 'lemon') return 'linear-gradient(135deg,#f5cc38,#d98a0b)';
@@ -9939,6 +10658,15 @@
         if (key === 'snowboarder') return 'linear-gradient(135deg,#ff3d57,#ff8f00,#ff2e93,#4527a0)';
         if (key === 'snowman') return 'linear-gradient(180deg,#5e2ca5 30%,#ffffff 32%,#ff2e63 72%,#e3f2fd 74%)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
+      }
+
+      function getMyCustomPaletteSyncFields() {
+        const gradOk = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+        return {
+          c1: gameState.customColor1 || '#e62984',
+          c2: gameState.customColor2 || '#1295db',
+          cg: Boolean(gradOk && gameState.customGradEnabled)
+        };
       }
 
       function clearRemotePlayers() {
@@ -10026,7 +10754,7 @@
 
           const dot = document.createElement('span');
           dot.className = 'lobby-dot';
-          dot.style.background = getCostumeSwatchCss(p.costume);
+          dot.style.background = getCostumeSwatchCss(p.costume, p.c1, p.c2, p.cg);
 
           const nameSpan = document.createElement('span');
           nameSpan.textContent = p.name || 'ビーン';
@@ -10308,6 +11036,7 @@
               id: online.myId,
               name,
               costume: gameState.selectedCostume,
+              ...getMyCustomPaletteSyncFields(),
               slot: myRandomSlot,
               wins: 0,
               x: Number(spawn.x.toFixed(2)),
@@ -10398,6 +11127,7 @@
               id: online.myId,
               name,
               costume: gameState.selectedCostume,
+              ...getMyCustomPaletteSyncFields(),
               slot,
               wins: 0,
               x: Number(spawn.x.toFixed(2)),
@@ -10591,8 +11321,10 @@
             }
             leaveOnlineRoom(false);
             if (!online.merging) {
-              document.getElementById('settings-overlay').classList.add('hidden');
-              document.getElementById('customize-overlay').classList.add('hidden');
+              ['settings-overlay', 'skin-select-overlay', 'best-manage-overlay', 'controls-overlay', 'touch-editor-overlay', 'customize-overlay'].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+              });
               document.getElementById('online-overlay').classList.remove('hidden');
             }
             showOnlineMessage('ルームが閉じられました。');
@@ -10613,6 +11345,7 @@
             });
             return;
           }
+          const isQuickLobbySecretNow = Boolean(data.isPublic && data.status === 'lobby');
           gameState.minRemainingTiles = typeof data.minRemainingTiles === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.minRemainingTiles), 0, ARENA.TILE_COUNT)
             : (data.tileFallEnabled === false ? ARENA.TILE_COUNT : 2);
@@ -10622,7 +11355,7 @@
           if (data.stage && data.status !== 'lobby') {
             gameState.currentStage = (data.stage === 'hex_a_gone' || data.stage === 'roll_off' || data.stage === 'thin_ice') ? data.stage : 'jump_showdown';
           }
-          if (typeof data.thinIceLayers === 'number') {
+          if (!isQuickLobbySecretNow && typeof data.thinIceLayers === 'number') {
             gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(data.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
           }
           if (data.hexGoneTiles && typeof data.hexGoneTiles === 'object' && gameState.currentStage === 'hex_a_gone') {
@@ -10646,15 +11379,23 @@
             : Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
-          gameState.lowGravity = Boolean(data.lowGravity);
-          gameState.roSameDir = Boolean(data.roSameDir);
-          if (data.roSameDirSign === 1 || data.roSameDirSign === -1) {
-            gameState.roSameDirSign = data.roSameDirSign;
+          if (isQuickLobbySecretNow) {
+            // Prevent leaking upcoming Quick Match modifiers (low gravity / same-dir / blast balls) in top-left HUD or 3D background before start
+            gameState.lowGravity = false;
+            gameState.roSameDir = false;
+            gameState.blastBallCount = 0;
+            gameState.knockbackMult = 1.0;
+          } else {
+            gameState.lowGravity = Boolean(data.lowGravity);
+            gameState.roSameDir = Boolean(data.roSameDir);
+            if (data.roSameDirSign === 1 || data.roSameDirSign === -1) {
+              gameState.roSameDirSign = data.roSameDirSign;
+            }
+            gameState.blastBallCount = typeof data.blastBallCount === 'number'
+              ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
+              : 0;
+            gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           }
-          gameState.blastBallCount = typeof data.blastBallCount === 'number'
-            ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
-            : 0;
-          gameState.knockbackMult = typeof data.knockbackMult === 'number' ? data.knockbackMult : 1.0;
           syncCustomizeUI();
 
           // Sync falling tiles authoritatively from host
@@ -10834,11 +11575,14 @@
 
             let rp = remotePlayers.get(p.id);
             if (!rp) {
-              const visual = createRemoteBeanVisual(p.costume || 'pineapple', p.name || 'ビーン');
+              const visual = createRemoteBeanVisual(p.costume || 'custom', p.name || 'ビーン', { c1: p.c1, c2: p.c2, cg: p.cg });
               rp = {
                 id: p.id,
                 name: p.name || 'ビーン',
-                costume: p.costume || 'pineapple',
+                costume: p.costume || 'custom',
+                c1: p.c1 || null,
+                c2: p.c2 || null,
+                cg: Boolean(p.cg),
                 slot: p.slot || 0,
                 alive: p.alive !== false,
                 eliminatedAt: p.eliminatedAt || null,
@@ -10875,7 +11619,10 @@
               const prevHeldBallId = rp.heldBallId;
               const nextHeldBallId = typeof p.heldBallId === 'number' ? p.heldBallId : null;
               rp.name = p.name || 'ビーン';
-              rp.costume = p.costume || 'pineapple';
+              rp.costume = p.costume || 'custom';
+              rp.c1 = p.c1 || null;
+              rp.c2 = p.c2 || null;
+              rp.cg = Boolean(p.cg);
               rp.slot = p.slot || 0;
               rp.alive = p.alive !== false;
               rp.eliminatedAt = p.eliminatedAt || null;
@@ -10981,7 +11728,7 @@
                 }
               }
               rp.lastNetUpdate = performance.now();
-              updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name);
+              updateRemoteBeanVisualStyle(rp.visual, rp.costume, rp.name, { c1: rp.c1, c2: rp.c2, cg: rp.cg });
             }
           });
 
@@ -11210,6 +11957,10 @@
           getSanitizedName();
           settingsOvBeforeStart.classList.add('hidden');
         }
+        ['skin-select-overlay', 'best-manage-overlay', 'controls-overlay', 'touch-editor-overlay'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.add('hidden');
@@ -11279,6 +12030,7 @@
           id: online.myId,
           name: online.myName,
           costume: gameState.selectedCostume,
+          ...getMyCustomPaletteSyncFields(),
           slot: online.mySlot,
           round: online.lastRoundHandled,
           x: Number(player.x.toFixed(2)),
@@ -12167,6 +12919,258 @@
       // =========================================================================
       // 8. INPUT HANDLING (KEYBOARD, MOUSE ORBIT, AUTO-ENABLED LEFT-TAP JOYSTICK)
       // =========================================================================
+      const CONTROLS_STORAGE_KEY = 'fg_js_controls_v1';
+      const DEFAULT_CONTROLS = {
+        km: {
+          up: 'KeyW',
+          down: 'KeyS',
+          left: 'KeyA',
+          right: 'KeyD',
+          jump: 'Space',
+          dive: 'ShiftLeft',
+          diveAlt: 'Mouse2',
+          grab: 'KeyG',
+          camLeft: 'KeyQ',
+          camRight: 'KeyE',
+          pause: 'KeyP',
+          restart: 'KeyR'
+        },
+        gp: {
+          jump: 0,
+          dive: 2,
+          grab: 5,
+          pause: 9,
+          restart: 8
+        },
+        touch: {
+          jump: { xPct: null, yPct: null, size: 84 },
+          dive: { xPct: null, yPct: null, size: 68 },
+          grab: { xPct: null, yPct: null, size: 62 }
+        }
+      };
+
+      function cloneDefaultControls() {
+        return {
+          km: { ...DEFAULT_CONTROLS.km },
+          gp: { ...DEFAULT_CONTROLS.gp },
+          touch: {
+            jump: { ...DEFAULT_CONTROLS.touch.jump },
+            dive: { ...DEFAULT_CONTROLS.touch.dive },
+            grab: { ...DEFAULT_CONTROLS.touch.grab }
+          }
+        };
+      }
+
+      function sanitizeControlsObj(raw) {
+        const res = cloneDefaultControls();
+        if (!raw || typeof raw !== 'object') return res;
+        if (raw.km && typeof raw.km === 'object') {
+          for (const k of Object.keys(DEFAULT_CONTROLS.km)) {
+            if (typeof raw.km[k] === 'string' && raw.km[k].trim()) {
+              res.km[k] = raw.km[k].trim();
+            }
+          }
+        }
+        if (raw.gp && typeof raw.gp === 'object') {
+          for (const k of Object.keys(DEFAULT_CONTROLS.gp)) {
+            if (typeof raw.gp[k] === 'number' && Number.isFinite(raw.gp[k]) && raw.gp[k] >= 0 && raw.gp[k] <= 20) {
+              res.gp[k] = Math.round(raw.gp[k]);
+            }
+          }
+        }
+        if (raw.touch && typeof raw.touch === 'object') {
+          for (const k of ['jump', 'dive', 'grab']) {
+            const t = raw.touch[k];
+            if (t && typeof t === 'object') {
+              if (typeof t.size === 'number' && Number.isFinite(t.size)) {
+                res.touch[k].size = THREE.MathUtils.clamp(Math.round(t.size), 44, 130);
+              }
+              if (typeof t.xPct === 'number' && Number.isFinite(t.xPct) && typeof t.yPct === 'number' && Number.isFinite(t.yPct)) {
+                res.touch[k].xPct = THREE.MathUtils.clamp(t.xPct, 3, 97);
+                res.touch[k].yPct = THREE.MathUtils.clamp(t.yPct, 5, 96);
+              }
+            }
+          }
+        }
+        return res;
+      }
+
+      function loadControlsConfig() {
+        try {
+          const raw = localStorage.getItem(CONTROLS_STORAGE_KEY);
+          if (!raw) return cloneDefaultControls();
+          return sanitizeControlsObj(JSON.parse(raw));
+        } catch (_) {
+          return cloneDefaultControls();
+        }
+      }
+
+      let controlsCfg = loadControlsConfig();
+      const mouseButtonsDown = {};
+      let kmListeningAction = null;
+      let gpListeningAction = null;
+
+      function saveControlsConfig() {
+        try {
+          localStorage.setItem(CONTROLS_STORAGE_KEY, JSON.stringify(controlsCfg));
+        } catch (_) {}
+      }
+
+      function mergeAndSaveControls(obj) {
+        controlsCfg = sanitizeControlsObj(obj);
+        saveControlsConfig();
+        applyTouchButtonsLayout();
+        if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+      }
+
+      function formatKmCode(code) {
+        if (!code) return '未設定';
+        const map = {
+          Space: 'Space',
+          ShiftLeft: '左Shift',
+          ShiftRight: '右Shift',
+          ControlLeft: '左Ctrl',
+          ControlRight: '右Ctrl',
+          AltLeft: '左Alt',
+          AltRight: '右Alt',
+          Tab: 'Tab',
+          Enter: 'Enter',
+          Backspace: 'Backspace',
+          ArrowUp: '↑',
+          ArrowDown: '↓',
+          ArrowLeft: '←',
+          ArrowRight: '→',
+          Mouse0: '左クリック',
+          Mouse1: '中クリック',
+          Mouse2: '右クリック',
+          Mouse3: 'サイド(戻る)',
+          Mouse4: 'サイド(進む)'
+        };
+        if (map[code]) return map[code];
+        if (code.startsWith('Key')) return code.slice(3);
+        if (code.startsWith('Digit')) return code.slice(5);
+        return code;
+      }
+
+      function formatGpButton(idx) {
+        const names = {
+          0: 'A / × (0)',
+          1: 'B / ○ (1)',
+          2: 'X / □ (2)',
+          3: 'Y / △ (3)',
+          4: 'LB / L1 (4)',
+          5: 'RB / R1 (5)',
+          6: 'LT / L2 (6)',
+          7: 'RT / R2 (7)',
+          8: 'Back / Share (8)',
+          9: 'Start / Opt (9)',
+          10: 'L3 (10)',
+          11: 'R3 (11)',
+          12: '十字↑ (12)',
+          13: '十字↓ (13)',
+          14: '十字← (14)',
+          15: '十字→ (15)'
+        };
+        return names[idx] || `Button ${idx}`;
+      }
+
+      function isKmCodeBoundElsewhere(code, ignoreActions) {
+        for (const [act, val] of Object.entries(controlsCfg.km)) {
+          if (ignoreActions && ignoreActions.includes(act)) continue;
+          if (val === code) return true;
+        }
+        return false;
+      }
+
+      function isKmActionDown(action) {
+        const code = controlsCfg.km[action];
+        if (code && (keys[code] || mouseButtonsDown[code])) return true;
+        if (action === 'dive') {
+          const alt = controlsCfg.km.diveAlt;
+          if (alt && (keys[alt] || mouseButtonsDown[alt])) return true;
+        }
+        // Keep Arrow keys working as fallback for movement unless explicitly rebound to another action
+        if (action === 'up' && !isKmCodeBoundElsewhere('ArrowUp', ['up']) && keys['ArrowUp']) return true;
+        if (action === 'down' && !isKmCodeBoundElsewhere('ArrowDown', ['down']) && keys['ArrowDown']) return true;
+        if (action === 'left' && !isKmCodeBoundElsewhere('ArrowLeft', ['left']) && keys['ArrowLeft']) return true;
+        if (action === 'right' && !isKmCodeBoundElsewhere('ArrowRight', ['right']) && keys['ArrowRight']) return true;
+        return false;
+      }
+
+      function getTouchButtonCenterPx(name) {
+        const vw = window.innerWidth || 390;
+        const vh = window.innerHeight || 844;
+        const cfg = controlsCfg.touch[name];
+        const size = cfg ? cfg.size : 72;
+        if (cfg && typeof cfg.xPct === 'number' && typeof cfg.yPct === 'number') {
+          return {
+            x: THREE.MathUtils.clamp((cfg.xPct / 100) * vw, size * 0.5 + 8, vw - size * 0.5 - 8),
+            y: THREE.MathUtils.clamp((cfg.yPct / 100) * vh, size * 0.5 + 8, vh - size * 0.5 - 8),
+            size
+          };
+        }
+        const jumpSz = controlsCfg.touch.jump.size;
+        const diveSz = controlsCfg.touch.dive.size;
+        const grabSz = controlsCfg.touch.grab.size;
+        const baseX = vw - 20 - Math.max(jumpSz, diveSz, grabSz) * 0.5;
+        const jumpY = vh - 24 - jumpSz * 0.5;
+        const diveY = jumpY - jumpSz * 0.5 - 14 - diveSz * 0.5;
+        const grabY = diveY - diveSz * 0.5 - 14 - grabSz * 0.5;
+        if (name === 'jump') return { x: baseX, y: jumpY, size: jumpSz };
+        if (name === 'dive') return { x: baseX, y: diveY, size: diveSz };
+        return { x: baseX, y: grabY, size: grabSz };
+      }
+
+      function applyTouchButtonsLayout() {
+        const wrap = document.querySelector('.touch-btns');
+        if (!wrap) return;
+        const t = controlsCfg.touch;
+        const hasCustomPos = (
+          typeof t.jump.xPct === 'number' ||
+          typeof t.dive.xPct === 'number' ||
+          typeof t.grab.xPct === 'number'
+        );
+        wrap.classList.toggle('custom-layout', hasCustomPos);
+
+        const map = [
+          { name: 'jump', id: 'btn-touch-jump', baseFont: 0.95, baseSize: 84 },
+          { name: 'dive', id: 'btn-touch-dive', baseFont: 0.84, baseSize: 68 },
+          { name: 'grab', id: 'btn-touch-grab', baseFont: 0.80, baseSize: 62 }
+        ];
+        map.forEach((m) => {
+          const el = document.getElementById(m.id);
+          if (!el) return;
+          const pos = getTouchButtonCenterPx(m.name);
+          el.style.width = `${pos.size}px`;
+          el.style.height = `${pos.size}px`;
+          const fontScale = THREE.MathUtils.clamp(pos.size / m.baseSize, 0.72, 1.35);
+          if (m.name !== 'grab' || !el.classList.contains('grab-small-text')) {
+            el.style.fontSize = `${(m.baseFont * fontScale).toFixed(2)}rem`;
+          } else {
+            el.style.fontSize = '';
+          }
+          if (hasCustomPos) {
+            el.style.left = `${pos.x.toFixed(1)}px`;
+            el.style.top = `${pos.y.toFixed(1)}px`;
+          } else {
+            el.style.left = '';
+            el.style.top = '';
+          }
+        });
+
+        const grabHintEl = document.getElementById('grab-swipe-hint');
+        if (grabHintEl) {
+          if (hasCustomPos) {
+            const gPos = getTouchButtonCenterPx('grab');
+            grabHintEl.style.left = `${THREE.MathUtils.clamp(gPos.x, 86, (window.innerWidth || 390) - 86).toFixed(1)}px`;
+            grabHintEl.style.top = `${Math.max(40, gPos.y - gPos.size * 0.5 - 10).toFixed(1)}px`;
+          } else {
+            grabHintEl.style.left = '';
+            grabHintEl.style.top = '';
+          }
+        }
+      }
+
       const keys = {};
       const touchInput = {
         enabled: false, // Automatically turns true upon the very first touch gesture
@@ -12200,6 +13204,9 @@
       function clearAllInputs() {
         for (const k in keys) {
           keys[k] = false;
+        }
+        for (const m in mouseButtonsDown) {
+          mouseButtonsDown[m] = false;
         }
         player.touchGrabHeld = false;
         player.touchGrabLocked = false;
@@ -12326,8 +13333,62 @@
 
         resetFloatingJoyFn = endFloatingJoy;
 
-        // Keyboard controls
+        function triggerKmCodePress(code) {
+          if (code === controlsCfg.km.pause || code === 'Escape') {
+            if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
+              togglePause();
+              return true;
+            }
+          }
+          if (gameState.paused) return false;
+
+          if (gameState.phase === 'spectating') {
+            if (code === controlsCfg.km.jump || code === controlsCfg.km.right || code === 'ArrowRight') cycleSpectateTarget(1);
+            if (code === controlsCfg.km.left || code === 'ArrowLeft') cycleSpectateTarget(-1);
+            return false;
+          }
+
+          if (code === controlsCfg.km.jump) {
+            if (gameState.phase === 'playing') {
+              triggerJumpInput();
+            } else if (!online.active && (gameState.phase === 'eliminated' || gameState.phase === 'victory')) {
+              startGame();
+            }
+            return true;
+          }
+          if (code === controlsCfg.km.dive || code === controlsCfg.km.diveAlt) {
+            if (gameState.phase === 'playing') {
+              triggerDiveInput();
+              return true;
+            }
+          }
+          if (code === controlsCfg.km.restart) {
+            if (!online.active && gameState.phase !== 'menu') {
+              startGame();
+              return true;
+            }
+          }
+          return false;
+        }
+
+        // Keyboard controls (customizable + fallback)
         window.addEventListener('keydown', (e) => {
+          if (kmListeningAction) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.code === 'Escape') {
+              kmListeningAction = null;
+              if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+              return;
+            }
+            controlsCfg.km[kmListeningAction] = e.code;
+            kmListeningAction = null;
+            saveControlsConfig();
+            scheduleCloudUpload();
+            if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+            return;
+          }
+
           if (
             document.activeElement &&
             (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')
@@ -12340,7 +13401,7 @@
             e.preventDefault();
           }
 
-          if ((code === 'Escape' || code === 'KeyP') && !e.repeat) {
+          if ((code === 'Escape' || code === controlsCfg.km.pause) && !e.repeat) {
             if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
               togglePause();
               return;
@@ -12349,36 +13410,8 @@
 
           if (gameState.paused) return;
 
-          if (gameState.phase === 'spectating') {
-            if (!keys[code]) {
-              if (code === 'Space' || code === 'ArrowRight' || code === 'KeyD') cycleSpectateTarget(1);
-              if (code === 'ArrowLeft' || code === 'KeyA') cycleSpectateTarget(-1);
-            }
-            keys[code] = true;
-            return;
-          }
-
           if (!keys[code]) {
-            if (code === 'Space') {
-              if (gameState.phase === 'playing') {
-                triggerJumpInput();
-              } else if (!online.active && (gameState.phase === 'eliminated' || gameState.phase === 'victory')) {
-                startGame();
-              }
-            }
-            if (
-              code === 'ShiftLeft' ||
-              code === 'ShiftRight' ||
-              code === 'ControlLeft' ||
-              code === 'ControlRight' ||
-              code === 'KeyF' ||
-              code === 'KeyJ'
-            ) {
-              if (gameState.phase === 'playing') triggerDiveInput();
-            }
-            if (code === 'KeyR') {
-              if (!online.active && gameState.phase !== 'menu') startGame();
-            }
+            triggerKmCodePress(code);
           }
           keys[code] = true;
         });
@@ -12387,24 +13420,52 @@
           keys[e.code] = false;
         });
 
-        // Mouse interactions on canvas (left-drag camera rotation, right-click dive, wheel zoom)
+        // Mouse interactions (left-drag camera rotation, customizable clicks & side buttons, wheel zoom)
         const dom = renderer.domElement;
-        dom.addEventListener('mousedown', (e) => {
-          if (gameState.paused) return;
-          if (isInteractiveUI(e.target)) return;
-          if (e.button === 2) {
-            if (gameState.phase === 'playing') triggerDiveInput();
+        window.addEventListener('mousedown', (e) => {
+          if (kmListeningAction) {
+            e.preventDefault();
+            e.stopPropagation();
+            const mCode = `Mouse${e.button}`;
+            controlsCfg.km[kmListeningAction] = mCode;
+            kmListeningAction = null;
+            saveControlsConfig();
+            scheduleCloudUpload();
+            if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
             return;
           }
-          isMouseDragging = true;
-          lastMouseX = e.clientX;
-          lastMouseY = e.clientY;
-        });
+          if (gameState.paused) return;
+          if (isInteractiveUI(e.target)) return;
+
+          const mCode = `Mouse${e.button}`;
+          if (e.button === 3 || e.button === 4) {
+            e.preventDefault();
+          }
+          if (!mouseButtonsDown[mCode]) {
+            triggerKmCodePress(mCode);
+          }
+          mouseButtonsDown[mCode] = true;
+
+          if (e.button === 0) {
+            isMouseDragging = true;
+            lastMouseX = e.clientX;
+            lastMouseY = e.clientY;
+          }
+        }, true);
 
         dom.addEventListener('contextmenu', (e) => e.preventDefault());
+        window.addEventListener('auxclick', (e) => {
+          if (e.button === 3 || e.button === 4 || kmListeningAction) {
+            e.preventDefault();
+          }
+        });
 
-        window.addEventListener('mouseup', () => {
-          isMouseDragging = false;
+        window.addEventListener('mouseup', (e) => {
+          if (e.button === 3 || e.button === 4) {
+            e.preventDefault();
+          }
+          mouseButtonsDown[`Mouse${e.button}`] = false;
+          if (e.button === 0) isMouseDragging = false;
         });
 
         window.addEventListener('mousemove', (e) => {
@@ -12414,8 +13475,9 @@
           const dy = e.clientY - lastMouseY;
           lastMouseX = e.clientX;
           lastMouseY = e.clientY;
-          gameState.camYaw -= dx * 0.0065;
-          gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + dy * 0.005, 0.12, 1.05);
+          const sens = gameState.cameraSensitivity || 1.0;
+          gameState.camYaw -= dx * 0.0065 * sens;
+          gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + dy * 0.005 * sens, 0.12, 1.05);
         });
 
         dom.addEventListener('wheel', (e) => {
@@ -12465,8 +13527,9 @@
               const dy = t.clientY - touchInput.camLastY;
               touchInput.camLastX = t.clientX;
               touchInput.camLastY = t.clientY;
-              gameState.camYaw -= dx * 0.0075;
-              gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + dy * 0.0055, 0.12, 1.05);
+              const sens = gameState.cameraSensitivity || 1.0;
+              gameState.camYaw -= dx * 0.0075 * sens;
+              gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + dy * 0.0055 * sens, 0.12, 1.05);
             }
           }
         }, { passive: true });
@@ -12489,7 +13552,9 @@
             joyZone.style.left = '92px';
             joyZone.style.top = `${window.innerHeight - 96}px`;
           }
+          applyTouchButtonsLayout();
         });
+        applyTouchButtonsLayout();
 
         // Bottom-right Jump & Dive touch buttons
         const btnJump = document.getElementById('btn-touch-jump');
@@ -13310,8 +14375,9 @@
       // 11. PLAYER MOVEMENT & SUBSTEPPED PHYSICS LOOP
       // =========================================================================
       function updateGameplay(dt) {
-        if (keys['KeyQ']) gameState.camYaw += 2.1 * dt;
-        if (keys['KeyE']) gameState.camYaw -= 2.1 * dt;
+        const keyCamSens = gameState.cameraSensitivity || 1.0;
+        if (isKmActionDown('camLeft')) gameState.camYaw += 2.1 * keyCamSens * dt;
+        if (isKmActionDown('camRight')) gameState.camYaw -= 2.1 * keyCamSens * dt;
 
         if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
           gameState.elapsed += dt;
@@ -13354,10 +14420,10 @@
         let inX = 0;
         let inZ = 0;
         if (gameState.phase === 'playing') {
-          if (keys['KeyW'] || keys['ArrowUp']) inZ -= 1;
-          if (keys['KeyS'] || keys['ArrowDown']) inZ += 1;
-          if (keys['KeyA'] || keys['ArrowLeft']) inX -= 1;
-          if (keys['KeyD'] || keys['ArrowRight']) inX += 1;
+          if (isKmActionDown('up')) inZ -= 1;
+          if (isKmActionDown('down')) inZ += 1;
+          if (isKmActionDown('left')) inX -= 1;
+          if (isKmActionDown('right')) inX += 1;
           if (touchInput.active) {
             inX += touchInput.moveX;
             inZ += touchInput.moveY;
@@ -13467,7 +14533,7 @@
             const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled && player.grabCooldown <= 0;
             const canGrabBall = !online.spectating && blastBalls.length > 0;
             const canGrabAny = canGrabRival || canGrabBall;
-            const rawGrabHeld = Boolean(keys['KeyG'] || keys['KeyC'] || player.touchGrabHeld || gamepadInput.grabHeld);
+            const rawGrabHeld = Boolean(isKmActionDown('grab') || player.touchGrabHeld || gamepadInput.grabHeld);
             if (!rawGrabHeld) {
               player.grabWaitRelease = false;
             }
@@ -15164,6 +16230,7 @@
             id: rankUid,
             name: getSanitizedName(),
             costume: gameState.selectedCostume,
+            ...getMyCustomPaletteSyncFields(),
             [cfg.field]: cfg.isQmp ? Math.round(cfg.val) : Number(cfg.val.toFixed(2)),
             updatedAt: Date.now()
           };
@@ -15246,7 +16313,10 @@
               entries.push({
                 id: data.id || d.id,
                 name: data.name || 'ビーン',
-                costume: data.costume || 'pink',
+                costume: data.costume || 'custom',
+                c1: data.c1 || null,
+                c2: data.c2 || null,
+                cg: Boolean(data.cg),
                 score: val
               });
             }
@@ -15273,7 +16343,7 @@
 
             const dot = document.createElement('span');
             dot.className = 'lobby-dot';
-            dot.style.background = getCostumeSwatchCss(item.costume);
+            dot.style.background = getCostumeSwatchCss(item.costume, item.c1, item.c2, item.cg);
 
             const nm = document.createElement('span');
             nm.textContent = item.name + (isMe ? ' (あなた)' : '');
@@ -15301,7 +16371,8 @@
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
         const speedPill = document.getElementById('hud-speed-pill');
         const bestRow = document.getElementById('hud-best-row');
-        const noBestStage = gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice';
+        const isQuickLobbyWaitHud = online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby';
+        const noBestStage = gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || isQuickLobbyWaitHud;
         if (bestRow) bestRow.style.display = noBestStage ? 'none' : '';
         if (gameState.currentStage === 'hex_a_gone') {
           const totalMain = hexLayerTotals.reduce((a, b) => a + b, 0);
@@ -15921,51 +16992,174 @@
           });
 
           Object.entries(COSTUME_UNLOCK_WINS).forEach(([key, reqWins]) => {
+            const unlocked = wins >= reqWins;
             const btn = document.getElementById(`btn-costume-${key}`);
             const lockLbl = document.getElementById(`${key}-lock-label`);
-            const unlocked = wins >= reqWins;
             if (btn) btn.classList.toggle('locked', !unlocked);
             if (lockLbl) lockLbl.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
+            document.querySelectorAll(`#skin-select-grid .costume-btn[data-costume="${key}"]`).forEach((b) => {
+              b.classList.toggle('locked', !unlocked);
+            });
+            document.querySelectorAll(`#skin-select-grid [data-lock-key="${key}"]`).forEach((lbl) => {
+              lbl.textContent = unlocked ? '' : `🔒 ${wins}/${reqWins}勝`;
+            });
           });
+          if (window.syncSkinSelectionUI) window.syncSkinSelectionUI();
         }
         window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
         window.syncQuickStageWeightUI = syncQuickStageWeightUI;
+
+        function syncOnlineMySkinNow() {
+          if (online.active && online.roomCode) {
+            const myDoc = online.playersMap.get(online.myId);
+            if (myDoc) {
+              myDoc.costume = gameState.selectedCostume;
+              const pal = getMyCustomPaletteSyncFields();
+              myDoc.c1 = pal.c1;
+              myDoc.c2 = pal.c2;
+              myDoc.cg = pal.cg;
+            }
+            sendMyOnlineState(true, false);
+            if (online.roomData && online.roomData.status === 'lobby') {
+              renderLobbyUI();
+            }
+          }
+        }
+
+        function syncSkinSelectionUI() {
+          const cur = gameState.selectedCostume;
+          const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+          if (!gradUnlocked && gameState.customGradEnabled) {
+            gameState.customGradEnabled = false;
+          }
+          const gradOn = gradUnlocked && Boolean(gameState.customGradEnabled);
+          const swatchBg = getCostumeSwatchCss('custom', gameState.customColor1, gameState.customColor2, gradOn);
+
+          ['custom-swatch-main', 'custom-swatch-full'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.style.background = swatchBg;
+          });
+
+          document.querySelectorAll('#costume-picker .costume-btn, #skin-select-grid .costume-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.costume === cur);
+          });
+
+          const showPal = cur === 'custom';
+          ['palette-editor-settings', 'palette-editor-full'].forEach((boxId) => {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            box.style.display = showPal ? 'block' : 'none';
+            const c1Inp = box.querySelector('[data-pal-c1]');
+            const c2Inp = box.querySelector('[data-pal-c2]');
+            const c1Lbl = box.querySelector('[data-pal-c1-label]');
+            const c2Row = box.querySelector('[data-pal-c2-row]');
+            const lockNote = box.querySelector('[data-pal-grad-lock]');
+            if (c1Inp) c1Inp.value = gameState.customColor1;
+            if (c2Inp) c2Inp.value = gameState.customColor2;
+            if (c1Lbl) c1Lbl.textContent = gradOn ? '🎨 上の色' : '🎨 カラー';
+            if (c2Row) c2Row.style.display = gradOn ? 'flex' : 'none';
+            if (lockNote) {
+              lockNote.textContent = gradUnlocked ? '✨ 解放済み' : `🔒 Total QMP 2000以上で解放 (最高 ${Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000)})`;
+              lockNote.style.color = gradUnlocked ? '#2e7d32' : '#b50d55';
+            }
+            box.querySelectorAll('[data-pal-grad-picker] .mode-btn').forEach((gb) => {
+              gb.classList.toggle('active', (gb.dataset.grad === 'on') === gradOn);
+              gb.disabled = !gradUnlocked;
+            });
+          });
+        }
+        window.syncSkinSelectionUI = syncSkinSelectionUI;
         syncQuickWinsAndCostumeLocks();
 
         const btnToggleSkins = document.getElementById('btn-toggle-all-skins');
-        const costumePickerEl = document.getElementById('costume-picker');
-        if (btnToggleSkins && costumePickerEl) {
+        if (btnToggleSkins) {
           btnToggleSkins.addEventListener('click', () => {
-            const isExpanded = costumePickerEl.classList.toggle('expanded');
-            btnToggleSkins.textContent = isExpanded ? '🔼 1列に戻す' : '📋 全て見る';
+            sfx.unlock();
+            syncQuickWinsAndCostumeLocks();
+            syncSkinSelectionUI();
+            document.getElementById('settings-overlay').classList.add('hidden');
+            document.getElementById('skin-select-overlay').classList.remove('hidden');
           });
         }
 
-        document.querySelectorAll('#costume-picker .costume-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.costume === gameState.selectedCostume);
-          btn.addEventListener('click', () => {
-            const reqWins = COSTUME_UNLOCK_WINS[btn.dataset.costume] || 0;
-            if (reqWins > 0 && (gameState.quickWins || 0) < reqWins) {
-              return;
-            }
+        const btnCloseSkinSelect = document.getElementById('btn-close-skin-select');
+        if (btnCloseSkinSelect) {
+          btnCloseSkinSelect.addEventListener('click', () => {
             sfx.unlock();
-            document.querySelectorAll('#costume-picker .costume-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            gameState.selectedCostume = btn.dataset.costume;
-            try {
-              localStorage.setItem('fg_js_costume', gameState.selectedCostume);
-            } catch (_) {}
-            applyCostume(gameState.selectedCostume);
-            if (online.active && online.roomCode) {
-              const myDoc = online.playersMap.get(online.myId);
-              if (myDoc) myDoc.costume = gameState.selectedCostume;
-              sendMyOnlineState(true, false);
-              if (online.roomData && online.roomData.status === 'lobby') {
-                renderLobbyUI();
-              }
-            }
-            sfx.playJump();
-            scheduleCloudUpload();
+            document.getElementById('skin-select-overlay').classList.add('hidden');
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          });
+        }
+
+        function handleSelectSkin(costumeKey) {
+          const reqWins = COSTUME_UNLOCK_WINS[costumeKey] || 0;
+          if (reqWins > 0 && (gameState.quickWins || 0) < reqWins) {
+            return;
+          }
+          sfx.unlock();
+          gameState.selectedCostume = costumeKey;
+          try {
+            localStorage.setItem('fg_js_costume', gameState.selectedCostume);
+          } catch (_) {}
+          applyCostume(gameState.selectedCostume);
+          syncSkinSelectionUI();
+          syncOnlineMySkinNow();
+          sfx.playJump();
+          scheduleCloudUpload();
+        }
+
+        document.querySelectorAll('#costume-picker .costume-btn, #skin-select-grid .costume-btn').forEach((btn) => {
+          btn.addEventListener('click', () => handleSelectSkin(btn.dataset.costume));
+        });
+
+        function setCustomPaletteValues(c1, c2, gradEnabled) {
+          if (c1 !== undefined) {
+            gameState.customColor1 = normalizeHexColor(c1, gameState.customColor1);
+            try { localStorage.setItem('fg_js_custom_c1', gameState.customColor1); } catch (_) {}
+          }
+          if (c2 !== undefined) {
+            gameState.customColor2 = normalizeHexColor(c2, gameState.customColor2);
+            try { localStorage.setItem('fg_js_custom_c2', gameState.customColor2); } catch (_) {}
+          }
+          if (gradEnabled !== undefined) {
+            const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+            gameState.customGradEnabled = gradUnlocked && Boolean(gradEnabled);
+            try { localStorage.setItem('fg_js_custom_grad', gameState.customGradEnabled ? '1' : '0'); } catch (_) {}
+          }
+          gameState.selectedCostume = 'custom';
+          try { localStorage.setItem('fg_js_costume', 'custom'); } catch (_) {}
+          applyCostume('custom');
+          syncSkinSelectionUI();
+          syncOnlineMySkinNow();
+          scheduleCloudUpload();
+        }
+
+        ['palette-editor-settings', 'palette-editor-full'].forEach((boxId) => {
+          const box = document.getElementById(boxId);
+          if (!box) return;
+          const c1Inp = box.querySelector('[data-pal-c1]');
+          const c2Inp = box.querySelector('[data-pal-c2]');
+          if (c1Inp) c1Inp.addEventListener('input', () => setCustomPaletteValues(c1Inp.value, undefined, undefined));
+          if (c2Inp) c2Inp.addEventListener('input', () => setCustomPaletteValues(undefined, c2Inp.value, undefined));
+          box.querySelectorAll('[data-pal-preset1]').forEach((pBtn) => {
+            pBtn.addEventListener('click', () => {
+              sfx.unlock();
+              setCustomPaletteValues(pBtn.dataset.palPreset1, undefined, undefined);
+            });
+          });
+          box.querySelectorAll('[data-pal-preset2]').forEach((pBtn) => {
+            pBtn.addEventListener('click', () => {
+              sfx.unlock();
+              setCustomPaletteValues(undefined, pBtn.dataset.palPreset2, undefined);
+            });
+          });
+          box.querySelectorAll('[data-pal-grad-picker] .mode-btn').forEach((gBtn) => {
+            gBtn.addEventListener('click', () => {
+              const gradUnlocked = Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) >= 2000;
+              if (!gradUnlocked) return;
+              sfx.unlock();
+              setCustomPaletteValues(undefined, undefined, gBtn.dataset.grad === 'on');
+            });
           });
         });
 
@@ -16189,7 +17383,21 @@
           });
         }
 
-        // Personal Settings overlay (Skin, BGM/SFX volume 0-100, Delete Best Record)
+        // Personal Settings overlay (Skin, Sensitivity, Controls, BGM/SFX volume 0-200%, Best Records Manager)
+        const camSensSlider = document.getElementById('cam-sens-slider');
+        const camSensValEl = document.getElementById('cam-sens-val');
+        if (camSensSlider && camSensValEl) {
+          camSensSlider.value = (gameState.cameraSensitivity || 1.0).toFixed(1);
+          camSensValEl.textContent = `${(gameState.cameraSensitivity || 1.0).toFixed(1)}x`;
+          camSensSlider.addEventListener('input', () => {
+            const v = THREE.MathUtils.clamp(Math.round((parseFloat(camSensSlider.value) || 1.0) * 10) / 10, 0.2, 3.0);
+            gameState.cameraSensitivity = v;
+            camSensValEl.textContent = `${v.toFixed(1)}x`;
+            try { localStorage.setItem('fg_js_cam_sens', String(v)); } catch (_) {}
+            scheduleCloudUpload();
+          });
+        }
+
         const bgmSlider = document.getElementById('bgm-volume-slider');
         const bgmValEl = document.getElementById('bgm-volume-val');
         const sfxSlider = document.getElementById('sfx-volume-slider');
@@ -16198,20 +17406,20 @@
         const initBgmPct = Math.round(sfx.bgmVolume * 100);
         const initSfxPct = Math.round(sfx.sfxVolume * 100);
         bgmSlider.value = String(initBgmPct);
-        bgmValEl.textContent = String(initBgmPct);
+        bgmValEl.textContent = `${initBgmPct}%`;
         sfxSlider.value = String(initSfxPct);
-        sfxValEl.textContent = String(initSfxPct);
+        sfxValEl.textContent = `${initSfxPct}%`;
 
         bgmSlider.addEventListener('input', () => {
           sfx.unlock();
-          bgmValEl.textContent = bgmSlider.value;
+          bgmValEl.textContent = `${bgmSlider.value}%`;
           sfx.setBgmVolume(Number(bgmSlider.value));
           scheduleCloudUpload();
         });
 
         sfxSlider.addEventListener('input', () => {
           sfx.unlock();
-          sfxValEl.textContent = sfxSlider.value;
+          sfxValEl.textContent = `${sfxSlider.value}%`;
           sfx.setSfxVolume(Number(sfxSlider.value));
           scheduleCloudUpload();
         });
@@ -16221,39 +17429,356 @@
           if (Number(sfxSlider.value) > 0) sfx.playJump();
         });
 
-        document.getElementById('btn-delete-best').addEventListener('click', () => {
-          sfx.unlock();
-          if (gameState.currentStage === 'roll_off') {
-            if (
-              gameState.bestTimeRo <= 0 &&
-              gameState.bestTimeRoLowGrav <= 0 &&
-              gameState.bestTimeRoSameDir <= 0 &&
-              gameState.bestTimeRoLowGravSameDir <= 0
-            ) return;
-            if (!window.confirm('ロールオフのベスト記録（全4種）を削除しますか？')) return;
-            gameState.bestTimeRo = 0;
-            gameState.bestTimeRoLowGrav = 0;
-            gameState.bestTimeRoSameDir = 0;
-            gameState.bestTimeRoLowGravSameDir = 0;
-            try {
-              localStorage.removeItem('fg_ro_best_time');
-              localStorage.removeItem('fg_ro_best_time_lowgrav');
-              localStorage.removeItem('fg_ro_best_time_samedir');
-              localStorage.removeItem('fg_ro_best_time_lowgrav_samedir');
-            } catch (_) {}
-          } else {
-            if (gameState.bestTime <= 0 && gameState.bestTimeLowGrav <= 0) return;
-            if (!window.confirm('通常・低重力のベスト記録を削除しますか？')) return;
-            gameState.bestTime = 0;
-            gameState.bestTimeLowGrav = 0;
-            try {
-              localStorage.removeItem('fg_js_best_time');
-              localStorage.removeItem('fg_js_best_time_lowgrav');
-            } catch (_) {}
+        // Best Records Manager (6 records listed individually with individual delete buttons)
+        const BEST_RECORD_ITEMS = [
+          { labelHtml: '🔄 Jump 通常', prop: 'bestTime', storageKey: 'fg_js_best_time', confirmName: 'Jump 通常' },
+          { labelHtml: '🔄 Jump 🪶 低重力', prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', confirmName: 'Jump 低重力' },
+          { labelHtml: '🎡 Roll 通常', prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', confirmName: 'Roll 通常' },
+          { labelHtml: '🎡 Roll 🪶 低重力', prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', confirmName: 'Roll 低重力' },
+          { labelHtml: '🎡 Roll <img class="ui-icon" src="images/same direction.png" alt="" />同方向回転', prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', confirmName: 'Roll 同方向回転' },
+          { labelHtml: '🎡 Roll 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転', prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', confirmName: 'Roll 低重力同方向回転' }
+        ];
+
+        function renderBestManageList() {
+          const listEl = document.getElementById('best-manage-list');
+          if (!listEl) return;
+          listEl.innerHTML = '';
+          BEST_RECORD_ITEMS.forEach((item) => {
+            const val = Number(gameState[item.prop] || 0);
+            const row = document.createElement('div');
+            row.className = 'best-manage-row';
+
+            const info = document.createElement('div');
+            info.className = 'best-manage-info';
+            const lbl = document.createElement('div');
+            lbl.className = 'best-manage-label';
+            lbl.innerHTML = item.labelHtml;
+            const vEl = document.createElement('div');
+            vEl.className = 'best-manage-val';
+            vEl.textContent = val > 0 ? formatTime(val) : '記録なし';
+            info.appendChild(lbl);
+            info.appendChild(vEl);
+
+            const delBtn = document.createElement('button');
+            delBtn.className = 'best-manage-del-btn';
+            delBtn.textContent = '🗑️ 削除';
+            delBtn.disabled = val <= 0;
+            delBtn.addEventListener('click', () => {
+              sfx.unlock();
+              if (!window.confirm(`「${item.confirmName}」のベスト記録（${formatTime(val)}）を削除しますか？`)) return;
+              gameState[item.prop] = 0;
+              try { localStorage.removeItem(item.storageKey); } catch (_) {}
+              syncBestTimeDisplays();
+              renderBestManageList();
+              scheduleCloudUpload();
+            });
+
+            row.appendChild(info);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+          });
+        }
+
+        const btnOpenBestManage = document.getElementById('btn-open-best-manage');
+        if (btnOpenBestManage) {
+          btnOpenBestManage.addEventListener('click', () => {
+            sfx.unlock();
+            renderBestManageList();
+            document.getElementById('settings-overlay').classList.add('hidden');
+            document.getElementById('best-manage-overlay').classList.remove('hidden');
+          });
+        }
+        const btnCloseBestManage = document.getElementById('btn-close-best-manage');
+        if (btnCloseBestManage) {
+          btnCloseBestManage.addEventListener('click', () => {
+            sfx.unlock();
+            document.getElementById('best-manage-overlay').classList.add('hidden');
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          });
+        }
+
+        // Controls Customization Modal (Keyboard/Mouse, Gamepad, Touch Layout Editor)
+        const KM_BIND_DEFS = [
+          { key: 'up', label: '前進' },
+          { key: 'down', label: '後退' },
+          { key: 'left', label: '左移動' },
+          { key: 'right', label: '右移動' },
+          { key: 'jump', label: 'ジャンプ' },
+          { key: 'dive', label: 'ダイブ（メイン）' },
+          { key: 'diveAlt', label: 'ダイブ（サブ）' },
+          { key: 'grab', label: '掴み' },
+          { key: 'camLeft', label: 'カメラ左回転' },
+          { key: 'camRight', label: 'カメラ右回転' },
+          { key: 'pause', label: 'ポーズ' },
+          { key: 'restart', label: 'リスタート' }
+        ];
+        const GP_BIND_DEFS = [
+          { key: 'jump', label: 'ジャンプ' },
+          { key: 'dive', label: 'ダイブ' },
+          { key: 'grab', label: '掴み' },
+          { key: 'pause', label: 'ポーズ' },
+          { key: 'restart', label: 'リスタート' }
+        ];
+
+        function renderControlsBindingsUI() {
+          const kmList = document.getElementById('km-bind-list');
+          if (kmList) {
+            kmList.innerHTML = '';
+            KM_BIND_DEFS.forEach((def) => {
+              const row = document.createElement('div');
+              row.className = 'bind-row';
+              const nm = document.createElement('span');
+              nm.className = 'bind-action-name';
+              nm.textContent = def.label;
+              const btn = document.createElement('button');
+              const isListening = kmListeningAction === def.key;
+              btn.className = 'bind-key-btn' + (isListening ? ' listening' : '');
+              btn.textContent = isListening ? 'キー/クリック待ち…' : formatKmCode(controlsCfg.km[def.key]);
+              btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                sfx.unlock();
+                gpListeningAction = null;
+                setTimeout(() => {
+                  kmListeningAction = isListening ? null : def.key;
+                  renderControlsBindingsUI();
+                }, 0);
+              });
+              row.appendChild(nm);
+              row.appendChild(btn);
+              kmList.appendChild(row);
+            });
           }
-          syncBestTimeDisplays();
-          scheduleCloudUpload();
+
+          const gpList = document.getElementById('gp-bind-list');
+          if (gpList) {
+            gpList.innerHTML = '';
+            GP_BIND_DEFS.forEach((def) => {
+              const row = document.createElement('div');
+              row.className = 'bind-row';
+              const nm = document.createElement('span');
+              nm.className = 'bind-action-name';
+              nm.textContent = def.label;
+              const btn = document.createElement('button');
+              const isListening = gpListeningAction === def.key;
+              btn.className = 'bind-key-btn' + (isListening ? ' listening' : '');
+              btn.textContent = isListening ? 'ボタン入力待ち…' : formatGpButton(controlsCfg.gp[def.key]);
+              btn.addEventListener('click', () => {
+                sfx.unlock();
+                kmListeningAction = null;
+                gpListeningAction = isListening ? null : def.key;
+                renderControlsBindingsUI();
+              });
+              row.appendChild(nm);
+              row.appendChild(btn);
+              gpList.appendChild(row);
+            });
+          }
+
+          ['jump', 'dive', 'grab'].forEach((tName) => {
+            const sl = document.getElementById(`touch-size-${tName}`);
+            const vl = document.getElementById(`touch-size-${tName}-val`);
+            const sz = controlsCfg.touch[tName].size;
+            if (sl) sl.value = String(sz);
+            if (vl) vl.textContent = `${sz}px`;
+          });
+        }
+        window.renderControlsBindingsUI = renderControlsBindingsUI;
+
+        ['jump', 'dive', 'grab'].forEach((tName) => {
+          const sl = document.getElementById(`touch-size-${tName}`);
+          const vl = document.getElementById(`touch-size-${tName}-val`);
+          if (sl) {
+            sl.addEventListener('input', () => {
+              const sz = THREE.MathUtils.clamp(parseInt(sl.value, 10) || 72, 44, 130);
+              controlsCfg.touch[tName].size = sz;
+              if (vl) vl.textContent = `${sz}px`;
+              saveControlsConfig();
+              applyTouchButtonsLayout();
+              scheduleCloudUpload();
+            });
+          }
         });
+
+        let activeControlsTab = 'km';
+        function setControlsTab(tab) {
+          activeControlsTab = tab;
+          kmListeningAction = null;
+          gpListeningAction = null;
+          document.querySelectorAll('#controls-tab-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.ctab === tab);
+          });
+          document.getElementById('controls-panel-km').style.display = tab === 'km' ? '' : 'none';
+          document.getElementById('controls-panel-gp').style.display = tab === 'gp' ? '' : 'none';
+          document.getElementById('controls-panel-touch').style.display = tab === 'touch' ? '' : 'none';
+          renderControlsBindingsUI();
+        }
+        document.querySelectorAll('#controls-tab-picker .mode-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            sfx.unlock();
+            setControlsTab(b.dataset.ctab);
+          });
+        });
+
+        const btnOpenControls = document.getElementById('btn-open-controls');
+        if (btnOpenControls) {
+          btnOpenControls.addEventListener('click', () => {
+            sfx.unlock();
+            setControlsTab(touchInput.enabled ? 'touch' : activeControlsTab);
+            document.getElementById('settings-overlay').classList.add('hidden');
+            document.getElementById('controls-overlay').classList.remove('hidden');
+          });
+        }
+        const btnCloseControls = document.getElementById('btn-close-controls');
+        if (btnCloseControls) {
+          btnCloseControls.addEventListener('click', () => {
+            sfx.unlock();
+            kmListeningAction = null;
+            gpListeningAction = null;
+            document.getElementById('controls-overlay').classList.add('hidden');
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          });
+        }
+        const btnResetControls = document.getElementById('btn-reset-controls');
+        if (btnResetControls) {
+          btnResetControls.addEventListener('click', () => {
+            sfx.unlock();
+            kmListeningAction = null;
+            gpListeningAction = null;
+            if (activeControlsTab === 'km') {
+              controlsCfg.km = { ...DEFAULT_CONTROLS.km };
+            } else if (activeControlsTab === 'gp') {
+              controlsCfg.gp = { ...DEFAULT_CONTROLS.gp };
+            } else {
+              controlsCfg.touch = {
+                jump: { ...DEFAULT_CONTROLS.touch.jump },
+                dive: { ...DEFAULT_CONTROLS.touch.dive },
+                grab: { ...DEFAULT_CONTROLS.touch.grab }
+              };
+            }
+            saveControlsConfig();
+            applyTouchButtonsLayout();
+            renderControlsBindingsUI();
+            scheduleCloudUpload();
+            showSyncToast('操作設定を初期値に戻しました');
+          });
+        }
+
+        // Interactive Full-Screen Touch Layout Editor
+        let selectedTouchBtnName = 'jump';
+        const touchEditorNames = { jump: 'ジャンプ', dive: 'ダイブ', grab: '掴み' };
+
+        function syncTouchEditorProxies() {
+          ['jump', 'dive', 'grab'].forEach((name) => {
+            const proxy = document.getElementById(`proxy-touch-${name}`);
+            if (!proxy) return;
+            const pos = getTouchButtonCenterPx(name);
+            proxy.style.left = `${pos.x.toFixed(1)}px`;
+            proxy.style.top = `${pos.y.toFixed(1)}px`;
+            proxy.style.width = `${pos.size}px`;
+            proxy.style.height = `${pos.size}px`;
+            proxy.style.fontSize = `${THREE.MathUtils.clamp((pos.size / 84) * 0.95, 0.62, 1.25).toFixed(2)}rem`;
+            proxy.classList.toggle('selected', name === selectedTouchBtnName);
+          });
+          const nmEl = document.getElementById('touch-editor-selected-name');
+          const szSl = document.getElementById('touch-editor-size-slider');
+          const szVal = document.getElementById('touch-editor-size-val');
+          const curSz = controlsCfg.touch[selectedTouchBtnName].size;
+          if (nmEl) nmEl.textContent = touchEditorNames[selectedTouchBtnName] || selectedTouchBtnName;
+          if (szSl) szSl.value = String(curSz);
+          if (szVal) szVal.textContent = `${curSz}px`;
+        }
+
+        const btnOpenTouchEditor = document.getElementById('btn-open-touch-editor');
+        if (btnOpenTouchEditor) {
+          btnOpenTouchEditor.addEventListener('click', () => {
+            sfx.unlock();
+            document.getElementById('controls-overlay').classList.add('hidden');
+            document.getElementById('touch-editor-overlay').classList.remove('hidden');
+            syncTouchEditorProxies();
+          });
+        }
+
+        const touchEditorSizeSlider = document.getElementById('touch-editor-size-slider');
+        if (touchEditorSizeSlider) {
+          touchEditorSizeSlider.addEventListener('input', () => {
+            const sz = THREE.MathUtils.clamp(parseInt(touchEditorSizeSlider.value, 10) || 72, 44, 130);
+            controlsCfg.touch[selectedTouchBtnName].size = sz;
+            saveControlsConfig();
+            applyTouchButtonsLayout();
+            syncTouchEditorProxies();
+            renderControlsBindingsUI();
+            scheduleCloudUpload();
+          });
+        }
+
+        ['jump', 'dive', 'grab'].forEach((name) => {
+          const proxy = document.getElementById(`proxy-touch-${name}`);
+          if (!proxy) return;
+          let dragging = false;
+          let offX = 0;
+          let offY = 0;
+          proxy.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            selectedTouchBtnName = name;
+            syncTouchEditorProxies();
+            const pos = getTouchButtonCenterPx(name);
+            offX = e.clientX - pos.x;
+            offY = e.clientY - pos.y;
+            dragging = true;
+            if (proxy.setPointerCapture) proxy.setPointerCapture(e.pointerId);
+          });
+          proxy.addEventListener('pointermove', (e) => {
+            if (!dragging) return;
+            e.preventDefault();
+            const vw = window.innerWidth || 390;
+            const vh = window.innerHeight || 844;
+            const sz = controlsCfg.touch[name].size;
+            const nx = THREE.MathUtils.clamp(e.clientX - offX, sz * 0.5 + 8, vw - sz * 0.5 - 8);
+            const ny = THREE.MathUtils.clamp(e.clientY - offY, sz * 0.5 + 8, vh - sz * 0.5 - 8);
+            controlsCfg.touch[name].xPct = Number(((nx / vw) * 100).toFixed(2));
+            controlsCfg.touch[name].yPct = Number(((ny / vh) * 100).toFixed(2));
+            syncTouchEditorProxies();
+          });
+          const endProxyDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            saveControlsConfig();
+            applyTouchButtonsLayout();
+            scheduleCloudUpload();
+          };
+          proxy.addEventListener('pointerup', endProxyDrag);
+          proxy.addEventListener('pointercancel', endProxyDrag);
+        });
+
+        const btnTouchEditorReset = document.getElementById('btn-touch-editor-reset');
+        if (btnTouchEditorReset) {
+          btnTouchEditorReset.addEventListener('click', () => {
+            sfx.unlock();
+            controlsCfg.touch = {
+              jump: { ...DEFAULT_CONTROLS.touch.jump },
+              dive: { ...DEFAULT_CONTROLS.touch.dive },
+              grab: { ...DEFAULT_CONTROLS.touch.grab }
+            };
+            saveControlsConfig();
+            applyTouchButtonsLayout();
+            syncTouchEditorProxies();
+            renderControlsBindingsUI();
+            scheduleCloudUpload();
+          });
+        }
+
+        const btnTouchEditorDone = document.getElementById('btn-touch-editor-done');
+        if (btnTouchEditorDone) {
+          btnTouchEditorDone.addEventListener('click', () => {
+            sfx.unlock();
+            saveControlsConfig();
+            applyTouchButtonsLayout();
+            document.getElementById('touch-editor-overlay').classList.add('hidden');
+            document.getElementById('controls-overlay').classList.remove('hidden');
+            renderControlsBindingsUI();
+          });
+        }
 
         // Tap BEST pill on title to toggle showing both Normal & Low Gravity bests
         const btnTitleBest = document.getElementById('btn-title-best');
@@ -16456,9 +17981,10 @@
           btn.addEventListener('click', () => scheduleCloudUpload());
         });
 
-        // 3D Skin Preview drag/swipe rotation
-        const prevCanvas = document.getElementById('skin-preview-canvas');
-        if (prevCanvas) {
+        // 3D Skin Preview drag/swipe rotation (both Customize & Full Skin Select screens)
+        ['skin-preview-canvas', 'skin-preview-canvas-full'].forEach((cid) => {
+          const prevCanvas = document.getElementById(cid);
+          if (!prevCanvas) return;
           let prevDragging = false;
           let prevLastX = 0;
           prevCanvas.addEventListener('pointerdown', (e) => {
@@ -16477,7 +18003,7 @@
           };
           prevCanvas.addEventListener('pointerup', stopPrevDrag);
           prevCanvas.addEventListener('pointercancel', stopPrevDrag);
-        }
+        });
 
         document.getElementById('btn-close-settings').addEventListener('click', () => {
           getSanitizedName();
@@ -17504,6 +19030,9 @@
       // =========================================================================
       function getActiveOverlayElement() {
         const ids = [
+          'controls-overlay',
+          'best-manage-overlay',
+          'skin-select-overlay',
           'room-share-overlay',
           'host-leave-overlay',
           'help-overlay',
@@ -17584,7 +19113,22 @@
 
         const activeOverlay = getActiveOverlayElement();
 
-        if (btnJustPressed(9)) {
+        if (gpListeningAction) {
+          for (let bi = 0; bi < gp.buttons.length; bi++) {
+            if (btnJustPressed(bi)) {
+              controlsCfg.gp[gpListeningAction] = bi;
+              gpListeningAction = null;
+              saveControlsConfig();
+              scheduleCloudUpload();
+              if (window.renderControlsBindingsUI) window.renderControlsBindingsUI();
+              break;
+            }
+          }
+          gamepadInput.prevButtons = gp.buttons.map((b) => Boolean(b && b.pressed));
+          return;
+        }
+
+        if (btnJustPressed(controlsCfg.gp.pause)) {
           if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
             togglePause();
           }
@@ -17595,8 +19139,8 @@
           gamepadInput.moveY = 0;
           gamepadInput.grabHeld = false;
 
-          // Rotate 3D preview with R-stick while Settings overlay is open
-          if (activeOverlay.id === 'settings-overlay' && Math.abs(rx) > 0.05) {
+          // Rotate 3D preview with R-stick while Settings or Skin Select overlay is open
+          if ((activeOverlay.id === 'settings-overlay' || activeOverlay.id === 'skin-select-overlay') && Math.abs(rx) > 0.05) {
             gameState.previewYaw += rx * 2.6 * dt;
           }
 
@@ -17643,6 +19187,9 @@
 
             if (btnJustPressed(1)) {
               if (activeOverlay.id === 'pause-overlay') setPaused(false);
+              else if (activeOverlay.id === 'controls-overlay') document.getElementById('btn-close-controls').click();
+              else if (activeOverlay.id === 'best-manage-overlay') document.getElementById('btn-close-best-manage').click();
+              else if (activeOverlay.id === 'skin-select-overlay') document.getElementById('btn-close-skin-select').click();
               else if (activeOverlay.id === 'help-overlay') document.getElementById('btn-close-help').click();
               else if (activeOverlay.id === 'ranking-overlay') document.getElementById('btn-close-ranking').click();
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
@@ -17654,22 +19201,24 @@
           }
         } else {
           if (gamepadInput.focusedEl) setGamepadFocus(null);
+          const gpSens = gameState.cameraSensitivity || 1.0;
 
           if (gameState.phase === 'playing') {
             gamepadInput.moveX = lx;
             gamepadInput.moveY = ly;
-            gameState.camYaw -= rx * 2.5 * dt;
-            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt, 0.12, 1.05);
+            gameState.camYaw -= rx * 2.5 * gpSens * dt;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * gpSens * dt, 0.12, 1.05);
 
-            if (btnJustPressed(0)) triggerJumpInput();
-            if (btnJustPressed(2) || btnJustPressed(1)) triggerDiveInput();
-            gamepadInput.grabHeld = btnPressed(7) || btnPressed(6) || btnPressed(5) || btnPressed(4);
+            if (btnJustPressed(controlsCfg.gp.jump)) triggerJumpInput();
+            if (btnJustPressed(controlsCfg.gp.dive)) triggerDiveInput();
+            if (btnJustPressed(controlsCfg.gp.restart) && !online.active) startGame();
+            gamepadInput.grabHeld = btnPressed(controlsCfg.gp.grab);
           } else if (gameState.phase === 'spectating') {
             gamepadInput.moveX = 0;
             gamepadInput.moveY = 0;
             gamepadInput.grabHeld = false;
-            gameState.camYaw -= rx * 2.5 * dt;
-            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * dt, 0.12, 1.05);
+            gameState.camYaw -= rx * 2.5 * gpSens * dt;
+            gameState.camPitch = THREE.MathUtils.clamp(gameState.camPitch + ry * 1.8 * gpSens * dt, 0.12, 1.05);
             if (btnJustPressed(5) || btnJustPressed(15)) cycleSpectateTarget(1);
             if (btnJustPressed(4) || btnJustPressed(14)) cycleSpectateTarget(-1);
           }
@@ -17782,12 +19331,15 @@
         }
 
         // Dedicated 3D Skin Preview rendering (isolated studio scene, fixed camera, user-rotatable bean)
+        const skinFullOverlay = document.getElementById('skin-select-overlay');
         const settingsOverlay = document.getElementById('settings-overlay');
-        if (settingsOverlay && !settingsOverlay.classList.contains('hidden') && previewScene && previewBean) {
+        const isSkinFullOpen = Boolean(skinFullOverlay && !skinFullOverlay.classList.contains('hidden'));
+        const isSettingsOpen = Boolean(settingsOverlay && !settingsOverlay.classList.contains('hidden'));
+        if ((isSkinFullOpen || isSettingsOpen) && previewScene && previewBean) {
           if (keys['KeyA'] || keys['ArrowLeft']) gameState.previewYaw -= 2.4 * dt;
           if (keys['KeyD'] || keys['ArrowRight']) gameState.previewYaw += 2.4 * dt;
 
-          const prevCanvas = document.getElementById('skin-preview-canvas');
+          const prevCanvas = document.getElementById(isSkinFullOpen ? 'skin-preview-canvas-full' : 'skin-preview-canvas');
           if (prevCanvas) {
             const rect = prevCanvas.getBoundingClientRect();
             const cw = Math.max(120, Math.round(rect.width || 380));
