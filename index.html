@@ -2299,6 +2299,69 @@
       box-shadow: 0 0 0 5px rgba(255, 202, 40, 0.65), 0 4px 0 rgba(0, 0, 0, 0.28);
       filter: brightness(1.12);
     }
+    #room-share-overlay {
+      z-index: 35;
+    }
+
+    .room-share-qr-box {
+      width: 212px;
+      height: 212px;
+      margin: 4px auto 14px;
+      border-radius: 20px;
+      border: 3px solid #c9d8fa;
+      background: #ffffff;
+      box-shadow: inset 0 2px 8px rgba(106, 44, 145, 0.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .room-share-qr-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #6b5b8a;
+      letter-spacing: 1px;
+    }
+
+    .room-share-qr-img {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      object-fit: contain;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .room-share-qr-img.loaded {
+      opacity: 1;
+    }
+
+    .room-share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-height: 540px) {
+      .room-share-qr-box {
+        width: 144px;
+        height: 144px;
+        margin: 2px auto 8px;
+        border-radius: 16px;
+      }
+      .room-share-qr-img {
+        padding: 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2897,6 +2960,10 @@
             <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
 
+          <div id="lobby-share-link-wrap" style="margin-bottom:12px;">
+            <button class="fg-online-btn" id="btn-share-room-link" style="width:100%; font-size:0.88rem; padding:9px 12px;">🔗 リンクを共有</button>
+          </div>
+
           <div class="lobby-rule-summary-box">
             <div class="option-title" style="margin-bottom:2px;">
               <span>ルームのルール設定</span>
@@ -2935,6 +3002,31 @@
             <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ 設定</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ROOM SHARE LINK & QR OVERLAY ================= -->
+  <div class="overlay hidden" id="room-share-overlay">
+    <div class="fg-card" style="max-width:380px;">
+      <div class="modal-banner">
+        <div class="modal-en">SHARE ROOM</div>
+        <div class="modal-jp">招待リンクを共有</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="room-share-qr-box">
+          <div class="room-share-qr-loading" id="room-share-qr-loading">生成中…</div>
+          <img class="room-share-qr-img" id="room-share-qr-img" alt="ルーム招待QRコード" />
+        </div>
+        <div class="room-share-actions">
+          <button class="fg-secondary-btn" id="btn-room-share-copy" style="width:100%; padding:10px 8px;">📋 コピー</button>
+          <button class="fg-online-btn" id="btn-room-share-native" style="width:100%; padding:10px 8px; font-size:0.95rem;">📤 共有</button>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-room-share" style="font-size:1.05rem; padding:11px 20px;">閉じる</button>
       </div>
     </div>
   </div>
@@ -8096,6 +8188,10 @@
         if (codeBar) {
           codeBar.style.display = isQuickRoomTop ? 'none' : 'flex';
         }
+        const shareLinkWrap = document.getElementById('lobby-share-link-wrap');
+        if (shareLinkWrap) {
+          shareLinkWrap.style.display = isQuickRoomTop ? 'none' : 'block';
+        }
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
 
         const list = getFreshPlayersList();
@@ -8348,11 +8444,14 @@
         }
       }
 
-      async function joinOnlineRoomByCode(rawCode) {
+      async function joinOnlineRoomByCode(rawCode, opts = {}) {
         if (online.busy) return;
+        const fromUrl = Boolean(opts && opts.fromUrl);
         const code = String(rawCode || '').trim().toUpperCase();
         if (code.length < 3) {
-          showOnlineMessage('ルームコードを入力してください。');
+          const msg = fromUrl ? '現在その部屋はありません' : 'ルームコードを入力してください。';
+          showOnlineMessage(msg);
+          if (fromUrl) showSyncToast(msg, true);
           return;
         }
         setOnlineButtonsDisabled(true);
@@ -8367,7 +8466,7 @@
             'ルーム情報の取得がタイムアウトしました。もう一度お試しください。'
           );
           if (!roomSnap.exists()) {
-            throw new Error(`ルーム「${code}」が見つかりません。`);
+            throw new Error(fromUrl ? '現在その部屋はありません' : `ルーム「${code}」が見つかりません。`);
           }
           const rData = roomSnap.data();
           if (rData.status !== 'lobby') {
@@ -8389,6 +8488,9 @@
               if (typeof p.slot === 'number') usedSlots.add(p.slot);
             }
           });
+          if (fromUrl && activeCount === 0 && (now - (rData.updatedAt || rData.createdAt || 0) > 25000)) {
+            throw new Error('現在その部屋はありません');
+          }
           if (activeCount >= MAX_ROOM_PLAYERS) {
             throw new Error('このルームは満員（8人）です。');
           }
@@ -8423,7 +8525,9 @@
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          showOnlineMessage(err.message || 'ルーム参加に失敗しました。');
+          const errMsg = err.message || 'ルーム参加に失敗しました。';
+          showOnlineMessage(errMsg);
+          if (fromUrl) showSyncToast(errMsg, true);
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -9086,6 +9190,8 @@
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvHide = document.getElementById('room-share-overlay');
+        if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
 
         seedMatchRng(roomData.seed);
         resetArenaAndPlayer();
@@ -9885,6 +9991,8 @@
 
         document.getElementById('host-leave-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvLeave = document.getElementById('room-share-overlay');
+        if (roomShareOvLeave) roomShareOvLeave.classList.add('hidden');
         document.getElementById('hud-online-pill').style.display = 'none';
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
@@ -12977,6 +13085,8 @@
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvHide = document.getElementById('room-share-overlay');
+        if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
         document.getElementById('btn-retry').style.display = 'block';
@@ -13239,6 +13349,7 @@
           });
         }
         window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
+        window.syncQuickStageWeightUI = syncQuickStageWeightUI;
         syncQuickWinsAndCostumeLocks();
 
         const btnToggleSkins = document.getElementById('btn-toggle-all-skins');
@@ -14180,6 +14291,170 @@
           }
         });
 
+        let roomShareQrReqId = 0;
+        let roomShareCopyTimer = null;
+
+        function getRoomShareUrl(code) {
+          const url = new URL(window.location.href);
+          url.search = '';
+          url.hash = '';
+          url.searchParams.set('room', code);
+          return url.toString();
+        }
+
+        function copyTextWithFallback(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise((resolve, reject) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              const ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) resolve();
+              else reject(new Error('copy failed'));
+            } catch (e) {
+              reject(e);
+            }
+          });
+        }
+
+        function openRoomShareModal() {
+          if (!online.roomCode) return;
+          const overlay = document.getElementById('room-share-overlay');
+          const qrImg = document.getElementById('room-share-qr-img');
+          const qrLoading = document.getElementById('room-share-qr-loading');
+          const copyBtn = document.getElementById('btn-room-share-copy');
+          if (!overlay || !qrImg || !qrLoading) return;
+
+          const shareUrl = getRoomShareUrl(online.roomCode);
+          const reqId = ++roomShareQrReqId;
+
+          if (roomShareCopyTimer) {
+            clearTimeout(roomShareCopyTimer);
+            roomShareCopyTimer = null;
+          }
+          if (copyBtn) copyBtn.textContent = '📋 コピー';
+
+          const encoded = encodeURIComponent(shareUrl);
+          const primarySrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=1&data=${encoded}`;
+          const fallbackSrc = `https://quickchart.io/qr?size=240&margin=1&text=${encoded}`;
+
+          const alreadyLoadedSame = (
+            (qrImg.getAttribute('src') === primarySrc || qrImg.getAttribute('src') === fallbackSrc) &&
+            qrImg.complete &&
+            qrImg.naturalWidth > 0
+          );
+
+          overlay.classList.remove('hidden');
+
+          if (alreadyLoadedSame) {
+            qrLoading.style.display = 'none';
+            qrImg.classList.add('loaded');
+            return;
+          }
+
+          qrImg.classList.remove('loaded');
+          qrLoading.textContent = '生成中…';
+          qrLoading.style.display = 'flex';
+
+          let triedFallback = false;
+          qrImg.onload = () => {
+            if (reqId !== roomShareQrReqId) return;
+            qrLoading.style.display = 'none';
+            qrImg.classList.add('loaded');
+          };
+          qrImg.onerror = () => {
+            if (reqId !== roomShareQrReqId) return;
+            if (!triedFallback) {
+              triedFallback = true;
+              qrImg.src = fallbackSrc;
+              return;
+            }
+            qrLoading.textContent = 'QR生成失敗';
+            qrLoading.style.display = 'flex';
+          };
+
+          qrImg.removeAttribute('src');
+          qrImg.src = primarySrc;
+        }
+
+        const btnShareRoomLink = document.getElementById('btn-share-room-link');
+        if (btnShareRoomLink) {
+          btnShareRoomLink.addEventListener('click', () => {
+            sfx.unlock();
+            openRoomShareModal();
+          });
+        }
+
+        const btnCloseRoomShare = document.getElementById('btn-close-room-share');
+        if (btnCloseRoomShare) {
+          btnCloseRoomShare.addEventListener('click', () => {
+            document.getElementById('room-share-overlay').classList.add('hidden');
+          });
+        }
+
+        const roomShareOverlayEl = document.getElementById('room-share-overlay');
+        if (roomShareOverlayEl) {
+          roomShareOverlayEl.addEventListener('click', (e) => {
+            if (e.target === roomShareOverlayEl) {
+              roomShareOverlayEl.classList.add('hidden');
+            }
+          });
+        }
+
+        const btnRoomShareCopy = document.getElementById('btn-room-share-copy');
+        if (btnRoomShareCopy) {
+          btnRoomShareCopy.addEventListener('click', () => {
+            if (!online.roomCode) return;
+            sfx.unlock();
+            const shareUrl = getRoomShareUrl(online.roomCode);
+            copyTextWithFallback(shareUrl).then(() => {
+              btnRoomShareCopy.textContent = '✅ コピー完了';
+              showSyncToast('🔗 招待リンクをコピーしました！');
+              if (roomShareCopyTimer) clearTimeout(roomShareCopyTimer);
+              roomShareCopyTimer = setTimeout(() => {
+                btnRoomShareCopy.textContent = '📋 コピー';
+                roomShareCopyTimer = null;
+              }, 1600);
+            }).catch(() => {
+              showSyncToast('コピーに失敗しました', true);
+            });
+          });
+        }
+
+        const btnRoomShareNative = document.getElementById('btn-room-share-native');
+        if (btnRoomShareNative) {
+          btnRoomShareNative.addEventListener('click', async () => {
+            if (!online.roomCode) return;
+            sfx.unlock();
+            const shareUrl = getRoomShareUrl(online.roomCode);
+            if (navigator.share) {
+              try {
+                await navigator.share({
+                  title: 'フォールガイズファイナル',
+                  text: `ルーム「${online.roomCode}」で対戦しよう！`,
+                  url: shareUrl
+                });
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            copyTextWithFallback(shareUrl).then(() => {
+              showSyncToast('🔗 招待リンクをコピーしました！');
+            }).catch(() => {
+              showSyncToast('共有に対応していません', true);
+            });
+          });
+        }
+
 
         document.getElementById('btn-lobby-start').addEventListener('click', () => {
           sfx.unlock();
@@ -14459,6 +14734,7 @@
       // =========================================================================
       function getActiveOverlayElement() {
         const ids = [
+          'room-share-overlay',
           'host-leave-overlay',
           'help-overlay',
           'ranking-overlay',
@@ -14602,6 +14878,7 @@
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
               else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
               else if (activeOverlay.id === 'host-leave-overlay') document.getElementById('btn-host-leave-cancel').click();
+              else if (activeOverlay.id === 'room-share-overlay') document.getElementById('btn-close-room-share').click();
               else if (activeOverlay.id === 'online-overlay' && !online.active) document.getElementById('btn-online-back').click();
             }
           }
@@ -14789,6 +15066,41 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       }
 
+      function handleUrlRoomParam() {
+        let roomParam = null;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          roomParam = params.get('room');
+        } catch (_) {
+          return;
+        }
+        if (roomParam === null) return;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('room');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch (_) {}
+
+        const code = String(roomParam).trim().toUpperCase();
+        setOnlineButtonsDisabled(false);
+        showOnlineMessage('');
+        if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+        if (window.syncQuickStageWeightUI) window.syncQuickStageWeightUI();
+        renderLobbyUI();
+        document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('online-overlay').classList.remove('hidden');
+
+        const codeInput = document.getElementById('online-code-input');
+        if (codeInput) codeInput.value = code;
+
+        if (!code || code.length < 3) {
+          showOnlineMessage('現在その部屋はありません');
+          showSyncToast('現在その部屋はありません', true);
+          return;
+        }
+        joinOnlineRoomByCode(code, { fromUrl: true });
+      }
+
       let __booted = false;
       function bootGame() {
         if (__booted) return;
@@ -14804,6 +15116,7 @@
           window.addEventListener('resize', onWindowResize);
           requestAnimationFrame(animate);
           initCloudAuth();
+          handleUrlRoomParam();
         } catch (err) {
           console.error('Initialization failed:', err);
         }
