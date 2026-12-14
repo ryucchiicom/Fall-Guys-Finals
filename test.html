@@ -2425,127 +2425,90 @@
       flex-wrap: wrap;
     }
 
-    .palette-native-wrap {
+    .palette-pick-btn {
       position: relative;
-      width: 42px;
-      height: 36px;
-      border-radius: 12px;
-      border: 3px solid #d5dff7;
+      flex: 1;
+      min-width: 165px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #eef5ff 100%);
+      border: 3px solid #9edcff;
+      border-radius: 16px;
+      padding: 7px 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #c7dcf7;
+      transition: transform 0.1s, border-color 0.15s;
       overflow: hidden;
+    }
+
+    .palette-pick-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #c7dcf7;
+    }
+
+    .palette-pick-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .palette-pick-chip {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .palette-pick-text {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--fg-purple);
+      white-space: nowrap;
+    }
+
+    .palette-pick-arrow {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #0277bd;
+      pointer-events: none;
     }
 
     .palette-native-input {
       position: absolute;
-      inset: -6px;
-      width: calc(100% + 12px);
-      height: calc(100% + 12px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
       border: none;
       padding: 0;
       cursor: pointer;
-      background: transparent;
-    }
-
-    .palette-hex-input {
-      width: 108px;
-      border: 2.5px solid #c9d8fa;
-      border-radius: 12px;
-      padding: 6px 8px;
-      font-family: 'Fredoka', monospace;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--fg-dark);
-      background: #f8faff;
-      text-transform: uppercase;
-      user-select: text;
-      -webkit-user-select: text;
-    }
-
-    .palette-hex-input:focus {
-      outline: none;
-      border-color: var(--fg-pink);
-    }
-
-    .palette-rgb-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .palette-rgb-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .palette-rgb-label {
-      width: 18px;
-      font-size: 0.74rem;
-      font-weight: 900;
-      text-align: center;
-      flex-shrink: 0;
-    }
-
-    .palette-rgb-slider {
-      flex: 1;
-      height: 10px;
-      border-radius: 999px;
-      appearance: none;
-      -webkit-appearance: none;
-      outline: none;
-      cursor: pointer;
-    }
-
-    .palette-rgb-slider.r {
-      background: linear-gradient(90deg, #1a1a1a 0%, #ff2e4d 100%);
-    }
-
-    .palette-rgb-slider.g {
-      background: linear-gradient(90deg, #1a1a1a 0%, #2ed65b 100%);
-    }
-
-    .palette-rgb-slider.b {
-      background: linear-gradient(90deg, #1a1a1a 0%, #2998ff 100%);
-    }
-
-    .palette-rgb-slider::-webkit-slider-thumb {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #fff;
-      border: 3px solid var(--fg-purple);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
-    }
-
-    .palette-rgb-val {
-      width: 34px;
-      font-family: 'Fredoka', monospace;
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--fg-dark);
-      text-align: right;
-      flex-shrink: 0;
     }
 
     .palette-presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .palette-preset-dot {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
-      border: 2.5px solid #fff;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
       cursor: pointer;
       padding: 0;
+      transition: transform 0.1s;
+    }
+
+    .palette-preset-dot:active {
+      transform: scale(0.9);
     }
 
     .palette-grad-header {
@@ -2728,7 +2691,7 @@
     .touch-btns.custom-layout .touch-action-btn:active,
     .touch-btns.custom-layout #btn-touch-grab.grabbing,
     .touch-btns.custom-layout #btn-touch-grab.grab-locked {
-      transform: translate(-50%, -50%) scale(0.92);
+      transform: translate(-50%, -50%) scale(0.92) !important;
     }
 
     .touch-btns.custom-layout #grab-swipe-hint {
@@ -3191,43 +3154,23 @@
           </div>
           <div id="settings-palette-dock">
             <div class="palette-editor-panel" id="palette-editor-panel">
-              <div style="font-size:0.75rem; font-weight:900; color:#6a2c91; display:flex; justify-content:space-between; align-items:center;">
-                <span id="palette-top-label">🎨 メインカラー（タップでカラー選択）</span>
-                <span style="font-size:0.66rem; color:#8674a6;">#RRGGBB / #RGB</span>
+              <div style="font-size:0.75rem; font-weight:900; color:#6a2c91;">
+                <span id="palette-top-label">🎨 メインカラー</span>
               </div>
               <div class="palette-row">
-                <div class="palette-native-wrap" title="端末のカラーピッカーを開く">
+                <label class="palette-pick-btn" title="タップして色を選択">
+                  <span class="palette-pick-left">
+                    <span class="palette-pick-chip" id="palette-chip-top" style="background:#e62984;"></span>
+                    <span class="palette-pick-text">タップして色を選択</span>
+                  </span>
+                  <span class="palette-pick-arrow">▾</span>
                   <input type="color" id="palette-color-top" class="palette-native-input" value="#e62984" />
+                </label>
+                <div class="palette-presets" id="palette-presets-top">
+                  <button type="button" class="palette-preset-dot" data-hex="#e62984" style="background:#e62984;" title="ピンク"></button>
+                  <button type="button" class="palette-preset-dot" data-hex="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+                  <button type="button" class="palette-preset-dot" data-hex="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
                 </div>
-                <input type="text" id="palette-hex-top" class="palette-hex-input" maxlength="7" placeholder="#E62984" />
-              </div>
-              <div class="palette-rgb-group">
-                <div class="palette-rgb-row">
-                  <span class="palette-rgb-label" style="color:#d91448;">赤</span>
-                  <input type="range" id="palette-r-top" class="palette-rgb-slider r" min="0" max="255" step="1" value="230" />
-                  <span class="palette-rgb-val" id="palette-r-top-val">230</span>
-                </div>
-                <div class="palette-rgb-row">
-                  <span class="palette-rgb-label" style="color:#1b9e3e;">緑</span>
-                  <input type="range" id="palette-g-top" class="palette-rgb-slider g" min="0" max="255" step="1" value="41" />
-                  <span class="palette-rgb-val" id="palette-g-top-val">41</span>
-                </div>
-                <div class="palette-rgb-row">
-                  <span class="palette-rgb-label" style="color:#0277bd;">青</span>
-                  <input type="range" id="palette-b-top" class="palette-rgb-slider b" min="0" max="255" step="1" value="132" />
-                  <span class="palette-rgb-val" id="palette-b-top-val">132</span>
-                </div>
-              </div>
-              <div class="palette-presets" id="palette-presets-top">
-                <button type="button" class="palette-preset-dot" data-hex="#e62984" style="background:#e62984;" title="ピンク"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#1295db" style="background:#1295db;" title="スカイブルー"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#ff5252" style="background:#ff5252;"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#ff7b1a" style="background:#ff7b1a;"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#4cd964" style="background:#4cd964;"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#7e57c2" style="background:#7e57c2;"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#ffffff" style="background:#ffffff;"></button>
-                <button type="button" class="palette-preset-dot" data-hex="#22143a" style="background:#22143a;"></button>
               </div>
               <div class="palette-grad-header">
                 <span>🌈 グラデーション（上から下）</span>
@@ -3240,26 +3183,18 @@
               <div id="palette-bottom-wrap" style="display:none; margin-top:8px;">
                 <div style="font-size:0.74rem; font-weight:900; color:#6a2c91;">🎨 下側のカラー</div>
                 <div class="palette-row">
-                  <div class="palette-native-wrap" title="端末のカラーピッカーを開く">
+                  <label class="palette-pick-btn" title="タップして下側の色を選択">
+                    <span class="palette-pick-left">
+                      <span class="palette-pick-chip" id="palette-chip-bottom" style="background:#1295db;"></span>
+                      <span class="palette-pick-text">タップして色を選択</span>
+                    </span>
+                    <span class="palette-pick-arrow">▾</span>
                     <input type="color" id="palette-color-bottom" class="palette-native-input" value="#1295db" />
-                  </div>
-                  <input type="text" id="palette-hex-bottom" class="palette-hex-input" maxlength="7" placeholder="#1295DB" />
-                </div>
-                <div class="palette-rgb-group">
-                  <div class="palette-rgb-row">
-                    <span class="palette-rgb-label" style="color:#d91448;">赤</span>
-                    <input type="range" id="palette-r-bottom" class="palette-rgb-slider r" min="0" max="255" step="1" value="18" />
-                    <span class="palette-rgb-val" id="palette-r-bottom-val">18</span>
-                  </div>
-                  <div class="palette-rgb-row">
-                    <span class="palette-rgb-label" style="color:#1b9e3e;">緑</span>
-                    <input type="range" id="palette-g-bottom" class="palette-rgb-slider g" min="0" max="255" step="1" value="149" />
-                    <span class="palette-rgb-val" id="palette-g-bottom-val">149</span>
-                  </div>
-                  <div class="palette-rgb-row">
-                    <span class="palette-rgb-label" style="color:#0277bd;">青</span>
-                    <input type="range" id="palette-b-bottom" class="palette-rgb-slider b" min="0" max="255" step="1" value="219" />
-                    <span class="palette-rgb-val" id="palette-b-bottom-val">219</span>
+                  </label>
+                  <div class="palette-presets" id="palette-presets-bottom">
+                    <button type="button" class="palette-preset-dot" data-hex="#e62984" style="background:#e62984;" title="ピンク"></button>
+                    <button type="button" class="palette-preset-dot" data-hex="#1295db" style="background:#1295db;" title="スカイブルー"></button>
+                    <button type="button" class="palette-preset-dot" data-hex="#ebb81c" style="background:#ebb81c;" title="レモン"></button>
                   </div>
                 </div>
               </div>
@@ -6212,14 +6147,14 @@
           return [sideMat, topMat, topMat];
         };
         const stage2TopMat = new THREE.MeshPhongMaterial({
-          color: 0x164a9e,
-          specular: 0x6ba6e8,
-          shininess: 48
+          color: new THREE.Color(0x1453ad).convertSRGBToLinear(),
+          specular: new THREE.Color(0x4a8be0).convertSRGBToLinear(),
+          shininess: 32
         });
         const stage2SideMat = new THREE.MeshPhongMaterial({
-          color: 0x0c2c66,
-          specular: 0x4578bd,
-          shininess: 36
+          color: new THREE.Color(0x0a3070).convertSRGBToLinear(),
+          specular: new THREE.Color(0x2a5ea8).convertSRGBToLinear(),
+          shininess: 24
         });
         iceStageMaterials = [
           makeSolidMats(0),
@@ -9743,7 +9678,15 @@
           el.style.fontSize = `${Math.max(10, Math.round(cfg.size * 0.17))}px`;
         });
         if (grabHint) {
-          grabHint.style.left = `${tc.grab.xPct}%`;
+          if (tc.grab.xPct > 72) {
+            grabHint.style.left = 'auto';
+            grabHint.style.right = '12px';
+            grabHint.style.transform = 'translateY(-100%)';
+          } else {
+            grabHint.style.right = 'auto';
+            grabHint.style.left = `${tc.grab.xPct}%`;
+            grabHint.style.transform = 'translate(-50%, -100%)';
+          }
           grabHint.style.top = `calc(${tc.grab.yPct}% - ${Math.round(tc.grab.size * 0.5 + 10)}px)`;
         }
       }
@@ -17061,46 +17004,18 @@
           const gradActive = Boolean(gameState.paletteGradEnabled && gradUnlocked);
 
           const cTop = document.getElementById('palette-color-top');
-          const hTop = document.getElementById('palette-hex-top');
-          const rTop = document.getElementById('palette-r-top');
-          const gTop = document.getElementById('palette-g-top');
-          const bTop = document.getElementById('palette-b-top');
-          const rTopVal = document.getElementById('palette-r-top-val');
-          const gTopVal = document.getElementById('palette-g-top-val');
-          const bTopVal = document.getElementById('palette-b-top-val');
+          const chipTop = document.getElementById('palette-chip-top');
           const cBot = document.getElementById('palette-color-bottom');
-          const hBot = document.getElementById('palette-hex-bottom');
-          const rBot = document.getElementById('palette-r-bottom');
-          const gBot = document.getElementById('palette-g-bottom');
-          const bBot = document.getElementById('palette-b-bottom');
-          const rBotVal = document.getElementById('palette-r-bottom-val');
-          const gBotVal = document.getElementById('palette-g-bottom-val');
-          const bBotVal = document.getElementById('palette-b-bottom-val');
+          const chipBot = document.getElementById('palette-chip-bottom');
           const topLbl = document.getElementById('palette-top-label');
           const botWrap = document.getElementById('palette-bottom-wrap');
           const lockNote = document.getElementById('palette-grad-lock-note');
 
-          const rgbTop = hexToRgbObj(topHex);
-          const rgbBot = hexToRgbObj(botHex);
-
           if (cTop) cTop.value = topHex;
-          if (hTop && document.activeElement !== hTop) hTop.value = topHex.toUpperCase();
-          if (rTop) rTop.value = String(rgbTop.r);
-          if (gTop) gTop.value = String(rgbTop.g);
-          if (bTop) bTop.value = String(rgbTop.b);
-          if (rTopVal) rTopVal.textContent = String(rgbTop.r);
-          if (gTopVal) gTopVal.textContent = String(rgbTop.g);
-          if (bTopVal) bTopVal.textContent = String(rgbTop.b);
-
+          if (chipTop) chipTop.style.background = topHex;
           if (cBot) cBot.value = botHex;
-          if (hBot && document.activeElement !== hBot) hBot.value = botHex.toUpperCase();
-          if (rBot) rBot.value = String(rgbBot.r);
-          if (gBot) gBot.value = String(rgbBot.g);
-          if (bBot) bBot.value = String(rgbBot.b);
-          if (rBotVal) rBotVal.textContent = String(rgbBot.r);
-          if (gBotVal) gBotVal.textContent = String(rgbBot.g);
-          if (bBotVal) bBotVal.textContent = String(rgbBot.b);
-          if (topLbl) topLbl.textContent = gradActive ? '🎨 上側のカラー' : '🎨 メインカラー（タップでカラー選択）';
+          if (chipBot) chipBot.style.background = botHex;
+          if (topLbl) topLbl.textContent = gradActive ? '🎨 上側のカラー' : '🎨 メインカラー';
           if (botWrap) botWrap.style.display = gradActive ? 'block' : 'none';
           if (lockNote) {
             lockNote.style.display = gradUnlocked ? 'none' : 'block';
@@ -17166,15 +17081,7 @@
 
         function bindPaletteInputs() {
           const cTop = document.getElementById('palette-color-top');
-          const hTop = document.getElementById('palette-hex-top');
-          const rTop = document.getElementById('palette-r-top');
-          const gTop = document.getElementById('palette-g-top');
-          const bTop = document.getElementById('palette-b-top');
           const cBot = document.getElementById('palette-color-bottom');
-          const hBot = document.getElementById('palette-hex-bottom');
-          const rBot = document.getElementById('palette-r-bottom');
-          const gBot = document.getElementById('palette-g-bottom');
-          const bBot = document.getElementById('palette-b-bottom');
 
           if (cTop) {
             cTop.addEventListener('input', () => {
@@ -17182,57 +17089,24 @@
               commitPaletteChange(false);
             });
           }
-          const onTopRgb = () => {
-            if (!rTop || !gTop || !bTop) return;
-            gameState.paletteColor = rgbToHexStr(rTop.value, gTop.value, bTop.value);
-            commitPaletteChange(false);
-          };
-          if (rTop) rTop.addEventListener('input', onTopRgb);
-          if (gTop) gTop.addEventListener('input', onTopRgb);
-          if (bTop) bTop.addEventListener('input', onTopRgb);
-
-          if (hTop) {
-            const onTopHex = () => {
-              const parsed = normalizeHexColor(hTop.value, '');
-              if (parsed) {
-                gameState.paletteColor = parsed;
-                commitPaletteChange(false);
-              }
-            };
-            hTop.addEventListener('input', onTopHex);
-            hTop.addEventListener('blur', () => { hTop.value = gameState.paletteColor.toUpperCase(); });
-          }
-
           if (cBot) {
             cBot.addEventListener('input', () => {
               gameState.paletteColorBottom = normalizeHexColor(cBot.value, gameState.paletteColorBottom);
               commitPaletteChange(false);
             });
           }
-          const onBotRgb = () => {
-            if (!rBot || !gBot || !bBot) return;
-            gameState.paletteColorBottom = rgbToHexStr(rBot.value, gBot.value, bBot.value);
-            commitPaletteChange(false);
-          };
-          if (rBot) rBot.addEventListener('input', onBotRgb);
-          if (gBot) gBot.addEventListener('input', onBotRgb);
-          if (bBot) bBot.addEventListener('input', onBotRgb);
-          if (hBot) {
-            const onBotHex = () => {
-              const parsed = normalizeHexColor(hBot.value, '');
-              if (parsed) {
-                gameState.paletteColorBottom = parsed;
-                commitPaletteChange(false);
-              }
-            };
-            hBot.addEventListener('input', onBotHex);
-            hBot.addEventListener('blur', () => { hBot.value = gameState.paletteColorBottom.toUpperCase(); });
-          }
 
           document.querySelectorAll('#palette-presets-top .palette-preset-dot').forEach((dot) => {
             dot.addEventListener('click', () => {
               sfx.unlock();
               gameState.paletteColor = normalizeHexColor(dot.dataset.hex, '#e62984');
+              commitPaletteChange(true);
+            });
+          });
+          document.querySelectorAll('#palette-presets-bottom .palette-preset-dot').forEach((dot) => {
+            dot.addEventListener('click', () => {
+              sfx.unlock();
+              gameState.paletteColorBottom = normalizeHexColor(dot.dataset.hex, '#1295db');
               commitPaletteChange(true);
             });
           });
