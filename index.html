@@ -3323,7 +3323,7 @@
 
         <div class="help-item">
           <div class="help-item-title">🎲 ステージ確率＆特殊ルール</div>
-          <div class="help-item-body">クイックマッチのステージ出現率は30分ごとに各ステージ<strong>最低5%以上</strong>で変動します。個別QMPは出現確率が低いステージほど変動幅（1/確率 倍）が大きくなります。</div>
+          <div class="help-item-body">クイックマッチのステージ出現率は30分ごとに各ステージ<strong>最低10%以上</strong>で偏りやすく変動します。個別QMPは出現確率が低いステージほど変動幅（1/確率 倍）が大きくなります。</div>
         </div>
 
         <div class="help-item">
@@ -3832,7 +3832,7 @@
             <div class="stage-weight-bar">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
                 <span id="quick-weight-label">🔄 Jump 25% / ⬡ Hex 25% / 🎡 Roll 25% / 🧊 Ice 25%</span>
-                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低5%)</span>
+                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
                 <div class="stage-weight-js" id="quick-weight-js-bar" style="width:25%;"></div>
@@ -3888,7 +3888,7 @@
             <div class="stage-weight-bar" id="lobby-quick-weight-bar" style="display:none; margin-top:4px; margin-bottom:8px;">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
                 <span id="lobby-quick-weight-label"></span>
-                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低5%)</span>
+                <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
                 <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:25%;"></div>
@@ -9035,20 +9035,24 @@
         knockbackMult: 1.0
       };
 
-      // Deterministic 30-minute 4-stage probability (minimum 5% each) shared across all clients
+      // Deterministic 30-minute 4-stage probability (minimum 10% each, U-shaped / inverse-normal bias)
       function getStageWeight() {
         const slot = Math.floor(Date.now() / (30 * 60 * 1000));
-        const h1 = Math.sin(slot * 9999.91 + 1.234) * 10000;
-        const h2 = Math.sin(slot * 5432.17 + 7.891) * 10000;
-        const h3 = Math.sin(slot * 3141.59 + 3.456) * 10000;
-        const h4 = Math.sin(slot * 7123.47 + 5.678) * 10000;
-        const r1 = (h1 - Math.floor(h1)) + 0.05;
-        const r2 = (h2 - Math.floor(h2)) + 0.05;
-        const r3 = (h3 - Math.floor(h3)) + 0.05;
-        const r4 = (h4 - Math.floor(h4)) + 0.05;
+        const invNormalSkew = (seed) => {
+          const h = Math.sin(seed) * 10000;
+          const u = h - Math.floor(h);
+          // Push values away from the middle (0.5) toward extremes (0 or 1) for an inverted-bell skew
+          const d = u * 2 - 1;
+          const uShaped = 0.5 + 0.5 * Math.sign(d) * Math.pow(Math.abs(d), 0.36);
+          return Math.pow(uShaped, 1.55) + 0.02;
+        };
+        const r1 = invNormalSkew(slot * 9999.91 + 1.234);
+        const r2 = invNormalSkew(slot * 5432.17 + 7.891);
+        const r3 = invNormalSkew(slot * 3141.59 + 3.456);
+        const r4 = invNormalSkew(slot * 7123.47 + 5.678);
         const sum = r1 + r2 + r3 + r4;
-        const minP = 5;
-        const rem = 100 - minP * 4; // 80
+        const minP = 10;
+        const rem = 100 - minP * 4; // 60
         let js = minP + Math.round((r1 / sum) * rem);
         let hex = minP + Math.round((r2 / sum) * rem);
         let ro = minP + Math.round((r3 / sum) * rem);
@@ -9571,7 +9575,7 @@
           `<div>Total QMP: <strong>${d.qmp || 1000}</strong></div>` +
           `<div style="font-size:0.68rem; color:#6b5b8a;">(Jump ${d.qmpJs || 1000} / Hex ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000})</div>` +
           `<div>Jump BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
-          `<div>Roll BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / 🔁${f(d.bestTimeRoSameDir)} / 🪶🔁${f(d.bestTimeRoLowGravSameDir)}</div>`
+          `<div>Roll BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / <img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoSameDir)} / 🪶<img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoLowGravSameDir)}</div>`
         );
       }
 
@@ -11486,7 +11490,8 @@
         droppedTiles: [],
         syncDeltaElapsed: 0,
         syncDeltaLower: 0,
-        syncDeltaUpper: 0
+        syncDeltaUpper: 0,
+        pendingQmpBet: null
       };
 
       function seedMatchRng(seed) {
@@ -12914,6 +12919,62 @@
         online.spectateTargetId = null;
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
+        // Quick Match: deduct loss QMP upfront at match start so disconnects/losses are already accounted for
+        online.pendingQmpBet = null;
+        if (roomData.isPublic && online.matchPlayerCount >= 2) {
+          const stgKey = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off' || roomData.stage === 'thin_ice')
+            ? roomData.stage
+            : 'jump_showdown';
+          const fallbackW = getStageWeight();
+          const fallbackProb = stgKey === 'hex_a_gone'
+            ? fallbackW.hex / 100
+            : (stgKey === 'roll_off'
+                ? fallbackW.ro / 100
+                : (stgKey === 'thin_ice' ? fallbackW.ti / 100 : fallbackW.js / 100));
+          const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.9)
+            ? roomData.stageProb
+            : fallbackProb;
+          const stageMult = 1.0 / probA;
+
+          const preTotal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
+          const preStage = stgKey === 'hex_a_gone'
+            ? gameState.qmpHex
+            : (stgKey === 'roll_off'
+                ? gameState.qmpRo
+                : (stgKey === 'thin_ice' ? gameState.qmpTi : gameState.qmpJs));
+
+          const lossTotalRes = calcNextQmp(preTotal, online.matchPlayerCount, false, 1.0);
+          const lossStageRes = calcNextQmp(preStage, online.matchPlayerCount, false, stageMult);
+
+          gameState.qmp = lossTotalRes.nextQmp;
+          if (stgKey === 'hex_a_gone') gameState.qmpHex = lossStageRes.nextQmp;
+          else if (stgKey === 'roll_off') gameState.qmpRo = lossStageRes.nextQmp;
+          else if (stgKey === 'thin_ice') gameState.qmpTi = lossStageRes.nextQmp;
+          else gameState.qmpJs = lossStageRes.nextQmp;
+
+          online.pendingQmpBet = {
+            round: roomData.round,
+            stgKey,
+            probA,
+            playerCount: online.matchPlayerCount,
+            preTotal,
+            preStage,
+            deductedTotal: preTotal - lossTotalRes.nextQmp,
+            deductedStage: preStage - lossStageRes.nextQmp
+          };
+
+          try {
+            localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
+            localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
+            localStorage.setItem('fg_js_qmp_ro', String(gameState.qmpRo));
+            localStorage.setItem('fg_js_qmp_ti', String(gameState.qmpTi));
+          } catch (_) {}
+          if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+          scheduleCloudUpload();
+        }
+
         gameState.paused = false;
         gameState.currentStage = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off' || roomData.stage === 'thin_ice') ? roomData.stage : 'jump_showdown';
         gameState.minRemainingTiles = typeof roomData.minRemainingTiles === 'number'
@@ -13572,63 +13633,80 @@
         updatePauseButtonVisibility();
         sfx.setBGMMood('result');
 
-        // Quick Match QMP rating update: Total QMP (1x) & Stage QMP (1/a x based on stage probability a)
+        // Quick Match QMP rating update: loss was already deducted at match start; victory restores it + adds win gain
         let qmpDeltaText = '';
         if (roomData.isPublic && online.matchPlayerCount >= 2) {
-          const totalRes = calcNextQmp(gameState.qmp, online.matchPlayerCount, isVictory, 1.0);
-          gameState.qmp = totalRes.nextQmp;
+          const bet = (online.pendingQmpBet && online.pendingQmpBet.round === roomData.round)
+            ? online.pendingQmpBet
+            : null;
+          online.pendingQmpBet = null;
 
-          const stgKey = roomData.stage || gameState.currentStage;
+          const stgKey = bet ? bet.stgKey : (roomData.stage || gameState.currentStage);
           const fallbackW = getStageWeight();
           const fallbackProb = stgKey === 'hex_a_gone'
             ? fallbackW.hex / 100
             : (stgKey === 'roll_off'
                 ? fallbackW.ro / 100
                 : (stgKey === 'thin_ice' ? fallbackW.ti / 100 : fallbackW.js / 100));
-          const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.9)
-            ? roomData.stageProb
-            : fallbackProb;
+          const probA = bet
+            ? bet.probA
+            : ((typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.9)
+                ? roomData.stageProb
+                : fallbackProb);
           const stageMult = 1.0 / probA;
-          const curStageQmp = stgKey === 'hex_a_gone'
-            ? gameState.qmpHex
-            : (stgKey === 'roll_off'
-                ? gameState.qmpRo
-                : (stgKey === 'thin_ice' ? gameState.qmpTi : gameState.qmpJs));
-          const stageRes = calcNextQmp(curStageQmp, online.matchPlayerCount, isVictory, stageMult);
-          if (stgKey === 'hex_a_gone') {
-            gameState.qmpHex = stageRes.nextQmp;
-          } else if (stgKey === 'roll_off') {
-            gameState.qmpRo = stageRes.nextQmp;
-          } else if (stgKey === 'thin_ice') {
-            gameState.qmpTi = stageRes.nextQmp;
-          } else {
-            gameState.qmpJs = stageRes.nextQmp;
-          }
-
-          gameState.maxQmp = Math.max(gameState.maxQmp || 1000, gameState.qmp);
-          gameState.maxQmpJs = Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs);
-          gameState.maxQmpHex = Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex);
-          gameState.maxQmpRo = Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo);
-          gameState.maxQmpTi = Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi);
-
-          try {
-            localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
-            localStorage.setItem('fg_js_qmp', String(gameState.qmp));
-            localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
-            localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
-            localStorage.setItem('fg_js_qmp_ro', String(gameState.qmpRo));
-            localStorage.setItem('fg_js_qmp_ti', String(gameState.qmpTi));
-            localStorage.setItem('fg_js_max_qmp_total', String(gameState.maxQmp));
-            localStorage.setItem('fg_js_max_qmp_js', String(gameState.maxQmpJs));
-            localStorage.setItem('fg_js_max_qmp_hex', String(gameState.maxQmpHex));
-            localStorage.setItem('fg_js_max_qmp_ro', String(gameState.maxQmpRo));
-            localStorage.setItem('fg_js_max_qmp_ti', String(gameState.maxQmpTi));
-          } catch (_) {}
-
-          const sTot = totalRes.delta >= 0 ? '+' : '';
-          const sStg = stageRes.delta >= 0 ? '+' : '';
           const stgName = stgKey === 'hex_a_gone' ? 'Hex' : (stgKey === 'roll_off' ? 'Roll' : (stgKey === 'thin_ice' ? 'Ice' : 'Jump'));
-          qmpDeltaText = ` | Total QMP: ${totalRes.nextQmp} (${sTot}${totalRes.delta}) / ${stgName}: ${stageRes.nextQmp} (${sStg}${stageRes.delta})`;
+
+          if (isVictory) {
+            const baseTotal = bet ? bet.preTotal : gameState.qmp;
+            const baseStage = bet
+              ? bet.preStage
+              : (stgKey === 'hex_a_gone'
+                  ? gameState.qmpHex
+                  : (stgKey === 'roll_off'
+                      ? gameState.qmpRo
+                      : (stgKey === 'thin_ice' ? gameState.qmpTi : gameState.qmpJs)));
+            const pCount = bet ? bet.playerCount : online.matchPlayerCount;
+            const totalWinRes = calcNextQmp(baseTotal, pCount, true, 1.0);
+            const stageWinRes = calcNextQmp(baseStage, pCount, true, stageMult);
+
+            gameState.qmp = totalWinRes.nextQmp;
+            if (stgKey === 'hex_a_gone') gameState.qmpHex = stageWinRes.nextQmp;
+            else if (stgKey === 'roll_off') gameState.qmpRo = stageWinRes.nextQmp;
+            else if (stgKey === 'thin_ice') gameState.qmpTi = stageWinRes.nextQmp;
+            else gameState.qmpJs = stageWinRes.nextQmp;
+
+            gameState.maxQmp = Math.max(gameState.maxQmp || 1000, gameState.qmp);
+            gameState.maxQmpJs = Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs);
+            gameState.maxQmpHex = Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex);
+            gameState.maxQmpRo = Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo);
+            gameState.maxQmpTi = Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi);
+
+            try {
+              localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
+              localStorage.setItem('fg_js_qmp', String(gameState.qmp));
+              localStorage.setItem('fg_js_qmp_js', String(gameState.qmpJs));
+              localStorage.setItem('fg_js_qmp_hex', String(gameState.qmpHex));
+              localStorage.setItem('fg_js_qmp_ro', String(gameState.qmpRo));
+              localStorage.setItem('fg_js_qmp_ti', String(gameState.qmpTi));
+              localStorage.setItem('fg_js_max_qmp_total', String(gameState.maxQmp));
+              localStorage.setItem('fg_js_max_qmp_js', String(gameState.maxQmpJs));
+              localStorage.setItem('fg_js_max_qmp_hex', String(gameState.maxQmpHex));
+              localStorage.setItem('fg_js_max_qmp_ro', String(gameState.maxQmpRo));
+              localStorage.setItem('fg_js_max_qmp_ti', String(gameState.maxQmpTi));
+            } catch (_) {}
+
+            qmpDeltaText = ` | Total QMP: ${totalWinRes.nextQmp} (+${totalWinRes.delta}) / ${stgName}: ${stageWinRes.nextQmp} (+${stageWinRes.delta})`;
+          } else {
+            // Loss: do not deduct again if already deducted at match start
+            const curStageQmp = stgKey === 'hex_a_gone'
+              ? gameState.qmpHex
+              : (stgKey === 'roll_off'
+                  ? gameState.qmpRo
+                  : (stgKey === 'thin_ice' ? gameState.qmpTi : gameState.qmpJs));
+            const lostTot = bet ? -bet.deductedTotal : 0;
+            const lostStg = bet ? -bet.deductedStage : 0;
+            qmpDeltaText = ` | Total QMP: ${gameState.qmp} (${lostTot}) / ${stgName}: ${curStageQmp} (${lostStg})`;
+          }
           syncQuickWinsAndCostumeLocks();
         }
         if (roomData.isPublic && online.matchPlayerCount >= 2) {
@@ -16829,12 +16907,15 @@
         return gameState.lowGravity ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
       }
 
+      const SAME_DIR_ICON_HTML = '<img class="ui-icon" src="images/same direction.png" alt="同方向" />';
+      const DIFF_DIR_ICON_HTML = '<img class="ui-icon" src="images/different direction.png" alt="逆方向" />';
+
       function getActiveBestPrefix() {
         if (gameState.currentStage === 'roll_off') {
-          if (gameState.lowGravity && gameState.roSameDir) return '🪶🔁';
-          if (gameState.roSameDir) return '🔁';
-          if (gameState.lowGravity) return '🪶';
-          return '';
+          if (gameState.lowGravity && gameState.roSameDir) return `🪶${SAME_DIR_ICON_HTML}`;
+          if (gameState.roSameDir) return SAME_DIR_ICON_HTML;
+          if (gameState.lowGravity) return `🪶${DIFF_DIR_ICON_HTML}`;
+          return DIFF_DIR_ICON_HTML;
         }
         return gameState.lowGravity ? '🪶' : '';
       }
@@ -16853,13 +16934,13 @@
         const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
         const sdStr = sdVal > 0 ? formatTime(sdVal) : '--:--.-';
         const lgsdStr = lgsdVal > 0 ? formatTime(lgsdVal) : '--:--.-';
-        document.getElementById('hud-best').textContent = isQuickLobby ? '--:--.-' : `${prefix}${activeStr}`;
+        document.getElementById('hud-best').innerHTML = isQuickLobby ? '--:--.-' : `${prefix}${activeStr}`;
         if (gameState.showBothBests) {
-          document.getElementById('title-best').textContent = isRo
-            ? `通常 ${normalStr} / 🪶 ${lgStr} / 🔁 ${sdStr} / 🪶🔁 ${lgsdStr}`
+          document.getElementById('title-best').innerHTML = isRo
+            ? `${DIFF_DIR_ICON_HTML}${normalStr} / 🪶${DIFF_DIR_ICON_HTML}${lgStr} / ${SAME_DIR_ICON_HTML}${sdStr} / 🪶${SAME_DIR_ICON_HTML}${lgsdStr}`
             : `通常 ${normalStr} / 🪶 ${lgStr}`;
         } else {
-          document.getElementById('title-best').textContent = prefix ? `${prefix} ${activeStr}` : activeStr;
+          document.getElementById('title-best').innerHTML = prefix ? `${prefix} ${activeStr}` : activeStr;
         }
         const settingsBestTitle = document.getElementById('settings-best-title');
         if (settingsBestTitle) {
@@ -17571,7 +17652,7 @@
         const activeBestVal = getActiveBestTime();
         const activeBestPref = getActiveBestPrefix();
         if (resBestEl) {
-          resBestEl.textContent = activeBestVal > 0
+          resBestEl.innerHTML = activeBestVal > 0
             ? (activeBestPref ? `${activeBestPref} ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
             : '--:--.-';
         }
@@ -18515,12 +18596,12 @@
         });
 
         const BEST_RECORD_ITEMS = [
-          { prop: 'bestTime', storageKey: 'fg_js_best_time', label: '🔄 ジャンプ・ショーダウン（通常）' },
-          { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', label: '🔄 ジャンプ・ショーダウン（🪶 低重力）' },
-          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', label: '🎡 ロールオフ（通常）' },
-          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', label: '🎡 ロールオフ（🪶 低重力）' },
-          { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', label: '🎡 ロールオフ（同方向回転）' },
-          { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', label: '🎡 ロールオフ（🪶 低重力・同方向回転）' }
+          { prop: 'bestTime', storageKey: 'fg_js_best_time', label: '🔄 ジャンプ・ショーダウン（通常）', html: '🔄 ジャンプ・ショーダウン（通常）' },
+          { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', label: '🔄 ジャンプ・ショーダウン（🪶 低重力）', html: '🔄 ジャンプ・ショーダウン（🪶 低重力）' },
+          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', label: '🎡 ロールオフ（逆回転・通常）', html: `🎡 ロールオフ（${DIFF_DIR_ICON_HTML}通常）` },
+          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', label: '🎡 ロールオフ（🪶 低重力・逆回転）', html: `🎡 ロールオフ（🪶${DIFF_DIR_ICON_HTML}低重力）` },
+          { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', label: '🎡 ロールオフ（同方向回転）', html: `🎡 ロールオフ（${SAME_DIR_ICON_HTML}同方向回転）` },
+          { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', label: '🎡 ロールオフ（🪶 低重力・同方向回転）', html: `🎡 ロールオフ（🪶${SAME_DIR_ICON_HTML}低重力・同方向回転）` }
         ];
 
         function renderBestRecordsManager() {
@@ -18536,7 +18617,7 @@
             info.className = 'best-record-info';
             const nm = document.createElement('div');
             nm.className = 'best-record-name';
-            nm.textContent = item.label;
+            nm.innerHTML = item.html;
             const vl = document.createElement('div');
             vl.className = 'best-record-val';
             vl.textContent = val > 0 ? formatTime(val) : '--:--.-';
@@ -18901,14 +18982,16 @@
                       ? `パキパキアイス(${gameState.thinIceLayers || 3}層)`
                       : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
-            const sdTxt = (isRo && gameState.roSameDir) ? ' / 同方向回転' : '';
+            const sdTxt = isRo
+              ? (gameState.roSameDir ? ` / ${SAME_DIR_ICON_HTML}同方向回転` : ` / ${DIFF_DIR_ICON_HTML}逆回転`)
+              : '';
             const bbTxt = effBb > 0
               ? ((isTi || isHexStage) ? ` / 大砲 ${effBb}門` : ` / ブラボ ${effBb}個`)
               : '';
             const kbTxt = ((isJs || effBb > 0) && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
-            summary.textContent = stgTxt + lgTxt + sdTxt + bbTxt + kbTxt;
+            summary.innerHTML = stgTxt + lgTxt + sdTxt + bbTxt + kbTxt;
           }
         }
 
