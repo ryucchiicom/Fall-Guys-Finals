@@ -2825,6 +2825,206 @@
       margin-bottom: 4px;
     }
 
+    /* ================= PORTRAIT ALL-SKINS LAYOUT & FULLSCREEN PALETTE ================= */
+    .all-skins-main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (orientation: portrait) {
+      .all-skins-main {
+        flex-direction: row;
+        align-items: stretch;
+      }
+      .all-skins-preview-dock {
+        width: 44%;
+        max-width: 196px;
+        border-bottom: none;
+        border-right: 2px solid #dce6ff;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .all-skins-preview-dock .skin-preview-wrap {
+        height: 100%;
+        min-height: 220px;
+        max-height: 360px;
+      }
+      .all-skins-main .fg-card-body {
+        flex: 1 1 auto;
+        padding: 10px 10px 12px;
+      }
+      .all-skins-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+    }
+
+    #palette-fullscreen-overlay {
+      z-index: 42;
+      padding: 0;
+      background: #eef4ff;
+    }
+
+    .palette-fullscreen-card {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .palette-fullscreen-card .modal-banner {
+      margin: 0;
+      transform: none;
+      padding: 16px 18px 12px;
+    }
+
+    .palette-fullscreen-preview-dock {
+      flex-shrink: 0;
+      padding: 12px 18px 6px;
+    }
+
+    .palette-fullscreen-preview-dock .skin-preview-wrap {
+      height: clamp(140px, 28dvh, 240px);
+      margin-bottom: 0;
+    }
+
+    /* Native select styling for stage selector */
+    .fg-native-select {
+      width: 100%;
+      border: 3px solid #9c6ade;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--fg-dark);
+      background-color: #ffffff;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .fg-native-select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ================= NO-SCROLL SINGLE-PAGE RESULT POPUP ================= */
+    #result-overlay .fg-card {
+      max-width: 500px;
+      max-height: calc(100dvh - 16px);
+      overflow: hidden;
+    }
+
+    #result-overlay .result-banner {
+      margin: -4px -2px 4px;
+      padding: clamp(8px, 2.2dvh, 18px) 14px clamp(6px, 1.6dvh, 12px);
+    }
+
+    #result-overlay .result-en {
+      font-size: clamp(1.35rem, 4.5dvh, 2.3rem);
+    }
+
+    #result-overlay .result-jp {
+      font-size: clamp(0.74rem, 2.1dvh, 0.96rem);
+      margin-top: 2px;
+    }
+
+    #result-overlay .fg-card-body {
+      overflow: hidden;
+      padding: clamp(4px, 1.4dvh, 12px) 16px clamp(4px, 1.2dvh, 10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(4px, 1dvh, 8px);
+    }
+
+    #result-overlay .new-best-badge {
+      margin-bottom: 0;
+      padding: 2px 9px;
+      font-size: clamp(0.64rem, 1.7dvh, 0.74rem);
+    }
+
+    #result-overlay .stats-grid {
+      gap: clamp(5px, 1.1dvh, 8px);
+      margin-bottom: 0 !important;
+    }
+
+    #result-overlay .stat-box {
+      padding: clamp(5px, 1.2dvh, 9px) 6px;
+      border-radius: 14px;
+      border-width: 2.5px;
+    }
+
+    #result-overlay .stat-box-label {
+      font-size: clamp(0.62rem, 1.6dvh, 0.72rem);
+    }
+
+    #result-overlay .stat-box-val {
+      font-size: clamp(0.95rem, 2.8dvh, 1.28rem);
+      margin-top: 1px;
+    }
+
+    #result-overlay .online-ranking-box {
+      padding: clamp(5px, 1.1dvh, 8px) 10px;
+      margin-bottom: 0;
+      border-radius: 14px;
+      border-width: 2.5px;
+    }
+
+    #result-overlay .online-ranking-title {
+      font-size: clamp(0.66rem, 1.6dvh, 0.74rem);
+      margin-bottom: 3px;
+    }
+
+    #result-overlay .online-rank-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px 8px;
+    }
+
+    #result-overlay .online-rank-row {
+      font-size: clamp(0.66rem, 1.7dvh, 0.78rem);
+      padding: 2px 5px;
+      border-radius: 8px;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    #result-overlay .online-rank-row span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #result-overlay .online-rank-row span:last-child {
+      flex-shrink: 0;
+    }
+
+    #result-overlay .fg-card-footer {
+      padding: clamp(6px, 1.5dvh, 12px) 16px clamp(8px, 1.8dvh, 14px);
+    }
+
+    @media (max-height: 480px) {
+      #result-overlay .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      #result-overlay .stat-box-val {
+        font-size: 0.88rem;
+      }
+      #result-overlay .result-actions > button {
+        padding: 7px 10px !important;
+        font-size: 0.86rem !important;
+      }
+    }
+
     @media (max-height: 540px) {
       .room-share-qr-box {
         width: 144px;
@@ -3331,15 +3531,37 @@
         <div class="modal-jp">スキン一覧</div>
       </div>
 
-      <div class="all-skins-preview-dock" id="all-skins-preview-dock"></div>
+      <div class="all-skins-main">
+        <div class="all-skins-preview-dock" id="all-skins-preview-dock"></div>
 
-      <div class="fg-card-body after-banner">
-        <div class="all-skins-grid" id="all-skins-grid"></div>
-        <div id="all-skins-palette-dock"></div>
+        <div class="fg-card-body after-banner">
+          <div class="all-skins-grid" id="all-skins-grid"></div>
+          <div id="all-skins-palette-dock"></div>
+        </div>
       </div>
 
       <div class="fg-card-footer">
         <button class="fg-primary-btn" id="btn-all-skins-done" style="font-size:1.1rem; padding:12px 20px;">完了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FULLSCREEN COLOR PALETTE OVERLAY ================= -->
+  <div class="overlay hidden" id="palette-fullscreen-overlay">
+    <div class="fg-card palette-fullscreen-card">
+      <div class="modal-banner settings">
+        <div class="modal-en">COLOR PALETTE</div>
+        <div class="modal-jp">カラー選択</div>
+      </div>
+
+      <div class="palette-fullscreen-preview-dock" id="palette-fullscreen-preview-dock"></div>
+
+      <div class="fg-card-body after-banner">
+        <div id="palette-fullscreen-editor-dock"></div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-palette-fullscreen-back" style="font-size:1.1rem; padding:12px 20px;">戻る</button>
       </div>
     </div>
   </div>
@@ -3424,13 +3646,13 @@
             <span style="font-size:0.7rem; color:#6d28d9; background:#fff; padding:2px 8px; border-radius:999px; border:1.5px solid #c4b5fd;">下の設定が連動</span>
           </div>
           <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
-          <div class="toggle-row" id="stage-rule-picker">
-            <button class="mode-btn active" data-val="jump_showdown">🔄 ジャンプ・ショーダウン</button>
-            <button class="mode-btn" data-val="hex_a_gone">⬡ 止まるなキケン</button>
-            <button class="mode-btn" data-val="roll_off">🎡 ロールオフ</button>
-            <button class="mode-btn" data-val="thin_ice">🧊 パキパキアイス</button>
-            <button class="mode-btn" data-val="random">🎲 ランダム</button>
-          </div>
+          <select id="stage-rule-select" class="fg-native-select" aria-label="プレイするゲーム">
+            <option value="jump_showdown">🔄 ジャンプ・ショーダウン</option>
+            <option value="hex_a_gone">⬡ 止まるなキケン</option>
+            <option value="roll_off">🎡 ロールオフ</option>
+            <option value="thin_ice">🧊 パキパキアイス</option>
+            <option value="random">🎲 ランダム</option>
+          </select>
         </div>
 
         <div class="option-group" id="opt-group-endless">
@@ -6480,14 +6702,19 @@
           root.add(eye);
         });
 
+        const armLMat = limbMat;
+        const armRMat = limbMat.clone();
+        const legLMat = limbMat.clone();
+        const legRMat = limbMat.clone();
+
         const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
         armGeo.translate(0, -0.18, 0);
-        const armL = new THREE.Mesh(armGeo, limbMat);
+        const armL = new THREE.Mesh(armGeo, armLMat);
         armL.position.set(-0.52, 1.05, 0);
         armL.rotation.z = 0.28;
         root.add(armL);
 
-        const armR = new THREE.Mesh(armGeo, limbMat);
+        const armR = new THREE.Mesh(armGeo, armRMat);
         armR.position.set(0.52, 1.05, 0);
         armR.rotation.z = -0.28;
         root.add(armR);
@@ -6497,11 +6724,11 @@
         const footGeo = new THREE.SphereGeometry(0.15, 10, 8);
         footGeo.scale(1.0, 0.65, 1.35);
 
-        [-0.22, 0.22].forEach((lx) => {
+        [[-0.22, legLMat], [0.22, legRMat]].forEach(([lx, lMat]) => {
           const lg = new THREE.Group();
           lg.position.set(lx, 0.34, 0);
-          const lm = new THREE.Mesh(legGeo, limbMat);
-          const ft = new THREE.Mesh(footGeo, limbMat);
+          const lm = new THREE.Mesh(legGeo, lMat);
+          const ft = new THREE.Mesh(footGeo, lMat);
           ft.position.set(0, -0.28, 0.05);
           lg.add(lm, ft);
           root.add(lg);
@@ -6530,6 +6757,10 @@
           root,
           bodyMat,
           limbMat,
+          armLMat,
+          armRMat,
+          legLMat,
+          legRMat,
           bodyParts: previewBodyParts,
           crownGroup,
           tacoGroup: extraAcc.tacoGroup,
@@ -8130,11 +8361,16 @@
           tiltPivot.add(eye);
         });
 
+        const armLMat = limbMat;
+        const armRMat = limbMat.clone();
+        const legLMat = limbMat.clone();
+        const legRMat = limbMat.clone();
+
         const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 10);
         armGeo.translate(0, -0.18, 0);
         const armL = new THREE.Group();
         armL.position.set(-0.52, 1.05, 0);
-        const armLMesh = new THREE.Mesh(armGeo, limbMat);
+        const armLMesh = new THREE.Mesh(armGeo, armLMat);
         armLMesh.rotation.z = 0.28;
         armLMesh.castShadow = true;
         armL.add(armLMesh);
@@ -8142,7 +8378,7 @@
 
         const armR = new THREE.Group();
         armR.position.set(0.52, 1.05, 0);
-        const armRMesh = new THREE.Mesh(armGeo, limbMat);
+        const armRMesh = new THREE.Mesh(armGeo, armRMat);
         armRMesh.rotation.z = -0.28;
         armRMesh.castShadow = true;
         armR.add(armRMesh);
@@ -8155,16 +8391,16 @@
 
         const legL = new THREE.Group();
         legL.position.set(-0.22, 0.34, 0);
-        const legLMesh = new THREE.Mesh(legGeo, limbMat);
-        const footL = new THREE.Mesh(footGeo, limbMat);
+        const legLMesh = new THREE.Mesh(legGeo, legLMat);
+        const footL = new THREE.Mesh(footGeo, legLMat);
         footL.position.set(0, -0.28, 0.05);
         legL.add(legLMesh, footL);
         tiltPivot.add(legL);
 
         const legR = new THREE.Group();
         legR.position.set(0.22, 0.34, 0);
-        const legRMesh = new THREE.Mesh(legGeo, limbMat);
-        const footR = new THREE.Mesh(footGeo, limbMat);
+        const legRMesh = new THREE.Mesh(legGeo, legRMat);
+        const footR = new THREE.Mesh(footGeo, legRMat);
         footR.position.set(0, -0.28, 0.05);
         legR.add(legRMesh, footR);
         tiltPivot.add(legR);
@@ -8203,6 +8439,10 @@
         playerMesh.tiltPivot = tiltPivot;
         playerMesh.bodyMat = bodyMat;
         playerMesh.limbMat = limbMat;
+        playerMesh.armLMat = armLMat;
+        playerMesh.armRMat = armRMat;
+        playerMesh.legLMat = legLMat;
+        playerMesh.legRMat = legRMat;
         playerMesh.bodyParts = playerBodyParts;
         playerMesh.armL = armL;
         playerMesh.armR = armR;
@@ -8308,6 +8548,13 @@
       function applyBeanMaterialForCostume(targetBean, key, paletteObj) {
         if (!targetBean || !targetBean.bodyMat) return;
         const cfg = COSTUMES[key] || COSTUMES.palette;
+        const setAllLimbs = (hexInt) => {
+          targetBean.limbMat.color.setHex(hexInt);
+          if (targetBean.armLMat) targetBean.armLMat.color.setHex(hexInt);
+          if (targetBean.armRMat) targetBean.armRMat.color.setHex(hexInt);
+          if (targetBean.legLMat) targetBean.legLMat.color.setHex(hexInt);
+          if (targetBean.legRMat) targetBean.legRMat.color.setHex(hexInt);
+        };
         if (cfg.isPalette) {
           const pal = paletteObj || getActivePaletteData();
           const c1 = normalizeHexColor(pal.c1, '#e62984');
@@ -8317,11 +8564,17 @@
           if (grad) {
             setBeanBodyGradient(targetBean.bodyParts, c1, c2);
             targetBean.bodyMat.color.setHex(0xffffff);
-            targetBean.limbMat.color.setHex(darkenHexColor(c2, 0.78));
+            const topHex = hexToIntColor(c1);
+            const botHex = hexToIntColor(c2);
+            targetBean.limbMat.color.setHex(topHex);
+            if (targetBean.armLMat) targetBean.armLMat.color.setHex(topHex);
+            if (targetBean.armRMat) targetBean.armRMat.color.setHex(botHex);
+            if (targetBean.legLMat) targetBean.legLMat.color.setHex(botHex);
+            if (targetBean.legRMat) targetBean.legRMat.color.setHex(topHex);
           } else {
             setBeanBodyGradient(targetBean.bodyParts, null, null);
             targetBean.bodyMat.color.setHex(hexToIntColor(c1));
-            targetBean.limbMat.color.setHex(darkenHexColor(c1, 0.78));
+            setAllLimbs(darkenHexColor(c1, 0.78));
           }
           targetBean.bodyMat.needsUpdate = true;
         } else {
@@ -8330,7 +8583,7 @@
           targetBean.bodyMat.map = bMap;
           targetBean.bodyMat.color.setHex(cfg.color);
           targetBean.bodyMat.needsUpdate = true;
-          targetBean.limbMat.color.setHex(cfg.limbColor);
+          setAllLimbs(cfg.limbColor);
         }
         const crownRef = targetBean.pineappleCrown || targetBean.crownGroup;
         if (crownRef) crownRef.visible = Boolean(cfg.crown);
@@ -8452,18 +8705,23 @@
           tiltPivot.add(eye);
         });
 
+        const armLMat = limbMat;
+        const armRMat = limbMat.clone();
+        const legLMat = limbMat.clone();
+        const legRMat = limbMat.clone();
+
         const armGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.44, 8);
         armGeo.translate(0, -0.18, 0);
         const armL = new THREE.Group();
         armL.position.set(-0.52, 1.05, 0);
-        const armLMesh = new THREE.Mesh(armGeo, limbMat);
+        const armLMesh = new THREE.Mesh(armGeo, armLMat);
         armLMesh.rotation.z = 0.28;
         armL.add(armLMesh);
         tiltPivot.add(armL);
 
         const armR = new THREE.Group();
         armR.position.set(0.52, 1.05, 0);
-        const armRMesh = new THREE.Mesh(armGeo, limbMat);
+        const armRMesh = new THREE.Mesh(armGeo, armRMat);
         armRMesh.rotation.z = -0.28;
         armR.add(armRMesh);
         tiltPivot.add(armR);
@@ -8475,16 +8733,16 @@
 
         const legL = new THREE.Group();
         legL.position.set(-0.22, 0.34, 0);
-        const legLMesh = new THREE.Mesh(legGeo, limbMat);
-        const footL = new THREE.Mesh(footGeo, limbMat);
+        const legLMesh = new THREE.Mesh(legGeo, legLMat);
+        const footL = new THREE.Mesh(footGeo, legLMat);
         footL.position.set(0, -0.28, 0.05);
         legL.add(legLMesh, footL);
         tiltPivot.add(legL);
 
         const legR = new THREE.Group();
         legR.position.set(0.22, 0.34, 0);
-        const legRMesh = new THREE.Mesh(legGeo, limbMat);
-        const footR = new THREE.Mesh(footGeo, limbMat);
+        const legRMesh = new THREE.Mesh(legGeo, legRMat);
+        const footR = new THREE.Mesh(footGeo, legRMat);
         footR.position.set(0, -0.28, 0.05);
         legR.add(legRMesh, footR);
         tiltPivot.add(legR);
@@ -8536,6 +8794,10 @@
           tiltPivot,
           bodyMat,
           limbMat,
+          armLMat,
+          armRMat,
+          legLMat,
+          legRMat,
           bodyParts: remoteBodyParts,
           armL,
           armR,
@@ -8586,6 +8848,9 @@
         }
         visual.bodyMat.dispose();
         visual.limbMat.dispose();
+        if (visual.armRMat) visual.armRMat.dispose();
+        if (visual.legLMat) visual.legLMat.dispose();
+        if (visual.legRMat) visual.legRMat.dispose();
         visual.shadowDisc.material.dispose();
       }
 
@@ -12665,7 +12930,7 @@
         updateTouchGrabVisibility();
 
         if (window.restoreSkinPreviewToSettings) window.restoreSkinPreviewToSettings();
-        ['all-skins-overlay', 'best-records-overlay', 'controls-config-overlay', 'touch-layout-overlay'].forEach((ovId) => {
+        ['palette-fullscreen-overlay', 'all-skins-overlay', 'best-records-overlay', 'controls-config-overlay', 'touch-layout-overlay'].forEach((ovId) => {
           const ov = document.getElementById(ovId);
           if (ov) ov.classList.add('hidden');
         });
@@ -13418,6 +13683,11 @@
           return (b.eliminatedAt || 0) - (a.eliminatedAt || 0);
         });
         rankBox.innerHTML = '<div class="online-ranking-title">🏆 オンライン結果</div>';
+        const rankListWrap = document.createElement('div');
+        rankListWrap.className = 'online-rank-list';
+        if (list.length <= 3) {
+          rankListWrap.style.gridTemplateColumns = '1fr';
+        }
         list.forEach((p, idx) => {
           const row = document.createElement('div');
           const isWin = p.id === roomData.winnerId || (roomData.winnerId === 'timeout' && p.alive !== false);
@@ -13428,12 +13698,13 @@
           if (p.alive !== false) {
             right.textContent = '👑 生存';
           } else {
-            right.textContent = formatTime(p.eliminatedAt || 0) + (p.forfeitReason ? ' (切断/退出)' : '');
+            right.textContent = formatTime(p.eliminatedAt || 0) + (p.forfeitReason ? ' (切断)' : '');
           }
           row.appendChild(left);
           row.appendChild(right);
-          rankBox.appendChild(row);
+          rankListWrap.appendChild(row);
         });
+        rankBox.appendChild(rankListWrap);
         rankBox.style.display = 'block';
 
         document.getElementById('btn-retry').style.display = 'none';
@@ -17464,8 +17735,10 @@
             sw.style.background = palSwatchCss;
           });
           const palPanel = document.getElementById('palette-editor-panel');
+          const palFsOv = document.getElementById('palette-fullscreen-overlay');
+          const inPalFs = Boolean(palFsOv && !palFsOv.classList.contains('hidden'));
           if (palPanel) {
-            palPanel.style.display = gameState.selectedCostume === 'palette' ? 'block' : 'none';
+            palPanel.style.display = inPalFs ? 'block' : 'none';
           }
         }
 
@@ -17605,11 +17878,61 @@
           });
         }
 
+        let paletteFullscreenReturnTo = 'settings';
+
+        function openPaletteFullscreen(fromScreen) {
+          paletteFullscreenReturnTo = fromScreen === 'all-skins' ? 'all-skins' : 'settings';
+          const prevWrap = document.getElementById('skin-preview-wrap');
+          const fsPrevDock = document.getElementById('palette-fullscreen-preview-dock');
+          const palPanel = document.getElementById('palette-editor-panel');
+          const fsEdDock = document.getElementById('palette-fullscreen-editor-dock');
+          if (prevWrap && fsPrevDock) fsPrevDock.appendChild(prevWrap);
+          if (palPanel && fsEdDock) {
+            fsEdDock.appendChild(palPanel);
+            palPanel.style.display = 'block';
+          }
+          document.getElementById('settings-overlay').classList.add('hidden');
+          document.getElementById('all-skins-overlay').classList.add('hidden');
+          document.getElementById('palette-fullscreen-overlay').classList.remove('hidden');
+          syncPaletteUI();
+        }
+
+        function closePaletteFullscreen() {
+          document.getElementById('palette-fullscreen-overlay').classList.add('hidden');
+          const prevWrap = document.getElementById('skin-preview-wrap');
+          const palPanel = document.getElementById('palette-editor-panel');
+          if (palPanel) palPanel.style.display = 'none';
+
+          if (paletteFullscreenReturnTo === 'all-skins') {
+            const allPrevDock = document.getElementById('all-skins-preview-dock');
+            const allPalDock = document.getElementById('all-skins-palette-dock');
+            if (prevWrap && allPrevDock) allPrevDock.appendChild(prevWrap);
+            if (palPanel && allPalDock) allPalDock.appendChild(palPanel);
+            document.getElementById('all-skins-overlay').classList.remove('hidden');
+          } else {
+            restoreSkinPreviewToSettings();
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          }
+          syncQuickWinsAndCostumeLocks();
+        }
+
         document.querySelectorAll('.costume-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             selectCostumeByKey(btn.dataset.costume);
+            if (btn.dataset.costume === 'palette') {
+              const fromAllSkins = Boolean(btn.closest('#all-skins-overlay'));
+              openPaletteFullscreen(fromAllSkins ? 'all-skins' : 'settings');
+            }
           });
         });
+
+        const btnPalFsBack = document.getElementById('btn-palette-fullscreen-back');
+        if (btnPalFsBack) {
+          btnPalFsBack.addEventListener('click', () => {
+            sfx.unlock();
+            closePaletteFullscreen();
+          });
+        }
 
         function restoreSkinPreviewToSettings() {
           const prevWrap = document.getElementById('skin-preview-wrap');
@@ -17622,6 +17945,7 @@
           if (palPanel && settingsPalDock && palPanel.parentElement !== settingsPalDock) {
             settingsPalDock.appendChild(palPanel);
           }
+          if (palPanel) palPanel.style.display = 'none';
         }
         window.restoreSkinPreviewToSettings = restoreSkinPreviewToSettings;
 
@@ -17635,7 +17959,10 @@
             const palPanel = document.getElementById('palette-editor-panel');
             const allPalDock = document.getElementById('all-skins-palette-dock');
             if (prevWrap && allPrevDock) allPrevDock.appendChild(prevWrap);
-            if (palPanel && allPalDock) allPalDock.appendChild(palPanel);
+            if (palPanel && allPalDock) {
+              allPalDock.appendChild(palPanel);
+              palPanel.style.display = 'none';
+            }
             syncQuickWinsAndCostumeLocks();
             document.getElementById('settings-overlay').classList.add('hidden');
             document.getElementById('all-skins-overlay').classList.remove('hidden');
@@ -18771,13 +19098,16 @@
               optEndlessEl.parentNode.insertBefore(optEndlessEl, optTileFall.nextSibling);
             }
           }
-          document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((b) => {
-            if (b.dataset.val === 'random') {
-              b.style.display = isLobbySettings ? '' : 'none';
+          const stageSelectEl = document.getElementById('stage-rule-select');
+          if (stageSelectEl) {
+            const randOpt = stageSelectEl.querySelector('option[value="random"]');
+            if (randOpt) {
+              randOpt.hidden = !isLobbySettings;
+              randOpt.disabled = !isLobbySettings;
             }
-            b.classList.toggle('active', b.dataset.val === (gameState.stageSetting || 'jump_showdown'));
-            b.disabled = readOnly;
-          });
+            stageSelectEl.value = gameState.stageSetting || 'jump_showdown';
+            stageSelectEl.disabled = readOnly;
+          }
           const optStage = document.getElementById('opt-group-stage');
           if (optStage) {
             optStage.classList.toggle('is-disabled', readOnly);
@@ -18810,11 +19140,12 @@
           }
         }
 
-        document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
+        const stageSelectEl = document.getElementById('stage-rule-select');
+        if (stageSelectEl) {
+          stageSelectEl.addEventListener('change', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             sfx.unlock();
-            gameState.stageSetting = btn.dataset.val;
+            gameState.stageSetting = stageSelectEl.value;
             if (gameState.stageSetting !== 'random') {
               gameState.currentStage = gameState.stageSetting;
               syncTitleStageUI();
@@ -18822,7 +19153,7 @@
             }
             applySettingChange();
           });
-        });
+        }
 
         const minTilesSlider = document.getElementById('min-tiles-slider');
         if (minTilesSlider) {
@@ -19525,6 +19856,7 @@
       function getActiveOverlayElement() {
         const ids = [
           'touch-layout-overlay',
+          'palette-fullscreen-overlay',
           'controls-config-overlay',
           'best-records-overlay',
           'all-skins-overlay',
@@ -19638,8 +19970,13 @@
           gamepadInput.moveY = 0;
           gamepadInput.grabHeld = false;
 
-          // Rotate 3D preview with R-stick while Customize or All Skins overlay is open
-          if ((activeOverlay.id === 'settings-overlay' || activeOverlay.id === 'all-skins-overlay') && Math.abs(rx) > 0.05) {
+          // Rotate 3D preview with R-stick while Customize, All Skins, or Fullscreen Palette overlay is open
+          if (
+            (activeOverlay.id === 'settings-overlay' ||
+              activeOverlay.id === 'all-skins-overlay' ||
+              activeOverlay.id === 'palette-fullscreen-overlay') &&
+            Math.abs(rx) > 0.05
+          ) {
             gameState.previewYaw += rx * 2.6 * dt;
           }
 
@@ -19686,6 +20023,7 @@
 
             if (btnJustPressed(1)) {
               if (activeOverlay.id === 'pause-overlay') setPaused(false);
+              else if (activeOverlay.id === 'palette-fullscreen-overlay') document.getElementById('btn-palette-fullscreen-back').click();
               else if (activeOverlay.id === 'all-skins-overlay') document.getElementById('btn-all-skins-done').click();
               else if (activeOverlay.id === 'best-records-overlay') document.getElementById('btn-close-best-records').click();
               else if (activeOverlay.id === 'controls-config-overlay') document.getElementById('btn-close-controls-config').click();
@@ -19837,9 +20175,11 @@
         // Dedicated 3D Skin Preview rendering (isolated studio scene, fixed camera, user-rotatable bean)
         const settingsOverlay = document.getElementById('settings-overlay');
         const allSkinsOverlay = document.getElementById('all-skins-overlay');
+        const paletteFsOverlay = document.getElementById('palette-fullscreen-overlay');
         const skinPreviewVisible =
           (settingsOverlay && !settingsOverlay.classList.contains('hidden')) ||
-          (allSkinsOverlay && !allSkinsOverlay.classList.contains('hidden'));
+          (allSkinsOverlay && !allSkinsOverlay.classList.contains('hidden')) ||
+          (paletteFsOverlay && !paletteFsOverlay.classList.contains('hidden'));
         if (skinPreviewVisible && previewScene && previewBean) {
           if (keys['KeyA'] || keys['ArrowLeft']) gameState.previewYaw -= 2.4 * dt;
           if (keys['KeyD'] || keys['ArrowRight']) gameState.previewYaw += 2.4 * dt;
