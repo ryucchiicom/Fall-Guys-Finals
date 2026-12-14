@@ -2561,21 +2561,15 @@
       cursor: not-allowed;
     }
 
-    /* Fullscreen Color Palette Overlay */
+    /* Popup Color Palette Overlay (matches standard modal popup style) */
     #palette-fullscreen-overlay {
       z-index: 42;
-      padding: 0;
-      background: linear-gradient(180deg, #102a5c 0%, #241447 100%);
     }
 
     .palette-fs-card {
-      width: 100%;
-      height: 100%;
-      max-width: 100%;
-      max-height: 100%;
-      border: none;
-      border-radius: 0;
-      box-shadow: none;
+      max-width: 460px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
     }
 
     .palette-fs-main {
@@ -2588,14 +2582,14 @@
 
     .palette-fs-preview-dock {
       flex-shrink: 0;
-      padding: 10px 18px 8px;
+      padding: 8px 18px 8px;
       border-bottom: 2px solid #dce6ff;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 247, 255, 0.98) 100%);
     }
 
     .palette-fs-preview-dock .skin-preview-wrap {
       margin-bottom: 0;
-      height: 190px;
+      height: 158px;
     }
 
     .palette-fs-controls {
@@ -2647,6 +2641,9 @@
         padding: 12px 16px;
       }
 
+      .palette-fs-card {
+        max-width: min(720px, calc(100vw - 24px));
+      }
       .palette-fs-main {
         flex-direction: row;
         align-items: stretch;
@@ -5679,6 +5676,35 @@
           }
         }
 
+        playHexStep() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (this._lastHexStepAt && now - this._lastHexStepAt < 0.038) return;
+          this._lastHexStepAt = now;
+
+          const osc1 = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(580, now);
+          osc1.frequency.exponentialRampToValueAtTime(860, now + 0.065);
+          osc2.frequency.setValueAtTime(870, now);
+          osc2.frequency.exponentialRampToValueAtTime(1180, now + 0.055);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+          osc1.connect(gain);
+          osc2.connect(gain);
+          gain.connect(this.sfxGain);
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + 0.10);
+          osc2.stop(now + 0.10);
+        }
+
+
         playIceCrack(stage = 1) {
           const ctx = this.ensureContext();
           if (!ctx) return;
@@ -6112,6 +6138,7 @@
         MIN_Y: -6.5,
         MAX_Y: 48.0
       };
+      let horizonGroup = null;
       let clouds = [];
       let flags = [];
       let tiles = [];
@@ -6223,19 +6250,19 @@
       let bbCannons = [];
 
       const BB_CFG = {
-        HOLE_R: 2.05,
-        INNER_R2: 4.55,
-        ORANGE_R2: 7.25,
-        OUTER_RING_RADII: [7.25, 10.45, 13.65, 16.85],
+        HOLE_R: 2.55,
+        INNER_R2: 5.70,
+        ORANGE_R2: 9.05,
+        OUTER_RING_RADII: [9.05, 13.05, 17.05, 21.05],
         INNER_COUNT: 8,
         OUTER_SECTORS: 16,
         CROSS_SECTORS: [0, 4, 8, 12],
-        TILE_THICKNESS: 1.12,
-        FENCE_RADIUS: 20.5,
-        OUTER_BOUND_R: 19.5,
+        TILE_THICKNESS: 1.18,
+        FENCE_RADIUS: 25.0,
+        OUTER_BOUND_R: 23.8,
         CANNON_COUNT: 8,
-        CANNON_RADIUS: 18.8,
-        CANNON_Y: 3.6,
+        CANNON_RADIUS: 23.2,
+        CANNON_Y: 4.0,
         CANNON_FIRE_DELAY: 1.0,
         PHASE1_START: 30.0,
         PHASE1_END_SHAKE: 115.6,
@@ -6869,7 +6896,7 @@
         const skyDome = new THREE.Mesh(skyGeo, skyMat);
         scene.add(skyDome);
 
-        const horizonGroup = new THREE.Group();
+        horizonGroup = new THREE.Group();
         // Richer, deeper saturated environment colors
         const pinkMtnMat = new THREE.MeshLambertMaterial({ color: 0xd64b8a });
         const snowCapMat = new THREE.MeshLambertMaterial({ color: 0xd8e2ee });
@@ -8097,7 +8124,7 @@
             const wx = Math.cos(pAng) * pR;
             const wz = -Math.sin(pAng) * pR;
             const padMesh = createBlastSpawnPadMesh();
-            padMesh.scale.set(0.95, 0.85, 0.95);
+            padMesh.scale.set(1.12, 0.90, 1.12);
             padMesh.position.set(wx - pivotX, 0.04, wz - pivotZ);
             tileGroup.add(padMesh);
             const padInfo = {
@@ -8222,7 +8249,7 @@
           const wx = Math.cos(pAng) * orangePadR;
           const wz = -Math.sin(pAng) * orangePadR;
           const padMesh = createBlastSpawnPadMesh();
-          padMesh.scale.set(0.92, 0.85, 0.92);
+          padMesh.scale.set(1.08, 0.90, 1.08);
           padMesh.position.set(wx, 0.05, wz);
           orangeGroup.add(padMesh);
           const padInfo = {
@@ -8360,6 +8387,166 @@
           fenceGroup.add(upperPost);
         }
         blastBallArenaGroup.add(fenceGroup);
+
+        // 4B) Blast Ball Stadium Background (LED light panels, cheering bean stands, 8-bulb floodlight rigs)
+        const stadiumGroup = new THREE.Group();
+
+        // Lower glowing LED panel ring wall (golden-yellow, pink, cyan vertical light strips & dot matrices)
+        const ledCanvas = document.createElement('canvas');
+        ledCanvas.width = 1024;
+        ledCanvas.height = 256;
+        const lctx = ledCanvas.getContext('2d');
+        const wallBg = lctx.createLinearGradient(0, 0, 0, 256);
+        wallBg.addColorStop(0.0, '#1e2c8a');
+        wallBg.addColorStop(0.5, '#2b1e78');
+        wallBg.addColorStop(1.0, '#151852');
+        lctx.fillStyle = wallBg;
+        lctx.fillRect(0, 0, 1024, 256);
+
+        const panelColors = ['#ffca28', '#ff2e93', '#29e3ff', '#ff7043', '#4cd964', '#ffd54f'];
+        const bayCount = 16;
+        const bayW = 1024 / bayCount;
+        for (let b = 0; b < bayCount; b++) {
+          const bx = b * bayW;
+          const pCol = panelColors[b % panelColors.length];
+          lctx.fillStyle = pCol;
+          lctx.globalAlpha = 0.88;
+          lctx.fillRect(bx + 8, 34, bayW - 16, 152);
+          lctx.globalAlpha = 1.0;
+
+          lctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          for (let dy = 48; dy < 176; dy += 18) {
+            for (let dx = bx + 16; dx < bx + bayW - 14; dx += 12) {
+              lctx.beginPath();
+              lctx.arc(dx, dy, 3.2, 0, Math.PI * 2);
+              lctx.fill();
+            }
+          }
+
+          lctx.fillStyle = b % 2 === 0 ? '#00e5ff' : '#ff40a0';
+          lctx.fillRect(bx + 4, 14, bayW - 8, 12);
+          lctx.fillRect(bx + 4, 198, bayW - 8, 14);
+        }
+        const ledTex = new THREE.CanvasTexture(ledCanvas);
+        ledTex.encoding = THREE.sRGBEncoding;
+        ledTex.wrapS = THREE.RepeatWrapping;
+        ledTex.repeat.set(3, 1);
+
+        const stadiumWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(35.5, 34.5, 13.5, 64, 1, true),
+          new THREE.MeshBasicMaterial({ map: ledTex, side: THREE.BackSide })
+        );
+        stadiumWall.position.y = 0.8;
+        stadiumGroup.add(stadiumWall);
+
+        // Tiered spectator stands packed with colorful cheering bean crowd
+        const crowdCanvas = document.createElement('canvas');
+        crowdCanvas.width = 1024;
+        crowdCanvas.height = 512;
+        const cctx = crowdCanvas.getContext('2d');
+        const cBg = cctx.createLinearGradient(0, 0, 0, 512);
+        cBg.addColorStop(0.0, '#18144a');
+        cBg.addColorStop(0.5, '#2b1a6e');
+        cBg.addColorStop(1.0, '#3a1b7a');
+        cctx.fillStyle = cBg;
+        cctx.fillRect(0, 0, 1024, 512);
+
+        const beanCols = ['#ff2e93', '#ffca28', '#29e3ff', '#ff7043', '#76ff03', '#ffffff', '#e040fb', '#40c4ff', '#ffd740'];
+        let seedCrowd = 4219;
+        const randCrowd = () => {
+          seedCrowd = (seedCrowd * 1664525 + 1013904223) >>> 0;
+          return seedCrowd / 4294967296;
+        };
+        for (let row = 0; row < 22; row++) {
+          const ry = 22 + row * 22;
+          cctx.fillStyle = row % 2 === 0 ? 'rgba(18, 22, 74, 0.72)' : 'rgba(42, 24, 102, 0.65)';
+          cctx.fillRect(0, ry + 8, 1024, 6);
+          for (let col = 0; col < 92; col++) {
+            const cx = col * 11.2 + (row % 2) * 5.5 + (randCrowd() - 0.5) * 3.5;
+            const cy = ry + (randCrowd() - 0.5) * 4.0;
+            cctx.fillStyle = beanCols[Math.floor(randCrowd() * beanCols.length)];
+            cctx.beginPath();
+            cctx.ellipse(cx, cy, 4.2, 6.2, 0, 0, Math.PI * 2);
+            cctx.fill();
+            cctx.fillStyle = 'rgba(255,255,255,0.45)';
+            cctx.beginPath();
+            cctx.arc(cx - 1.0, cy - 2.2, 1.4, 0, Math.PI * 2);
+            cctx.fill();
+          }
+        }
+        const crowdTex = new THREE.CanvasTexture(crowdCanvas);
+        crowdTex.encoding = THREE.sRGBEncoding;
+        crowdTex.wrapS = THREE.RepeatWrapping;
+        crowdTex.repeat.set(4, 1);
+
+        const crowdStands = new THREE.Mesh(
+          new THREE.CylinderGeometry(58.0, 36.0, 26.0, 64, 1, true),
+          new THREE.MeshBasicMaterial({ map: crowdTex, side: THREE.BackSide })
+        );
+        crowdStands.position.y = 19.5;
+        stadiumGroup.add(crowdStands);
+
+        // Glowing stadium fascia bands separating lower wall, stands & upper rim
+        const fasciaPinkMat = new THREE.MeshBasicMaterial({ color: 0xff3b9a });
+        const fasciaCyanMat = new THREE.MeshBasicMaterial({ color: 0x29e3ff });
+        const fasciaGoldMat = new THREE.MeshBasicMaterial({ color: 0xffd54f });
+
+        [
+          { r: 35.6, y: 7.4, tube: 0.72, mat: fasciaPinkMat },
+          { r: 46.8, y: 19.5, tube: 0.65, mat: fasciaCyanMat },
+          { r: 57.6, y: 32.4, tube: 1.10, mat: fasciaGoldMat }
+        ].forEach((bandCfg) => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(bandCfg.r, bandCfg.tube, 10, 64), bandCfg.mat);
+          ring.rotation.x = Math.PI * 0.5;
+          ring.position.y = bandCfg.y;
+          stadiumGroup.add(ring);
+        });
+
+        // 8 Stadium Overhead Floodlight Rigs (2x4 glowing white spotlight banks on blue frames, matching screenshot)
+        const rigFrameMat = new THREE.MeshPhongMaterial({ color: 0x1a2880, shininess: 48 });
+        const rigTrimMat = new THREE.MeshPhongMaterial({ color: 0x3b68ff, shininess: 55 });
+        const rigBulbMat = new THREE.MeshBasicMaterial({ color: 0xfffef2 });
+        const rigCount = 8;
+        for (let ri = 0; ri < rigCount; ri++) {
+          const ang = (ri / rigCount) * Math.PI * 2 + Math.PI / 8;
+          const dist = 32.5;
+          const rig = new THREE.Group();
+          rig.position.set(Math.cos(ang) * dist, 11.2, Math.sin(ang) * dist);
+          rig.rotation.y = Math.atan2(-Math.cos(ang), -Math.sin(ang));
+
+          [-2.2, 2.2].forEach((sx) => {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 21.0, 10), rigFrameMat);
+            col.position.set(sx, -8.5, -1.2);
+            rig.add(col);
+          });
+
+          const housing = new THREE.Group();
+          housing.rotation.x = 0.24;
+          const board = new THREE.Mesh(new THREE.BoxGeometry(7.2, 3.8, 0.9), rigFrameMat);
+          housing.add(board);
+          const border = new THREE.Mesh(new THREE.BoxGeometry(7.6, 4.2, 0.55), rigTrimMat);
+          border.position.z = -0.22;
+          housing.add(border);
+
+          for (let row = 0; row < 2; row++) {
+            for (let col = 0; col < 4; col++) {
+              const bx = -2.4 + col * 1.6;
+              const by = -0.82 + row * 1.64;
+              const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.35, 14), rigTrimMat);
+              bezel.rotation.x = Math.PI * 0.5;
+              bezel.position.set(bx, by, 0.45);
+              housing.add(bezel);
+              const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.52, 14), rigBulbMat);
+              lamp.position.set(bx, by, 0.64);
+              housing.add(lamp);
+            }
+          }
+          rig.add(housing);
+          stadiumGroup.add(rig);
+        }
+
+        blastBallArenaGroup.add(stadiumGroup);
+
 
         // 5) 8 Fixed perimeter Blast Ball Cannons (only shown & active in "追いブラボ" mode)
         const cBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
@@ -10430,6 +10617,7 @@
         grabTargetId: null,
         prevGrabTargetId: null,
         grabStartTime: 0,
+        localGrabActivePerf: 0,
         grabDuration: 0,
         mutualGrabDuration: 0,
         wasMutualGrab: false,
@@ -10923,8 +11111,8 @@
           baseHoriz = 14.2 + Math.max(0, (cannon.orbitR || 20.4) - 20.0) * 0.52;
           baseUp = 7.5;
         } else if (ball.isBbCannon) {
-          baseHoriz = 12.6;
-          baseUp = 7.8;
+          baseHoriz = 15.6;
+          baseUp = 8.4;
         }
         const horizSpeed = baseHoriz * powerMult;
         const upSpeed = baseUp * pitchMult;
@@ -10965,28 +11153,13 @@
         return valid;
       }
 
-      function respawnBlastBall(ball) {
-        if (ball.isCannonBall) {
-          ball.active = false;
-          ball.pinned = false;
-          ball.holderId = null;
-          ball.armed = false;
-          ball.fuseTime = 0;
-          ball.lastFlashOn = false;
-          ball.explosionCount = 0;
-          ball.fireTimer = ICE_CFG.CANNON_FIRE_DELAY;
-          ball.mesh.root.visible = false;
-          ball.mesh.shadow.visible = false;
-          ball.mesh.bodyMat.color.setHex(0xffd52e);
-          ball.mesh.bodyMat.emissive.setHex(0x000000);
-          ball.mesh.bodyMat.emissiveIntensity = 0;
-          return;
-        }
+      function completeBlastBallRespawn(ball) {
         if (ball.isBbPadBall) {
           const tile = bbTiles[ball.bbTileIndex];
           if (!tile || (tile.state !== 'solid' && tile.state !== 'shaking') || gameState.bbAmount === 'off') {
             ball.active = false;
             ball.pinned = false;
+            ball.fireTimer = 0;
             ball.holderId = null;
             ball.armed = false;
             ball.fuseTime = 0;
@@ -11045,6 +11218,7 @@
         const valid = getValidBlastSpawnSlots();
         if (valid.length === 0) {
           ball.active = false;
+          ball.fireTimer = 0;
           ball.mesh.root.visible = false;
           ball.mesh.shadow.visible = false;
           return;
@@ -11071,6 +11245,23 @@
         ball.mesh.bodyMat.emissive.setHex(0x000000);
         ball.mesh.bodyMat.emissiveIntensity = 0;
         spawnBlastRespawnEffect(new THREE.Vector3(ball.x, ball.y, ball.z));
+      }
+
+      // Unified 1.0-second respawn delay after falling into slime for ALL Blast Balls
+      function respawnBlastBall(ball) {
+        ball.active = false;
+        ball.pinned = false;
+        ball.holderId = null;
+        ball.armed = false;
+        ball.fuseTime = 0;
+        ball.lastFlashOn = false;
+        ball.explosionCount = 0;
+        ball.fireTimer = 1.0;
+        ball.mesh.root.visible = false;
+        ball.mesh.shadow.visible = false;
+        ball.mesh.bodyMat.color.setHex(0xffd52e);
+        ball.mesh.bodyMat.emissive.setHex(0x000000);
+        ball.mesh.bodyMat.emissiveIntensity = 0;
       }
 
       function spawnInitialBlastBalls() {
@@ -11412,23 +11603,32 @@
         }
         ball.holderId = null;
 
-        // Knockback local player if within blast radius
+        // Knockback local player if within blast radius (constant launch speed in true 3D hit direction)
         if (gameState.phase === 'playing' && !online.spectating) {
           const dx = player.x - ball.x;
           const dy = (player.y + 0.85) - ball.y;
           const dz = player.z - ball.z;
           const dist = Math.hypot(dx, dy, dz);
           if (dist < BLAST_CFG.EXPLODE_RADIUS) {
-            const falloff = 1.0 - (dist / BLAST_CFG.EXPLODE_RADIUS) * 0.62;
             const kbMult = gameState.knockbackMult || 1.0;
-            const force = BLAST_CFG.EXPLODE_FORCE * falloff * kbMult;
-            const hDist = Math.hypot(dx, dz);
-            const nx = hDist > 1e-3 ? dx / hDist : Math.sin(player.facing + Math.PI);
-            const nz = hDist > 1e-3 ? dz / hDist : Math.cos(player.facing + Math.PI);
+            const force = BLAST_CFG.EXPLODE_FORCE * kbMult;
+            let ux = 0, uy = 1, uz = 0;
+            if (dist > 1e-3) {
+              ux = dx / dist;
+              uy = dy / dist;
+              uz = dz / dist;
+            }
+            if (uy >= -0.15 && uy < 0.28) {
+              uy = 0.28;
+              const len = Math.hypot(ux, uy, uz) || 1;
+              ux /= len;
+              uy /= len;
+              uz /= len;
+            }
 
-            player.vx += nx * force * 0.88;
-            player.vz += nz * force * 0.88;
-            player.vy = Math.max(player.vy, (5.2 + force * 0.28));
+            player.vx = ux * force;
+            player.vy = uy * force;
+            player.vz = uz * force;
             player.grounded = false;
             player.diveActive = false;
             player.diveRecoveryTimer = 0;
@@ -11436,11 +11636,11 @@
             player.tumbleLanded = false;
             player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * 9.5;
             player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * 8.0;
-            gameState.camShake = Math.min(0.75, 0.35 + falloff * 0.35);
+            gameState.camShake = 0.58;
           }
         }
 
-        // Chain explosion: launch nearby blast balls (including pinned RO balls) & start their fast 2nd-phase fuse
+        // Chain explosion: launch nearby blast balls (including pinned RO balls) with constant 3D strength
         const phase1DurChain = BLAST_CFG.PHASE1_LOOPS * 2 * BLAST_CFG.PHASE1_STEP;
         for (const other of blastBalls) {
           if (other.id === ball.id || !other.active) continue;
@@ -11455,16 +11655,25 @@
             }
             other.holderId = null;
 
-            const falloff = 1.0 - (dist / BLAST_CFG.EXPLODE_RADIUS) * 0.62;
             const kbMult = gameState.knockbackMult || 1.0;
-            const force = BLAST_CFG.EXPLODE_FORCE * falloff * kbMult;
-            const hDist = Math.hypot(bx, bz);
-            const nx = hDist > 1e-3 ? bx / hDist : Math.cos(other.id);
-            const nz = hDist > 1e-3 ? bz / hDist : Math.sin(other.id);
+            const force = BLAST_CFG.EXPLODE_FORCE * kbMult;
+            let ux = 0, uy = 1, uz = 0;
+            if (dist > 1e-3) {
+              ux = bx / dist;
+              uy = by / dist;
+              uz = bz / dist;
+            }
+            if (uy >= -0.15 && uy < 0.28) {
+              uy = 0.28;
+              const len = Math.hypot(ux, uy, uz) || 1;
+              ux /= len;
+              uy /= len;
+              uz /= len;
+            }
 
-            other.vx += nx * force * 0.88;
-            other.vz += nz * force * 0.88;
-            other.vy = Math.max(other.vy, 5.2 + force * 0.28);
+            other.vx = ux * force;
+            other.vy = uy * force;
+            other.vz = uz * force;
 
             // Jump straight into fast 2nd-phase animation for chain reaction
             if (!other.armed || other.fuseTime < phase1DurChain) {
@@ -11811,10 +12020,15 @@
 
         for (const ball of blastBalls) {
           if (!ball.active) {
-            if (ball.isCannonBall && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+            if ((gameState.phase === 'playing' || gameState.phase === 'spectating') && ball.fireTimer > 0) {
               ball.fireTimer -= dt;
               if (ball.fireTimer <= 0) {
-                fireThinIceCannonBall(ball);
+                ball.fireTimer = 0;
+                if (ball.isCannonBall) {
+                  fireThinIceCannonBall(ball);
+                } else {
+                  completeBlastBallRespawn(ball);
+                }
               }
             }
             continue;
@@ -12341,8 +12555,8 @@
         }
         if (gameState.currentStage === 'blast_ball') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2 + Math.PI * 0.125;
-          const x = Math.cos(ang) * 12.0;
-          const z = Math.sin(ang) * 12.0;
+          const x = Math.cos(ang) * 15.0;
+          const z = Math.sin(ang) * 15.0;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -13265,7 +13479,7 @@
               const b = blastBalls.find((x) => x.id === hb.id);
               if (!b || b.holderId === online.myId) continue;
               const wasPinned = Boolean(b.pinned);
-              if (b.isCannonBall && typeof hb.act === 'boolean') {
+              if (typeof hb.act === 'boolean') {
                 const wasActive = Boolean(b.active);
                 b.active = hb.act;
                 b.mesh.root.visible = b.active;
@@ -13273,16 +13487,21 @@
                   b.mesh.shadow.visible = false;
                   b.holderId = null;
                   b.armed = false;
+                  b.fireTimer = 0;
                   continue;
                 }
                 if (!wasActive && b.active) {
                   b.x = hb.x; b.y = hb.y; b.z = hb.z;
                   b.vx = hb.vx || 0; b.vy = hb.vy || 0; b.vz = hb.vz || 0;
-                  const c = b.isBbCannon
-                    ? bbCannons[b.cannonIdx]
-                    : (b.isHexCannon ? hexCannons[b.cannonIdx] : thinIceCannons[b.cannonIdx]);
-                  if (c) c.recoil = 1.0;
-                  sfx.playCannonFire();
+                  if (b.isCannonBall) {
+                    const c = b.isBbCannon
+                      ? bbCannons[b.cannonIdx]
+                      : (b.isHexCannon ? hexCannons[b.cannonIdx] : thinIceCannons[b.cannonIdx]);
+                    if (c) c.recoil = 1.0;
+                    sfx.playCannonFire();
+                  } else {
+                    spawnBlastRespawnEffect(new THREE.Vector3(b.x, b.y, b.z));
+                  }
                 }
               }
               b.holderId = hb.h || null;
@@ -13443,6 +13662,8 @@
                 targetState: p.state || 'stand',
                 grabTargetId: p.grabTargetId || null,
                 grabStartTime: p.grabStartTime || 0,
+                localGrabStartPerf: p.grabTargetId === online.myId ? performance.now() : 0,
+                ignoreGrabUntilPerf: 0,
                 lastHandledGrabStart: 0,
                 lastGrabPopTime: p.grabPopTime || 0,
                 lastMutualReleaseTime: p.grabMutualReleaseTime || 0,
@@ -13471,8 +13692,17 @@
               rp.targetVz = p.vz || 0;
               rp.targetFacing = typeof p.facing === 'number' ? p.facing : rp.targetFacing;
               rp.targetState = p.state || 'stand';
+              const prevRpGrabTarget = rp.grabTargetId;
+              const prevRpGrabStart = rp.grabStartTime;
               rp.grabTargetId = p.grabTargetId || null;
               rp.grabStartTime = p.grabStartTime || 0;
+              if (rp.grabTargetId === online.myId) {
+                if (prevRpGrabTarget !== online.myId || (rp.grabStartTime && rp.grabStartTime !== prevRpGrabStart)) {
+                  rp.localGrabStartPerf = performance.now();
+                }
+              } else {
+                rp.localGrabStartPerf = 0;
+              }
               rp.heldBallId = nextHeldBallId;
 
               // Mutual grab >= 3s release sync: if rival released after 3s+, release our grab too without popping
@@ -13486,13 +13716,16 @@
                   Date.now() - p.grabMutualReleaseTime < 2500 &&
                   (player.grabTargetId === rp.id || player.prevGrabTargetId === rp.id)
                 ) {
+                  rp.ignoreGrabUntilPerf = performance.now() + 900;
+                  rp.localGrabStartPerf = 0;
                   player.grabTargetId = null;
                   player.prevGrabTargetId = null;
                   player.grabStartTime = 0;
+                  player.localGrabActivePerf = 0;
                   player.grabDuration = 0;
                   player.mutualGrabDuration = 0;
                   player.wasMutualGrab = false;
-                  player.grabCooldown = 0.5;
+                  player.grabCooldown = Math.max(player.grabCooldown, 0.5);
                   player.grabWaitRelease = true;
                   player.grabbing = false;
                   if (player.touchGrabLocked) {
@@ -13516,6 +13749,9 @@
                 const alreadyPoppedByTimer = rp.grabStartTime && rp.lastHandledGrabStart === rp.grabStartTime;
                 if (!alreadyPoppedByTimer && Date.now() - p.grabPopTime < 2500 && gameState.phase === 'playing' && !online.spectating) {
                   if (rp.grabStartTime) rp.lastHandledGrabStart = rp.grabStartTime;
+                  rp.ignoreGrabUntilPerf = performance.now() + 900;
+                  rp.localGrabStartPerf = 0;
+                  player.grabCooldown = Math.max(player.grabCooldown, 1.0);
                   const px = player.x - rp.x;
                   const pz = player.z - rp.z;
                   const pd = Math.hypot(px, pz);
@@ -15688,6 +15924,9 @@
         ht.topMat.emissive.setHex(0xfff9c4);
         ht.topMat.emissiveIntensity = 0.65;
         ht.sideMat.color.setHex(0xfff5e0);
+        if (syncOnline || Math.hypot(ht.x - player.x, ht.y - player.y, ht.z - player.z) < 16.0) {
+          sfx.playHexStep();
+        }
 
         if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
           const fb = window.__JS_FIREBASE__;
@@ -15813,22 +16052,17 @@
           if (it.state === 'shaking') {
             it.shakeTimer -= dt;
             it.warnTickAccum += dt;
-            if (it.warnTickAccum >= 0.24) {
+            if (it.warnTickAccum >= 0.28) {
               it.warnTickAccum = 0;
               sfx.playTileWarnTick();
             }
-            const t = ICE_CFG.SHAKE_DURATION - it.shakeTimer;
-            const intensity = 0.055 + (t / ICE_CFG.SHAKE_DURATION) * 0.055;
+            const shakeIntensity = 0.08 + (1 - Math.max(0, it.shakeTimer) / ICE_CFG.SHAKE_DURATION) * 0.14;
             it.group.position.set(
-              it.x + Math.sin(t * 54 + i) * intensity,
-              it.baseY - hexH * 0.5 + Math.cos(t * 62) * (intensity * 0.45),
-              it.z + Math.cos(t * 50 + i) * intensity
+              it.x + (Math.random() - 0.5) * shakeIntensity,
+              it.baseY - hexH * 0.5 + (Math.random() - 0.5) * shakeIntensity * 0.45,
+              it.z + (Math.random() - 0.5) * shakeIntensity
             );
-            it.group.rotation.set(
-              Math.sin(t * 42) * 0.075,
-              0,
-              Math.cos(t * 46) * 0.075
-            );
+            it.group.rotation.set(0, 0, 0);
             if (it.shakeTimer <= 0) {
               it.state = 'gone';
               it.group.visible = false;
@@ -16325,20 +16559,29 @@
 
           if (gameState.phase !== 'playing') continue;
 
-          // 2) Update player tumble (stays tumbling until ground hit, small bounce, then 0.5s recovery)
+          // 2) Update player tumble (very high inertia, gradual crawl toward move input)
           if (player.tumbleTimer > 0) {
             if (player.heldBallId !== null) {
               releaseHeldBlastBall(0.35);
             }
+            player.grabbing = false;
+            player.grabTargetId = null;
+            player.isGrabbed = false;
+            player.grabbedById = null;
             if (player.tumbleLanded) {
               player.tumbleTimer = Math.max(0, player.tumbleTimer - subDt);
               if (player.tumbleTimer <= 0) {
                 player.tumbleLanded = false;
               }
             }
-            const drag = player.grounded ? 4.2 : 0.45;
+            const drag = player.grounded ? 1.15 : 0.30;
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
+            if (inMag > 0.05) {
+              const tumbleAccel = player.grounded ? 5.2 : 3.2;
+              player.vx += wishX * tumbleAccel * subDt;
+              player.vz += wishZ * tumbleAccel * subDt;
+            }
           } else if (player.diveActive) {
             // Slightly lower air drag in the latter (descending) half of the dive
             const airDrag = player.vy < 0 ? PLAYER_CFG.DIVE_AIR_DRAG * 0.72 : PLAYER_CFG.DIVE_AIR_DRAG;
@@ -16371,6 +16614,7 @@
           } else {
             // Grab input: works for BlastBalls (even if player-grab is OFF) and for rivals (when online + collision + grab ON)
             if (player.grabCooldown > 0) player.grabCooldown = Math.max(0, player.grabCooldown - subDt);
+            const perfNow = performance.now();
             const canGrabRival = online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled && player.grabCooldown <= 0;
             const canGrabBall = !online.spectating && blastBalls.length > 0;
             const canGrabAny = canGrabRival || canGrabBall;
@@ -16389,27 +16633,33 @@
             }
 
             let speedScale = 1.0;
+            let lockedFacingTarget = null;
             if (player.grabbing) {
               speedScale *= 0.78;
               const fwdX = Math.sin(player.facing);
               const fwdZ = Math.cos(player.facing);
+              const handX = player.x + fwdX * 0.72;
+              const handZ = player.z + fwdZ * 0.72;
+              const handY = player.y + 1.02;
 
-              // Try picking up a BlastBall first if not already holding one
-              if (canGrabBall && player.heldBallId === null) {
-                let bestBallDist = 2.05;
+              // 1) Try picking up a BlastBall ONLY if NOT currently grabbing an enemy & ball is touching front hands
+              if (canGrabBall && player.heldBallId === null && !player.prevGrabTargetId) {
+                let bestBallHandDist = BLAST_CFG.RADIUS + 0.42;
                 let bestBall = null;
                 for (const b of blastBalls) {
                   if (!b.active || b.holderId) continue;
-                  if (Math.abs((player.y + 0.8) - b.y) > 1.65) continue;
+                  if (Math.abs(b.y - handY) > 0.95) continue;
                   const dx = b.x - player.x;
                   const dz = b.z - player.z;
                   const d = Math.hypot(dx, dz);
-                  if (d < bestBallDist) {
-                    const dot = d > 1e-3 ? ((dx / d) * fwdX + (dz / d) * fwdZ) : 1.0;
-                    if (dot >= 0.20 || d < 1.05) {
-                      bestBallDist = d;
-                      bestBall = b;
-                    }
+                  if (d > 1e-4) {
+                    const dot = (dx / d) * fwdX + (dz / d) * fwdZ;
+                    if (dot < 0.45) continue; // Strictly front hands only (cannot grab behind)
+                  }
+                  const hd = Math.hypot(b.x - handX, b.z - handZ);
+                  if (hd <= bestBallHandDist) {
+                    bestBallHandDist = hd;
+                    bestBall = b;
                   }
                 }
                 if (bestBall) {
@@ -16426,29 +16676,30 @@
                 }
               }
 
-              // Attacker-authoritative rival grab (locks target on attacker side & syncs grabStartTime for fair 1.0s pop)
+              // 2) Rival grab ONLY if NOT holding a BlastBall (strict front hand hitbox to start grab)
               if (canGrabRival && player.heldBallId === null) {
                 let bestRp = null;
-                // Keep lock on already-grabbed target within generous lag tolerance
                 if (player.prevGrabTargetId) {
                   const lockedRp = remotePlayers.get(player.prevGrabTargetId);
-                  if (lockedRp && lockedRp.alive && Math.abs(player.y - lockedRp.y) < 2.6) {
+                  if (lockedRp && lockedRp.alive && Math.abs(player.y - lockedRp.y) < 1.85) {
                     const ld = Math.hypot(lockedRp.x - player.x, lockedRp.z - player.z);
-                    if (ld < 4.5) bestRp = lockedRp;
+                    if (ld < 2.55) bestRp = lockedRp;
                   }
                 }
                 if (!bestRp) {
-                  let bestDist = 2.45;
+                  let bestHandDist = PLAYER_CFG.RADIUS + 0.52;
                   for (const rp of remotePlayers.values()) {
                     if (!rp.alive) continue;
-                    if (Math.abs(player.y - rp.y) > 1.55) continue;
+                    if (Math.abs(player.y - rp.y) > 1.25) continue;
                     const dx = rp.x - player.x;
                     const dz = rp.z - player.z;
                     const d = Math.hypot(dx, dz);
-                    if (d < 1e-4 || d >= bestDist) continue;
+                    if (d < 1e-4) continue;
                     const dot = (dx / d) * fwdX + (dz / d) * fwdZ;
-                    if (dot >= 0.22 || d < 1.15) {
-                      bestDist = d;
+                    if (dot < 0.50) continue; // Strictly front hands only (no grabbing behind)
+                    const hd = Math.hypot(rp.x - handX, rp.z - handZ);
+                    if (hd <= bestHandDist) {
+                      bestHandDist = hd;
                       bestRp = rp;
                     }
                   }
@@ -16459,6 +16710,7 @@
                   if (player.prevGrabTargetId !== bestRp.id) {
                     player.prevGrabTargetId = bestRp.id;
                     player.grabStartTime = nowMs;
+                    player.localGrabActivePerf = perfNow;
                     player.grabDuration = 0;
                     player.mutualGrabDuration = 0;
                     player.wasMutualGrab = false;
@@ -16466,11 +16718,21 @@
                     if (online.active) sendMyOnlineState(true, false);
                   }
 
+                  // Lock facing strictly toward the grabbed rival & allow very slow movement
+                  lockedFacingTarget = bestRp;
+                  const toRx = bestRp.x - player.x;
+                  const toRz = bestRp.z - player.z;
+                  if (Math.hypot(toRx, toRz) > 1e-3) {
+                    player.facing = Math.atan2(toRx, toRz);
+                  }
+                  const curFwdX = Math.sin(player.facing);
+                  const curFwdZ = Math.cos(player.facing);
+
                   const isMutualNow = bestRp.grabTargetId === online.myId;
 
                   // Visually pull grabbed target slightly toward attacker's hands on attacker's screen
-                  const desiredRx = player.x + fwdX * 0.95;
-                  const desiredRz = player.z + fwdZ * 0.95;
+                  const desiredRx = player.x + curFwdX * 0.92;
+                  const desiredRz = player.z + curFwdZ * 0.92;
                   bestRp.x = THREE.MathUtils.lerp(bestRp.x, desiredRx, Math.min(1, 10 * subDt));
                   bestRp.z = THREE.MathUtils.lerp(bestRp.z, desiredRz, Math.min(1, 10 * subDt));
 
@@ -16481,26 +16743,32 @@
                   );
 
                   if (isMutualNow) {
-                    // Mutual grab: keep holding without popping; accumulate mutual duration
+                    // Mutual grab: hold without popping; keep both pop timers reset at 0
                     player.wasMutualGrab = true;
                     player.mutualGrabDuration += subDt;
                     player.grabStartTime = nowMs;
+                    player.localGrabActivePerf = perfNow;
+                    bestRp.localGrabStartPerf = perfNow;
                     player.grabDuration = 0;
                     player.grabTargetId = bestRp.id;
-                    speedScale *= 0.78;
+                    speedScale = 0.18;
                   } else if (player.wasMutualGrab) {
                     // Rival just let go of a mutual grab
                     if (player.mutualGrabDuration >= 3.0) {
-                      // 3s+ mutual grab -> other player also releases automatically without popping
+                      // 3s+ mutual grab -> both release automatically without popping (0.5s grab cooldown)
+                      bestRp.ignoreGrabUntilPerf = perfNow + 900;
+                      bestRp.localGrabStartPerf = 0;
                       player.grabTargetId = null;
                       player.prevGrabTargetId = null;
                       player.grabStartTime = 0;
+                      player.localGrabActivePerf = 0;
                       player.grabDuration = 0;
                       player.mutualGrabDuration = 0;
                       player.wasMutualGrab = false;
-                      player.grabCooldown = 0.5;
+                      player.grabCooldown = Math.max(player.grabCooldown, 0.5);
                       player.grabWaitRelease = true;
                       player.grabbing = false;
+                      lockedFacingTarget = null;
                       if (player.touchGrabLocked) {
                         player.touchGrabLocked = false;
                         player.touchGrabHeld = false;
@@ -16510,38 +16778,43 @@
                       }
                       if (online.active) sendMyOnlineState(true, false);
                     } else {
-                      // < 3s mutual grab -> transitions to one-sided grab and pops 1.0s later
+                      // < 3s mutual grab -> the one who kept holding continues grabbing with pop timer RESET
                       player.wasMutualGrab = false;
                       player.mutualGrabDuration = 0;
                       player.grabStartTime = nowMs;
+                      player.localGrabActivePerf = perfNow;
                       player.grabDuration = 0;
                       player.grabTargetId = bestRp.id;
-                      speedScale *= 0.78;
+                      speedScale = 0.22;
                       if (online.active) sendMyOnlineState(true, false);
                     }
                   } else {
-                    player.grabDuration = (nowMs - player.grabStartTime) / 1000;
+                    if (!player.localGrabActivePerf) player.localGrabActivePerf = perfNow;
+                    player.grabDuration = (perfNow - player.localGrabActivePerf) / 1000;
                     if (player.grabDuration >= 1.0) {
-                      // Exact 1.0s from grabStartTime: slightly softer pop & 0.5s cooldown
+                      // Exact 1.0s pop -> 1.0s pop cooldown
                       const px = player.x - bestRp.x;
                       const pz = player.z - bestRp.z;
                       const pd = Math.hypot(px, pz);
-                      const nx = pd > 1e-3 ? px / pd : -fwdX;
-                      const nz = pd > 1e-3 ? pz / pd : -fwdZ;
+                      const nx = pd > 1e-3 ? px / pd : -curFwdX;
+                      const nz = pd > 1e-3 ? pz / pd : -curFwdZ;
 
                       player.vx += nx * 4.6;
                       player.vz += nz * 4.6;
                       player.vy = Math.max(player.vy, 2.0);
                       player.grounded = false;
 
+                      bestRp.ignoreGrabUntilPerf = perfNow + 900;
                       player.grabTargetId = null;
                       player.prevGrabTargetId = null;
                       player.grabStartTime = 0;
+                      player.localGrabActivePerf = 0;
                       player.grabDuration = 0;
                       player.mutualGrabDuration = 0;
                       player.wasMutualGrab = false;
-                      player.grabCooldown = 0.5; // 1/2 sec cooldown after 1.0s pop
+                      player.grabCooldown = Math.max(player.grabCooldown, 1.0); // 1.0s cooldown after pop
                       player.grabbing = false;
+                      lockedFacingTarget = null;
                       player.grabPopTargetId = bestRp.id;
                       player.grabPopTime = nowMs;
 
@@ -16550,23 +16823,29 @@
                       if (online.active) sendMyOnlineState(true, false);
                     } else {
                       player.grabTargetId = bestRp.id;
-                      speedScale *= 0.78;
+                      speedScale = 0.22;
                     }
                   }
                 } else {
                   if (player.prevGrabTargetId) {
                     const prevId = player.prevGrabTargetId;
                     const nowRel = Date.now();
+                    const prevRp = remotePlayers.get(prevId);
                     if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
                       player.grabMutualReleaseTargetId = prevId;
                       player.grabMutualReleaseTime = nowRel;
-                    } else if (player.wasMutualGrab) {
-                      const prevRp = remotePlayers.get(prevId);
-                      if (prevRp) prevRp.mutualEndTime = nowRel;
+                      if (prevRp) {
+                        prevRp.ignoreGrabUntilPerf = perfNow + 900;
+                        prevRp.localGrabStartPerf = 0;
+                      }
+                    } else if (player.wasMutualGrab && prevRp) {
+                      prevRp.mutualEndTime = nowRel;
+                      prevRp.localGrabStartPerf = perfNow;
                     }
-                    player.grabCooldown = Math.max(player.grabCooldown, 0.25); // 1/4 sec cooldown on release
+                    player.grabCooldown = Math.max(player.grabCooldown, 0.5); // 0.5s cooldown after grab release
                     player.prevGrabTargetId = null;
                     player.grabStartTime = 0;
+                    player.localGrabActivePerf = 0;
                     player.grabDuration = 0;
                     player.mutualGrabDuration = 0;
                     player.wasMutualGrab = false;
@@ -16576,55 +16855,74 @@
               } else if (player.prevGrabTargetId) {
                 const prevId = player.prevGrabTargetId;
                 const nowRel = Date.now();
+                const prevRp = remotePlayers.get(prevId);
                 if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
                   player.grabMutualReleaseTargetId = prevId;
                   player.grabMutualReleaseTime = nowRel;
-                } else if (player.wasMutualGrab) {
-                  const prevRp = remotePlayers.get(prevId);
-                  if (prevRp) prevRp.mutualEndTime = nowRel;
+                  if (prevRp) {
+                    prevRp.ignoreGrabUntilPerf = perfNow + 900;
+                    prevRp.localGrabStartPerf = 0;
+                  }
+                } else if (player.wasMutualGrab && prevRp) {
+                  prevRp.mutualEndTime = nowRel;
+                  prevRp.localGrabStartPerf = perfNow;
                 }
-                player.grabCooldown = Math.max(player.grabCooldown, 0.25);
+                player.grabCooldown = Math.max(player.grabCooldown, 0.5);
                 player.prevGrabTargetId = null;
                 player.grabStartTime = 0;
+                player.localGrabActivePerf = 0;
                 player.grabDuration = 0;
                 player.mutualGrabDuration = 0;
                 player.wasMutualGrab = false;
                 if (online.active) sendMyOnlineState(true, false);
               }
             } else if (player.prevGrabTargetId) {
-              // Released grab button voluntarily: 1/4 sec cooldown
+              // Released grab button voluntarily: 0.5s cooldown
               const prevId = player.prevGrabTargetId;
               const nowRel = Date.now();
+              const prevRp = remotePlayers.get(prevId);
               if (player.wasMutualGrab && player.mutualGrabDuration >= 3.0) {
                 player.grabMutualReleaseTargetId = prevId;
                 player.grabMutualReleaseTime = nowRel;
-              } else if (player.wasMutualGrab) {
-                const prevRp = remotePlayers.get(prevId);
-                if (prevRp) prevRp.mutualEndTime = nowRel;
+                if (prevRp) {
+                  prevRp.ignoreGrabUntilPerf = perfNow + 900;
+                  prevRp.localGrabStartPerf = 0;
+                }
+              } else if (player.wasMutualGrab && prevRp) {
+                prevRp.mutualEndTime = nowRel;
+                prevRp.localGrabStartPerf = perfNow;
               }
-              player.grabCooldown = Math.max(player.grabCooldown, 0.25);
+              player.grabCooldown = Math.max(player.grabCooldown, 0.5);
               player.prevGrabTargetId = null;
               player.grabStartTime = 0;
+              player.localGrabActivePerf = 0;
               player.grabDuration = 0;
               player.mutualGrabDuration = 0;
               player.wasMutualGrab = false;
               if (online.active) sendMyOnlineState(true, false);
             }
 
-            // Victim side: respect attacker's grabTargetId & grabStartTime (no pop during mutual grab, fair 1.0s pop otherwise)
+            // Victim side: use local monotonic clock so clock skew between devices never breaks isGrabbed / 1/10 jump
             player.grabbedById = null;
             if (online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled) {
-              const nowMs = Date.now();
               for (const rp of remotePlayers.values()) {
                 if (!rp.alive || rp.grabTargetId !== online.myId) continue;
-                const isMutualVictim = player.grabTargetId === rp.id;
-                const effStart = Math.max(rp.grabStartTime || 0, rp.mutualEndTime || 0);
-                const elapsedMs = effStart > 0 ? (nowMs - effStart) : 0;
+                if (rp.ignoreGrabUntilPerf && perfNow < rp.ignoreGrabUntilPerf) continue;
 
-                if (!isMutualVictim && effStart > 0 && elapsedMs >= 1000) {
-                  // 1.0s elapsed since attacker's grabStartTime -> pop immediately on victim side too
-                  if (rp.lastHandledGrabStart !== effStart) {
-                    rp.lastHandledGrabStart = effStart;
+                const isMutualVictim = player.grabTargetId === rp.id;
+                if (!rp.localGrabStartPerf) rp.localGrabStartPerf = perfNow;
+                if (isMutualVictim) {
+                  rp.localGrabStartPerf = perfNow;
+                }
+                const localElapsedMs = perfNow - rp.localGrabStartPerf;
+
+                if (!isMutualVictim && localElapsedMs >= 1000) {
+                  // 1.0s elapsed locally -> pop cleanly on victim side & apply 1.0s pop cooldown
+                  if (rp.lastHandledGrabStart !== (rp.grabStartTime || rp.localGrabStartPerf)) {
+                    rp.lastHandledGrabStart = rp.grabStartTime || rp.localGrabStartPerf;
+                    rp.ignoreGrabUntilPerf = perfNow + 900;
+                    rp.localGrabStartPerf = 0;
+                    player.grabCooldown = Math.max(player.grabCooldown, 1.0);
                     const px = player.x - rp.x;
                     const pz = player.z - rp.z;
                     const pd = Math.hypot(px, pz);
@@ -16644,13 +16942,13 @@
                 const gx = rp.x - player.x;
                 const gz = rp.z - player.z;
                 const gDist = Math.hypot(gx, gz);
-                if (gDist < 4.8 && Math.abs(player.y - rp.y) < 2.6) {
+                if (gDist < 3.6 && Math.abs(player.y - rp.y) < 2.4) {
                   player.isGrabbed = true;
                   player.grabbedById = rp.id;
-                  speedScale = 0.1; // 1/10 movement speed while grabbed
+                  speedScale = Math.min(speedScale, 0.12); // Very slow movement while grabbed
                   // Gradually pull victim toward attacker's front hands to absorb lag
-                  const holdX = rp.x + Math.sin(rp.facing) * 0.95;
-                  const holdZ = rp.z + Math.cos(rp.facing) * 0.95;
+                  const holdX = rp.x + Math.sin(rp.facing) * 0.92;
+                  const holdZ = rp.z + Math.cos(rp.facing) * 0.92;
                   const pullBlend = Math.min(1, 6.5 * subDt);
                   player.x = THREE.MathUtils.lerp(player.x, holdX, pullBlend);
                   player.z = THREE.MathUtils.lerp(player.z, holdZ, pullBlend);
@@ -16683,7 +16981,14 @@
               player.vz = targetVz;
             }
 
-            if (inMag > 0.08) {
+            // While grabbing an enemy, facing stays strictly locked to the grabbed enemy
+            if (lockedFacingTarget) {
+              const ldx = lockedFacingTarget.x - player.x;
+              const ldz = lockedFacingTarget.z - player.z;
+              if (Math.hypot(ldx, ldz) > 1e-3) {
+                player.facing = Math.atan2(ldx, ldz);
+              }
+            } else if (inMag > 0.08) {
               const targetFacing = Math.atan2(wishX, wishZ);
               let diff = targetFacing - player.facing;
               while (diff > Math.PI) diff -= Math.PI * 2;
@@ -16705,7 +17010,20 @@
             !player.diveActive &&
             player.diveRecoveryTimer <= 0
           ) {
-            player.vy = (player.isGrabbed || Boolean(player.grabTargetId)) ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
+            let anyGrabbingMe = player.isGrabbed;
+            if (!anyGrabbingMe && online.active && !online.spectating && gameState.playerCollision && gameState.grabEnabled) {
+              const nowPerfJ = performance.now();
+              for (const rp of remotePlayers.values()) {
+                if (!rp.alive || rp.grabTargetId !== online.myId) continue;
+                if (rp.ignoreGrabUntilPerf && nowPerfJ < rp.ignoreGrabUntilPerf) continue;
+                if (Math.hypot(rp.x - player.x, rp.z - player.z) < 3.6 && Math.abs(player.y - rp.y) < 2.4) {
+                  anyGrabbingMe = true;
+                  break;
+                }
+              }
+            }
+            const isInRivalGrab = anyGrabbingMe || Boolean(player.grabTargetId);
+            player.vy = isInRivalGrab ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
             player.grounded = false;
             player.coyoteTimer = 0;
             player.jumpBuffer = 0;
@@ -17563,13 +17881,13 @@
           }
           if (gameState.currentStage === 'blast_ball') {
             gameState.menuOrbitAngle += dt * 0.18;
-            const r = 21.8;
+            const r = 27.2;
             camera.position.set(
               Math.cos(gameState.menuOrbitAngle) * r,
-              11.2,
+              13.8,
               Math.sin(gameState.menuOrbitAngle) * r
             );
-            camera.lookAt(0, 0.6, 0);
+            camera.lookAt(0, 0.8, 0);
             return;
           }
           gameState.menuOrbitAngle += dt * 0.22;
@@ -17798,6 +18116,10 @@
             bbGroup.appendChild(path);
           }
         }
+        const bbPadsGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        bbPadsGroup.setAttribute('id', 'radar-bb-pads-group');
+        bbGroup.appendChild(bbPadsGroup);
+
         const bbPlayerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         bbPlayerDot.setAttribute('id', 'radar-bb-player-dot');
         bbPlayerDot.setAttribute('r', '2.5');
@@ -17854,9 +18176,45 @@
               }
             }
           }
+          const bbScale = 19.6 / BB_CFG.OUTER_RING_RADII[3];
+          const bbPadsGroup = document.getElementById('radar-bb-pads-group');
+          if (bbPadsGroup) {
+            bbPadsGroup.innerHTML = '';
+            if (gameState.bbAmount !== 'off') {
+              const ns = 'http://www.w3.org/2000/svg';
+              for (let pi = 0; pi < bbSpawnPads.length; pi++) {
+                const pad = bbSpawnPads[pi];
+                const tile = bbTiles[pad.tileIndex];
+                if (!tile || (tile.state !== 'solid' && tile.state !== 'shaking')) continue;
+                const padCx = (pad.wx * bbScale).toFixed(1);
+                const padCy = (pad.wz * bbScale).toFixed(1);
+                const padCircle = document.createElementNS(ns, 'circle');
+                padCircle.setAttribute('cx', padCx);
+                padCircle.setAttribute('cy', padCy);
+                padCircle.setAttribute('r', '2.15');
+                padCircle.setAttribute('fill', '#ff0088');
+                padCircle.setAttribute('stroke', '#ffffff');
+                padCircle.setAttribute('stroke-width', '0.85');
+                bbPadsGroup.appendChild(padCircle);
+
+                const linkedBall = blastBalls.find((b) =>
+                  b.isBbPadBall &&
+                  b.bbTileIndex === pad.tileIndex &&
+                  Math.hypot(b.bbPadX - pad.wx, b.bbPadZ - pad.wz) < 0.5
+                );
+                if (linkedBall && linkedBall.active && !linkedBall.holderId && Math.hypot(linkedBall.x - pad.wx, linkedBall.z - pad.wz) < 1.8) {
+                  const ballDot = document.createElementNS(ns, 'circle');
+                  ballDot.setAttribute('cx', padCx);
+                  ballDot.setAttribute('cy', padCy);
+                  ballDot.setAttribute('r', '0.95');
+                  ballDot.setAttribute('fill', '#ffd52e');
+                  bbPadsGroup.appendChild(ballDot);
+                }
+              }
+            }
+          }
           const bbDot = document.getElementById('radar-bb-player-dot');
           if (bbDot) {
-            const bbScale = 19.6 / BB_CFG.OUTER_RING_RADII[3];
             const cx = THREE.MathUtils.clamp(player.x * bbScale, -19.8, 19.8);
             const cy = THREE.MathUtils.clamp(player.z * bbScale, -19.8, 19.8);
             bbDot.setAttribute('cx', cx.toFixed(1));
@@ -18144,8 +18502,8 @@
         if (gameState.currentStage === 'roll_off') {
           if (gameState.lowGravity && gameState.roSameDir) return `🪶${SAME_DIR_ICON_HTML}`;
           if (gameState.roSameDir) return SAME_DIR_ICON_HTML;
-          if (gameState.lowGravity) return `🪶${DIFF_DIR_ICON_HTML}`;
-          return DIFF_DIR_ICON_HTML;
+          if (gameState.lowGravity) return '🪶';
+          return '';
         }
         return gameState.lowGravity ? '🪶' : '';
       }
@@ -18167,7 +18525,7 @@
         document.getElementById('hud-best').innerHTML = isQuickLobby ? '--:--.-' : `${prefix}${activeStr}`;
         if (gameState.showBothBests) {
           document.getElementById('title-best').innerHTML = isRo
-            ? `${DIFF_DIR_ICON_HTML}${normalStr} / 🪶${DIFF_DIR_ICON_HTML}${lgStr} / ${SAME_DIR_ICON_HTML}${sdStr} / 🪶${SAME_DIR_ICON_HTML}${lgsdStr}`
+            ? `通常 ${normalStr} / 🪶${lgStr} / ${SAME_DIR_ICON_HTML}${sdStr} / 🪶${SAME_DIR_ICON_HTML}${lgsdStr}`
             : `通常 ${normalStr} / 🪶 ${lgStr}`;
         } else {
           document.getElementById('title-best').innerHTML = prefix ? `${prefix} ${activeStr}` : activeStr;
@@ -18578,6 +18936,7 @@
         if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
         if (thinIceArenaGroup) thinIceArenaGroup.visible = isTi;
         if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
+        if (horizonGroup) horizonGroup.visible = !isBb;
         if (isRo && rollOffDrums.length === 2) {
           const offX = gameState.lowGravity ? RO_CFG.OFFSET_X_LOWGRAV : RO_CFG.OFFSET_X_NORMAL;
           if (gameState.roSameDir) {
@@ -18699,6 +19058,7 @@
         player.grabTargetId = null;
         player.prevGrabTargetId = null;
         player.grabStartTime = 0;
+        player.localGrabActivePerf = 0;
         player.grabDuration = 0;
         player.mutualGrabDuration = 0;
         player.wasMutualGrab = false;
@@ -19872,8 +20232,8 @@
         const BEST_RECORD_ITEMS = [
           { prop: 'bestTime', storageKey: 'fg_js_best_time', label: '🔄 ジャンプ・ショーダウン（通常）', html: '🔄 ジャンプ・ショーダウン（通常）' },
           { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', label: '🔄 ジャンプ・ショーダウン（🪶 低重力）', html: '🔄 ジャンプ・ショーダウン（🪶 低重力）' },
-          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', label: '🎡 ロールオフ（逆回転・通常）', html: `🎡 ロールオフ（${DIFF_DIR_ICON_HTML}通常）` },
-          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', label: '🎡 ロールオフ（🪶 低重力・逆回転）', html: `🎡 ロールオフ（🪶${DIFF_DIR_ICON_HTML}低重力）` },
+          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', label: '🎡 ロールオフ（通常）', html: '🎡 ロールオフ（通常）' },
+          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', label: '🎡 ロールオフ（🪶 低重力）', html: '🎡 ロールオフ（🪶 低重力）' },
           { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', label: '🎡 ロールオフ（同方向回転）', html: `🎡 ロールオフ（${SAME_DIR_ICON_HTML}同方向回転）` },
           { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', label: '🎡 ロールオフ（🪶 低重力・同方向回転）', html: `🎡 ロールオフ（🪶${SAME_DIR_ICON_HTML}低重力・同方向回転）` }
         ];
@@ -20226,6 +20586,7 @@
           if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
           if (thinIceArenaGroup) thinIceArenaGroup.visible = isTi;
           if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
+          if (horizonGroup) horizonGroup.visible = !isBb;
           const btnBestTitle = document.getElementById('btn-title-best');
           const btnRankTitle = document.getElementById('btn-open-ranking');
           if (btnBestTitle) btnBestTitle.style.display = (isHex || isTi || isBb) ? 'none' : '';
