@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>フォールガイズファイナル/Fall Guys Finals</title>
+  <title>フォールガイズファイナル / Fall Guys Finals</title>
   <link rel="icon" href="icon.png" type="image/png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -9199,10 +9199,63 @@
         playerMesh.dragonGroup = extraAcc.dragonGroup;
         playerMesh.snowboarderGroup = extraAcc.snowboarderGroup;
         playerMesh.snowmanGroup = extraAcc.snowmanGroup;
+        const selfMarkerSprite = createSelfIndicatorSprite();
+        root.add(selfMarkerSprite);
+        playerMesh.selfMarkerSprite = selfMarkerSprite;
         playerMesh.shadowDisc = shadowDisc;
         playerMesh.chatSprite = null;
         playerMesh.chatTimer = 0;
       }
+
+      function createSelfIndicatorSprite() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, 128, 128);
+
+        // White rounded downward triangle (▼) with pink border matching Fall Guys self marker
+        ctx.save();
+        ctx.shadowColor = 'rgba(34, 20, 58, 0.35)';
+        ctx.shadowBlur = 8;
+        ctx.shadowOffsetY = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(28, 36);
+        ctx.quadraticCurveTo(64, 30, 100, 36);
+        ctx.quadraticCurveTo(106, 40, 102, 48);
+        ctx.lineTo(70, 94);
+        ctx.quadraticCurveTo(64, 102, 58, 94);
+        ctx.lineTo(26, 48);
+        ctx.quadraticCurveTo(22, 40, 28, 36);
+        ctx.closePath();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        ctx.lineWidth = 10;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#ff2e93';
+        ctx.stroke();
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        const mat = new THREE.SpriteMaterial({
+          map: tex,
+          transparent: true,
+          depthTest: false,
+          depthWrite: false
+        });
+        const sprite = new THREE.Sprite(mat);
+        sprite.renderOrder = 999;
+        sprite.scale.set(0.50, 0.50, 1);
+        sprite.position.set(0, 2.38, 0);
+        sprite.visible = false;
+        return sprite;
+      }
+
 
       function createSpeechBubbleSprite(text) {
         const canvas = document.createElement('canvas');
@@ -12108,48 +12161,77 @@
             ball.vz *= Math.max(0, 1 - 0.85 * dt);
 
             if (gameState.currentStage === 'roll_off') {
-              // Roll Off rotating drum surface bounce, tangential carry & player-like steep slope sliding
-              const roInfo = getRollOffSupportInfo(ball.x, ball.z);
-              if (roInfo && ball.y - BLAST_CFG.RADIUS <= roInfo.y + 0.08 && ball.y - BLAST_CFG.RADIUS >= roInfo.y - 1.35 && ball.vy <= 0.5) {
-                ball.y = roInfo.y + BLAST_CFG.RADIUS;
-                const tangVz = roInfo.drum.dir * gameState.roOmega * (roInfo.y - RO_CFG.CENTER_Y);
-                ball.z += tangVz * dt;
-                if (roInfo.tooSteep) {
-                  // Same steep-slope rapid slide as player (>48 deg)
-                  const slideSign = Math.sign(roInfo.worldAng) || 1;
-                  ball.vz += slideSign * 38.0 * dt;
-                  ball.vy = Math.min(ball.vy, -6.5);
-                } else {
-                  ball.vz += Math.sin(roInfo.worldAng) * 20.0 * dt;
-                  if (Math.abs(ball.vy) > 2.2) {
-                    ball.vy = -ball.vy * 0.46;
-                  } else {
-                    ball.vy = 0;
-                    ball.vx *= Math.max(0, 1 - 2.2 * dt);
+              // Unified angle-only 3D collision for BlastBall on Roll Off drums (outer + inner + gap edges + obstacles)
+              const R = RO_CFG.RADIUS;
+              const segCount = RO_CFG.SEGMENTS;
+              const segStep = (Math.PI * 2) / segCount;
+              const applyBallRoContact = (c) => {
+                if (!c || c.pen <= 0) return;
+                const nx = c.nx, ny = c.ny, nz = c.nz;
+                const svx = c.svx || 0, svy = c.svy || 0, svz = c.svz || 0;
+                ball.x += nx * (c.pen + 0.005);
+                ball.y += ny * (c.pen + 0.005);
+                ball.z += nz * (c.pen + 0.005);
+                const relVn = (ball.vx - svx) * nx + (ball.vy - svy) * ny + (ball.vz - svz) * nz;
+                if (ny >= SURFACE_STAND_COS) {
+                  ball.x += svx * dt;
+                  ball.y += svy * dt;
+                  ball.z += svz * dt;
+                  if (relVn < -2.2) {
+                    ball.vx -= relVn * nx * 1.46;
+                    ball.vy -= relVn * ny * 1.46;
+                    ball.vz -= relVn * nz * 1.46;
+                  } else if (relVn < 0) {
+                    ball.vx -= relVn * nx;
+                    ball.vy -= relVn * ny;
+                    ball.vz -= relVn * nz;
+                    ball.vx *= Math.max(0, 1 - 2.0 * dt);
                     ball.vz *= Math.max(0, 1 - 1.1 * dt);
                   }
+                } else {
+                  if (relVn < 0) {
+                    ball.vx -= relVn * nx * 1.42;
+                    ball.vy -= relVn * ny * 1.38;
+                    ball.vz -= relVn * nz * 1.42;
+                  }
+                  if (ny > 0.12) {
+                    ball.z += svz * dt;
+                    const hN = Math.hypot(nx, nz);
+                    if (hN > 1e-4) {
+                      ball.vx += (nx / hN) * 24.0 * dt;
+                      ball.vz += (nz / hN) * 24.0 * dt;
+                    }
+                  }
                 }
-              }
+              };
 
-              // Roll Off obstacle collisions (bumpers & walls)
-              const R = RO_CFG.RADIUS;
               for (let di = 0; di < rollOffDrums.length; di++) {
                 const d = rollOffDrums[di];
+                if (Math.abs(ball.x - d.x) < RO_CFG.WIDTH * 0.5 + BLAST_CFG.RADIUS + 0.5) {
+                  const wAngB = Math.atan2(ball.z, ball.y - RO_CFG.CENTER_Y);
+                  const locAngB = normalizeAngle2Pi(wAngB - d.angle);
+                  const cIdx = Math.floor(locAngB / segStep) % segCount;
+                  for (let off = -1; off <= 1; off++) {
+                    const si = (cIdx + off + segCount) % segCount;
+                    const sl = d.slices[si];
+                    if (!sl || sl.type === 'gap') continue;
+                    const c = testSphereVsRollOffDrumSlice(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, d, si);
+                    if (c) applyBallRoContact(c);
+                  }
+                }
+
                 for (let si = 0; si < d.slices.length; si++) {
                   const obsList = d.slices[si].obsList;
                   if (!obsList || obsList.length === 0) continue;
                   for (let oi = 0; oi < obsList.length; oi++) {
                     const obs = obsList[oi];
-                    const wAng = obs.localAng + d.angle;
-                    const cosA = Math.cos(wAng);
-                    const sinA = Math.sin(wAng);
-                    if (cosA < -0.15) continue;
-
-                    const ox = d.x + obs.localX;
-                    const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
-                    const oz = sinA * (R + obs.height * 0.48);
-
                     if (obs.kind === 'bumper') {
+                      const wAng = obs.localAng + d.angle;
+                      const cosA = Math.cos(wAng);
+                      const sinA = Math.sin(wAng);
+                      const ox = d.x + obs.localX;
+                      const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
+                      const oz = sinA * (R + obs.height * 0.48);
                       const dx = ball.x - ox;
                       const dy = ball.y - oy;
                       const dz = ball.z - oz;
@@ -12168,54 +12250,8 @@
                         }
                       }
                     } else {
-                      const relX = ball.x - ox;
-                      const relY = ball.y - oy;
-                      const relZ = ball.z - oz;
-                      const upY = cosA, upZ = sinA;
-                      const tanY = -sinA, tanZ = cosA;
-                      const lUp = relY * upY + relZ * upZ;
-                      const lTan = relY * tanY + relZ * tanZ;
-                      const hW = obs.halfW + BLAST_CFG.RADIUS;
-                      const hH = obs.height * 0.5 + BLAST_CFG.RADIUS;
-                      const hT = obs.halfT + BLAST_CFG.RADIUS;
-                      if (Math.abs(relX) < hW && Math.abs(lUp) < hH && Math.abs(lTan) < hT) {
-                        const penX = hW - Math.abs(relX);
-                        const penU = hH - Math.abs(lUp);
-                        const penT = hT - Math.abs(lTan);
-                        let nx = 0, ny = 0, nz = 0, pen = 0;
-                        if (penT <= penX && penT <= penU) {
-                          const s = lTan >= 0 ? 1 : -1;
-                          ny = tanY * s; nz = tanZ * s; pen = penT;
-                        } else if (penU <= penX) {
-                          const s = lUp >= 0 ? 1 : -1;
-                          ny = upY * s; nz = upZ * s; pen = penU;
-                        } else {
-                          nx = relX >= 0 ? 1 : -1; pen = penX;
-                        }
-                        ball.x += nx * (pen + 0.01);
-                        ball.y += ny * (pen + 0.01);
-                        ball.z += nz * (pen + 0.01);
-                        if (ny >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
-                          const wallTangVz = d.dir * gameState.roOmega * (R + obs.height * 0.5) * cosA;
-                          ball.z += wallTangVz * dt;
-                          if (Math.abs(ball.vy) > 2.2) {
-                            ball.vy = -ball.vy * 0.42;
-                          } else {
-                            ball.vy = 0;
-                            ball.vx *= Math.max(0, 1 - 2.2 * dt);
-                            ball.vz *= Math.max(0, 1 - 1.2 * dt);
-                          }
-                        } else {
-                          const drumVz = d.dir * gameState.roOmega * (R + 1.5) * cosA;
-                          const vn = ball.vx * nx + ball.vy * ny + (ball.vz - drumVz) * nz;
-                          if (vn < 0) {
-                            ball.vx -= vn * nx * 1.4;
-                            ball.vy -= vn * ny * 1.3;
-                            ball.vz -= vn * nz * 1.4;
-                          }
-                          ball.vz = THREE.MathUtils.lerp(ball.vz, drumVz + nz * 3.5, 0.35);
-                        }
-                      }
+                      const c = testSphereVsRollOffWallOBB(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, d, obs);
+                      if (c) applyBallRoContact(c);
                     }
                   }
                 }
@@ -15822,8 +15858,8 @@
         const impactSpeed = relVx * _normal.x + relVy * _normal.y + relVz * _normal.z;
         const cooldownKey = isUpper ? 'upperHitCooldown' : 'lowerHitCooldown';
 
-        // Stepping/landing on top of the lower bar acts as a jumpable footing (Fall Guys bar-jump)
-        if (!isUpper && _normal.y > 0.55) {
+        // Stepping/landing on top of the lower bar acts as a jumpable footing (angle-based)
+        if (!isUpper && _normal.y >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
           if (player.tumbleTimer > 0 && !player.tumbleLanded) {
             player.tumbleLanded = true;
             player.tumbleTimer = 0.5;
@@ -16083,33 +16119,335 @@
         gameState.remainingTiles = aliveCount;
       }
 
-      function getRollOffSupportInfo(wx, wz) {
+      function getRollOffSupportInfo(wx, wz, refY) {
         const R = RO_CFG.RADIUS;
+        const innerR = R - RO_CFG.THICKNESS;
         const halfW = RO_CFG.WIDTH * 0.5 + 0.22;
-        if (Math.abs(wz) >= R * 0.98) return null;
-        const surfY = RO_CFG.CENTER_Y + Math.sqrt(Math.max(0, R * R - wz * wz));
-        const worldAng = Math.atan2(wz, surfY - RO_CFG.CENTER_Y);
-        const slopeAng = Math.abs(worldAng); // 0 at top crest, PI/2 at vertical side
         const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
+        const standCos = Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD);
+        let best = null;
+
+        const testSurface = (d, surfY, ny, worldAng, isInner) => {
+          if (refY !== undefined && surfY > refY + 0.65) return;
+          const localAng = normalizeAngle2Pi(worldAng - d.angle);
+          const segIdx = Math.floor(localAng / segStep) % RO_CFG.SEGMENTS;
+          const slice = d.slices[segIdx];
+          if (!slice || slice.type === 'gap') return;
+          if (!best || surfY > best.y) {
+            best = {
+              y: surfY,
+              drum: d,
+              slice,
+              worldAng,
+              ny,
+              isInner,
+              tooSteep: ny < standCos
+            };
+          }
+        };
 
         for (let i = 0; i < rollOffDrums.length; i++) {
           const d = rollOffDrums[i];
-          if (Math.abs(wx - d.x) <= halfW) {
-            const localAng = normalizeAngle2Pi(worldAng - d.angle);
-            const segIdx = Math.floor(localAng / segStep) % RO_CFG.SEGMENTS;
-            const slice = d.slices[segIdx];
-            if (slice && slice.type !== 'gap') {
-              return {
-                y: surfY,
-                drum: d,
-                slice,
-                worldAng,
-                tooSteep: slopeAng > RO_CFG.MAX_STAND_SLOPE_RAD
-              };
-            }
+          if (Math.abs(wx - d.x) > halfW) continue;
+          if (Math.abs(wz) < R * 0.995) {
+            const dyOut = Math.sqrt(Math.max(0, R * R - wz * wz));
+            const surfOutY = RO_CFG.CENTER_Y + dyOut;
+            const wAngOut = Math.atan2(wz, dyOut);
+            testSurface(d, surfOutY, dyOut / R, wAngOut, false);
+          }
+          if (Math.abs(wz) < innerR * 0.995) {
+            const dyIn = -Math.sqrt(Math.max(0, innerR * innerR - wz * wz));
+            const surfInY = RO_CFG.CENTER_Y + dyIn;
+            const wAngIn = Math.atan2(wz, dyIn);
+            testSurface(d, surfInY, -dyIn / innerR, wAngIn, true);
           }
         }
-        return null;
+        return best;
+      }
+
+      // =========================================================================
+      // 10B. UNIFIED ANGLE-ONLY 3D SURFACE COLLISION PRIMITIVES
+      //      (No hardcoded floor/wall/ceiling labels — purely normal angle ny)
+      // =========================================================================
+      const SURFACE_STAND_COS = Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD);
+
+      function testSphereVsCylinder(sx, sy, sz, rad, cx, cz, minY, maxY, cylR) {
+        const dx = sx - cx;
+        const dz = sz - cz;
+        const hDist = Math.hypot(dx, dz);
+        if (hDist >= cylR + rad || sy <= minY - rad || sy >= maxY + rad) return null;
+
+        const clY = THREE.MathUtils.clamp(sy, minY, maxY);
+        let clX = sx;
+        let clZ = sz;
+        if (hDist > cylR && hDist > 1e-6) {
+          const sc = cylR / hDist;
+          clX = cx + dx * sc;
+          clZ = cz + dz * sc;
+        }
+
+        const vx = sx - clX;
+        const vy = sy - clY;
+        const vz = sz - clZ;
+        const dist = Math.hypot(vx, vy, vz);
+        if (dist > 1e-5) {
+          if (dist >= rad) return null;
+          return { nx: vx / dist, ny: vy / dist, nz: vz / dist, pen: rad - dist };
+        }
+
+        // Sphere center penetrated inside solid cylinder: choose shallowest surface exit
+        const penTop = maxY - sy;
+        const penBot = sy - minY;
+        const penSide = cylR - hDist;
+        if (penTop <= penBot && penTop <= penSide) {
+          return { nx: 0, ny: 1, nz: 0, pen: penTop + rad };
+        }
+        if (penBot <= penTop && penBot <= penSide) {
+          return { nx: 0, ny: -1, nz: 0, pen: penBot + rad };
+        }
+        const nx = hDist > 1e-5 ? dx / hDist : 1;
+        const nz = hDist > 1e-5 ? dz / hDist : 0;
+        return { nx, ny: 0, nz, pen: penSide + rad };
+      }
+
+      function testSphereVsAnnularSectorSlab(sx, sy, sz, rad, rInner, rOuter, minY, maxY, isFullRing, startAng, endAng, midAng, pivotX, pivotY, pivotZ, rotX, rotZ) {
+        // Transform sphere center into tile-local space around (pivotX, pivotY, pivotZ)
+        let lx = sx - pivotX;
+        let ly = sy - pivotY;
+        let lz = sz - pivotZ;
+        const hasRot = Math.abs(rotX) > 1e-4 || Math.abs(rotZ) > 1e-4;
+        let cxR = 1, sxR = 0, czR = 1, szR = 0;
+        if (hasRot) {
+          cxR = Math.cos(rotX); sxR = Math.sin(rotX);
+          czR = Math.cos(rotZ); szR = Math.sin(rotZ);
+          // Inverse of Euler XYZ (rotX then rotZ): first rotateZ(-rotZ), then rotateX(-rotX)
+          const x1 = lx * czR + ly * szR;
+          const y1 = -lx * szR + ly * czR;
+          lx = x1;
+          ly = y1 * cxR + lz * sxR;
+          lz = -y1 * sxR + lz * cxR;
+        }
+        // Convert back to arena-origin coordinates in the tile's unrotated frame
+        const ux = lx + pivotX;
+        const uy = ly + pivotY;
+        const uz = lz + pivotZ;
+
+        if (uy <= minY - rad || uy >= maxY + rad) return null;
+        const rP = Math.hypot(ux, uz);
+        if (rP < rInner - rad || rP > rOuter + rad) return null;
+
+        const clY = THREE.MathUtils.clamp(uy, minY, maxY);
+        const clR = THREE.MathUtils.clamp(rP, rInner, rOuter);
+        const rawAng = rP > 1e-6 ? Math.atan2(-uz, ux) : midAng;
+
+        let clAng = rawAng;
+        let angDiff = 0;
+        let halfSpan = Math.PI;
+        if (!isFullRing) {
+          halfSpan = (endAng - startAng) * 0.5;
+          angDiff = rawAng - midAng;
+          while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+          while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+          const clDiff = THREE.MathUtils.clamp(angDiff, -halfSpan, halfSpan);
+          clAng = midAng + clDiff;
+        }
+
+        const clX = Math.cos(clAng) * clR;
+        const clZ = -Math.sin(clAng) * clR;
+        const vx = ux - clX;
+        const vy = uy - clY;
+        const vz = uz - clZ;
+        const dist = Math.hypot(vx, vy, vz);
+
+        let nx = 0, ny = 1, nz = 0, pen = 0;
+        if (dist > 1e-5) {
+          if (dist >= rad) return null;
+          nx = vx / dist;
+          ny = vy / dist;
+          nz = vz / dist;
+          pen = rad - dist;
+        } else {
+          // Center penetrated inside slab: shallowest exit across all faces
+          const penTop = maxY - uy;
+          const penBot = uy - minY;
+          const penOuter = rOuter - rP;
+          const penInner = rP - rInner;
+          const penAng = isFullRing ? 1e9 : ((halfSpan - Math.abs(angDiff)) * Math.max(rP, 0.5));
+          let minP = penTop;
+          nx = 0; ny = 1; nz = 0;
+          if (penBot < minP) { minP = penBot; nx = 0; ny = -1; nz = 0; }
+          if (penOuter < minP) {
+            minP = penOuter;
+            nx = rP > 1e-5 ? ux / rP : Math.cos(midAng);
+            ny = 0;
+            nz = rP > 1e-5 ? uz / rP : -Math.sin(midAng);
+          }
+          if (penInner < minP) {
+            minP = penInner;
+            nx = rP > 1e-5 ? -ux / rP : -Math.cos(midAng);
+            ny = 0;
+            nz = rP > 1e-5 ? -uz / rP : Math.sin(midAng);
+          }
+          if (penAng < minP) {
+            minP = penAng;
+            const sgn = angDiff >= 0 ? 1 : -1;
+            const edgeAng = midAng + sgn * halfSpan;
+            nx = -Math.sin(edgeAng) * sgn;
+            ny = 0;
+            nz = -Math.cos(edgeAng) * sgn;
+          }
+          pen = minP + rad;
+        }
+
+        if (hasRot) {
+          // Forward Euler XYZ: rotateX(+rotX), then rotateZ(+rotZ)
+          const ny1 = ny * cxR - nz * sxR;
+          const nz1 = ny * sxR + nz * cxR;
+          const nx2 = nx * czR - ny1 * szR;
+          const ny2 = nx * szR + ny1 * czR;
+          nx = nx2;
+          ny = ny2;
+          nz = nz1;
+        }
+        return { nx, ny, nz, pen };
+      }
+
+      function testSphereVsRollOffDrumSlice(sx, sy, sz, rad, d, sIdx) {
+        const R = RO_CFG.RADIUS;
+        const innerR = R - RO_CFG.THICKNESS;
+        const halfW = RO_CFG.WIDTH * 0.5;
+        const segCount = RO_CFG.SEGMENTS;
+        const segStep = (Math.PI * 2) / segCount;
+
+        const lx = sx - d.x;
+        if (Math.abs(lx) >= halfW + rad) return null;
+
+        const ly = sy - RO_CFG.CENTER_Y;
+        const lz = sz;
+        const rP = Math.hypot(ly, lz);
+        if (rP < innerR - rad || rP > R + rad) return null;
+
+        const wAng = Math.atan2(lz, ly);
+        const locAng = normalizeAngle2Pi(wAng - d.angle);
+        const midLocAng = (sIdx + 0.5) * segStep;
+        let angDiff = locAng - midLocAng;
+        while (angDiff > Math.PI) angDiff -= Math.PI * 2;
+        while (angDiff < -Math.PI) angDiff += Math.PI * 2;
+        const halfAng = segStep * 0.5;
+
+        const cLx = THREE.MathUtils.clamp(lx, -halfW, halfW);
+        const cRad = THREE.MathUtils.clamp(rP, innerR, R);
+        const cAngDiff = THREE.MathUtils.clamp(angDiff, -halfAng, halfAng);
+        const cWAng = d.angle + midLocAng + cAngDiff;
+
+        const clX = d.x + cLx;
+        const clY = RO_CFG.CENTER_Y + cRad * Math.cos(cWAng);
+        const clZ = cRad * Math.sin(cWAng);
+
+        const vx = sx - clX;
+        const vy = sy - clY;
+        const vz = sz - clZ;
+        const dist = Math.hypot(vx, vy, vz);
+
+        let nx = 0, ny = 0, nz = 0, pen = 0;
+        if (dist > 1e-5) {
+          if (dist >= rad) return null;
+          nx = vx / dist;
+          ny = vy / dist;
+          nz = vz / dist;
+          pen = rad - dist;
+        } else {
+          // Center penetrated inside curved slab: shallowest exit across exposed faces
+          const cosW = Math.cos(wAng);
+          const sinW = Math.sin(wAng);
+          const penOuter = R - rP;
+          const penInner = rP - innerR;
+          const penXPos = halfW - lx;
+          const penXNeg = halfW + lx;
+          const nextSlice = d.slices[(sIdx + 1) % segCount];
+          const prevSlice = d.slices[(sIdx - 1 + segCount) % segCount];
+          const penAngPos = (nextSlice && nextSlice.type === 'gap') ? (halfAng - angDiff) * rP : 1e9;
+          const penAngNeg = (prevSlice && prevSlice.type === 'gap') ? (halfAng + angDiff) * rP : 1e9;
+
+          let minP = penOuter;
+          nx = 0; ny = cosW; nz = sinW;
+          if (penInner < minP) { minP = penInner; nx = 0; ny = -cosW; nz = -sinW; }
+          if (penXPos < minP) { minP = penXPos; nx = 1; ny = 0; nz = 0; }
+          if (penXNeg < minP) { minP = penXNeg; nx = -1; ny = 0; nz = 0; }
+          if (penAngPos < minP) { minP = penAngPos; nx = 0; ny = -sinW; nz = cosW; }
+          if (penAngNeg < minP) { minP = penAngNeg; nx = 0; ny = sinW; nz = -cosW; }
+          pen = minP + rad;
+        }
+
+        const omega = d.dir * gameState.roOmega;
+        const svx = 0;
+        const svy = -omega * clZ;
+        const svz = omega * (clY - RO_CFG.CENTER_Y);
+        return { nx, ny, nz, pen, svx, svy, svz, cx: clX, cy: clY, cz: clZ };
+      }
+
+      function testSphereVsRollOffWallOBB(sx, sy, sz, rad, d, obs) {
+        const R = RO_CFG.RADIUS;
+        const wAng = obs.localAng + d.angle;
+        const cosA = Math.cos(wAng);
+        const sinA = Math.sin(wAng);
+        const ox = d.x + obs.localX;
+        const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.5);
+        const oz = sinA * (R + obs.height * 0.5);
+
+        const rx = sx - ox;
+        const ry = sy - oy;
+        const rz = sz - oz;
+
+        const lu = ry * cosA + rz * sinA;  // radial along wall height
+        const lv = -ry * sinA + rz * cosA; // tangential across wall thickness
+        const hW = obs.halfW;
+        const hH = obs.height * 0.5;
+        const hT = obs.halfT;
+        if (Math.abs(rx) >= hW + rad || Math.abs(lu) >= hH + rad || Math.abs(lv) >= hT + rad) return null;
+
+        const cX = THREE.MathUtils.clamp(rx, -hW, hW);
+        const cU = THREE.MathUtils.clamp(lu, -hH, hH);
+        const cV = THREE.MathUtils.clamp(lv, -hT, hT);
+
+        const dx = rx - cX;
+        const du = lu - cU;
+        const dv = lv - cV;
+        const dist = Math.hypot(dx, du, dv);
+
+        let nx = 0, ny = 0, nz = 0, pen = 0;
+        if (dist > 1e-5) {
+          if (dist >= rad) return null;
+          const nU = du / dist;
+          const nV = dv / dist;
+          nx = dx / dist;
+          ny = nU * cosA - nV * sinA;
+          nz = nU * sinA + nV * cosA;
+          pen = rad - dist;
+        } else {
+          const penX = hW - Math.abs(rx);
+          const penU = hH - Math.abs(lu);
+          const penV = hT - Math.abs(lv);
+          if (penU <= penV && penU <= penX) {
+            const s = lu >= 0 ? 1 : -1;
+            ny = s * cosA; nz = s * sinA; pen = penU + rad;
+          } else if (penV <= penX) {
+            const s = lv >= 0 ? 1 : -1;
+            ny = -s * sinA; nz = s * cosA; pen = penV + rad;
+          } else {
+            nx = rx >= 0 ? 1 : -1; pen = penX + rad;
+          }
+        }
+
+        const clY = oy + cU * cosA - cV * sinA;
+        const clZ = oz + cU * sinA + cV * cosA;
+        const omega = d.dir * gameState.roOmega;
+        return {
+          nx, ny, nz, pen,
+          svx: 0,
+          svy: -omega * clZ,
+          svz: omega * (clY - RO_CFG.CENTER_Y)
+        };
       }
 
       function getBlastBallSupportHeight(wx, wz) {
@@ -16275,7 +16613,7 @@
           return it ? it.y : null;
         }
         if (gameState.currentStage === 'roll_off') {
-          const info = getRollOffSupportInfo(wx, wz);
+          const info = getRollOffSupportInfo(wx, wz, refY);
           return info ? info.y : null;
         }
         if (gameState.currentStage === 'blast_ball') {
@@ -16574,11 +16912,11 @@
                 player.tumbleLanded = false;
               }
             }
-            const drag = player.grounded ? 1.15 : 0.30;
+            const drag = player.grounded ? 1.25 : 0.32;
             player.vx *= Math.max(0, 1 - drag * subDt);
             player.vz *= Math.max(0, 1 - drag * subDt);
             if (inMag > 0.05) {
-              const tumbleAccel = player.grounded ? 5.2 : 3.2;
+              const tumbleAccel = player.grounded ? 8.2 : 5.0;
               player.vx += wishX * tumbleAccel * subDt;
               player.vz += wishZ * tumbleAccel * subDt;
             }
@@ -17040,21 +17378,6 @@
           player.z += player.vz * subDt;
 
           const distCenter = Math.hypot(player.x, player.z);
-          if (gameState.currentStage === 'jump_showdown') {
-            // 5) Central tower hub cylinder collision (extended up to match upper bar top hitbox)
-            const minHubDist = ARENA.HUB_RADIUS + PLAYER_CFG.RADIUS;
-            if (distCenter < minHubDist && player.y < BAR_CFG.UPPER_Y + BAR_CFG.UPPER_TOP_EXTEND && player.y > -2.0) {
-              const nx = distCenter > 1e-4 ? player.x / distCenter : 1;
-              const nz = distCenter > 1e-4 ? player.z / distCenter : 0;
-              player.x = nx * minHubDist;
-              player.z = nz * minHubDist;
-              const vn = player.vx * nx + player.vz * nz;
-              if (vn < 0) {
-                player.vx -= vn * nx * 1.15;
-                player.vz -= vn * nz * 1.15;
-              }
-            }
-          }
 
           // 6) Outer guardrail soft boundary
           const maxOuter = gameState.currentStage === 'hex_a_gone'
@@ -17141,290 +17464,353 @@
             }
           }
 
-          // 7A) 3D Tile slab (including purple underside & side edges) + support pillar collision (Jump Showdown only)
+
+
+
+          // 7) UNIFIED ANGLE-ONLY 3D SOLID COLLISION (NO HARDCODED FLOOR / WALL / CEILING LABELS)
           const pCapH = (player.diveActive || player.diveRecoveryTimer > 0 || player.tumbleTimer > 0)
             ? PLAYER_CFG.HEIGHT_DIVE
             : PLAYER_CFG.HEIGHT_STAND;
           const pRad = PLAYER_CFG.RADIUS;
-          const tileStep3D = (Math.PI * 2) / ARENA.TILE_COUNT;
-          const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
-          const pillarMinDist = 1.0 + pRad;
+          const prevGrounded = player.grounded;
+          const prevAirTime = player.airTime;
+          const prevVy = player.vy;
 
-          // 7A-HEX/ICE) 3D Solid Hex Tile collision (head-bump underside + side walls)
+          const testCapsuleAgainst = (testFn, extraRad = 0) => {
+            const rEff = pRad + extraRad;
+            const yBot = player.y + pRad;
+            const yTop = player.y + Math.max(pRad, pCapH - pRad);
+            let best = testFn(player.x, yBot, player.z, rEff);
+            if (yTop - yBot > 0.25) {
+              const yMid = (yBot + yTop) * 0.5;
+              const cMid = testFn(player.x, yMid, player.z, rEff);
+              if (cMid && (!best || cMid.ny > best.ny + 0.15 || (Math.abs(cMid.ny - best.ny) <= 0.15 && cMid.pen > best.pen))) {
+                best = cMid;
+              }
+            }
+            if (yTop - yBot > 0.05) {
+              const cTop = testFn(player.x, yTop, player.z, rEff);
+              if (cTop && (!best || cTop.ny > best.ny + 0.15 || (Math.abs(cTop.ny - best.ny) <= 0.15 && cTop.pen > best.pen))) {
+                best = cTop;
+              }
+            }
+            return best;
+          };
+
+          // Gather all solid primitives in the active stage as uniform 3D contact evaluators
+          const solidEvaluators = [];
+          const snapExtra = (prevGrounded && player.vy <= 0.25) ? 0.18 : 0.0;
+
           if (gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice') {
-            const hexList = gameState.currentStage === 'thin_ice' ? thinIceTiles : hexTiles;
+            const isIce = gameState.currentStage === 'thin_ice';
+            const hexList = isIce ? thinIceTiles : hexTiles;
             const hexBodyR = HEX_CFG.RADIUS * 0.94;
-            const hexMinDist = hexBodyR + pRad;
-            const hexMinDist2 = hexMinDist * hexMinDist;
+            const maxReach = hexBodyR + pRad + snapExtra + 0.1;
+            const maxReach2 = maxReach * maxReach;
             for (let hi = 0; hi < hexList.length; hi++) {
               const ht = hexList[hi];
               if (ht.state === 'gone' || ht.activeInMatch === false) continue;
-              const topY = ht.y;
-              const botY = ht.y - HEX_CFG.THICKNESS;
-              if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
-
+              if (player.y > ht.y + snapExtra + 0.25 || player.y + pCapH < ht.y - HEX_CFG.THICKNESS - 0.15) continue;
               const dx = player.x - ht.x;
               const dz = player.z - ht.z;
-              const d2 = dx * dx + dz * dz;
-              if (d2 >= hexMinDist2) continue;
-
-              // Head bump on underside ceiling
-              if (player.vy > 0 && (player.y + pCapH - botY) < 0.92 && d2 < (hexBodyR + pRad * 0.45) * (hexBodyR + pRad * 0.45)) {
-                player.y = botY - pCapH - 0.015;
-                player.vy = Math.min(-1.6, -player.vy * 0.28);
-                sfx.playLandFuta(0.75);
-              } else {
-                // Side wall push-out
-                const d = Math.sqrt(d2);
-                const nx = d > 1e-4 ? dx / d : 1;
-                const nz = d > 1e-4 ? dz / d : 0;
-                player.x = ht.x + nx * (hexMinDist + 0.01);
-                player.z = ht.z + nz * (hexMinDist + 0.01);
-                const vn = player.vx * nx + player.vz * nz;
-                if (vn < 0) {
-                  player.vx -= vn * nx * 1.05;
-                  player.vz -= vn * nz * 1.05;
-                }
+              if (dx * dx + dz * dz > maxReach2) continue;
+              const evalFn = (extraR = 0) => testCapsuleAgainst(
+                (sx, sy, sz, rr) => testSphereVsCylinder(sx, sy, sz, rr, ht.x, ht.z, ht.y - HEX_CFG.THICKNESS, ht.y, hexBodyR),
+                extraR
+              );
+              const initHit = evalFn(snapExtra);
+              if (initHit) {
+                solidEvaluators.push({
+                  initHit,
+                  evalFn,
+                  hitHex: isIce ? null : ht,
+                  hitIce: isIce ? ht : null,
+                  isSnapOnly: initHit.pen <= snapExtra + 1e-4
+                });
               }
             }
-          }
-
-          // 7A-BB) 3D Solid Blast Ball tile slab collision (underside + side walls)
-          if (gameState.currentStage === 'blast_ball') {
-            const rP = Math.hypot(player.x, player.z);
-            const rawAng = Math.atan2(-player.z, player.x);
+          } else if (gameState.currentStage === 'blast_ball') {
             const bbThick = BB_CFG.TILE_THICKNESS;
             for (let ti = 0; ti < bbTiles.length; ti++) {
               const tile = bbTiles[ti];
               if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
-              const topY = tile.y;
-              const botY = tile.y - bbThick;
-              if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
-              if (rP < tile.rInner - pRad || rP > tile.rOuter + pRad) continue;
-
-              if (tile.isFullRing) {
-                if (player.vy > 0 && player.y + pCapH - botY < 0.92 && rP >= tile.rInner - 0.16 && rP <= tile.rOuter + 0.16) {
-                  player.y = botY - pCapH - 0.015;
-                  player.vy = Math.min(-1.6, -player.vy * 0.28);
-                  sfx.playLandFuta(0.75);
-                } else {
-                  const penOuter = (tile.rOuter + pRad) - rP;
-                  const penInner = rP - (tile.rInner - pRad);
-                  if (penOuter <= penInner) {
-                    const nx = rP > 1e-4 ? player.x / rP : 1;
-                    const nz = rP > 1e-4 ? player.z / rP : 0;
-                    player.x = nx * (tile.rOuter + pRad + 0.01);
-                    player.z = nz * (tile.rOuter + pRad + 0.01);
-                    const vn = player.vx * nx + player.vz * nz;
-                    if (vn < 0) { player.vx -= vn * nx * 1.1; player.vz -= vn * nz * 1.1; }
-                  } else {
-                    const nx = rP > 1e-4 ? -player.x / rP : -1;
-                    const nz = rP > 1e-4 ? -player.z / rP : 0;
-                    player.x = -nx * (tile.rInner - pRad - 0.01);
-                    player.z = -nz * (tile.rInner - pRad - 0.01);
-                    const vn = player.vx * nx + player.vz * nz;
-                    if (vn < 0) { player.vx -= vn * nx * 1.1; player.vz -= vn * nz * 1.1; }
+              if (player.y > tile.y + 3.2 || player.y + pCapH < tile.y - bbThick - 3.2) continue;
+              const rotX = tile.state === 'falling' ? tile.group.rotation.x : 0;
+              const rotZ = tile.state === 'falling' ? tile.group.rotation.z : 0;
+              const svyTile = tile.state === 'falling' ? tile.vy : 0;
+              const evalFn = (extraR = 0) => {
+                const c = testCapsuleAgainst(
+                  (sx, sy, sz, rr) => testSphereVsAnnularSectorSlab(
+                    sx, sy, sz, rr,
+                    tile.rInner, tile.rOuter, tile.y - bbThick, tile.y,
+                    tile.isFullRing, tile.startAng, tile.endAng, tile.midAng,
+                    tile.pivotX, tile.y, tile.pivotZ, rotX, rotZ
+                  ),
+                  extraR
+                );
+                if (c) { c.svx = 0; c.svy = svyTile; c.svz = 0; }
+                return c;
+              };
+              const initHit = evalFn(snapExtra);
+              if (initHit) {
+                solidEvaluators.push({ initHit, evalFn, isSnapOnly: initHit.pen <= snapExtra + 1e-4 });
+              }
+            }
+          } else if (gameState.currentStage === 'roll_off') {
+            const segCount = RO_CFG.SEGMENTS;
+            const segStep = (Math.PI * 2) / segCount;
+            const R = RO_CFG.RADIUS;
+            const halfW = RO_CFG.WIDTH * 0.5;
+            for (let di = 0; di < rollOffDrums.length; di++) {
+              const d = rollOffDrums[di];
+              if (Math.abs(player.x - d.x) < halfW + pRad + 1.4) {
+                const dyC = (player.y + pCapH * 0.5) - RO_CFG.CENTER_Y;
+                const wAngP = Math.atan2(player.z, dyC);
+                const locAngP = normalizeAngle2Pi(wAngP - d.angle);
+                const centerIdx = Math.floor(locAngP / segStep) % segCount;
+                for (let off = -1; off <= 1; off++) {
+                  const si = (centerIdx + off + segCount) % segCount;
+                  const slice = d.slices[si];
+                  if (!slice || slice.type === 'gap') continue;
+                  const evalFn = (extraR = 0) => testCapsuleAgainst(
+                    (sx, sy, sz, rr) => testSphereVsRollOffDrumSlice(sx, sy, sz, rr, d, si),
+                    extraR
+                  );
+                  const initHit = evalFn(snapExtra);
+                  if (initHit) {
+                    solidEvaluators.push({ initHit, evalFn, isSnapOnly: initHit.pen <= snapExtra + 1e-4 });
                   }
                 }
-                continue;
               }
 
-              let angDiff = rawAng - tile.midAng;
-              while (angDiff > Math.PI) angDiff -= Math.PI * 2;
-              while (angDiff < -Math.PI) angDiff += Math.PI * 2;
-              const halfSpan = (tile.endAng - tile.startAng) * 0.5;
-              const angPad = pRad / Math.max(rP, 1.0);
-              if (Math.abs(angDiff) >= halfSpan + angPad) continue;
-
-              if (
-                player.vy > 0 &&
-                player.y + pCapH - botY < 0.92 &&
-                rP >= tile.rInner - 0.16 &&
-                rP <= tile.rOuter + 0.16 &&
-                Math.abs(angDiff) <= halfSpan + angPad * 0.35
-              ) {
-                player.y = botY - pCapH - 0.015;
-                player.vy = Math.min(-1.6, -player.vy * 0.28);
-                sfx.playLandFuta(0.75);
-              } else {
-                const penOuter = (tile.rOuter + pRad) - rP;
-                const penInner = rP - (tile.rInner - pRad);
-                const penAng = ((halfSpan + angPad) - Math.abs(angDiff)) * rP;
-                if (penOuter <= penInner && penOuter <= penAng) {
-                  const nx = rP > 1e-4 ? player.x / rP : 1;
-                  const nz = rP > 1e-4 ? player.z / rP : 0;
-                  player.x = nx * (tile.rOuter + pRad + 0.01);
-                  player.z = nz * (tile.rOuter + pRad + 0.01);
-                  const vn = player.vx * nx + player.vz * nz;
-                  if (vn < 0) { player.vx -= vn * nx * 1.1; player.vz -= vn * nz * 1.1; }
-                } else if (penInner <= penOuter && penInner <= penAng) {
-                  const nx = rP > 1e-4 ? -player.x / rP : -1;
-                  const nz = rP > 1e-4 ? -player.z / rP : 0;
-                  player.x = -nx * (tile.rInner - pRad - 0.01);
-                  player.z = -nz * (tile.rInner - pRad - 0.01);
-                  const vn = player.vx * nx + player.vz * nz;
-                  if (vn < 0) { player.vx -= vn * nx * 1.1; player.vz -= vn * nz * 1.1; }
-                } else {
-                  const sign = angDiff >= 0 ? 1 : -1;
-                  const targetAng = tile.midAng + sign * (halfSpan + angPad + 0.01 / Math.max(rP, 1.0));
-                  player.x = Math.cos(targetAng) * rP;
-                  player.z = -Math.sin(targetAng) * rP;
-                  player.vx *= 0.55;
-                  player.vz *= 0.55;
+              // Obstacles on drum: Walls (unified angle-only OBB) & Bumpers (bouncy spheres)
+              const pyMidB = player.y + pCapH * 0.5;
+              for (let si = 0; si < d.slices.length; si++) {
+                const obsList = d.slices[si].obsList;
+                if (!obsList || obsList.length === 0) continue;
+                for (let oi = 0; oi < obsList.length; oi++) {
+                  const obs = obsList[oi];
+                  if (obs.kind === 'bumper') {
+                    const wAng = obs.localAng + d.angle;
+                    const cosA = Math.cos(wAng);
+                    const sinA = Math.sin(wAng);
+                    const ox = d.x + obs.localX;
+                    const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
+                    const oz = sinA * (R + obs.height * 0.48);
+                    const dx = player.x - ox;
+                    const dy = pyMidB - oy;
+                    const dz = player.z - oz;
+                    const dist = Math.hypot(dx, dy, dz);
+                    const minD = obs.radius + pRad;
+                    if (dist > 1e-4 && dist < minD) {
+                      const nx = dx / dist;
+                      const ny = dy / dist;
+                      const nz = dz / dist;
+                      const pen = minD - dist;
+                      player.x += nx * (pen + 0.04);
+                      player.y += ny * (pen + 0.04);
+                      player.z += nz * (pen + 0.04);
+                      player.vx = nx * 9.8;
+                      player.vz = nz * 9.8;
+                      player.vy = Math.max(ny * 9.8, 4.8);
+                      player.grounded = false;
+                      player.coyoteTimer = 0;
+                      sfx.playBarHit(8.5);
+                    }
+                  } else {
+                    const evalFn = (extraR = 0) => testCapsuleAgainst(
+                      (sx, sy, sz, rr) => testSphereVsRollOffWallOBB(sx, sy, sz, rr, d, obs),
+                      extraR
+                    );
+                    const initHit = evalFn(snapExtra);
+                    if (initHit) {
+                      solidEvaluators.push({ initHit, evalFn, isSnapOnly: initHit.pen <= snapExtra + 1e-4 });
+                    }
+                  }
                 }
               }
             }
-          }
+          } else {
+            // Jump Showdown: central hub + 8 pie tiles (including tilted falling) + support pillars
+            const hubEval = (extraR = 0) => testCapsuleAgainst(
+              (sx, sy, sz, rr) => testSphereVsCylinder(sx, sy, sz, rr, 0, 0, -2.0, BAR_CFG.UPPER_Y + BAR_CFG.UPPER_TOP_EXTEND, ARENA.HUB_RADIUS),
+              extraR
+            );
+            const hubHit = hubEval(0);
+            if (hubHit) {
+              solidEvaluators.push({ initHit: hubHit, evalFn: hubEval, isSnapOnly: false });
+            }
 
+            const pillarR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
+            for (let ti = 0; ti < tiles.length; ti++) {
+              const tile = tiles[ti];
+              if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
+              const botY = tile.y - ARENA.TILE_THICKNESS - 0.35;
+              const rotX = tile.state === 'falling' ? tile.group.rotation.x : 0;
+              const rotZ = tile.state === 'falling' ? tile.group.rotation.z : 0;
+              const svyTile = tile.state === 'falling' ? tile.vy : 0;
 
-          for (let ti = 0; gameState.currentStage === 'jump_showdown' && ti < tiles.length; ti++) {
-            const tile = tiles[ti];
-            if (tile.state === 'gone' || tile.y <= ARENA.SLIME_Y) continue;
+              const tileEval = (extraR = 0) => {
+                const c = testCapsuleAgainst(
+                  (sx, sy, sz, rr) => testSphereVsAnnularSectorSlab(
+                    sx, sy, sz, rr,
+                    ARENA.INNER_R, ARENA.OUTER_R, botY, tile.y,
+                    false, tile.startAng, tile.endAng, tile.midAng,
+                    0, tile.y, 0, rotX, rotZ
+                  ),
+                  extraR
+                );
+                if (c) { c.svx = 0; c.svy = svyTile; c.svz = 0; }
+                return c;
+              };
+              const tHit = tileEval(snapExtra);
+              if (tHit) {
+                solidEvaluators.push({ initHit: tHit, evalFn: tileEval, isSnapOnly: tHit.pen <= snapExtra + 1e-4 });
+              }
 
-            const topY = tile.y;
-            const botY = tile.y - ARENA.TILE_THICKNESS - 0.35; // Matches visual purple underside
-
-            // 1) Support pillar cylinder collision underneath each tile
-            if (player.y < botY + 0.1 && player.y + pCapH > tile.y - ARENA.TILE_THICKNESS - 9.2) {
               const px = Math.cos(tile.midAng) * pillarR;
               const pz = -Math.sin(tile.midAng) * pillarR;
-              const dx = player.x - px;
-              const dz = player.z - pz;
-              const pd = Math.hypot(dx, dz);
-              if (pd > 1e-4 && pd < pillarMinDist) {
-                const nx = dx / pd;
-                const nz = dz / pd;
-                player.x = px + nx * (pillarMinDist + 0.01);
-                player.z = pz + nz * (pillarMinDist + 0.01);
-                const vn = player.vx * nx + player.vz * nz;
-                if (vn < 0) {
-                  player.vx -= vn * nx * 1.1;
-                  player.vz -= vn * nz * 1.1;
+              if (Math.hypot(player.x - px, player.z - pz) < 1.0 + pRad + 0.25 && player.y < botY + 0.3) {
+                const pEval = (extraR = 0) => testCapsuleAgainst(
+                  (sx, sy, sz, rr) => testSphereVsCylinder(sx, sy, sz, rr, px, pz, tile.y - ARENA.TILE_THICKNESS - 9.2, botY, 1.0),
+                  extraR
+                );
+                const pHit = pEval(0);
+                if (pHit) {
+                  solidEvaluators.push({ initHit: pHit, evalFn: pEval, isSnapOnly: false });
                 }
-              }
-            }
-
-            // 2) Tile slab underside & side-wall collision (with radial & angular radius padding)
-            if (player.y >= topY - 0.14 || player.y + pCapH <= botY) continue;
-
-            const rP = Math.hypot(player.x, player.z);
-            if (rP < ARENA.INNER_R - pRad || rP > ARENA.OUTER_R + pRad) continue;
-
-            const rawAng = Math.atan2(-player.z, player.x);
-            let angDiff = rawAng - tile.midAng;
-            while (angDiff > Math.PI) angDiff -= Math.PI * 2;
-            while (angDiff < -Math.PI) angDiff += Math.PI * 2;
-
-            const halfSpan = tileStep3D * 0.5;
-            const angPad = pRad / Math.max(rP, 1.0);
-            if (Math.abs(angDiff) >= halfSpan + angPad) continue;
-
-            // Underside ceiling hit (firm head bump)
-            if (
-              player.vy > 0 &&
-              player.y + pCapH - botY < 0.92 &&
-              rP >= ARENA.INNER_R - 0.18 &&
-              rP <= ARENA.OUTER_R + 0.18 &&
-              Math.abs(angDiff) <= halfSpan + angPad * 0.35
-            ) {
-              player.y = botY - pCapH - 0.015;
-              player.vy = Math.min(-1.6, -player.vy * 0.28);
-              sfx.playLandFuta(0.75);
-            } else {
-              // Resolve along the shallowest horizontal exit (outer rim, inner rim, or angular seam)
-              const penOuter = (ARENA.OUTER_R + pRad) - rP;
-              const penInner = rP - (ARENA.INNER_R - pRad);
-              const penAng = ((halfSpan + angPad) - Math.abs(angDiff)) * rP;
-
-              if (penOuter <= penInner && penOuter <= penAng) {
-                const nx = rP > 1e-4 ? player.x / rP : 1;
-                const nz = rP > 1e-4 ? player.z / rP : 0;
-                player.x = nx * (ARENA.OUTER_R + pRad + 0.01);
-                player.z = nz * (ARENA.OUTER_R + pRad + 0.01);
-                const vn = player.vx * nx + player.vz * nz;
-                if (vn < 0) {
-                  player.vx -= vn * nx * 1.1;
-                  player.vz -= vn * nz * 1.1;
-                }
-              } else if (penInner <= penOuter && penInner <= penAng) {
-                const nx = rP > 1e-4 ? -player.x / rP : -1;
-                const nz = rP > 1e-4 ? -player.z / rP : 0;
-                player.x = -nx * (ARENA.INNER_R - pRad - 0.01);
-                player.z = -nz * (ARENA.INNER_R - pRad - 0.01);
-                const vn = player.vx * nx + player.vz * nz;
-                if (vn < 0) {
-                  player.vx -= vn * nx * 1.1;
-                  player.vz -= vn * nz * 1.1;
-                }
-              } else {
-                const sign = angDiff >= 0 ? 1 : -1;
-                const targetAng = tile.midAng + sign * (halfSpan + angPad + 0.01 / Math.max(rP, 1.0));
-                player.x = Math.cos(targetAng) * rP;
-                player.z = -Math.sin(targetAng) * rP;
-                player.vx *= 0.55;
-                player.vz *= 0.55;
               }
             }
           }
 
-          // 7) Tile floor collision + Soft Landing Sound 「ﾌﾀｯ」 (both jump and dive landings)
-          const steppedHex = gameState.currentStage === 'hex_a_gone'
-            ? findHexTileUnder(player.x, player.z, player.y)
-            : null;
-          const steppedIce = gameState.currentStage === 'thin_ice'
-            ? findThinIceTileUnder(player.x, player.z, player.y)
-            : null;
-          const supportY = gameState.currentStage === 'hex_a_gone'
-            ? (steppedHex ? steppedHex.y : null)
-            : (gameState.currentStage === 'thin_ice'
-                ? (steppedIce ? steppedIce.y : null)
-                : getSupportingTileHeight(player.x, player.z));
-          const floorCatchDepth = gameState.currentStage === 'roll_off' ? 1.35 : 0.45;
-          if (supportY !== null && player.y <= supportY + 0.08 && player.y >= supportY - floorCatchDepth && player.vy <= 0.25) {
-            const impactVy = player.vy;
-            const wasAirborne = !player.grounded && (player.airTime > 0.06 || impactVy < -2.4);
+          // Sort contacts by normal angle ny descending (most upward-facing first to prevent seam snags)
+          solidEvaluators.sort((a, b) => {
+            if (Math.abs(b.initHit.ny - a.initHit.ny) > 0.04) return b.initHit.ny - a.initHit.ny;
+            return b.initHit.pen - a.initHit.pen;
+          });
 
-            player.y = supportY;
-            if (steppedHex && steppedHex.state === 'solid') {
-              triggerHexTile(steppedHex, true);
-            }
-            if (steppedIce && steppedIce.state === 'solid') {
-              touchThinIceTile(steppedIce, true);
-            }
-            let roSteepSlide = false;
-            let roSlideSign = 1;
-            if (gameState.currentStage === 'roll_off') {
-              const roInfo = getRollOffSupportInfo(player.x, player.z);
-              if (roInfo && roInfo.drum) {
-                const tangVz = roInfo.drum.dir * gameState.roOmega * (supportY - RO_CFG.CENTER_Y);
-                player.z += tangVz * subDt;
-                if (roInfo.tooSteep) {
-                  roSteepSlide = true;
-                  roSlideSign = Math.sign(roInfo.worldAng) || 1;
+          let stepGrounded = false;
+          let stepSteepSlide = false;
+          let stepImpactVn = prevVy;
+          let stepGroundNormal = null;
+          let stepGroundCarry = null;
+
+          // Pass 1: Resolve real solid overlaps purely by normal angle ny
+          for (let ci = 0; ci < solidEvaluators.length; ci++) {
+            const ev = solidEvaluators[ci];
+            const c = ev.evalFn(0);
+            if (!c || c.pen <= 0) continue;
+
+            const nx = c.nx, ny = c.ny, nz = c.nz;
+            const svx = c.svx || 0, svy = c.svy || 0, svz = c.svz || 0;
+
+            player.x += nx * c.pen;
+            player.y += ny * c.pen;
+            player.z += nz * c.pen;
+
+            const relVn = (player.vx - svx) * nx + (player.vy - svy) * ny + (player.vz - svz) * nz;
+
+            if (ny >= SURFACE_STAND_COS) {
+              // Standable angle (<= 48 deg from horizontal)
+              if (relVn <= 0.35) {
+                if (relVn < 0) {
+                  player.vx -= relVn * nx;
+                  player.vy -= relVn * ny;
+                  player.vz -= relVn * nz;
+                }
+                if (!stepGrounded) {
+                  stepGroundCarry = { svx, svy, svz };
+                  stepGroundNormal = { nx, ny, nz };
+                }
+                stepGrounded = true;
+                if (relVn < stepImpactVn) stepImpactVn = relVn;
+                if (ev.hitHex && ev.hitHex.state === 'solid') triggerHexTile(ev.hitHex, true);
+                if (ev.hitIce && ev.hitIce.state === 'solid') touchThinIceTile(ev.hitIce, true);
+              }
+            } else if (ny > 0.12) {
+              // Steep upward-facing slope (> 48 deg): slide down along slope, no jump
+              if (relVn < 0) {
+                player.vx -= relVn * nx;
+                player.vy -= relVn * ny;
+                player.vz -= relVn * nz;
+              }
+              player.x += svx * subDt;
+              player.z += svz * subDt;
+              const horizN = Math.hypot(nx, nz);
+              if (horizN > 1e-4) {
+                player.vx += (nx / horizN) * 28.0 * subDt;
+                player.vz += (nz / horizN) * 28.0 * subDt;
+              }
+              player.vy = Math.min(player.vy, -4.5);
+              stepSteepSlide = true;
+            } else {
+              // Vertical or downward-facing surface (pure normal deflection, no separate wall/ceiling hack)
+              if (relVn < 0) {
+                const bounce = ny < -0.35 ? 1.28 : 1.08;
+                player.vx -= relVn * nx * bounce;
+                player.vy -= relVn * ny * bounce;
+                player.vz -= relVn * nz * bounce;
+                if (ny < -0.45 && relVn < -2.2) {
+                  sfx.playLandFuta(0.75);
                 }
               }
+              if (Math.abs(svz) > 0.05 && Math.abs(nz) > 0.25) {
+                player.vz = THREE.MathUtils.lerp(player.vz, svz + nz * 3.0, 0.38);
+              }
             }
+          }
 
-            if (roSteepSlide) {
-              // Steep slope (>60 deg): lock out jump & input traction and slide rapidly down
-              player.grounded = false;
-              player.coyoteTimer = 0;
-              player.jumpBuffer = 0;
-              player.roSlideTimer = 0.14;
-              player.vz += roSlideSign * 38.0 * subDt;
-              player.vy = Math.min(player.vy, -6.5);
-            } else if (player.tumbleTimer > 0 && !player.tumbleLanded) {
-              // First ground touch while tumbling: small bounce, then get up after 0.5s
+          // Pass 2: Smooth slope-stick snap when already grounded and moving downhill on curved surfaces
+          if (!stepGrounded && !stepSteepSlide && snapExtra > 0) {
+            for (let ci = 0; ci < solidEvaluators.length; ci++) {
+              const ev = solidEvaluators[ci];
+              const c = ev.evalFn(snapExtra);
+              if (!c || c.ny < SURFACE_STAND_COS) continue;
+              const gap = snapExtra - c.pen;
+              if (gap >= 0 && gap <= snapExtra) {
+                player.x -= c.nx * gap;
+                player.y -= c.ny * gap;
+                player.z -= c.nz * gap;
+                const svx = c.svx || 0, svy = c.svy || 0, svz = c.svz || 0;
+                const relVn = (player.vx - svx) * c.nx + (player.vy - svy) * c.ny + (player.vz - svz) * c.nz;
+                if (relVn < 0) {
+                  player.vx -= relVn * c.nx;
+                  player.vy -= relVn * c.ny;
+                  player.vz -= relVn * c.nz;
+                }
+                stepGrounded = true;
+                stepGroundCarry = { svx, svy, svz };
+                stepGroundNormal = { nx: c.nx, ny: c.ny, nz: c.nz };
+                if (ev.hitHex && ev.hitHex.state === 'solid') triggerHexTile(ev.hitHex, true);
+                if (ev.hitIce && ev.hitIce.state === 'solid') touchThinIceTile(ev.hitIce, true);
+                break;
+              }
+            }
+          }
+
+          // Apply grounded / landing / steep-slide state purely from unified angle result
+          if (stepGrounded) {
+            if (stepGroundCarry) {
+              player.x += stepGroundCarry.svx * subDt;
+              player.y += stepGroundCarry.svy * subDt;
+              player.z += stepGroundCarry.svz * subDt;
+            }
+            const wasAirborne = !prevGrounded && (prevAirTime > 0.06 || stepImpactVn < -2.4);
+
+            if (player.tumbleTimer > 0 && !player.tumbleLanded) {
               player.tumbleLanded = true;
               player.tumbleTimer = 0.5;
-              player.vy = 4.6;
+              const bn = stepGroundNormal || { nx: 0, ny: 1, nz: 0 };
+              player.vx += bn.nx * 2.2;
+              player.vy = Math.max(4.6 * bn.ny, 3.8);
+              player.vz += bn.nz * 2.2;
               player.grounded = false;
               player.airTime = 0;
               player.coyoteTimer = 0;
               sfx.playLandFuta(1.0);
               spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 7, 0xffffff, 1.2, 3.2, 1.0);
             } else {
-              player.vy = 0;
+              if (player.vy < 0) player.vy = 0;
               player.grounded = true;
               player.airTime = 0;
               player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
@@ -17434,14 +17820,21 @@
               player.diveActive = false;
               player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
               player.jumpBuffer = 0;
-              if (!roSteepSlide) {
-                sfx.playLandFuta(1.12);
-                spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 9, 0xffffff, 1.5, 3.8, 1.05);
-              }
-            } else if (wasAirborne && !roSteepSlide) {
-              const landIntensity = THREE.MathUtils.clamp(Math.abs(impactVy) / 11.2, 0.72, 1.06);
+              sfx.playLandFuta(1.12);
+              spawnBurst(new THREE.Vector3(player.x, player.y + 0.08, player.z), 9, 0xffffff, 1.5, 3.8, 1.05);
+            } else if (wasAirborne) {
+              const landIntensity = THREE.MathUtils.clamp(Math.abs(stepImpactVn) / 11.2, 0.72, 1.06);
               sfx.playLandFuta(landIntensity);
               spawnBurst(new THREE.Vector3(player.x, player.y + 0.06, player.z), 4, 0xffffff, 0.9, 2.2, 0.65);
+            }
+          } else if (stepSteepSlide) {
+            player.grounded = false;
+            player.coyoteTimer = 0;
+            player.jumpBuffer = 0;
+            player.roSlideTimer = 0.14;
+            if (player.diveActive) {
+              player.diveActive = false;
+              player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
             }
           } else {
             player.grounded = false;
@@ -17490,155 +17883,6 @@
               BAR_CFG.UPPER_END_R,
               true
             );
-          }
-          // 8-RO) Roll Off thick curved slab underside/edge + obstacle collisions (3 bumpers + full-width tall walls)
-          if (gameState.currentStage === 'roll_off') {
-            const R = RO_CFG.RADIUS;
-            const innerR = R - RO_CFG.THICKNESS;
-            const halfW = RO_CFG.WIDTH * 0.5;
-            const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
-            const pyMid = player.y + 0.85;
-
-            for (let di = 0; di < rollOffDrums.length; di++) {
-              const d = rollOffDrums[di];
-
-              // 1) Thick slab side-wall & underside head-bump collision
-              const dxDrum = player.x - d.x;
-              if (Math.abs(dxDrum) < halfW + PLAYER_CFG.RADIUS) {
-                const headY = player.y + pCapH;
-                const dyMid = pyMid - RO_CFG.CENTER_Y;
-                const dyHead = headY - RO_CFG.CENTER_Y;
-                const dzC = player.z;
-                const radMid = Math.hypot(dyMid, dzC);
-                const radHead = Math.hypot(dyHead, dzC);
-
-                // Side-wall collision along drum left/right edges
-                if (Math.abs(dxDrum) > halfW - 0.35 && radMid < R - 0.08 && radMid > innerR - PLAYER_CFG.RADIUS) {
-                  const wAngM = Math.atan2(dzC, dyMid);
-                  const localAngM = normalizeAngle2Pi(wAngM - d.angle);
-                  const sIdxM = Math.floor(localAngM / segStep) % RO_CFG.SEGMENTS;
-                  if (d.slices[sIdxM] && d.slices[sIdxM].type !== 'gap') {
-                    const sx = dxDrum >= 0 ? 1 : -1;
-                    player.x = d.x + sx * (halfW + PLAYER_CFG.RADIUS + 0.015);
-                    if (player.vx * sx < 0) player.vx = 0;
-                  }
-                } else if (Math.abs(dxDrum) <= halfW + PLAYER_CFG.RADIUS * 0.45 && radHead > innerR - 0.08 && radHead < R - 0.12) {
-                  // Underside ceiling head-bump when jumping/rising underneath the curved drum slab
-                  const wAngH = Math.atan2(dzC, dyHead);
-                  const localAngH = normalizeAngle2Pi(wAngH - d.angle);
-                  const sIdxH = Math.floor(localAngH / segStep) % RO_CFG.SEGMENTS;
-                  if (d.slices[sIdxH] && d.slices[sIdxH].type !== 'gap' && radHead > 1e-4) {
-                    const targetR = innerR - 0.10;
-                    const ny = dyHead / radHead;
-                    const nz = dzC / radHead;
-                    player.y = RO_CFG.CENTER_Y + ny * targetR - pCapH;
-                    player.z = nz * targetR;
-                    if (player.vy > 0) {
-                      player.vy = Math.min(-1.8, -player.vy * 0.3);
-                      sfx.playLandFuta(0.8);
-                    }
-                  }
-                }
-              }
-
-              // 2) Obstacles (3 bumpers per bumper slice, full-width tall walls)
-              for (let si = 0; si < d.slices.length; si++) {
-                const obsList = d.slices[si].obsList;
-                if (!obsList || obsList.length === 0) continue;
-                for (let oi = 0; oi < obsList.length; oi++) {
-                  const obs = obsList[oi];
-                  const wAng = obs.localAng + d.angle;
-                  const cosA = Math.cos(wAng);
-                  const sinA = Math.sin(wAng);
-                  if (cosA < -0.15) continue;
-
-                  const ox = d.x + obs.localX;
-                  const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
-                  const oz = sinA * (R + obs.height * 0.48);
-
-                  if (obs.kind === 'bumper') {
-                    const dx = player.x - ox;
-                    const dy = pyMid - oy;
-                    const dz = player.z - oz;
-                    const dist = Math.hypot(dx, dy, dz);
-                    const minD = obs.radius + PLAYER_CFG.RADIUS;
-                    if (dist > 1e-4 && dist < minD) {
-                      const hDist = Math.hypot(dx, dz);
-                      const nx = hDist > 1e-4 ? dx / hDist : (Math.random() > 0.5 ? 1 : -1);
-                      const nz = hDist > 1e-4 ? dz / hDist : 0;
-                      const pen = minD - dist;
-                      player.x += nx * (pen + 0.04);
-                      player.z += nz * (pen + 0.04);
-                      player.vx = nx * 9.8;
-                      player.vz = nz * 9.8;
-                      player.vy = Math.max(player.vy, 4.8);
-                      // Strictly clamp above drum surface after knockback so player never clips through floor
-                      const clampFloor = getRollOffSupportInfo(player.x, player.z);
-                      if (clampFloor && player.y < clampFloor.y + 0.08) {
-                        player.y = clampFloor.y + 0.12;
-                      }
-                      player.grounded = false;
-                      player.coyoteTimer = 0;
-                      sfx.playBarHit(8.5);
-                    }
-                  } else {
-                    // Unified ground/wall collision: exact capsule-to-OBB with full landing & 48-deg slope rules
-                    if (Math.abs(player.x - ox) < obs.halfW + PLAYER_CFG.RADIUS) {
-                      const relY = pyMid - oy;
-                      const relZ = player.z - oz;
-                      // Transform into wall-local coordinates (u = radial along wall height, v = tangential across wall thickness)
-                      const u = relY * cosA + relZ * sinA;
-                      const v = relZ * cosA - relY * sinA;
-                      const halfH = obs.height * 0.5 + 0.85; // Matches player feet at wall top (pyMid = player.y + 0.85)
-                      const halfT = obs.halfT + PLAYER_CFG.RADIUS;
-                      if (Math.abs(u) < halfH && Math.abs(v) < halfT) {
-                        const penU = halfH - Math.abs(u);
-                        const penV = halfT - Math.abs(v);
-                        let nY = 0, nZ = 0, push = 0;
-                        if (penU < penV) {
-                          const sU = u >= 0 ? 1 : -1;
-                          nY = sU * cosA;
-                          nZ = sU * sinA;
-                          push = penU;
-                        } else {
-                          const sV = v >= 0 ? 1 : -1;
-                          nY = -sV * sinA;
-                          nZ = sV * cosA;
-                          push = penV;
-                        }
-                        player.y += nY * (push + 0.015);
-                        player.z += nZ * (push + 0.015);
-
-                        // Unified standable check: if surface normal is within MAX_STAND_SLOPE_RAD of vertical, land & stand like normal ground
-                        if (nY >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
-                          const wasAir = !player.grounded && (player.airTime > 0.06 || player.vy < -2.4);
-                          player.vy = 0;
-                          player.grounded = true;
-                          player.airTime = 0;
-                          player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
-                          const tangVz = d.dir * gameState.roOmega * (R + obs.height * 0.5) * cosA;
-                          player.z += tangVz * subDt;
-                          if (player.diveActive) {
-                            player.diveActive = false;
-                            player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
-                            player.jumpBuffer = 0;
-                            sfx.playLandFuta(1.1);
-                          } else if (wasAir) {
-                            sfx.playLandFuta(0.95);
-                          }
-                        } else {
-                          player.grounded = false;
-                          player.coyoteTimer = 0;
-                          player.jumpBuffer = 0;
-                          const drumVz = d.dir * gameState.roOmega * (R + 1.5) * cosA;
-                          player.vz = THREE.MathUtils.lerp(player.vz, drumVz + nZ * 3.5, 0.5);
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
           }
 
           // 9) Slime elimination check
@@ -17823,6 +18067,10 @@
             grabMarkSprite.visible = false;
             grabMarkAnimTime = 0;
           }
+        }
+
+        if (playerMesh.selfMarkerSprite) {
+          playerMesh.selfMarkerSprite.visible = Boolean(online.active && !online.spectating);
         }
 
         const groundY = getSupportingTileHeight(player.x, player.z, player.y);
