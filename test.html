@@ -5341,6 +5341,8 @@
           const ctx = this.ensureContext();
           if (!ctx || !this.noiseBuffer) return;
           const now = ctx.currentTime;
+          if (this._lastLandFutaAt && now - this._lastLandFutaAt < 0.14) return;
+          this._lastLandFutaAt = now;
           const amp = THREE.MathUtils.clamp(intensity, 0.65, 1.25);
 
           // 1) "ﾌ" (Fu): soft short airy onset burst
@@ -10689,6 +10691,10 @@
         grounded: true,
         airTime: 0,
         coyoteTimer: 0,
+        slopeJumpTimer: 0,
+        slopeJumpCooldown: 0,
+        slopeNormalX: 0,
+        slopeNormalZ: 0,
         jumpBuffer: 0,
         diveActive: false,
         diveRecoveryTimer: 0,
@@ -15681,8 +15687,8 @@
         }
         // Block jumping & jump buffering during dive and during 0.25s post-dive landing recovery
         if (player.diveRecoveryTimer > 0 || player.diveActive || player.tumbleTimer > 0) return;
-        // Double-jump-to-dive: pressing jump while airborne triggers dive
-        if (gameState.doubleJumpDive && !player.grounded && player.coyoteTimer <= 0) {
+        // Double-jump-to-dive: pressing jump while airborne triggers dive (not while on a jumpable sliding slope)
+        if (gameState.doubleJumpDive && !player.grounded && player.coyoteTimer <= 0 && player.slopeJumpTimer <= 0) {
           triggerDiveInput();
           return;
         }
@@ -15699,6 +15705,7 @@
         player.diveActive = true;
         player.grounded = false;
         player.coyoteTimer = 0;
+        player.slopeJumpTimer = 0;
         player.jumpBuffer = 0;
 
         const dirX = Math.sin(player.facing);
@@ -16872,6 +16879,8 @@
         if (player.upperHitCooldown > 0) player.upperHitCooldown -= dt;
         if (player.jumpBuffer > 0) player.jumpBuffer -= dt;
         if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
+        if (player.slopeJumpTimer > 0) player.slopeJumpTimer = Math.max(0, player.slopeJumpTimer - dt);
+        if (player.slopeJumpCooldown > 0) player.slopeJumpCooldown = Math.max(0, player.slopeJumpCooldown - dt);
 
         const SUBSTEPS = 4;
         const subDt = dt / SUBSTEPS;
@@ -17353,10 +17362,12 @@
             }
           }
 
-          // 3) Execute buffered jump (blocked during dive & 0.25s landing recovery)
+          // 3) Execute buffered jump (normal ground OR jumpable sliding slope up to avg(slipAngle, 90°))
+          const canNormalJump = player.grounded || player.coyoteTimer > 0;
+          const canSlopeJump = !canNormalJump && player.slopeJumpTimer > 0 && player.slopeJumpCooldown <= 0;
           if (
             player.jumpBuffer > 0 &&
-            (player.grounded || player.coyoteTimer > 0) &&
+            (canNormalJump || canSlopeJump) &&
             player.tumbleTimer <= 0 &&
             !player.diveActive &&
             player.diveRecoveryTimer <= 0
@@ -17374,7 +17385,35 @@
               }
             }
             const isInRivalGrab = anyGrabbingMe || Boolean(player.grabTargetId);
-            player.vy = isInRivalGrab ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
+            let jumpVel = isInRivalGrab ? PLAYER_CFG.JUMP_VEL * 0.1 : PLAYER_CFG.JUMP_VEL;
+
+            if (canSlopeJump) {
+              // Moving toward the wall side (opposite of outward slope normal) halves jump & kicks back opposite to movement
+              const moveTowardWall = -(wishX * player.slopeNormalX + wishZ * player.slopeNormalZ);
+              if (inMag > 0.08 && moveTowardWall > 0.12) {
+                jumpVel *= 0.5;
+                const mx = wishX / inMag;
+                const mz = wishZ / inMag;
+                const curToward = player.vx * mx + player.vz * mz;
+                if (curToward > 0) {
+                  player.vx -= curToward * mx;
+                  player.vz -= curToward * mz;
+                }
+                const kickBack = 6.8;
+                player.vx -= mx * kickBack;
+                player.vz -= mz * kickBack;
+                player.roSlideTimer = Math.max(player.roSlideTimer, 0.10);
+              } else {
+                // Neutral jump (Nジャン) or jumping away from wall: full jump power & immediate air control
+                player.roSlideTimer = 0;
+              }
+              player.slopeJumpTimer = 0;
+              player.slopeJumpCooldown = 0.16;
+            } else {
+              player.slopeJumpTimer = 0;
+            }
+
+            player.vy = jumpVel;
             player.grounded = false;
             player.coyoteTimer = 0;
             player.jumpBuffer = 0;
@@ -17502,10 +17541,15 @@
             : PLAYER_CFG.HEIGHT_STAND;
           const pRad = PLAYER_CFG.RADIUS;
           const standCos = Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD);
+          const slopeJumpCos = Math.cos((RO_CFG.MAX_STAND_SLOPE_RAD + Math.PI * 0.5) * 0.5);
           const wasGroundedBefore = player.grounded;
+          const wasSlidingBefore = player.roSlideTimer > 0;
           const airTimeBefore = player.airTime;
-          const vyBeforeContact = player.vy;
           let substepGrounded = false;
+          let substepSlopeJump = false;
+          let substepSlopeNx = 0;
+          let substepSlopeNz = 0;
+          let substepSlopeBestNy = -1;
           let didLandingSfx = false;
           let didBumpSfx = false;
 
@@ -17557,7 +17601,8 @@
               }
 
               substepGrounded = true;
-              const wasAirborne = !wasGroundedBefore && (airTimeBefore > 0.06 || vyBeforeContact < -2.4);
+              const normalImpact = Math.max(0, -relVn);
+              const wasAirborne = !wasGroundedBefore && !wasSlidingBefore && ((airTimeBefore > 0.10 && normalImpact > 1.8) || normalImpact > 3.6);
               if (player.diveActive) {
                 player.diveActive = false;
                 player.diveRecoveryTimer = PLAYER_CFG.DIVE_RECOVER_DURATION;
@@ -17569,7 +17614,7 @@
                 }
               } else if (wasAirborne && !didLandingSfx) {
                 didLandingSfx = true;
-                const landIntensity = THREE.MathUtils.clamp(Math.abs(vyBeforeContact) / 11.2, 0.72, 1.06);
+                const landIntensity = THREE.MathUtils.clamp(normalImpact / 11.2, 0.72, 1.06);
                 sfx.playLandFuta(landIntensity);
                 spawnBurst(new THREE.Vector3(player.x, player.y + 0.06, player.z), 4, 0xffffff, 0.9, 2.2, 0.65);
               }
@@ -17580,21 +17625,30 @@
                 player.vx -= relVn * nx * (1.0 + rest);
                 player.vy -= relVn * ny * (1.0 + rest);
                 player.vz -= relVn * nz * (1.0 + rest);
-                if (!didBumpSfx && relVn < -4.5 && ny < -0.45) {
+                if (!didBumpSfx && !wasSlidingBefore && relVn < -5.2 && ny < -0.45) {
                   didBumpSfx = true;
                   sfx.playLandFuta(0.75);
                 }
               }
-              // Steep upward-leaning slope (>48 deg): slide naturally down the slope tangent
-              if (ny > 0.12) {
+              // Steep upward-leaning slope (>48 deg): slide naturally down the slope tangent (only when not jumping away)
+              if (ny > 0.12 && relVn <= 1.0) {
                 player.roSlideTimer = Math.max(player.roSlideTimer, 0.12);
                 const downLen = Math.hypot(nx, nz);
                 if (downLen > 1e-4) {
+                  const snx = nx / downLen;
+                  const snz = nz / downLen;
                   const slideMag = 32.0 * subDt;
-                  player.vx += (nx / downLen) * slideMag;
-                  player.vz += (nz / downLen) * slideMag;
+                  player.vx += snx * slideMag;
+                  player.vz += snz * slideMag;
+                  // Jumpable sliding slope: between slip angle (48°) and average of slip angle & 90° (69°)
+                  if (ny >= slopeJumpCos && player.slopeJumpCooldown <= 0 && ny > substepSlopeBestNy) {
+                    substepSlopeJump = true;
+                    substepSlopeBestNy = ny;
+                    substepSlopeNx = snx;
+                    substepSlopeNz = snz;
+                  }
                 }
-              } else if (Math.abs(svz) > 0.05 || Math.abs(svy) > 0.05) {
+              } else if (ny <= 0.12 && (Math.abs(svz) > 0.05 || Math.abs(svy) > 0.05)) {
                 // Moving non-standable surface (e.g. rotating drum wall) gently carries/pushes
                 player.vz = THREE.MathUtils.lerp(player.vz, svz + nz * 2.5, Math.min(1, 8.0 * subDt));
               }
@@ -17744,6 +17798,13 @@
             player.grounded = true;
             player.airTime = 0;
             player.coyoteTimer = PLAYER_CFG.COYOTE_TIME;
+            player.slopeJumpTimer = 0;
+          } else if (substepSlopeJump) {
+            player.grounded = false;
+            player.airTime = 0;
+            player.slopeJumpTimer = 0.09;
+            player.slopeNormalX = substepSlopeNx;
+            player.slopeNormalZ = substepSlopeNz;
           } else {
             player.grounded = false;
             player.airTime += subDt;
@@ -19269,6 +19330,11 @@
         player.grounded = true;
         player.airTime = 0;
         player.coyoteTimer = 0;
+        player.slopeJumpTimer = 0;
+        player.slopeJumpCooldown = 0;
+        player.slopeNormalX = 0;
+        player.slopeNormalZ = 0;
+        player.roSlideTimer = 0;
         player.jumpBuffer = 0;
         player.diveActive = false;
         player.diveRecoveryTimer = 0;
@@ -22111,6 +22177,7 @@
               gameState.phase === 'playing' &&
               !player.grounded &&
               player.coyoteTimer <= 0 &&
+              player.slopeJumpTimer <= 0 &&
               !player.diveActive &&
               player.diveRecoveryTimer <= 0;
             btnJump.classList.toggle('air-dive-mode', isAirDive);
