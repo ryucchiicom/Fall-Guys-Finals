@@ -712,13 +712,12 @@
       background: linear-gradient(180deg, #5e2ca5 0%, #5e2ca5 28%, #ffffff 30%, #e3f2fd 64%, #ff2e63 66%, #ff2e63 78%, #ffffff 80%, #dbeeff 100%);
     }
 
-
-    .swatch.liondance {
-      background: radial-gradient(circle at 50% 30%, #ffd54f 0%, #ff3d00 46%, #b71c1c 100%);
+    .swatch.lion-dancer {
+      background: radial-gradient(circle at 50% 24%, #ffd54f 0%, #ff9100 32%, #e52521 58%, #b71c1c 100%);
     }
 
-    .swatch.punk {
-      background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 44%, #1e182e 46%, #1e182e 54%, #2962ff 56%, #1565c0 100%);
+    .swatch.punk-studs {
+      background: linear-gradient(180deg, #c04dff 0%, #8e35ef 48%, #285be6 52%, #1d1633 92%);
     }
 
     .stage-weight-bar {
@@ -766,9 +765,8 @@
       height: 100%;
     }
 
-
     .stage-weight-hr {
-      background: linear-gradient(90deg, #ff8f00, #ffca28 52%, #1e88e5);
+      background: linear-gradient(90deg, #2979ff, #ffd026, #ff6d00);
       height: 100%;
     }
 
@@ -3438,16 +3436,15 @@
               <span>雪だるま</span>
               <span class="costume-lock-sub" id="snowman-lock-label"></span>
             </button>
-
-            <button class="costume-btn" data-costume="liondance" id="btn-costume-liondance">
-              <span class="swatch liondance"></span>
+            <button class="costume-btn" data-costume="lion_dancer" id="btn-costume-lion-dancer">
+              <span class="swatch lion-dancer"></span>
               <span>獅子舞</span>
-              <span class="costume-lock-sub" id="liondance-lock-label"></span>
+              <span class="costume-lock-sub" id="lion-dancer-lock-label"></span>
             </button>
-            <button class="costume-btn" data-costume="punk" id="btn-costume-punk">
-              <span class="swatch punk"></span>
+            <button class="costume-btn" data-costume="punk_studs" id="btn-costume-punk-studs">
+              <span class="swatch punk-studs"></span>
               <span>パンク</span>
-              <span class="costume-lock-sub" id="punk-lock-label"></span>
+              <span class="costume-lock-sub" id="punk-studs-lock-label"></span>
             </button>
           </div>
           <div id="settings-palette-dock" style="display:none;">
@@ -3754,13 +3751,12 @@
           </div>
         </div>
 
-
         <div class="option-group" id="opt-group-hr-layers" style="display:none;">
           <div class="option-title">
-            <span>💍 リングの段数</span>
-            <span style="font-size:0.7rem; color:#e65100;">1〜3段（下から橙→黄→青）</span>
+            <span>💍 タイルの段数</span>
+            <span style="font-size:0.7rem; color:#0277bd;">1〜3段（下から橙・黄・青）</span>
           </div>
-          <div class="option-desc">リング上に重なる六角タイルの段数を設定します（クイックマッチは3段固定）</div>
+          <div class="option-desc">リングに重なる六角形タイルの段数を設定します（クイックマッチは3段固定）</div>
           <div class="slider-row">
             <input type="range" id="hr-layers-slider" class="fg-slider" min="1" max="3" step="1" value="3" />
             <span class="slider-val-badge" id="hr-layers-val">3段</span>
@@ -3769,10 +3765,10 @@
 
         <div class="option-group" id="opt-group-hr-speed" style="display:none;">
           <div class="option-title">
-            <span>⏩ リングの回転速度</span>
+            <span>🎡 リングの回転速度</span>
             <span style="font-size:0.7rem; color:#0277bd;">×1〜×5（一定速度）</span>
           </div>
-          <div class="option-desc">時間経過では変化せず、設定した一定速度でリングが回転します</div>
+          <div class="option-desc">リングの回る速さを設定します（時間経過で速度やスライムは変わりません）</div>
           <div class="slider-row">
             <input type="range" id="hr-speed-slider" class="fg-slider" min="1" max="5" step="1" value="1" />
             <span class="slider-val-badge" id="hr-speed-val">×1</span>
@@ -3903,11 +3899,11 @@
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
-                <div class="stage-weight-js" id="quick-weight-js-bar" style="width:17%;"></div>
-                <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:17%;"></div>
-                <div class="stage-weight-ro" id="quick-weight-ro-bar" style="width:17%;"></div>
-                <div class="stage-weight-ti" id="quick-weight-ti-bar" style="width:17%;"></div>
-                <div class="stage-weight-bb" id="quick-weight-bb-bar" style="width:16%;"></div>
+                <div class="stage-weight-js" id="quick-weight-js-bar" style="width:20%;"></div>
+                <div class="stage-weight-hex" id="quick-weight-hex-bar" style="width:20%;"></div>
+                <div class="stage-weight-ro" id="quick-weight-ro-bar" style="width:20%;"></div>
+                <div class="stage-weight-ti" id="quick-weight-ti-bar" style="width:20%;"></div>
+                <div class="stage-weight-bb" id="quick-weight-bb-bar" style="width:20%;"></div>
                 <div class="stage-weight-hr" id="quick-weight-hr-bar" style="width:16%;"></div>
               </div>
             </div>
@@ -3961,11 +3957,11 @@
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
-                <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:17%;"></div>
-                <div class="stage-weight-hex" id="lobby-weight-hex-bar" style="width:17%;"></div>
-                <div class="stage-weight-ro" id="lobby-weight-ro-bar" style="width:17%;"></div>
-                <div class="stage-weight-ti" id="lobby-weight-ti-bar" style="width:17%;"></div>
-                <div class="stage-weight-bb" id="lobby-weight-bb-bar" style="width:16%;"></div>
+                <div class="stage-weight-js" id="lobby-weight-js-bar" style="width:20%;"></div>
+                <div class="stage-weight-hex" id="lobby-weight-hex-bar" style="width:20%;"></div>
+                <div class="stage-weight-ro" id="lobby-weight-ro-bar" style="width:20%;"></div>
+                <div class="stage-weight-ti" id="lobby-weight-ti-bar" style="width:20%;"></div>
+                <div class="stage-weight-bb" id="lobby-weight-bb-bar" style="width:20%;"></div>
                 <div class="stage-weight-hr" id="lobby-weight-hr-bar" style="width:16%;"></div>
               </div>
             </div>
@@ -6195,12 +6191,14 @@
         MIN_Y: -6.5,
         MAX_Y: 48.0
       };
-      let skyDome = null;
       let horizonGroup = null;
+      let clouds = [];
+      let skyDome = null;
+      let normalSkyTex = null;
+      let winterSkyTex = null;
       let stadiumBgGroup = null;
       let winterBgGroup = null;
       let winterClouds = [];
-      let clouds = [];
       let flags = [];
       let tiles = [];
       let lowerBarPivot, upperBarPivot;
@@ -6310,6 +6308,41 @@
       let bbSpawnPads = [];
       let bbCannons = [];
 
+      let hexARingArenaGroup = null;
+      let hrRingPivot = null;
+      let hrTiles = [];
+      let hrTileMap = new Map();
+      let hrSpawnTiles = [];
+      let hrLayerTotals = [];
+      let hrCannons = [];
+
+      const HR_CFG = {
+        CENTER_Y: -9.8,
+        BASE_RADIUS: 13.8,
+        LAYER_STEP_R: 0.50,
+        TILE_RADIUS: 1.48,
+        TILE_THICKNESS: 0.42,
+        COLS: 6,
+        SEGS: 32,
+        COL_STEP: 2.18,
+        WIDTH: 13.4,
+        BASE_OMEGA: 0.175,
+        TRIGGER_DURATION: 0.65,
+        MAX_LAYERS: 3,
+        SPAWN_LIFT: 1.45,
+        CANNON_COUNT: 3,
+        CANNON_Z: -18.8,
+        CANNON_Y: 8.6,
+        CANNON_FIRE_DELAY: 1.0,
+        OUTER_BOUND_R: 22.8,
+        // Bottom (1st) -> Middle (2nd) -> Top (3rd): Orange -> Yellow -> Blue
+        LAYERS: [
+          { name: '1層目(橙)', color: 0xf56a2c, edgeColor: 0xc2400e, pattern: 'orange' },
+          { name: '2層目(黄)', color: 0xffd026, edgeColor: 0xd49600, pattern: 'yellow' },
+          { name: '3層目(青)', color: 0x1680f0, edgeColor: 0x0b4fa8, pattern: 'blue' }
+        ]
+      };
+
       const BB_CFG = {
         HOLE_R: 2.55,
         INNER_R2: 5.70,
@@ -6330,36 +6363,6 @@
         PHASE2_START_SHAKE: 122.0,
         PHASE2_END_SHAKE: 175.6,
         ORANGE_SHAKE_AT: 200.0
-      };
-
-
-      let hexRingArenaGroup = null;
-      let hrDrumPivot = null;
-      let hrTiles = [];
-      let hrTileMap = new Map();
-      let hrSpawnTiles = [];
-      let hrLayerTotals = [];
-      let hrCannons = [];
-
-      const HR_CFG = {
-        BASE_RADIUS: 14.55,
-        CENTER_Y: -9.8,
-        COLS: 6,
-        ROWS: 32,
-        TILE_RADIUS: 1.65,
-        TILE_THICKNESS: 0.56,
-        LAYER_STEP_R: 0.62,
-        MAX_LAYERS: 3,
-        BASE_OMEGA: 0.24,
-        TRIGGER_DURATION: HEX_CFG.TRIGGER_DURATION,
-        SPAWN_CLEARANCE: 2.6,
-        OUTER_BOUND_R: 23.5,
-        // Bottom (0) -> Top (2): Orange -> Yellow -> Blue (matching screenshots 1 & 2)
-        LAYERS: [
-          { name: '1層目(橙)', color: 0xff6b35, edgeColor: 0xd84315 },
-          { name: '2層目(黄)', color: 0xffd52e, edgeColor: 0xd99600 },
-          { name: '3層目(青)', color: 0x1688f0, edgeColor: 0x0a54b5 }
-        ]
       };
 
       function createSnowboarderBodyTexture() {
@@ -6736,13 +6739,12 @@
         blastBallArenaGroup = new THREE.Group();
         blastBallArenaGroup.visible = false;
         scene.add(blastBallArenaGroup);
-        hexRingArenaGroup = new THREE.Group();
-        hexRingArenaGroup.visible = false;
-        scene.add(hexRingArenaGroup);
+        hexARingArenaGroup = new THREE.Group();
+        hexARingArenaGroup.visible = false;
+        scene.add(hexARingArenaGroup);
 
         buildSkyAndHorizon();
-        buildStadiumBackground();
-        buildWinterBackground();
+        initExtraBackgrounds();
         buildPinkSlimeSea();
         buildOuterGuardrail();
         buildRingTiles();
@@ -6752,7 +6754,7 @@
         buildRollOffArena();
         buildThinIceArena();
         buildBlastBallArena();
-        buildHexRingArena();
+        buildHexARingArena();
         buildPlayerBean();
         initSkinPreviewScene();
         buildMiniRadarSVG();
@@ -6794,12 +6796,11 @@
           };
         }
         if (gameState.currentStage === 'hex_a_ring') {
-          const halfRingW = ((HR_CFG.COLS - 1) * 1.5 * HR_CFG.TILE_RADIUS) * 0.5 + HR_CFG.TILE_RADIUS + 2.2;
           return {
-            HALF_W: halfRingW,
-            HALF_D: HR_CFG.BASE_RADIUS + 4.5,
+            HALF_W: HR_CFG.WIDTH * 0.5 + 3.2,
+            HALF_D: HR_CFG.BASE_RADIUS + 3.6,
             MIN_Y: ARENA.SLIME_Y,
-            MAX_Y: HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + 28.0
+            MAX_Y: HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + 26.0
           };
         }
         return { ...LOW_GRAV_BOX, HALF_D: LOW_GRAV_BOX.HALF_W };
@@ -6989,15 +6990,371 @@
           dragonGroup: extraAcc.dragonGroup,
           snowboarderGroup: extraAcc.snowboarderGroup,
           snowmanGroup: extraAcc.snowmanGroup,
-          liondanceGroup: extraAcc.liondanceGroup,
-          punkGroup: extraAcc.punkGroup
+          lionDancerGroup: extraAcc.lionDancerGroup,
+          punkStudsGroup: extraAcc.punkStudsGroup
         };
       }
 
+      function createWinterSkyTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0.00, '#5a63b8');
+        grad.addColorStop(0.32, '#7d92e0');
+        grad.addColorStop(0.60, '#a6ccf7');
+        grad.addColorStop(0.82, '#d8f0ff');
+        grad.addColorStop(1.00, '#fce6f4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 512);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath();
+          ctx.ellipse(160 + i * 170, 210 + (i % 2) * 34, 130, 26, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        return tex;
+      }
+
+      function buildStadiumBackground() {
+        stadiumBgGroup = new THREE.Group();
+        stadiumBgGroup.visible = false;
+
+        // 1) Lower colorful Fall Guys Stadium Wall (rainbow dot panels + blue arched tunnel entrances + cyan tech chevron bays)
+        const wallCanvas = document.createElement('canvas');
+        wallCanvas.width = 2048;
+        wallCanvas.height = 512;
+        const wctx = wallCanvas.getContext('2d');
+        const bgGrad = wctx.createLinearGradient(0, 0, 0, 512);
+        bgGrad.addColorStop(0.0, '#2a62d6');
+        bgGrad.addColorStop(0.65, '#3b8ce6');
+        bgGrad.addColorStop(1.0, '#1e429e');
+        wctx.fillStyle = bgGrad;
+        wctx.fillRect(0, 0, 2048, 512);
+
+        const segs = 8;
+        const segW = 2048 / segs;
+        for (let s = 0; s < segs; s++) {
+          const sx = s * segW;
+          if (s % 2 === 0) {
+            const pGrad = wctx.createLinearGradient(sx, 0, sx + segW, 0);
+            pGrad.addColorStop(0.0, '#ff409c');
+            pGrad.addColorStop(0.28, '#ffb324');
+            pGrad.addColorStop(0.50, '#26d9e8');
+            pGrad.addColorStop(0.72, '#ffb324');
+            pGrad.addColorStop(1.0, '#ff409c');
+            wctx.fillStyle = pGrad;
+            wctx.fillRect(sx + 10, 48, segW - 20, 390);
+
+            wctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+            for (let dy = 74; dy < 410; dy += 24) {
+              for (let dx = sx + 26; dx < sx + segW - 22; dx += 22) {
+                wctx.beginPath();
+                wctx.arc(dx, dy, 5.2, 0, Math.PI * 2);
+                wctx.fill();
+              }
+            }
+
+            // Blue arched tunnel cutout
+            wctx.fillStyle = '#2d7be8';
+            wctx.beginPath();
+            wctx.arc(sx + segW * 0.5, 442, 82, Math.PI, 0, false);
+            wctx.closePath();
+            wctx.fill();
+            wctx.fillStyle = '#0d1b5c';
+            wctx.beginPath();
+            wctx.arc(sx + segW * 0.5, 442, 64, Math.PI, 0, false);
+            wctx.closePath();
+            wctx.fill();
+          } else {
+            // Cyan & royal-blue tech wall bay with glowing white chevrons ^ ^ ^ ^
+            wctx.fillStyle = '#1b50c4';
+            wctx.fillRect(sx + 10, 48, segW - 20, 390);
+            wctx.fillStyle = '#4be3ff';
+            wctx.fillRect(sx + 24, 150, segW - 48, 220);
+
+            wctx.strokeStyle = '#ffffff';
+            wctx.lineWidth = 10;
+            wctx.lineCap = 'round';
+            wctx.lineJoin = 'round';
+            for (let k = 0; k < 4; k++) {
+              const cx = sx + 54 + k * 48;
+              const cy = 260;
+              wctx.beginPath();
+              wctx.moveTo(cx - 14, cy + 10);
+              wctx.lineTo(cx, cy - 10);
+              wctx.lineTo(cx + 14, cy + 10);
+              wctx.stroke();
+            }
+
+            for (let k = 0; k < 2; k++) {
+              const px = sx + 68 + k * 120;
+              wctx.fillStyle = '#0f286e';
+              wctx.beginPath();
+              wctx.arc(px, 98, 26, 0, Math.PI * 2);
+              wctx.fill();
+              wctx.strokeStyle = '#ffeb3b';
+              wctx.lineWidth = 6;
+              wctx.stroke();
+            }
+          }
+
+          wctx.fillStyle = '#337ef2';
+          wctx.fillRect(sx - 6, 0, 16, 512);
+          wctx.fillStyle = '#8be8ff';
+          wctx.fillRect(sx, 0, 4, 512);
+        }
+
+        wctx.fillStyle = '#5ee8ff';
+        wctx.fillRect(0, 14, 2048, 22);
+        wctx.fillStyle = '#2154bf';
+        wctx.fillRect(0, 444, 2048, 68);
+
+        const wallTex = new THREE.CanvasTexture(wallCanvas);
+        wallTex.encoding = THREE.sRGBEncoding;
+        wallTex.wrapS = THREE.RepeatWrapping;
+        wallTex.repeat.set(2, 1);
+
+        const lowerWall = new THREE.Mesh(
+          new THREE.CylinderGeometry(42.0, 40.5, 16.5, 64, 1, true),
+          new THREE.MeshBasicMaterial({ map: wallTex, side: THREE.BackSide })
+        );
+        lowerWall.position.y = 1.6;
+        stadiumBgGroup.add(lowerWall);
+
+        const baseRim = new THREE.Mesh(
+          new THREE.TorusGeometry(40.2, 1.05, 12, 64),
+          new THREE.MeshPhongMaterial({ color: 0x3b86eb, shininess: 46 })
+        );
+        baseRim.rotation.x = Math.PI * 0.5;
+        baseRim.position.y = -5.8;
+        stadiumBgGroup.add(baseRim);
+
+        // 2) Tiered bright spectator stands filled with colorful cheering Fall Guys beans
+        const crowdCanvas = document.createElement('canvas');
+        crowdCanvas.width = 1024;
+        crowdCanvas.height = 512;
+        const cctx = crowdCanvas.getContext('2d');
+        const cGrad = cctx.createLinearGradient(0, 0, 0, 512);
+        cGrad.addColorStop(0.0, '#1e429f');
+        cGrad.addColorStop(0.5, '#2b5cc7');
+        cGrad.addColorStop(1.0, '#3a74de');
+        cctx.fillStyle = cGrad;
+        cctx.fillRect(0, 0, 1024, 512);
+
+        const beanCols = ['#ff2e93', '#ffca28', '#29e3ff', '#ff7043', '#76ff03', '#ffffff', '#e040fb', '#40c4ff', '#ffd740'];
+        let seedC = 7331;
+        const randC = () => {
+          seedC = (seedC * 1664525 + 1013904223) >>> 0;
+          return seedC / 4294967296;
+        };
+        for (let row = 0; row < 18; row++) {
+          const ry = 26 + row * 26;
+          cctx.fillStyle = row % 3 === 0 ? '#ff4ba3' : (row % 3 === 1 ? '#38d9ff' : '#ffd54f');
+          cctx.globalAlpha = 0.35;
+          cctx.fillRect(0, ry + 10, 1024, 7);
+          cctx.globalAlpha = 1.0;
+          for (let col = 0; col < 88; col++) {
+            const cx = col * 11.6 + (row % 2) * 5.8 + (randC() - 0.5) * 3.0;
+            const cy = ry + (randC() - 0.5) * 4.2;
+            cctx.fillStyle = beanCols[Math.floor(randC() * beanCols.length)];
+            cctx.beginPath();
+            cctx.ellipse(cx, cy, 4.4, 6.8, 0, 0, Math.PI * 2);
+            cctx.fill();
+            cctx.fillStyle = 'rgba(255,255,255,0.65)';
+            cctx.beginPath();
+            cctx.arc(cx - 1.0, cy - 2.4, 1.5, 0, Math.PI * 2);
+            cctx.fill();
+          }
+        }
+        const crowdTex = new THREE.CanvasTexture(crowdCanvas);
+        crowdTex.encoding = THREE.sRGBEncoding;
+        crowdTex.wrapS = THREE.RepeatWrapping;
+        crowdTex.repeat.set(4, 1);
+
+        const crowdStands = new THREE.Mesh(
+          new THREE.CylinderGeometry(64.0, 42.2, 24.0, 64, 1, true),
+          new THREE.MeshBasicMaterial({ map: crowdTex, side: THREE.BackSide })
+        );
+        crowdStands.position.y = 21.8;
+        stadiumBgGroup.add(crowdStands);
+
+        // 3) Crisp colorful fascia rings & outer stadium light masts
+        const fasciaDefs = [
+          { r: 42.1, y: 9.8,  tube: 0.72, color: 0xff3b9a },
+          { r: 53.0, y: 21.6, tube: 0.66, color: 0x38e4ff },
+          { r: 63.8, y: 33.8, tube: 1.15, color: 0xffd54f }
+        ];
+        fasciaDefs.forEach((f) => {
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(f.r, f.tube, 10, 64),
+            new THREE.MeshBasicMaterial({ color: f.color })
+          );
+          ring.rotation.x = Math.PI * 0.5;
+          ring.position.y = f.y;
+          stadiumBgGroup.add(ring);
+        });
+
+        const towerBlueMat = new THREE.MeshPhongMaterial({ color: 0x2255cc, shininess: 48 });
+        const towerAccentMat = new THREE.MeshPhongMaterial({ color: 0x45d9ff, shininess: 52 });
+        const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfff8d6 });
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const dist = 63.0;
+          const tGroup = new THREE.Group();
+          tGroup.position.set(Math.cos(a) * dist, 34.0, Math.sin(a) * dist);
+          tGroup.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a));
+
+          const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 14.0, 10), towerBlueMat);
+          mast.position.y = 6.0;
+          tGroup.add(mast);
+
+          const head = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.4, 1.2), towerAccentMat);
+          head.position.set(0, 12.2, 0.9);
+          head.rotation.x = 0.25;
+          tGroup.add(head);
+
+          const lampStrip = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.5), beaconMat);
+          lampStrip.position.set(0, 12.2, 1.54);
+          lampStrip.rotation.x = 0.25;
+          tGroup.add(lampStrip);
+
+          stadiumBgGroup.add(tGroup);
+        }
+
+        scene.add(stadiumBgGroup);
+      }
+
+      function buildWinterBackground() {
+        winterBgGroup = new THREE.Group();
+        winterBgGroup.visible = false;
+
+        // 1) Distant icy ocean & snowy horizon ring
+        const iceHorizonMat = new THREE.MeshLambertMaterial({ color: 0x8beeff });
+        const iceRing = new THREE.Mesh(new THREE.RingGeometry(40, 210, 48), iceHorizonMat);
+        iceRing.rotation.x = -Math.PI * 0.5;
+        iceRing.position.y = -6.1;
+        winterBgGroup.add(iceRing);
+
+        // 2) Smooth rounded snow-white hills & mountains
+        const snowHillMat = new THREE.MeshLambertMaterial({ color: 0xf4f8ff });
+        const snowShadowMat = new THREE.MeshLambertMaterial({ color: 0xdce8fa });
+        const mtnCount = 16;
+        for (let i = 0; i < mtnCount; i++) {
+          const ang = (i / mtnCount) * Math.PI * 2 + 0.1;
+          const dist = 76 + (i % 3) * 18;
+          const rad = 18 + (i % 4) * 6;
+          const hScale = 0.72 + (i % 3) * 0.28;
+
+          const dome = new THREE.Mesh(
+            new THREE.SphereGeometry(rad, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.55),
+            i % 2 === 0 ? snowHillMat : snowShadowMat
+          );
+          dome.scale.set(1.15, hScale, 1.0);
+          dome.position.set(Math.cos(ang) * dist, -6.5, Math.sin(ang) * dist);
+          winterBgGroup.add(dome);
+        }
+
+        // 3) Tiered green pine / fir trees dotting the snowy distant hills
+        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4423 });
+        const pineDarkMat = new THREE.MeshLambertMaterial({ color: 0x4b8f38 });
+        const pineMidMat = new THREE.MeshLambertMaterial({ color: 0x5da844 });
+        const pineLightMat = new THREE.MeshLambertMaterial({ color: 0x73bf54 });
+        for (let i = 0; i < 22; i++) {
+          const ang = (i / 22) * Math.PI * 2 + (i % 2) * 0.06;
+          const dist = 58 + (i % 4) * 9.5;
+          const tree = new THREE.Group();
+          const sc = 0.9 + (i % 3) * 0.35;
+
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.75, 2.8, 8), trunkMat);
+          trunk.position.y = 1.4;
+          tree.add(trunk);
+
+          const c1 = new THREE.Mesh(new THREE.ConeGeometry(2.8, 3.6, 12), pineDarkMat);
+          c1.position.y = 4.2;
+          tree.add(c1);
+
+          const c2 = new THREE.Mesh(new THREE.ConeGeometry(2.2, 3.3, 12), pineMidMat);
+          c2.position.y = 6.5;
+          tree.add(c2);
+
+          const c3 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.8, 12), pineLightMat);
+          c3.position.y = 8.6;
+          tree.add(c3);
+
+          tree.scale.setScalar(sc);
+          tree.position.set(Math.cos(ang) * dist, -5.8, Math.sin(ang) * dist);
+          winterBgGroup.add(tree);
+        }
+
+        // 4) Fluffy pastel-cyan & snow-white winter clouds
+        const wCloudMat = new THREE.MeshLambertMaterial({ color: 0xe6f6ff });
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2 + 0.2;
+          const dist = 54 + (i % 3) * 20;
+          const cloud = new THREE.Group();
+          [
+            [0, 0, 0, 4.2],
+            [-3.2, -0.5, 0.3, 3.0],
+            [3.4, -0.4, -0.2, 3.1],
+            [0.9, 1.8, 0.2, 2.8]
+          ].forEach(([px, py, pz, r]) => {
+            const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), wCloudMat);
+            puff.position.set(px, py, pz);
+            cloud.add(puff);
+          });
+          cloud.position.set(Math.cos(ang) * dist, 15 + (i % 4) * 4.5, Math.sin(ang) * dist);
+          cloud.userData = { angle: ang, dist, baseY: cloud.position.y, speed: 0.010 + (i % 3) * 0.004 };
+          winterClouds.push(cloud);
+          winterBgGroup.add(cloud);
+        }
+
+        scene.add(winterBgGroup);
+      }
+
+      function syncStageEnvironments() {
+        const isHex = gameState.currentStage === 'hex_a_gone';
+        const isRo = gameState.currentStage === 'roll_off';
+        const isTi = gameState.currentStage === 'thin_ice';
+        const isBb = gameState.currentStage === 'blast_ball';
+        const isHr = gameState.currentStage === 'hex_a_ring';
+
+        if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isTi && !isBb && !isHr;
+        if (hexArenaGroup) hexArenaGroup.visible = isHex;
+        if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
+        if (thinIceArenaGroup) thinIceArenaGroup.visible = isTi;
+        if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
+        if (hexARingArenaGroup) hexARingArenaGroup.visible = isHr;
+
+        // Distinct backgrounds: Normal Horizon vs Shared Stadium (Blast Ball & Hex-A-Ring) vs Winter (Thin Ice)
+        if (stadiumBgGroup) stadiumBgGroup.visible = isBb || isHr;
+        if (winterBgGroup) winterBgGroup.visible = isTi;
+        if (horizonGroup) horizonGroup.visible = !isBb && !isHr && !isTi;
+
+        if (skyDome && skyDome.material) {
+          const targetSky = isTi ? winterSkyTex : normalSkyTex;
+          if (targetSky && skyDome.material.map !== targetSky) {
+            skyDome.material.map = targetSky;
+            skyDome.material.needsUpdate = true;
+          }
+        }
+        if (scene && scene.fog) {
+          scene.fog.color.setHex(isTi ? 0x9be3ff : ((isBb || isHr) ? 0x2b6ec8 : 0x3a9bd1));
+        }
+      }
+
       function buildSkyAndHorizon() {
+        normalSkyTex = createSkyTexture();
+        winterSkyTex = createWinterSkyTexture();
         const skyGeo = new THREE.SphereGeometry(460, 32, 24);
         const skyMat = new THREE.MeshBasicMaterial({
-          map: createSkyTexture(),
+          map: normalSkyTex,
           side: THREE.BackSide,
           fog: false
         });
@@ -7090,314 +7447,9 @@
         scene.add(horizonGroup);
       }
 
-
-      function syncStageBackgrounds(stage) {
-        const isStadium = stage === 'blast_ball' || stage === 'hex_a_ring';
-        const isWinter = stage === 'thin_ice';
-        if (skyDome) skyDome.visible = !isWinter;
-        if (horizonGroup) horizonGroup.visible = !isStadium && !isWinter;
-        if (stadiumBgGroup) stadiumBgGroup.visible = isStadium;
-        if (winterBgGroup) winterBgGroup.visible = isWinter;
-        if (scene && scene.fog) {
-          if (isWinter) {
-            scene.fog.color.setHex(0x8ec8f5);
-          } else if (isStadium) {
-            scene.fog.color.setHex(0x282468);
-          } else {
-            scene.fog.color.setHex(0x3a9bd1);
-          }
-        }
-      }
-
-      // Shared Stadium Background for BOTH Blast Ball & Hex-A-Ring (Image 3 style: LED panels, arched tunnels, spectator stands, chevron boards)
-      function buildStadiumBackground() {
-        stadiumBgGroup = new THREE.Group();
-        stadiumBgGroup.visible = false;
-
-        // 1) Lower LED light wall + dark arched stadium entrance tunnels
-        const ledCanvas = document.createElement('canvas');
-        ledCanvas.width = 2048;
-        ledCanvas.height = 256;
-        const lctx = ledCanvas.getContext('2d');
-        const wallBg = lctx.createLinearGradient(0, 0, 0, 256);
-        wallBg.addColorStop(0.0, '#1e50c4');
-        wallBg.addColorStop(0.55, '#19358c');
-        wallBg.addColorStop(1.0, '#12225e');
-        lctx.fillStyle = wallBg;
-        lctx.fillRect(0, 0, 2048, 256);
-
-        const segs = 16;
-        const segW = 2048 / segs;
-        const ledPal = ['#ffca28', '#ff2e93', '#29e3ff', '#ff7043', '#4cd964'];
-        for (let b = 0; b < segs; b++) {
-          const bx = b * segW;
-          if (b % 4 === 0) {
-            // Iconic dark semicircular stadium tunnel arch (visible in Image 3 center-back)
-            lctx.fillStyle = '#4ad0ff';
-            lctx.fillRect(bx + 6, 22, segW - 12, 222);
-            lctx.fillStyle = '#0c1848';
-            lctx.beginPath();
-            lctx.arc(bx + segW * 0.5, 244, segW * 0.42, Math.PI, 0, false);
-            lctx.closePath();
-            lctx.fill();
-            lctx.lineWidth = 10;
-            lctx.strokeStyle = '#62e0ff';
-            lctx.stroke();
-          } else if (b % 4 === 2) {
-            // Bright cyan chevron arrow scoreboard bay (^ ^ ^ ^ like Image 3 right)
-            const cGrad = lctx.createLinearGradient(0, 24, 0, 236);
-            cGrad.addColorStop(0, '#3be2ff');
-            cGrad.addColorStop(1, '#1298e8');
-            lctx.fillStyle = cGrad;
-            lctx.fillRect(bx + 6, 24, segW - 12, 212);
-            lctx.strokeStyle = '#ffffff';
-            lctx.lineWidth = 11;
-            lctx.lineCap = 'round';
-            lctx.lineJoin = 'round';
-            for (let k = 0; k < 3; k++) {
-              const cx = bx + 28 + k * 36;
-              lctx.beginPath();
-              lctx.moveTo(cx - 12, 138);
-              lctx.lineTo(cx, 120);
-              lctx.lineTo(cx + 12, 138);
-              lctx.stroke();
-            }
-          } else {
-            // Vibrant dot-matrix LED panel
-            const colA = ledPal[b % ledPal.length];
-            const colB = ledPal[(b + 2) % ledPal.length];
-            const pGrad = lctx.createLinearGradient(bx, 0, bx + segW, 0);
-            pGrad.addColorStop(0, colA);
-            pGrad.addColorStop(1, colB);
-            lctx.fillStyle = pGrad;
-            lctx.fillRect(bx + 8, 28, segW - 16, 198);
-
-            lctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-            for (let dy = 44; dy < 214; dy += 18) {
-              for (let dx = bx + 18; dx < bx + segW - 14; dx += 14) {
-                lctx.beginPath();
-                lctx.arc(dx, dy, 3.4, 0, Math.PI * 2);
-                lctx.fill();
-              }
-            }
-          }
-          // Upper & lower cyan stadium trim
-          lctx.fillStyle = '#5ee8ff';
-          lctx.fillRect(bx, 6, segW, 14);
-          lctx.fillStyle = '#2d68e0';
-          lctx.fillRect(bx, 238, segW, 18);
-        }
-        const ledTex = new THREE.CanvasTexture(ledCanvas);
-        ledTex.encoding = THREE.sRGBEncoding;
-        ledTex.wrapS = THREE.RepeatWrapping;
-        ledTex.repeat.set(2, 1);
-
-        const lowerWall = new THREE.Mesh(
-          new THREE.CylinderGeometry(52.0, 50.0, 18.0, 64, 1, true),
-          new THREE.MeshBasicMaterial({ map: ledTex, side: THREE.BackSide })
-        );
-        lowerWall.position.y = 2.0;
-        stadiumBgGroup.add(lowerWall);
-
-        // 2) Tiered spectator stands packed with cheering colorful bean crowd
-        const crowdCanvas = document.createElement('canvas');
-        crowdCanvas.width = 1024;
-        crowdCanvas.height = 512;
-        const cctx = crowdCanvas.getContext('2d');
-        const cBg = cctx.createLinearGradient(0, 0, 0, 512);
-        cBg.addColorStop(0.0, '#18246e');
-        cBg.addColorStop(0.5, '#2539a8');
-        cBg.addColorStop(1.0, '#1f267d');
-        cctx.fillStyle = cBg;
-        cctx.fillRect(0, 0, 1024, 512);
-
-        const beanCols = ['#ff2e93', '#ffca28', '#29e3ff', '#ff7043', '#76ff03', '#ffffff', '#e040fb', '#40c4ff', '#ffd740'];
-        let seedCrowd = 7711;
-        const randC = () => {
-          seedCrowd = (seedCrowd * 1664525 + 1013904223) >>> 0;
-          return seedCrowd / 4294967296;
-        };
-        for (let row = 0; row < 20; row++) {
-          const ry = 26 + row * 23;
-          cctx.fillStyle = row % 2 === 0 ? 'rgba(20, 44, 128, 0.72)' : 'rgba(54, 96, 200, 0.52)';
-          cctx.fillRect(0, ry + 8, 1024, 6);
-          for (let col = 0; col < 88; col++) {
-            const cx = col * 11.6 + (row % 2) * 5.8 + (randC() - 0.5) * 3.4;
-            const cy = ry + (randC() - 0.5) * 4.2;
-            cctx.fillStyle = beanCols[Math.floor(randC() * beanCols.length)];
-            cctx.beginPath();
-            cctx.ellipse(cx, cy, 4.3, 6.4, 0, 0, Math.PI * 2);
-            cctx.fill();
-            cctx.fillStyle = 'rgba(255,255,255,0.48)';
-            cctx.beginPath();
-            cctx.arc(cx - 1.0, cy - 2.3, 1.4, 0, Math.PI * 2);
-            cctx.fill();
-          }
-        }
-        const crowdTex = new THREE.CanvasTexture(crowdCanvas);
-        crowdTex.encoding = THREE.sRGBEncoding;
-        crowdTex.wrapS = THREE.RepeatWrapping;
-        crowdTex.repeat.set(4, 1);
-
-        const stands = new THREE.Mesh(
-          new THREE.CylinderGeometry(82.0, 52.5, 32.0, 64, 1, true),
-          new THREE.MeshBasicMaterial({ map: crowdTex, side: THREE.BackSide })
-        );
-        stands.position.y = 27.0;
-        stadiumBgGroup.add(stands);
-
-        // 3) Outer stadium fascia trim rings & architectural divider pillars
-        const cyanRingMat = new THREE.MeshBasicMaterial({ color: 0x45e0ff });
-        const pinkRingMat = new THREE.MeshBasicMaterial({ color: 0xff3b9a });
-        const goldRingMat = new THREE.MeshBasicMaterial({ color: 0xffd54f });
-        [
-          { r: 50.2, y: -5.8, tube: 1.15, mat: cyanRingMat },
-          { r: 52.2, y: 11.2, tube: 0.95, mat: pinkRingMat },
-          { r: 67.2, y: 27.0, tube: 0.85, mat: cyanRingMat },
-          { r: 81.6, y: 43.0, tube: 1.45, mat: goldRingMat }
-        ].forEach((b) => {
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(b.r, b.tube, 10, 64), b.mat);
-          ring.rotation.x = Math.PI * 0.5;
-          ring.position.y = b.y;
-          stadiumBgGroup.add(ring);
-        });
-
-        const colMat = new THREE.MeshPhongMaterial({ color: 0x2b62d9, shininess: 48 });
-        for (let i = 0; i < 16; i++) {
-          const a = (i / 16) * Math.PI * 2;
-          const col = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 34.0, 10), colMat);
-          col.position.set(Math.cos(a) * 51.4, 9.0, Math.sin(a) * 51.4);
-          stadiumBgGroup.add(col);
-        }
-
-        scene.add(stadiumBgGroup);
-      }
-
-      // Dedicated Winter Background for Thin Ice (Image 4 style: lavender-cyan winter sky, snowy rounded peaks, pine trees, icy horizon)
-      function buildWinterBackground() {
-        winterBgGroup = new THREE.Group();
-        winterBgGroup.visible = false;
-        winterClouds = [];
-
-        // 1) Pastel lavender -> soft sky-blue -> pale mint-cyan winter sky dome
-        const wSkyCanvas = document.createElement('canvas');
-        wSkyCanvas.width = 512;
-        wSkyCanvas.height = 512;
-        const wctx = wSkyCanvas.getContext('2d');
-        const wGrad = wctx.createLinearGradient(0, 0, 0, 512);
-        wGrad.addColorStop(0.00, '#6a7ee8');
-        wGrad.addColorStop(0.32, '#8fa6f7');
-        wGrad.addColorStop(0.62, '#b9d8ff');
-        wGrad.addColorStop(0.82, '#d8f6ff');
-        wGrad.addColorStop(1.00, '#72e4ff');
-        wctx.fillStyle = wGrad;
-        wctx.fillRect(0, 0, 512, 512);
-
-        wctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        for (let i = 0; i < 60; i++) {
-          const sx = (i * 97) % 512;
-          const sy = (i * 53) % 340;
-          wctx.beginPath();
-          wctx.arc(sx, sy, 2 + (i % 4) * 1.4, 0, Math.PI * 2);
-          wctx.fill();
-        }
-        const wSkyTex = new THREE.CanvasTexture(wSkyCanvas);
-        wSkyTex.encoding = THREE.sRGBEncoding;
-        const wSkyDome = new THREE.Mesh(
-          new THREE.SphereGeometry(450, 32, 24),
-          new THREE.MeshBasicMaterial({ map: wSkyTex, side: THREE.BackSide, fog: false })
-        );
-        winterBgGroup.add(wSkyDome);
-
-        // 2) Frozen glacial cyan outer sea & snowy shore ring outside the arena
-        const iceRing = new THREE.Mesh(
-          new THREE.RingGeometry(24.0, 175.0, 64),
-          new THREE.MeshLambertMaterial({ color: 0x70e5ff, side: THREE.DoubleSide })
-        );
-        iceRing.rotation.x = -Math.PI * 0.5;
-        iceRing.position.y = -4.6;
-        winterBgGroup.add(iceRing);
-
-        const snowShoreMat = new THREE.MeshLambertMaterial({ color: 0xeaf6ff });
-        const snowPeakMat = new THREE.MeshLambertMaterial({ color: 0xf4f9ff });
-        const snowMidMat = new THREE.MeshLambertMaterial({ color: 0xdceeff });
-        const pineMat1 = new THREE.MeshLambertMaterial({ color: 0x3b8c42 });
-        const pineMat2 = new THREE.MeshLambertMaterial({ color: 0x52a854 });
-        const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6d4226 });
-
-        const shoreTorus = new THREE.Mesh(new THREE.TorusGeometry(64, 12.5, 10, 48), snowShoreMat);
-        shoreTorus.rotation.x = Math.PI * 0.5;
-        shoreTorus.scale.set(1, 1, 0.34);
-        shoreTorus.position.y = -6.0;
-        winterBgGroup.add(shoreTorus);
-
-        // 3) Smooth rounded white snow hills & snow-capped peaks (matching Image 4 background)
-        const hillCount = 16;
-        for (let i = 0; i < hillCount; i++) {
-          const ang = (i / hillCount) * Math.PI * 2 + 0.12;
-          const dist = 74 + (i % 3) * 14;
-          const h = 18 + (i % 4) * 6.5;
-          const r = 17 + (i % 3) * 6;
-          const hill = new THREE.Mesh(
-            new THREE.SphereGeometry(r, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.52),
-            i % 2 === 0 ? snowPeakMat : snowMidMat
-          );
-          hill.scale.set(1.0, h / r, 1.0);
-          hill.position.set(Math.cos(ang) * dist, -5.2, Math.sin(ang) * dist);
-          winterBgGroup.add(hill);
-        }
-
-        // 4) Layered evergreen pine trees with snow-dusted tops (like Image 4 right)
-        for (let i = 0; i < 26; i++) {
-          const ang = (i / 26) * Math.PI * 2 + (i % 2) * 0.06;
-          const dist = 50 + (i % 3) * 5.2;
-          const tree = new THREE.Group();
-          const sc = 0.95 + (i % 3) * 0.35;
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.58, 2.6, 8), trunkMat);
-          trunk.position.y = 1.3;
-          tree.add(trunk);
-
-          const tier1 = new THREE.Mesh(new THREE.ConeGeometry(2.4, 3.4, 10), pineMat1);
-          tier1.position.y = 3.6;
-          tree.add(tier1);
-          const tier2 = new THREE.Mesh(new THREE.ConeGeometry(1.9, 3.0, 10), pineMat2);
-          tier2.position.y = 5.4;
-          tree.add(tier2);
-          const tier3 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.5, 10), pineMat1);
-          tier3.position.y = 7.0;
-          tree.add(tier3);
-          const snowTop = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.2, 10), snowPeakMat);
-          snowTop.position.y = 7.85;
-          tree.add(snowTop);
-
-          tree.scale.setScalar(sc);
-          tree.position.set(Math.cos(ang) * dist, -4.5, Math.sin(ang) * dist);
-          winterBgGroup.add(tree);
-        }
-
-        // 5) Fluffy pastel winter clouds
-        const wCloudMat = new THREE.MeshLambertMaterial({ color: 0xe6f8ff });
-        for (let i = 0; i < 14; i++) {
-          const ang = (i / 14) * Math.PI * 2;
-          const dist = 54 + (i % 3) * 16;
-          const cloud = new THREE.Group();
-          [
-            [0, 0, 0, 4.2],
-            [-3.2, -0.5, 0.2, 3.0],
-            [3.3, -0.4, -0.2, 3.1],
-            [0.6, 1.8, 0.1, 2.8]
-          ].forEach(([px, py, pz, r]) => {
-            const p = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 10), wCloudMat);
-            p.position.set(px, py, pz);
-            cloud.add(p);
-          });
-          cloud.position.set(Math.cos(ang) * dist, 18 + (i % 4) * 4.2, Math.sin(ang) * dist);
-          cloud.userData = { angle: ang, dist, baseY: cloud.position.y, speed: 0.010 + (i % 3) * 0.004 };
-          winterClouds.push(cloud);
-          winterBgGroup.add(cloud);
-        }
-
-        scene.add(winterBgGroup);
+      function initExtraBackgrounds() {
+        buildStadiumBackground();
+        buildWinterBackground();
       }
 
       function buildPinkSlimeSea() {
@@ -8320,10 +8372,29 @@
             const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, 12.5, 12), postMat);
             pillar.position.set(Math.cos(a) * rimR, rimY - 6.6, Math.sin(a) * rimR);
             rimGroup.add(pillar);
+
+            const dotMat = new THREE.MeshBasicMaterial({ color: 0xffe6f4 });
+            for (let di = 0; di < 3; di++) {
+              const dot = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), dotMat);
+              const da = a + (di - 1) * 0.4;
+              dot.position.set(
+                Math.cos(a) * rimR - Math.cos(da) * 0.92,
+                rimY - 1.8 - di * 1.4,
+                Math.sin(a) * rimR - Math.sin(da) * 0.92
+              );
+              rimGroup.add(dot);
+            }
+
+            const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.12, 2.2, 8), snowTrimMat);
+            lampStem.position.set(Math.cos(a) * rimR, rimY + 2.0, Math.sin(a) * rimR);
+            rimGroup.add(lampStem);
+            const lampHead = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), new THREE.MeshBasicMaterial({ color: 0xe6f8ff }));
+            lampHead.position.set(Math.cos(a) * rimR, rimY + 3.25, Math.sin(a) * rimR);
+            rimGroup.add(lampHead);
           }
         }
 
-        // Background rainbow arch like in the Thin Ice screenshots
+        // Stage-internal rainbow arch + snowflake crest emblem (separate from distant winterBgGroup)
         const archGroup = new THREE.Group();
         const rainbowColors = [0xff5252, 0xffca28, 0x4cd964, 0x29b6f6, 0x7e57c2];
         rainbowColors.forEach((c, idx) => {
@@ -8333,19 +8404,21 @@
           );
           archGroup.add(arc);
         });
-        // Snowflake crest emblem at top of Thin Ice rainbow arch (matching Image 4)
-        const crestMat = new THREE.MeshPhongMaterial({ color: 0xffeef8, shininess: 65 });
-        const crestCore = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.55, 0.45, 6), crestMat);
+        const crestDisc = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.75, 1.75, 0.36, 6),
+          new THREE.MeshPhongMaterial({ color: 0xe6f8ff, shininess: 65 })
+        );
+        crestDisc.rotation.x = Math.PI * 0.5;
+        crestDisc.position.set(0, 7.6, 0.25);
+        archGroup.add(crestDisc);
+        const crestCore = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.18, 1.18, 0.42, 6),
+          new THREE.MeshBasicMaterial({ color: 0x29b6f6 })
+        );
         crestCore.rotation.x = Math.PI * 0.5;
-        crestCore.position.set(0, 7.6, 0.15);
+        crestCore.position.set(0, 7.6, 0.28);
         archGroup.add(crestCore);
-        for (let k = 0; k < 6; k++) {
-          const a = (k * Math.PI) / 3;
-          const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.1, 0.36), crestMat);
-          spoke.position.set(0, 7.6, 0.15);
-          spoke.rotation.z = a;
-          archGroup.add(spoke);
-        }
+
         archGroup.position.set(0, rimY + 0.4, -rimR - 0.8);
         rimGroup.add(archGroup);
 
@@ -8853,7 +8926,6 @@
         }
         blastBallArenaGroup.add(fenceGroup);
 
-        // Stadium background is shared with Hex-A-Ring via stadiumBgGroup (only in-stage net & fence remain here)
 
 
         // 5) 8 Fixed perimeter Blast Ball Cannons (only shown & active in "追いブラボ" mode)
@@ -8920,190 +8992,202 @@
       }
 
 
-      function createHrHexTopTexture(colorHex) {
+      function createHrHexTopTexture(patternType) {
         const canvas = document.createElement('canvas');
         canvas.width = 256;
         canvas.height = 256;
         const ctx = canvas.getContext('2d');
-        const c = new THREE.Color(colorHex);
-        const cLight = c.clone().offsetHSL(0, 0.02, 0.08);
-        const cDark = c.clone().offsetHSL(0, 0.02, -0.08);
-
-        ctx.fillStyle = '#' + c.getHexString();
-        ctx.fillRect(0, 0, 256, 256);
-
-        ctx.fillStyle = '#' + cLight.getHexString();
-        ctx.globalAlpha = 0.45;
-        for (let sx = -256; sx < 512; sx += 44) {
-          ctx.beginPath();
-          ctx.moveTo(sx, 0);
-          ctx.lineTo(sx + 20, 0);
-          ctx.lineTo(sx + 148, 256);
-          ctx.lineTo(sx + 128, 256);
-          ctx.closePath();
-          ctx.fill();
-        }
-        ctx.fillStyle = '#' + cDark.getHexString();
-        ctx.globalAlpha = 0.25;
-        for (let y = 32; y < 256; y += 56) {
-          for (let x = 32; x < 256; x += 56) {
+        if (patternType === 'orange') {
+          ctx.fillStyle = '#f56a2c';
+          ctx.fillRect(0, 0, 256, 256);
+          ctx.fillStyle = 'rgba(255, 198, 140, 0.34)';
+          for (let y = 24; y < 256; y += 44) {
+            for (let x = 24; x < 256; x += 44) {
+              ctx.beginPath();
+              ctx.arc(x + ((y / 44) % 2) * 18, y, 11, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        } else if (patternType === 'yellow') {
+          ctx.fillStyle = '#ffd026';
+          ctx.fillRect(0, 0, 256, 256);
+          ctx.fillStyle = 'rgba(255, 245, 165, 0.42)';
+          for (let i = -256; i < 512; i += 44) {
             ctx.beginPath();
-            ctx.arc(x + ((y / 56) % 2) * 24, y, 10, 0, Math.PI * 2);
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i + 20, 0);
+            ctx.lineTo(i + 20 + 256, 256);
+            ctx.lineTo(i + 256, 256);
+            ctx.closePath();
             ctx.fill();
           }
+        } else {
+          ctx.fillStyle = '#1680f0';
+          ctx.fillRect(0, 0, 256, 256);
+          ctx.fillStyle = 'rgba(130, 212, 255, 0.34)';
+          for (let y = 26; y < 256; y += 46) {
+            for (let x = 26; x < 256; x += 46) {
+              ctx.beginPath();
+              ctx.arc(x + ((y / 46) % 2) * 18, y, 10, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
         }
-        ctx.globalAlpha = 1.0;
-
         const tex = new THREE.CanvasTexture(canvas);
         tex.encoding = THREE.sRGBEncoding;
         return tex;
       }
 
-      function buildHexRingArena() {
+      function buildHexARingArena() {
         hrTiles = [];
         hrTileMap.clear();
         hrSpawnTiles = [];
         hrLayerTotals = [];
         hrCannons = [];
 
-        const cols = HR_CFG.COLS;
-        const rows = HR_CFG.ROWS;
+        hrRingPivot = new THREE.Group();
+        hrRingPivot.position.set(0, HR_CFG.CENTER_Y, 0);
+        hexARingArenaGroup.add(hrRingPivot);
+
         const hexR = HR_CFG.TILE_RADIUS;
         const hexH = HR_CFG.TILE_THICKNESS;
-        const colStepX = hexR * 1.50;
-        const rowStepAng = (Math.PI * 2) / rows;
-        const ringHalfW = ((cols - 1) * colStepX) * 0.5 + hexR;
-
-        hrDrumPivot = new THREE.Group();
-        hrDrumPivot.position.set(0, HR_CFG.CENTER_Y, 0);
-        hexRingArenaGroup.add(hrDrumPivot);
-
-        // Side glowing decorative trim rails on both edges of the rotating cylinder (blue + orange trim like Images 1-3)
-        const railBlueMat = new THREE.MeshPhongMaterial({ color: 0x1688f0, shininess: 48 });
-        const railOrangeMat = new THREE.MeshPhongMaterial({ color: 0xff7043, shininess: 48 });
-        const railR = HR_CFG.BASE_RADIUS + (HR_CFG.MAX_LAYERS - 1) * HR_CFG.LAYER_STEP_R - 0.1;
-        [-ringHalfW - 0.48, ringHalfW + 0.48].forEach((ex) => {
-          const outerRail = new THREE.Mesh(new THREE.TorusGeometry(railR, 0.34, 10, 64), railBlueMat);
-          outerRail.rotation.y = Math.PI * 0.5;
-          outerRail.position.x = ex;
-          hrDrumPivot.add(outerRail);
-
-          const innerRail = new THREE.Mesh(new THREE.TorusGeometry(railR - 0.52, 0.24, 8, 64), railOrangeMat);
-          innerRail.rotation.y = Math.PI * 0.5;
-          innerRail.position.x = ex;
-          hrDrumPivot.add(innerRail);
-        });
-
         const baseGeo = new THREE.CylinderGeometry(hexR * 0.94, hexR * 0.96, hexH, 6);
         const topGeo = new THREE.CylinderGeometry(hexR * 0.85, hexR * 0.89, 0.06, 6);
-        const layerTopTextures = HR_CFG.LAYERS.map((l) => createHrHexTopTexture(l.color));
 
-        // 3 stacked concentric hex tile layers (0 = Orange bottom, 1 = Yellow middle, 2 = Blue top)
+        const layerTextures = HR_CFG.LAYERS.map((cfg) => createHrHexTopTexture(cfg.pattern));
+        const dTheta = (Math.PI * 2) / HR_CFG.SEGS;
+        const halfCols = (HR_CFG.COLS - 1) * 0.5;
+
+        // 1) 3 Stacked Rotating Hex Layers (Bottom li=0 Orange -> Mid li=1 Yellow -> Top li=2 Blue)
         for (let li = 0; li < HR_CFG.MAX_LAYERS; li++) {
           const cfg = HR_CFG.LAYERS[li];
           const layerR = HR_CFG.BASE_RADIUS + li * HR_CFG.LAYER_STEP_R;
-          let countInLayer = 0;
+          let count = 0;
 
-          for (let c = 0; c < cols; c++) {
-            const wx = (c - (cols - 1) * 0.5) * colStepX;
-            const angOffset = (c % 2 === 0 ? 0 : 0.5) * rowStepAng;
-            for (let r = 0; r < rows; r++) {
-              const localAng = r * rowStepAng + angOffset;
-              const id = `HR_L${li}_${c}_${r}`;
+          for (let col = 0; col < HR_CFG.COLS; col++) {
+            const localX = (col - halfCols) * HR_CFG.COL_STEP;
+            const stagger = (col % 2) * (dTheta * 0.5);
 
+            for (let seg = 0; seg < HR_CFG.SEGS; seg++) {
+              const localAng = normalizeAngle2Pi(seg * dTheta + stagger);
               const holder = new THREE.Group();
               holder.rotation.x = localAng;
 
               const tileGroup = new THREE.Group();
-              tileGroup.position.set(wx, layerR - hexH * 0.5, 0);
+              tileGroup.position.set(localX, layerR, 0);
+              tileGroup.rotation.y = Math.PI / 6;
 
               const sideMat = new THREE.MeshPhongMaterial({ color: cfg.edgeColor, shininess: 34 });
               const topMat = new THREE.MeshPhongMaterial({
-                map: layerTopTextures[li],
+                map: layerTextures[li],
                 color: 0xffffff,
                 emissive: 0x000000,
                 emissiveIntensity: 0,
-                shininess: 38
+                shininess: 40
               });
 
               const bodyMesh = new THREE.Mesh(baseGeo, sideMat);
+              bodyMesh.position.y = -hexH * 0.5;
               bodyMesh.receiveShadow = true;
               tileGroup.add(bodyMesh);
 
               const capMesh = new THREE.Mesh(topGeo, topMat);
-              capMesh.position.y = hexH * 0.5 + 0.01;
+              capMesh.position.y = 0.01;
               capMesh.receiveShadow = true;
               tileGroup.add(capMesh);
 
               holder.add(tileGroup);
-              hrDrumPivot.add(holder);
+              hrRingPivot.add(holder);
 
+              const id = `HR_L${li}_C${col}_S${seg}`;
               const tileObj = {
                 id,
+                isSpawnTile: false,
                 layerIdx: li,
-                col: c,
-                row: r,
-                x: wx,
+                col,
+                seg,
+                localX,
                 localAng,
-                r: layerR,
-                baseR: layerR,
+                radius: layerR,
+                baseRadius: layerR,
+                baseTex: layerTextures[li],
                 baseColor: cfg.color,
                 baseEdgeColor: cfg.edgeColor,
-                baseMap: layerTopTextures[li],
                 holder,
                 group: tileGroup,
                 topMat,
                 sideMat,
                 activeInMatch: true,
-                state: 'solid', // 'solid' | 'triggered' | 'gone'
+                state: 'solid',
                 timer: 0
               };
               hrTiles.push(tileObj);
               hrTileMap.set(id, tileObj);
-              countInLayer++;
+              count++;
             }
           }
-          hrLayerTotals.push(countInLayer);
+          hrLayerTotals.push(count);
         }
 
-        // 8 Stationary Orange Spawn Hex Tiles floating directly beneath each player's spawn (matching Image 3!)
-        const spawnTex = createHrHexTopTexture(0xff6b35);
+        // 2) Colorful Ring Side Trim Guards along both cylinder edges
+        const trimOuterR = HR_CFG.BASE_RADIUS + (HR_CFG.MAX_LAYERS - 1) * HR_CFG.LAYER_STEP_R + 0.16;
+        const trimBlueMat = new THREE.MeshPhongMaterial({ color: 0x1680f0, shininess: 52 });
+        const trimOrangeMat = new THREE.MeshPhongMaterial({ color: 0xff7034, shininess: 52 });
+        const trimWhiteMat = new THREE.MeshPhongMaterial({ color: 0xf4f8ff, shininess: 45 });
+        const edgeX = HR_CFG.WIDTH * 0.5 + 0.36;
+        [-edgeX, edgeX].forEach((ex, sideIdx) => {
+          const rOuter = new THREE.Mesh(new THREE.TorusGeometry(trimOuterR, 0.28, 10, 56), sideIdx === 0 ? trimBlueMat : trimOrangeMat);
+          rOuter.rotation.y = Math.PI * 0.5;
+          rOuter.position.x = ex;
+          hrRingPivot.add(rOuter);
+
+          const rMid = new THREE.Mesh(new THREE.TorusGeometry(trimOuterR - 0.52, 0.24, 10, 56), trimWhiteMat);
+          rMid.rotation.y = Math.PI * 0.5;
+          rMid.position.x = ex + (sideIdx === 0 ? -0.06 : 0.06);
+          hrRingPivot.add(rMid);
+
+          const rInner = new THREE.Mesh(new THREE.TorusGeometry(HR_CFG.BASE_RADIUS - 0.36, 0.26, 10, 56), sideIdx === 0 ? trimOrangeMat : trimBlueMat);
+          rInner.rotation.y = Math.PI * 0.5;
+          rInner.position.x = ex;
+          hrRingPivot.add(rInner);
+        });
+
+        // 3) 8 Fixed Floating Coral-Orange Spawn Tiles Directly Under Spawn Points
+        const spawnBaseGeo = new THREE.CylinderGeometry(1.56, 1.60, 0.44, 6);
+        const spawnTopGeo = new THREE.CylinderGeometry(1.42, 1.46, 0.06, 6);
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
-          const sp = getHexRingSpawnCoord(s);
+          const sp = getHrSpawnCoords(s);
           const group = new THREE.Group();
-          const sideMat = new THREE.MeshPhongMaterial({ color: 0xd84315, shininess: 34 });
+          const sideMat = new THREE.MeshPhongMaterial({ color: 0xd93d24, shininess: 34 });
           const topMat = new THREE.MeshPhongMaterial({
-            map: spawnTex,
-            color: 0xffffff,
+            color: 0xff6247,
             emissive: 0x000000,
             emissiveIntensity: 0,
-            shininess: 40
+            shininess: 42
           });
-          const bodyMesh = new THREE.Mesh(baseGeo, sideMat);
-          bodyMesh.position.y = -hexH * 0.5;
+          const bodyMesh = new THREE.Mesh(spawnBaseGeo, sideMat);
+          bodyMesh.position.y = -0.22;
           bodyMesh.receiveShadow = true;
           group.add(bodyMesh);
 
-          const capMesh = new THREE.Mesh(topGeo, topMat);
+          const capMesh = new THREE.Mesh(spawnTopGeo, topMat);
           capMesh.position.y = 0.01;
           capMesh.receiveShadow = true;
           group.add(capMesh);
 
-          const baseY = HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + (HR_CFG.MAX_LAYERS - 1) * HR_CFG.LAYER_STEP_R + HR_CFG.SPAWN_CLEARANCE;
+          const baseY = HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + (HR_CFG.MAX_LAYERS - 1) * HR_CFG.LAYER_STEP_R + HR_CFG.SPAWN_LIFT;
           group.position.set(sp.x, baseY, sp.z);
-          hexRingArenaGroup.add(group);
+          hexARingArenaGroup.add(group);
 
           const stObj = {
             id: `HR_S_${s}`,
-            slot: s,
             isSpawnTile: true,
             x: sp.x,
             y: baseY,
             baseY,
             z: sp.z,
-            baseColor: 0xff6b35,
-            baseEdgeColor: 0xd84315,
-            baseMap: spawnTex,
+            baseColor: 0xff6247,
+            baseEdgeColor: 0xd93d24,
             group,
             topMat,
             sideMat,
@@ -9114,120 +9198,136 @@
           hrTileMap.set(stObj.id, stObj);
         }
 
-        // In-stage decorations (separated from background): Blue in-slime spotlight pillars with 2x4 oval light banks (Image 3 left/center)
-        const rigPostMat = new THREE.MeshPhongMaterial({ color: 0x1644c8, shininess: 45 });
-        const rigHeadMat = new THREE.MeshPhongMaterial({ color: 0x1e58e8, shininess: 52 });
-        const rigBulbMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        const rigFlagMat = new THREE.MeshPhongMaterial({ color: 0xff3b7f, side: THREE.DoubleSide, shininess: 30 });
-        const pillarPositions = [
-          { x: -16.5, z: -13.5 },
-          { x: 16.5,  z: -13.5 },
-          { x: -16.5, z: 13.5 },
-          { x: 16.5,  z: 13.5 }
+        // 4) Stage-internal Hex-A-Ring Props: Blue Floodlight Pillars Standing in Pink Slime Sea
+        const pillarBlueMat = new THREE.MeshPhongMaterial({ color: 0x1040c8, shininess: 48 });
+        const pillarCapMat = new THREE.MeshPhongMaterial({ color: 0x2468f2, shininess: 55 });
+        const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const rippleMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+
+        const lightPosts = [
+          { x: -12.6, z: 5.5,  h: 11.2, yaw: 1.25 },
+          { x: -13.4, z: -6.8, h: 12.2, yaw: 1.75 },
+          { x: 12.6,  z: 5.5,  h: 11.2, yaw: -1.25 },
+          { x: 13.4,  z: -6.8, h: 12.2, yaw: -1.75 }
         ];
-        pillarPositions.forEach((pp) => {
-          const rig = new THREE.Group();
-          rig.position.set(pp.x, 0, pp.z);
-          rig.rotation.y = Math.atan2(-pp.x, -pp.z);
+        lightPosts.forEach((lp) => {
+          const pGroup = new THREE.Group();
+          pGroup.position.set(lp.x, ARENA.SLIME_Y, lp.z);
 
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 13.5, 14), rigPostMat);
-          post.position.y = -0.2;
-          rig.add(post);
+          const col = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.05, lp.h, 16), pillarBlueMat);
+          col.position.y = lp.h * 0.5 - 0.5;
+          pGroup.add(col);
 
-          const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.9, 14), rigHeadMat);
-          collar.position.y = 5.4;
-          rig.add(collar);
+          [1.35, 1.85].forEach((rr) => {
+            const rip = new THREE.Mesh(new THREE.RingGeometry(rr, rr + 0.14, 24), rippleMat);
+            rip.rotation.x = -Math.PI * 0.5;
+            rip.position.y = 0.22;
+            pGroup.add(rip);
+          });
 
           const head = new THREE.Group();
-          head.position.set(0, 7.6, 0.4);
-          head.rotation.x = 0.22;
-          const housing = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.0, 1.1), rigHeadMat);
-          head.add(housing);
+          head.position.y = lp.h + 0.6;
+          head.rotation.y = lp.yaw;
+          head.rotation.x = 0.12;
+
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.9, 0.9), pillarBlueMat);
+          head.add(frame);
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(5.9, 3.2, 0.45), pillarCapMat);
+          trim.position.z = -0.25;
+          head.add(trim);
+
           for (let r = 0; r < 2; r++) {
             for (let c = 0; c < 4; c++) {
-              const bx = -1.86 + c * 1.24;
-              const by = -0.62 + r * 1.24;
-              const lamp = new THREE.Mesh(new THREE.CircleGeometry(0.46, 12), rigBulbMat);
-              lamp.position.set(bx, by, 0.58);
-              head.add(lamp);
+              const lx = -1.86 + c * 1.24;
+              const ly = -0.62 + r * 1.24;
+              const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 0.3, 14), pillarCapMat);
+              bezel.rotation.x = Math.PI * 0.5;
+              bezel.position.set(lx, ly, 0.44);
+              head.add(bezel);
+              const bulb = new THREE.Mesh(new THREE.CircleGeometry(0.41, 14), lampGlowMat);
+              bulb.position.set(lx, ly, 0.60);
+              head.add(bulb);
             }
           }
-          rig.add(head);
-
-          const banner = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.2), rigFlagMat);
-          banner.position.set(0, 3.6, 1.25);
-          rig.add(banner);
-
-          hexRingArenaGroup.add(rig);
+          pGroup.add(head);
+          hexARingArenaGroup.add(pGroup);
         });
 
-        // 4 Fixed Forward Blast Ball Cannons mounted directly in front of the ring (-Z, firing +Z onto the crest)
+        // 5) 3 Fixed Forward Blast Ball Cannons mounted in front of the ring (-Z side, firing toward +Z ring top)
         const cBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
         const cRimMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 65 });
         const cPedMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
         const cBaseMat = new THREE.MeshPhongMaterial({ color: 0x2044c9, shininess: 42 });
+        const cannonXs = [0, -4.4, 4.4];
 
-        const cannonXs = [-5.4, -1.8, 1.8, 5.4];
-        const cannonZ = -(HR_CFG.BASE_RADIUS + 4.4);
-        const cannonY = HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + 4.8;
-        cannonXs.forEach((cx, ci) => {
+        for (let ci = 0; ci < HR_CFG.CANNON_COUNT; ci++) {
+          const cx = cannonXs[ci];
+          const cy = HR_CFG.CANNON_Y;
+          const cz = HR_CFG.CANNON_Z;
+          const baseYaw = Math.atan2(-cx * 0.35, -cz);
+
           const baseGroup = new THREE.Group();
-          baseGroup.position.set(cx, cannonY, cannonZ);
-          const baseYaw = 0; // Facing +Z directly toward the ring crest
+          baseGroup.position.set(cx, cy, cz);
           baseGroup.rotation.y = baseYaw;
 
-          const mountPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.74, 17.0, 12), cBaseMat);
-          mountPillar.position.y = -8.8;
+          const mountPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.88, 16.5, 12), cBaseMat);
+          mountPillar.position.y = -8.6;
           baseGroup.add(mountPillar);
 
-          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.24, 0.72, 16), cPedMat);
-          turretBase.position.y = -0.62;
+          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.34, 0.78, 16), cPedMat);
+          turretBase.position.y = -0.68;
           baseGroup.add(turretBase);
 
-          const turretCollar = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.13, 8, 18), cRimMat);
+          const turretCollar = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.15, 8, 18), cRimMat);
           turretCollar.rotation.x = Math.PI * 0.5;
-          turretCollar.position.y = -0.24;
+          turretCollar.position.y = -0.26;
           baseGroup.add(turretCollar);
 
           const barrelPivot = new THREE.Group();
-          barrelPivot.rotation.x = -0.30;
-          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.96, 2.8, 16), cBodyMat);
+          barrelPivot.rotation.x = -0.26;
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 1.0, 3.0, 16), cBodyMat);
           barrel.rotation.x = Math.PI * 0.5;
-          barrel.position.z = 0.5;
+          barrel.position.z = 0.52;
           barrelPivot.add(barrel);
 
-          const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.14, 10, 18), cRimMat);
-          muzzleRing.position.z = 1.92;
+          const muzzleRing = new THREE.Mesh(new THREE.TorusGeometry(0.80, 0.15, 10, 18), cRimMat);
+          muzzleRing.position.z = 2.02;
           barrelPivot.add(muzzleRing);
 
-          const backCap = new THREE.Mesh(new THREE.SphereGeometry(0.94, 12, 10), cBodyMat);
-          backCap.position.z = -0.92;
+          const backCap = new THREE.Mesh(new THREE.SphereGeometry(0.98, 12, 10), cBodyMat);
+          backCap.position.z = -0.96;
           barrelPivot.add(backCap);
 
           baseGroup.add(barrelPivot);
           baseGroup.visible = false;
-          hexRingArenaGroup.add(baseGroup);
+          hexARingArenaGroup.add(baseGroup);
 
           hrCannons.push({
             idx: ci,
             x: cx,
-            y: cannonY,
-            z: cannonZ,
+            y: cy,
+            z: cz,
             baseYaw,
             baseGroup,
             barrelPivot,
             recoil: 0
           });
-        });
+        }
       }
 
-      function getHexRingSpawnCoord(slot) {
+      function getHrSpawnCoords(slot) {
         const idx = ((slot % MAX_ROOM_PLAYERS) + MAX_ROOM_PLAYERS) % MAX_ROOM_PLAYERS;
-        const col = idx % 4;
-        const row = Math.floor(idx / 4);
-        const x = (col - 1.5) * 3.4 + (row === 1 ? 0.6 : -0.6);
-        const z = row === 0 ? -1.85 : 1.85;
-        return { x, z, facing: Math.PI, camYaw: 0 };
+        const coords = [
+          { x: -3.2, z: 2.3 },
+          { x: 0.4,  z: 1.7 },
+          { x: 3.4,  z: 2.4 },
+          { x: -2.0, z: -0.6 },
+          { x: 2.0,  z: -0.4 },
+          { x: -3.5, z: -2.8 },
+          { x: 0.2,  z: -2.6 },
+          { x: 3.5,  z: -2.9 }
+        ];
+        return coords[idx];
       }
 
 
@@ -9340,38 +9440,20 @@
         return { c1, c2, grad };
       }
 
-      function createPunkBodyTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 256, 256);
-        grad.addColorStop(0.0, '#ab47bc');
-        grad.addColorStop(0.48, '#7b1fa2');
-        grad.addColorStop(0.52, '#2962ff');
-        grad.addColorStop(1.0, '#1565c0');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 256, 256);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-      const punkBodyTexture = createPunkBodyTexture();
-
       const COSTUMES = {
-        palette:     { texKey: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false, isPalette: true },
-        pineapple:   { texKey: 'pineapple',   color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        pink:        { texKey: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        blue:        { texKey: null,          color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        lemon:       { texKey: null,          color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        taco:        { texKey: null,          color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        kraken:      { texKey: null,          color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        skier:       { texKey: null,          color: 0xff6b2b, limbColor: 0x1e6bd6, crown: false, taco: false, kraken: false, skier: true,  dragon: false, snowboarder: false, snowman: false, liondance: false, punk: false },
-        dragon:      { texKey: null,          color: 0xf57c00, limbColor: 0xd84315, crown: false, taco: false, kraken: false, skier: false, dragon: true,  snowboarder: false, snowman: false, liondance: false, punk: false },
-        snowboarder: { texKey: 'snowboarder', color: 0xffffff, limbColor: 0xff6d00, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: true,  snowman: false, liondance: false, punk: false },
-        snowman:     { texKey: null,          color: 0xf5f9ff, limbColor: 0xdceafb, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: true,  liondance: false, punk: false },
-        liondance:   { texKey: null,          color: 0xe53935, limbColor: 0xc62828, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: true,  punk: false },
-        punk:        { texKey: 'punk',        color: 0xffffff, limbColor: 0x3949ab, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, liondance: false, punk: true  }
+        palette:     { texKey: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false, isPalette: true },
+        pineapple:   { texKey: 'pineapple',   color: 0xffffff, limbColor: 0x4ca324, crown: true,  taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        pink:        { texKey: null,          color: 0xe62984, limbColor: 0xc21069, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        blue:        { texKey: null,          color: 0x1295db, limbColor: 0x0165a3, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        lemon:       { texKey: null,          color: 0xebb81c, limbColor: 0xd48508, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        taco:        { texKey: null,          color: 0xf7a219, limbColor: 0x2f49c9, crown: false, taco: true,  kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        kraken:      { texKey: null,          color: 0x0f759c, limbColor: 0x164c9e, crown: false, taco: false, kraken: true,  skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        skier:       { texKey: null,          color: 0xff6b2b, limbColor: 0x1e6bd6, crown: false, taco: false, kraken: false, skier: true,  dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        dragon:      { texKey: null,          color: 0xf57c00, limbColor: 0xd84315, crown: false, taco: false, kraken: false, skier: false, dragon: true,  snowboarder: false, snowman: false, lionDancer: false, punkStuds: false },
+        snowboarder: { texKey: 'snowboarder', color: 0xffffff, limbColor: 0xff6d00, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: true,  snowman: false, lionDancer: false, punkStuds: false },
+        snowman:     { texKey: null,          color: 0xf5f9ff, limbColor: 0xdceafb, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: true,  lionDancer: false, punkStuds: false },
+        lion_dancer: { texKey: null,          color: 0xe62925, limbColor: 0xd92320, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: true,  punkStuds: false },
+        punk_studs:  { texKey: null,          color: 0xffffff, limbColor: 0x7e3be8, gradTop: '#c252ff', gradBot: '#2962e8', crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDancer: false, punkStuds: true }
       };
 
       const COSTUME_UNLOCK_WINS = {
@@ -9382,14 +9464,13 @@
         dragon: 100,
         snowboarder: 200,
         snowman: 300,
-        liondance: 400,
-        punk: 500
+        lion_dancer: 400,
+        punk_studs: 500
       };
 
       function getCostumeBodyMap(cfg) {
         if (cfg.texKey === 'pineapple') return pineappleTexture;
         if (cfg.texKey === 'snowboarder') return snowboarderTexture;
-        if (cfg.texKey === 'punk') return punkBodyTexture;
         return null;
       }
 
@@ -9695,105 +9776,127 @@
         snowmanGroup.visible = false;
         parentGroup.add(snowmanGroup);
 
-        // ---- 7) LION DANCE (Image 2 front center-right: crimson red & gold festive lion dance headdress, tufts, jaw trim & tassel) ----
-        const liondanceGroup = new THREE.Group();
-        const ldRedMat = new THREE.MeshPhongMaterial({ color: 0xd81b1b, shininess: 48 });
-        const ldGoldMat = new THREE.MeshPhongMaterial({ color: 0xffca28, emissive: 0x553000, emissiveIntensity: 0.22, shininess: 85 });
-        const ldFurMat = new THREE.MeshPhongMaterial({ color: 0xfff3e0, shininess: 28 });
+        // ---- 7) 獅子舞 (400-WIN SKIN: Red Lion / Dragon Dancer) ----
+        const lionDancerGroup = new THREE.Group();
+        const ldRedMat = new THREE.MeshPhongMaterial({ color: 0xe62925, shininess: 46 });
+        const ldDarkRedMat = new THREE.MeshPhongMaterial({ color: 0xb71c1c, shininess: 40 });
+        const ldGoldMat = new THREE.MeshPhongMaterial({ color: 0xffc400, emissive: 0x4a2c00, emissiveIntensity: 0.16, shininess: 82 });
+        const ldGreenMat = new THREE.MeshPhongMaterial({ color: 0x26b859, shininess: 42 });
+        const ldWhiteMat = new THREE.MeshPhongMaterial({ color: 0xfff8f0, shininess: 50 });
 
-        const ldHood = new THREE.Mesh(new THREE.SphereGeometry(0.55, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), ldRedMat);
-        ldHood.position.set(0, 1.24, -0.02);
-        liondanceGroup.add(ldHood);
+        const ldHood = new THREE.Mesh(new THREE.SphereGeometry(0.54, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), ldRedMat);
+        ldHood.position.set(0, 1.28, -0.02);
+        lionDancerGroup.add(ldHood);
 
-        const ldCrest = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.065, 8, 18, Math.PI), ldGoldMat);
-        ldCrest.position.set(0, 1.48, 0.28);
-        ldCrest.rotation.x = -0.35;
-        liondanceGroup.add(ldCrest);
+        const ldForeheadCrest = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), ldGoldMat);
+        ldForeheadCrest.scale.set(1.25, 0.72, 0.65);
+        ldForeheadCrest.position.set(0, 1.72, 0.20);
+        lionDancerGroup.add(ldForeheadCrest);
 
-        const ldHorn = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), ldGoldMat);
-        ldHorn.position.set(0, 1.80, 0.14);
-        liondanceGroup.add(ldHorn);
+        [-0.24, 0.24].forEach((sx) => {
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.08, 0.10), ldGoldMat);
+          brow.position.set(sx * 0.85, 1.54, 0.42);
+          brow.rotation.z = sx < 0 ? 0.28 : -0.28;
+          lionDancerGroup.add(brow);
 
-        [-0.44, 0.44].forEach((ex) => {
-          const ear = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), ldGoldMat);
-          ear.scale.set(0.85, 1.15, 0.7);
-          ear.position.set(ex, 1.62, 0.06);
-          liondanceGroup.add(ear);
+          const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.30, 8), ldGoldMat);
+          ear.position.set(sx * 1.45, 1.66, 0.04);
+          ear.rotation.z = sx < 0 ? 0.48 : -0.48;
+          lionDancerGroup.add(ear);
 
-          const furPuff = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), ldFurMat);
-          furPuff.position.set(ex * 0.92, 1.28, 0.28);
-          liondanceGroup.add(furPuff);
+          const puff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), ldRedMat);
+          puff.position.set(sx * 1.68, 1.42, 0.16);
+          lionDancerGroup.add(puff);
         });
 
-        const ldJawRim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.055, 8, 20), ldGoldMat);
-        ldJawRim.position.set(0, 1.18, 0.36);
-        liondanceGroup.add(ldJawRim);
+        const ldFaceFrame = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.052, 8, 22), ldGreenMat);
+        ldFaceFrame.scale.set(0.96, 1.05, 0.75);
+        ldFaceFrame.position.set(0, 1.18, 0.36);
+        lionDancerGroup.add(ldFaceFrame);
 
-        const ldBeard = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.34, 8), ldGoldMat);
-        ldBeard.rotation.x = Math.PI;
-        ldBeard.position.set(0, 0.84, 0.48);
-        liondanceGroup.add(ldBeard);
+        const ldJaw = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.058, 8, 16, Math.PI), ldRedMat);
+        ldJaw.rotation.x = Math.PI * 0.92;
+        ldJaw.position.set(0, 0.95, 0.44);
+        lionDancerGroup.add(ldJaw);
 
-        const ldSash = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.075, 8, 22), ldGoldMat);
-        ldSash.rotation.x = Math.PI * 0.5;
-        ldSash.position.set(0, 0.86, 0);
-        liondanceGroup.add(ldSash);
+        [-0.10, 0, 0.10].forEach((tx) => {
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.055, 0.04), ldWhiteMat);
+          tooth.position.set(tx, 0.95, 0.49);
+          lionDancerGroup.add(tooth);
+        });
 
-        liondanceGroup.visible = false;
-        parentGroup.add(liondanceGroup);
+        const ldTassel = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.22, 8), ldGoldMat);
+        ldTassel.rotation.x = Math.PI;
+        ldTassel.position.set(0, 0.80, 0.50);
+        lionDancerGroup.add(ldTassel);
 
-        // ---- 8) PUNK (Image 2 back center-right: purple-blue split bean with black studded choker & spiked cuffs) ----
-        const punkGroup = new THREE.Group();
-        const pkLeatherMat = new THREE.MeshPhongMaterial({ color: 0x1a1426, shininess: 65 });
-        const pkSpikeMat = new THREE.MeshPhongMaterial({ color: 0xe6edf5, shininess: 110 });
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          const mPuff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), i % 2 === 0 ? ldDarkRedMat : ldGoldMat);
+          mPuff.scale.set(1.0, 0.8, 1.0);
+          mPuff.position.set(Math.sin(a) * 0.48, 0.96, Math.cos(a) * 0.46);
+          lionDancerGroup.add(mPuff);
+        }
+        [-0.22, 0.22].forEach((fx) => {
+          const goldBoot = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), ldGoldMat);
+          goldBoot.scale.set(1.02, 0.68, 1.38);
+          goldBoot.position.set(fx, 0.06, 0.05);
+          lionDancerGroup.add(goldBoot);
+        });
 
-        const pkCollar = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.075, 8, 22), pkLeatherMat);
-        pkCollar.rotation.x = Math.PI * 0.5;
-        pkCollar.position.set(0, 0.94, 0);
-        punkGroup.add(pkCollar);
+        lionDancerGroup.visible = false;
+        parentGroup.add(lionDancerGroup);
 
-        const spikeCount = 10;
-        for (let i = 0; i < spikeCount; i++) {
-          const a = (i / spikeCount) * Math.PI * 2;
-          const sp = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.16, 6), pkSpikeMat);
-          sp.position.set(Math.sin(a) * 0.56, 0.94, Math.cos(a) * 0.56);
-          sp.rotation.x = Math.PI * 0.5;
-          sp.rotation.z = -a;
-          punkGroup.add(sp);
+        // ---- 8) パンク (500-WIN SKIN: Purple-Blue Gradient Bean with Black Spiked Studs) ----
+        const punkStudsGroup = new THREE.Group();
+        const psLeatherMat = new THREE.MeshPhongMaterial({ color: 0x1c1528, shininess: 48 });
+        const psSpikeMat = new THREE.MeshPhongMaterial({ color: 0xdce4f5, shininess: 95 });
+
+        const psCollar = new THREE.Mesh(new THREE.TorusGeometry(0.49, 0.068, 10, 24), psLeatherMat);
+        psCollar.rotation.x = Math.PI * 0.5;
+        psCollar.position.set(0, 1.00, 0);
+        punkStudsGroup.add(psCollar);
+
+        for (let i = 0; i < 10; i++) {
+          const a = (i / 10) * Math.PI * 2;
+          const spk = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.13, 6), psSpikeMat);
+          spk.position.set(Math.sin(a) * 0.56, 1.00, Math.cos(a) * 0.56);
+          spk.rotation.set(Math.cos(a) * Math.PI * 0.5, 0, -Math.sin(a) * Math.PI * 0.5);
+          punkStudsGroup.add(spk);
         }
 
-        [-0.56, 0.56].forEach((cx) => {
-          const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.052, 8, 14), pkLeatherMat);
+        [-0.53, 0.53].forEach((ax) => {
+          const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.045, 8, 16), psLeatherMat);
           cuff.rotation.x = Math.PI * 0.5;
-          cuff.position.set(cx, 0.82, 0);
-          punkGroup.add(cuff);
-          for (let s = 0; s < 4; s++) {
-            const sa = (s / 4) * Math.PI * 2;
-            const st = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.11, 5), pkSpikeMat);
-            st.position.set(cx + Math.cos(sa) * 0.20, 0.82, Math.sin(sa) * 0.20);
-            st.rotation.z = -Math.cos(sa) * 1.2;
-            st.rotation.x = Math.sin(sa) * 1.2;
-            punkGroup.add(st);
+          cuff.position.set(ax, 0.88, 0);
+          punkStudsGroup.add(cuff);
+          for (let k = 0; k < 6; k++) {
+            const ka = (k / 6) * Math.PI * 2;
+            const bSpk = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.095, 5), psSpikeMat);
+            bSpk.position.set(ax + Math.cos(ka) * 0.19, 0.88, Math.sin(ka) * 0.19);
+            bSpk.rotation.z = -Math.cos(ka) * Math.PI * 0.5;
+            bSpk.rotation.x = Math.sin(ka) * Math.PI * 0.5;
+            punkStudsGroup.add(bSpk);
           }
         });
 
-        const pkBrow = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.055, 8, 22), pkLeatherMat);
-        pkBrow.rotation.x = Math.PI * 0.5 - 0.12;
-        pkBrow.position.set(0, 1.44, -0.02);
-        punkGroup.add(pkBrow);
-        for (let i = -2; i <= 2; i++) {
-          const a = i * 0.34;
-          const st = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.13, 6), pkSpikeMat);
-          st.position.set(Math.sin(a) * 0.51, 1.47, Math.cos(a) * 0.51);
-          st.rotation.x = Math.PI * 0.42;
-          st.rotation.z = -a;
-          punkGroup.add(st);
+        const psBand = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.042, 8, 22), psLeatherMat);
+        psBand.rotation.x = Math.PI * 0.5 - 0.16;
+        psBand.position.set(0, 1.46, 0.02);
+        punkStudsGroup.add(psBand);
+        for (let k = -2; k <= 2; k++) {
+          const ka = k * 0.36;
+          const hSpk = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.09, 5), psSpikeMat);
+          hSpk.position.set(Math.sin(ka) * 0.47, 1.48, Math.cos(ka) * 0.47);
+          hSpk.rotation.x = Math.PI * 0.42;
+          hSpk.rotation.z = -ka * 0.7;
+          punkStudsGroup.add(hSpk);
         }
 
-        punkGroup.visible = false;
-        parentGroup.add(punkGroup);
+        punkStudsGroup.visible = false;
+        parentGroup.add(punkStudsGroup);
 
-        return { tacoGroup, krakenGroup, skierGroup, dragonGroup, snowboarderGroup, snowmanGroup, liondanceGroup, punkGroup };
+        return { tacoGroup, krakenGroup, skierGroup, dragonGroup, snowboarderGroup, snowmanGroup, lionDancerGroup, punkStudsGroup };
       }
 
       function createSelfMarkerSprite() {
@@ -9989,8 +10092,8 @@
         playerMesh.dragonGroup = extraAcc.dragonGroup;
         playerMesh.snowboarderGroup = extraAcc.snowboarderGroup;
         playerMesh.snowmanGroup = extraAcc.snowmanGroup;
-        playerMesh.liondanceGroup = extraAcc.liondanceGroup;
-        playerMesh.punkGroup = extraAcc.punkGroup;
+        playerMesh.lionDancerGroup = extraAcc.lionDancerGroup;
+        playerMesh.punkStudsGroup = extraAcc.punkStudsGroup;
         const selfMarkerSprite = createSelfMarkerSprite();
         root.add(selfMarkerSprite);
         playerMesh.selfMarkerSprite = selfMarkerSprite;
@@ -10106,6 +10209,13 @@
             if (targetBean.limbMatAlt) targetBean.limbMatAlt.color.setHex(solidLimb);
           }
           targetBean.bodyMat.needsUpdate = true;
+        } else if (cfg.gradTop && cfg.gradBot) {
+          setBeanBodyGradient(targetBean.bodyParts, cfg.gradTop, cfg.gradBot);
+          targetBean.bodyMat.map = null;
+          targetBean.bodyMat.color.setHex(0xffffff);
+          targetBean.bodyMat.needsUpdate = true;
+          targetBean.limbMat.color.setHex(darkenHexColor(cfg.gradTop, 0.88));
+          if (targetBean.limbMatAlt) targetBean.limbMatAlt.color.setHex(darkenHexColor(cfg.gradBot, 0.90));
         } else {
           setBeanBodyGradient(targetBean.bodyParts, null, null);
           const bMap = getCostumeBodyMap(cfg);
@@ -10123,8 +10233,8 @@
         if (targetBean.dragonGroup) targetBean.dragonGroup.visible = Boolean(cfg.dragon);
         if (targetBean.snowboarderGroup) targetBean.snowboarderGroup.visible = Boolean(cfg.snowboarder);
         if (targetBean.snowmanGroup) targetBean.snowmanGroup.visible = Boolean(cfg.snowman);
-        if (targetBean.liondanceGroup) targetBean.liondanceGroup.visible = Boolean(cfg.liondance);
-        if (targetBean.punkGroup) targetBean.punkGroup.visible = Boolean(cfg.punk);
+        if (targetBean.lionDancerGroup) targetBean.lionDancerGroup.visible = Boolean(cfg.lionDancer);
+        if (targetBean.punkStudsGroup) targetBean.punkStudsGroup.visible = Boolean(cfg.punkStuds);
       }
 
       function applyCostume(key) {
@@ -10302,8 +10412,8 @@
         extraAcc.dragonGroup.visible = Boolean(cfg.dragon);
         extraAcc.snowboarderGroup.visible = Boolean(cfg.snowboarder);
         extraAcc.snowmanGroup.visible = Boolean(cfg.snowman);
-        extraAcc.liondanceGroup.visible = Boolean(cfg.liondance);
-        extraAcc.punkGroup.visible = Boolean(cfg.punk);
+        extraAcc.lionDancerGroup.visible = Boolean(cfg.lionDancer);
+        extraAcc.punkStudsGroup.visible = Boolean(cfg.punkStuds);
 
         const nameSprite = createNameTagSprite(playerName);
         root.add(nameSprite);
@@ -10340,8 +10450,8 @@
           dragonGroup: extraAcc.dragonGroup,
           snowboarderGroup: extraAcc.snowboarderGroup,
           snowmanGroup: extraAcc.snowmanGroup,
-          liondanceGroup: extraAcc.liondanceGroup,
-          punkGroup: extraAcc.punkGroup,
+          lionDancerGroup: extraAcc.lionDancerGroup,
+          punkStudsGroup: extraAcc.punkStudsGroup,
           nameSprite,
           shadowDisc,
           costumeKey,
@@ -10575,7 +10685,7 @@
         const r3 = invNormalSkew(slot * 3141.59 + 3.456);
         const r4 = invNormalSkew(slot * 7123.47 + 5.678);
         const r5 = invNormalSkew(slot * 8642.31 + 2.468);
-        const r6 = invNormalSkew(slot * 4268.73 + 9.135);
+        const r6 = invNormalSkew(slot * 4567.89 + 6.135);
         const sum = r1 + r2 + r3 + r4 + r5 + r6;
         const minP = 10;
         const rem = 100 - minP * 6; // 40
@@ -10684,10 +10794,10 @@
           const iceLayers = typeof parsed.thinIceLayers === 'number' && Number.isFinite(parsed.thinIceLayers)
             ? THREE.MathUtils.clamp(Math.round(parsed.thinIceLayers), 1, ICE_CFG.MAX_LAYERS)
             : DEFAULT_SETTINGS.thinIceLayers;
-          const hrL = typeof parsed.hrLayers === 'number' && Number.isFinite(parsed.hrLayers)
+          const hrLayers = typeof parsed.hrLayers === 'number' && Number.isFinite(parsed.hrLayers)
             ? THREE.MathUtils.clamp(Math.round(parsed.hrLayers), 1, HR_CFG.MAX_LAYERS)
             : DEFAULT_SETTINGS.hrLayers;
-          const hrSpd = typeof parsed.hrSpeedMult === 'number' && Number.isFinite(parsed.hrSpeedMult)
+          const hrSpeedMult = typeof parsed.hrSpeedMult === 'number' && Number.isFinite(parsed.hrSpeedMult)
             ? THREE.MathUtils.clamp(Math.round(parsed.hrSpeedMult), 1, 5)
             : DEFAULT_SETTINGS.hrSpeedMult;
           const bbAmt = (parsed.bbAmount === 'off' || parsed.bbAmount === 'extra') ? parsed.bbAmount : 'normal';
@@ -10700,8 +10810,8 @@
             lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
             roSameDir: typeof parsed.roSameDir === 'boolean' ? parsed.roSameDir : DEFAULT_SETTINGS.roSameDir,
             thinIceLayers: iceLayers,
-            hrLayers: hrL,
-            hrSpeedMult: hrSpd,
+            hrLayers,
+            hrSpeedMult,
             bbAmount: bbAmt,
             blastBallCount: bb,
             knockbackMult: kb
@@ -10977,8 +11087,8 @@
             ['maxQmpHex', 'fg_js_max_qmp_hex'],
             ['maxQmpRo', 'fg_js_max_qmp_ro'],
             ['maxQmpTi', 'fg_js_max_qmp_ti'],
-            ['maxQmpBb', 'fg_js_max_qmp_bb'],
-            ['maxQmpHr', 'fg_js_max_qmp_hr']
+            ['maxQmpBb', 'fg_js_max_qmp_bb']
+            ,['maxQmpHr', 'fg_js_max_qmp_hr']
           ];
           qmpFields.forEach(([prop, key]) => {
             if (typeof data[prop] === 'number' && Number.isFinite(data[prop]) && data[prop] >= 1000) {
@@ -11918,23 +12028,23 @@
       }
 
       function fireThinIceCannonBall(ball) {
-        const cannon = ball.isHrCannon
-          ? hrCannons[ball.cannonIdx]
-          : (ball.isBbCannon
-              ? bbCannons[ball.cannonIdx]
+        const cannon = ball.isBbCannon
+          ? bbCannons[ball.cannonIdx]
+          : (ball.isHrCannon
+              ? hrCannons[ball.cannonIdx]
               : (ball.isHexCannon ? hexCannons[ball.cannonIdx] : thinIceCannons[ball.cannonIdx]));
         if (!cannon) return;
         const rYaw = online.active ? nextMatchRand() : Math.random();
         const rPow = online.active ? nextMatchRand() : Math.random();
         const rPitch = online.active ? nextMatchRand() : Math.random();
 
-        const spreadYaw = (rYaw - 0.5) * (ball.isHrCannon ? 0.55 : (ball.isBbCannon ? 0.78 : 0.94)); // Random launch yaw angle
-        const powerMult = 0.85 + rPow * 0.30;  // Subtle random launch power (±15%)
+        const spreadYaw = (rYaw - 0.5) * (ball.isHrCannon ? 0.44 : (ball.isBbCannon ? 0.78 : 0.94));
+        const powerMult = 0.85 + rPow * 0.30;
         const pitchMult = 0.90 + rPitch * 0.20;
         const fireYaw = cannon.baseYaw + spreadYaw;
         cannon.aimOffset = spreadYaw;
         cannon.baseGroup.rotation.y = fireYaw;
-        cannon.barrelPivot.rotation.x = -0.34 - (rPitch - 0.5) * 0.16;
+        cannon.barrelPivot.rotation.x = (ball.isHrCannon ? -0.26 : -0.34) - (rPitch - 0.5) * 0.16;
         cannon.recoil = 1.0;
 
         const dirX = Math.sin(fireYaw);
@@ -11951,8 +12061,8 @@
           baseHoriz = 15.6;
           baseUp = 8.4;
         } else if (ball.isHrCannon) {
-          baseHoriz = 14.2;
-          baseUp = 6.2;
+          baseHoriz = 15.2;
+          baseUp = 6.8;
         }
         const horizSpeed = baseHoriz * powerMult;
         const upSpeed = baseUp * pitchMult;
@@ -12111,49 +12221,6 @@
           return;
         }
 
-        if (gameState.currentStage === 'hex_a_ring') {
-          const count = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, hrCannons.length);
-          for (let ci = 0; ci < hrCannons.length; ci++) {
-            hrCannons[ci].baseGroup.visible = ci < count;
-            hrCannons[ci].baseGroup.rotation.y = hrCannons[ci].baseYaw;
-            hrCannons[ci].barrelPivot.position.z = 0;
-            hrCannons[ci].barrelPivot.rotation.x = -0.30;
-            hrCannons[ci].recoil = 0;
-          }
-          if (count <= 0) return;
-
-          for (let i = 0; i < count; i++) {
-            const c = hrCannons[i];
-            const mesh = createBlastBallMesh();
-            mesh.root.visible = false;
-            mesh.shadow.visible = false;
-            const ball = {
-              id: i,
-              active: false,
-              isRoBall: false,
-              isCannonBall: true,
-              isHrCannon: true,
-              cannonIdx: i,
-              fireTimer: ICE_CFG.CANNON_FIRE_DELAY + i * 0.25,
-              pinned: false,
-              x: c.x,
-              y: c.y,
-              z: c.z,
-              vx: 0,
-              vy: 0,
-              vz: 0,
-              holderId: null,
-              armed: false,
-              fuseTime: 0,
-              lastFlashOn: false,
-              explosionCount: 0,
-              mesh
-            };
-            blastBalls.push(ball);
-          }
-          return;
-        }
-
         if (gameState.currentStage === 'blast_ball') {
           const amt = (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal';
           const showPads = amt !== 'off';
@@ -12234,6 +12301,49 @@
               };
               blastBalls.push(ball);
             }
+          }
+          return;
+        }
+
+        if (gameState.currentStage === 'hex_a_ring') {
+          const count = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, HR_CFG.CANNON_COUNT);
+          for (let ci = 0; ci < hrCannons.length; ci++) {
+            hrCannons[ci].baseGroup.visible = ci < count;
+            hrCannons[ci].baseGroup.rotation.y = hrCannons[ci].baseYaw;
+            hrCannons[ci].barrelPivot.position.z = 0;
+            hrCannons[ci].barrelPivot.rotation.x = -0.26;
+            hrCannons[ci].recoil = 0;
+          }
+          if (count <= 0) return;
+
+          for (let i = 0; i < count; i++) {
+            const c = hrCannons[i];
+            const mesh = createBlastBallMesh();
+            mesh.root.visible = false;
+            mesh.shadow.visible = false;
+            const ball = {
+              id: i,
+              active: false,
+              isRoBall: false,
+              isCannonBall: true,
+              isHrCannon: true,
+              cannonIdx: i,
+              fireTimer: HR_CFG.CANNON_FIRE_DELAY + i * 0.35,
+              pinned: false,
+              x: c ? c.x : 0,
+              y: c ? c.y : 8,
+              z: c ? c.z : HR_CFG.CANNON_Z,
+              vx: 0,
+              vy: 0,
+              vz: 0,
+              holderId: null,
+              armed: false,
+              fuseTime: 0,
+              lastFlashOn: false,
+              explosionCount: 0,
+              mesh
+            };
+            blastBalls.push(ball);
           }
           return;
         }
@@ -12604,18 +12714,26 @@
           }
         }
 
-
-        // Hex-A-Ring: blast explosion triggers nearby solid rotating hex tiles
+        // Hex-A-Ring: blast explosion triggers solid hex tiles within blast radius
         if (gameState.currentStage === 'hex_a_ring' && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
           const syncHost = !online.active || online.isHost;
+          for (let i = 0; i < hrSpawnTiles.length; i++) {
+            const st = hrSpawnTiles[i];
+            if (st.state !== 'solid') continue;
+            const d3 = Math.hypot(st.x - ball.x, st.y - ball.y, st.z - ball.z);
+            if (d3 < BLAST_CFG.EXPLODE_RADIUS * 0.88) {
+              triggerHrTile(st, syncHost);
+            }
+          }
           for (let i = 0; i < hrTiles.length; i++) {
             const ht = hrTiles[i];
             if (!ht.activeInMatch || ht.state !== 'solid') continue;
             const wAng = ht.localAng + gameState.hrAngle;
-            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.r;
-            const tz = Math.sin(wAng) * ht.r;
-            const d3 = Math.hypot(ht.x - ball.x, ty - ball.y, tz - ball.z);
-            if (d3 < BLAST_CFG.EXPLODE_RADIUS * 0.92) {
+            const tx = ht.localX;
+            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.radius;
+            const tz = Math.sin(wAng) * ht.radius;
+            const d3 = Math.hypot(tx - ball.x, ty - ball.y, tz - ball.z);
+            if (d3 < BLAST_CFG.EXPLODE_RADIUS * 0.88) {
               triggerHrTile(ht, syncHost);
             }
           }
@@ -12884,7 +13002,6 @@
             }
           }
         }
-
         if (gameState.currentStage === 'hex_a_ring' && hrCannons.length > 0) {
           for (let ci = 0; ci < hrCannons.length; ci++) {
             const c = hrCannons[ci];
@@ -13120,46 +13237,52 @@
                 respawnBlastBall(ball);
               }
             } else if (gameState.currentStage === 'hex_a_ring') {
-              const standCosHr = Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD);
-              for (let hi = 0; hi < hrTiles.length; hi++) {
-                const ht = hrTiles[hi];
-                if (!ht.activeInMatch || ht.state === 'gone') continue;
-                const c = contactSphereVsHrTile(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, ht);
-                if (!c) continue;
-                ball.x += c.nx * (c.pen + 0.005);
-                ball.y += c.ny * (c.pen + 0.005);
-                ball.z += c.nz * (c.pen + 0.005);
-                const svy = c.surfVy || 0, svz = c.surfVz || 0;
-                if (c.ny >= standCosHr) {
-                  ball.y += svy * dt;
-                  ball.z += svz * dt;
-                  const relVn = ball.vx * c.nx + (ball.vy - svy) * c.ny + (ball.vz - svz) * c.nz;
-                  if (relVn < -2.2) {
-                    const bounce = -relVn * 1.44;
-                    ball.vx += c.nx * bounce;
-                    ball.vy += c.ny * bounce;
-                    ball.vz += c.nz * bounce;
-                  } else if (relVn < 0) {
-                    ball.vx -= relVn * c.nx;
-                    ball.vy -= relVn * c.ny;
-                    ball.vz -= relVn * c.nz;
-                    ball.vx *= Math.max(0, 1 - 2.0 * dt);
-                    ball.vz *= Math.max(0, 1 - 1.2 * dt);
-                  }
-                } else {
-                  const relVn = ball.vx * c.nx + (ball.vy - svy) * c.ny + (ball.vz - svz) * c.nz;
-                  if (relVn < 0) {
-                    ball.vx -= relVn * c.nx * 1.4;
-                    ball.vy -= relVn * c.ny * 1.3;
-                    ball.vz -= relVn * c.nz * 1.4;
+              const hrOmega = HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1);
+              for (let si = 0; si < hrSpawnTiles.length; si++) {
+                const st = hrSpawnTiles[si];
+                if (st.state === 'gone') continue;
+                const c = contactSphereVsCylinder(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, st.x, st.y - 0.44, st.y, 1.56);
+                if (c) {
+                  ball.x += c.nx * c.pen;
+                  ball.y += c.ny * c.pen;
+                  ball.z += c.nz * c.pen;
+                  const vn = ball.vx * c.nx + ball.vy * c.ny + ball.vz * c.nz;
+                  if (vn < 0) {
+                    const rest = Math.abs(vn) > 2.2 ? 0.46 : 0.0;
+                    ball.vx -= vn * c.nx * (1 + rest);
+                    ball.vy -= vn * c.ny * (1 + rest);
+                    ball.vz -= vn * c.nz * (1 + rest);
                   }
                 }
               }
-
+              const nearTiles = getNearbyHrTiles(ball.x, ball.y, ball.z);
+              for (let ti = 0; ti < nearTiles.length; ti++) {
+                const c = contactSphereVsHrTile(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, nearTiles[ti], hrOmega);
+                if (c) {
+                  ball.x += c.nx * c.pen;
+                  ball.y += c.ny * c.pen;
+                  ball.z += c.nz * c.pen;
+                  const rvx = ball.vx - (c.surfVx || 0);
+                  const rvy = ball.vy - (c.surfVy || 0);
+                  const rvz = ball.vz - (c.surfVz || 0);
+                  const vn = rvx * c.nx + rvy * c.ny + rvz * c.nz;
+                  if (vn < 0) {
+                    const rest = Math.abs(vn) > 2.2 ? 0.46 : 0.05;
+                    ball.vx -= vn * c.nx * (1 + rest);
+                    ball.vy -= vn * c.ny * (1 + rest);
+                    ball.vz -= vn * c.nz * (1 + rest);
+                    if (c.ny > 0.6) {
+                      ball.vx *= Math.max(0, 1 - 1.8 * dt);
+                      ball.vz = THREE.MathUtils.lerp(ball.vz, c.surfVz || 0, Math.min(1, 2.2 * dt));
+                    }
+                  }
+                }
+              }
               if (ball.y <= ARENA.SLIME_Y + 0.25) {
                 spawnBurst(new THREE.Vector3(ball.x, ARENA.SLIME_Y + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
                 respawnBlastBall(ball);
               }
+
             } else if (gameState.currentStage === 'blast_ball') {
               // Blast Ball arena floor bounce + 3D tile side collisions + perimeter guardrail
               const supY = getSupportingTileHeight(ball.x, ball.z);
@@ -13481,7 +13604,8 @@
           return { x, z, facing, camYaw };
         }
         if (gameState.currentStage === 'hex_a_ring') {
-          return getHexRingSpawnCoord(idx);
+          const sp = getHrSpawnCoords(idx);
+          return { x: sp.x, z: sp.z, facing: Math.PI, camYaw: 0 };
         }
         const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
         const x = Math.cos(ang) * 8.5;
@@ -13607,8 +13731,8 @@
         if (key === 'dragon') return 'radial-gradient(circle at 40% 35%,#ff9100,#bf360c)';
         if (key === 'snowboarder') return 'linear-gradient(135deg,#ff3d57,#ff8f00,#ff2e93,#4527a0)';
         if (key === 'snowman') return 'linear-gradient(180deg,#5e2ca5 30%,#ffffff 32%,#ff2e63 72%,#e3f2fd 74%)';
-        if (key === 'liondance') return 'radial-gradient(circle at 50% 30%,#ffd54f,#ff3d00 50%,#b71c1c)';
-        if (key === 'punk') return 'linear-gradient(135deg,#9c27b0,#1e182e 50%,#2962ff)';
+        if (key === 'lion_dancer') return 'radial-gradient(circle at 50% 24%,#ffd54f 0%,#ff9100 32%,#e52521 58%,#b71c1c 100%)';
+        if (key === 'punk_studs') return 'linear-gradient(180deg,#c04dff 0%,#8e35ef 48%,#285be6 52%,#1d1633 92%)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
       }
 
@@ -13753,6 +13877,12 @@
         const roomIceLayers = online.roomData && typeof online.roomData.thinIceLayers === 'number'
           ? THREE.MathUtils.clamp(Math.round(online.roomData.thinIceLayers), 1, ICE_CFG.MAX_LAYERS)
           : (gameState.thinIceLayers || 3);
+        const roomHrLayers = online.roomData && typeof online.roomData.hrLayers === 'number'
+          ? THREE.MathUtils.clamp(Math.round(online.roomData.hrLayers), 1, HR_CFG.MAX_LAYERS)
+          : (gameState.hrLayers || 3);
+        const roomHrSpeed = online.roomData && typeof online.roomData.hrSpeedMult === 'number'
+          ? THREE.MathUtils.clamp(Math.round(online.roomData.hrSpeedMult), 1, 5)
+          : (gameState.hrSpeedMult || 1);
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
           : (roomStageSetting === 'roll_off'
@@ -13786,27 +13916,6 @@
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
               '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / 💣 ブラボ 10%'
             ];
-          } else if (roomStageSetting === 'hex_a_ring') {
-            const roomHrLayers = online.roomData && typeof online.roomData.hrLayers === 'number'
-              ? THREE.MathUtils.clamp(Math.round(online.roomData.hrLayers), 1, HR_CFG.MAX_LAYERS)
-              : (gameState.hrLayers || 3);
-            const roomHrSpeed = online.roomData && typeof online.roomData.hrSpeedMult === 'number'
-              ? THREE.MathUtils.clamp(Math.round(online.roomData.hrSpeedMult), 1, 5)
-              : (gameState.hrSpeedMult || 1);
-            const hrBb = Math.min(4, Math.max(0, bbCount));
-            labels = [
-              stageLabel,
-              `💍 ${roomHrLayers}段`,
-              `⏩ 速度 ×${roomHrSpeed}`,
-              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
-              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
-              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
-              hrBb > 0 ? `💣 大砲 ${hrBb}門` : '💣 大砲 OFF'
-            ];
-            if (hrBb > 0) {
-              labels.push(`💥 吹っ飛び ${kbMult.toFixed(1)}x`);
-            }
           } else if (roomStageSetting === 'blast_ball') {
             const roomBbAmt = (online.roomData && (online.roomData.bbAmount === 'off' || online.roomData.bbAmount === 'extra'))
               ? online.roomData.bbAmount
@@ -13823,6 +13932,22 @@
             if (roomBbAmt !== 'off') {
               labels.push(`💥 吹っ飛び ${kbMult.toFixed(1)}x`);
             }
+          } else if (roomStageSetting === 'hex_a_ring') {
+            const hrBb = Math.min(HR_CFG.CANNON_COUNT, Math.max(0, bbCount));
+            labels = [
+              stageLabel,
+              `💍 ${roomHrLayers}段`,
+              `🎡 速度 ×${roomHrSpeed}`,
+              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
+              hrBb > 0 ? `💣 大砲 ${hrBb}門` : '💣 大砲 OFF'
+            ];
+            if (hrBb > 0) {
+              labels.push(`💥 吹っ飛び ${kbMult.toFixed(1)}x`);
+            }
+
           } else if (roomStageSetting === 'thin_ice') {
             const tiBb = Math.min(4, Math.max(0, bbCount));
             labels = [
@@ -13957,7 +14082,6 @@
           const pickedQuick = isPublic ? pickWeightedQuickStage(stageWeight) : null;
           const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(gameState.stageSetting);
           const roomStageProb = isPublic ? pickedQuick.prob : (1 / 6);
-          // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball special
           const isPrivRandom = !isPublic && roomStageSetting === 'random';
           const roomLowGrav = isPublic ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
           const roomRoSameDir = isPublic
@@ -13968,9 +14092,9 @@
             ? (1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS))
             : THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS);
           const roomHrLayers = (isPublic || isPrivRandom)
-            ? HR_CFG.MAX_LAYERS
+            ? 3
             : THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
-          const roomHrSpeed = (isPublic || isPrivRandom)
+          const roomHrSpeedMult = (isPublic || isPrivRandom)
             ? 1
             : THREE.MathUtils.clamp(Math.round(gameState.hrSpeedMult || 1), 1, 5);
           const roomBbAmount = (isPublic || isPrivRandom)
@@ -13983,7 +14107,9 @@
             roomBlastBalls = 0;
           } else if (roomStageSetting === 'hex_a_gone') {
             roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 6);
-          } else if (roomStageSetting === 'roll_off' || roomStageSetting === 'thin_ice' || roomStageSetting === 'hex_a_ring') {
+          } else if (roomStageSetting === 'hex_a_ring') {
+            roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, HR_CFG.CANNON_COUNT);
+          } else if (roomStageSetting === 'roll_off' || roomStageSetting === 'thin_ice') {
             roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
           } else {
             roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8);
@@ -14015,7 +14141,7 @@
               roSameDirSign: roomRoSameDirSign,
               thinIceLayers: roomThinIceLayers,
               hrLayers: roomHrLayers,
-              hrSpeedMult: roomHrSpeed,
+              hrSpeedMult: roomHrSpeedMult,
               bbAmount: roomBbAmount,
               blastBallCount: roomBlastBalls,
               knockbackMult: roomKb,
@@ -14030,8 +14156,9 @@
               droppedTiles: [],
               hexGoneTiles: {},
               thinIceStates: {},
-              hrGoneTiles: {},
               createdAt: now,
+              hrGoneTiles: {},
+              hostHrAngle: 0,
               updatedAt: now
             }),
             7000,
@@ -14386,7 +14513,6 @@
               }
             }
           }
-
           if (data.hrGoneTiles && typeof data.hrGoneTiles === 'object' && gameState.currentStage === 'hex_a_ring') {
             for (const tid of Object.keys(data.hrGoneTiles)) {
               const ht = hrTileMap.get(tid);
@@ -14465,10 +14591,10 @@
                   b.x = hb.x; b.y = hb.y; b.z = hb.z;
                   b.vx = hb.vx || 0; b.vy = hb.vy || 0; b.vz = hb.vz || 0;
                   if (b.isCannonBall) {
-                    const c = b.isHrCannon
-                      ? hrCannons[b.cannonIdx]
-                      : (b.isBbCannon
-                          ? bbCannons[b.cannonIdx]
+                    const c = b.isBbCannon
+                      ? bbCannons[b.cannonIdx]
+                      : (b.isHrCannon
+                          ? hrCannons[b.cannonIdx]
                           : (b.isHexCannon ? hexCannons[b.cannonIdx] : thinIceCannons[b.cannonIdx]));
                     if (c) c.recoil = 1.0;
                     sfx.playCannonFire();
@@ -14559,6 +14685,14 @@
                 while (dU > Math.PI) dU -= Math.PI * 2;
                 while (dU < -Math.PI) dU += Math.PI * 2;
                 online.syncDeltaUpper = dU;
+              }
+              if (typeof data.hostHrAngle === 'number' && gameState.currentStage === 'hex_a_ring') {
+                const hrOm = HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1);
+                const targetHr = data.hostHrAngle + hrOm * lagSec;
+                let dH = targetHr - gameState.hrAngle;
+                while (dH > Math.PI) dH -= Math.PI * 2;
+                while (dH < -Math.PI) dH += Math.PI * 2;
+                online.syncDeltaHr = dH;
               }
             }
           } else if (data.status === 'finished') {
@@ -14933,22 +15067,23 @@
             hexGoneTiles: {},
             thinIceStates: {},
             hrGoneTiles: {},
+            hostHrAngle: 0,
             updatedAt: now
           };
-          // Private room Random rule: 1/6 stage, 20% low gravity, 20% RO same-dir, 10% blast ball special
+          // Private room Random rule: 1/6 stage, 20% low gravity, 20% RO same-dir, 10% blast ball special, random 1-3 ice layers, HR 3 layers x1
           if (!isQuick && gameState.stageSetting === 'random') {
             startPayload.minRemainingTiles = 2;
             startPayload.lowGravity = Math.random() < 0.2;
             startPayload.roSameDir = chosenStage === 'roll_off' && Math.random() < 0.2;
             startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
             startPayload.thinIceLayers = 1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS);
-            startPayload.hrLayers = HR_CFG.MAX_LAYERS;
+            startPayload.hrLayers = 3;
             startPayload.hrSpeedMult = 1;
             startPayload.bbAmount = rollRandomBbAmount();
             startPayload.blastBallCount = rollRandomBlastBallCount(chosenStage);
             startPayload.knockbackMult = 1.0;
           } else if (!isQuick && gameState.stageSetting === 'hex_a_ring') {
-            const hrBb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
+            const hrBb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, HR_CFG.CANNON_COUNT);
             startPayload.roSameDir = false;
             startPayload.hrLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
             startPayload.hrSpeedMult = THREE.MathUtils.clamp(Math.round(gameState.hrSpeedMult || 1), 1, 5);
@@ -14998,6 +15133,7 @@
         online.syncDeltaElapsed = 0;
         online.syncDeltaLower = 0;
         online.syncDeltaUpper = 0;
+        online.syncDeltaHr = 0;
         online.spectateTargetId = null;
         online.matchPlayerCount = Math.max(roomData.matchPlayerCount || getFreshPlayersList().length || 1, 1);
 
@@ -15085,12 +15221,12 @@
         if (typeof roomData.thinIceLayers === 'number') {
           gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(roomData.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
         }
-        gameState.hrLayers = typeof roomData.hrLayers === 'number'
-          ? THREE.MathUtils.clamp(Math.round(roomData.hrLayers), 1, HR_CFG.MAX_LAYERS)
-          : HR_CFG.MAX_LAYERS;
-        gameState.hrSpeedMult = typeof roomData.hrSpeedMult === 'number'
-          ? THREE.MathUtils.clamp(Math.round(roomData.hrSpeedMult), 1, 5)
-          : 1;
+        if (typeof roomData.hrLayers === 'number') {
+          gameState.hrLayers = THREE.MathUtils.clamp(Math.round(roomData.hrLayers), 1, HR_CFG.MAX_LAYERS);
+        }
+        if (typeof roomData.hrSpeedMult === 'number') {
+          gameState.hrSpeedMult = THREE.MathUtils.clamp(Math.round(roomData.hrSpeedMult), 1, 5);
+        }
         gameState.bbAmount = (roomData.bbAmount === 'off' || roomData.bbAmount === 'extra') ? roomData.bbAmount : 'normal';
         gameState.blastBallCount = typeof roomData.blastBallCount === 'number'
           ? THREE.MathUtils.clamp(Math.round(roomData.blastBallCount), 0, 8)
@@ -15126,15 +15262,14 @@
         // Mark all remote players alive at round start visually
         const tiLayerCnt = THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS);
         const hrLayerCnt = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
+        const hrSpawnY = HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + (hrLayerCnt - 1) * HR_CFG.LAYER_STEP_R + HR_CFG.SPAWN_LIFT;
         const spawnStartY = gameState.currentStage === 'hex_a_gone'
           ? (HEX_CFG.BASE_Y + HEX_CFG.LAYERS.length * HEX_CFG.LAYER_STEP_Y)
           : (gameState.currentStage === 'roll_off'
               ? (RO_CFG.CENTER_Y + RO_CFG.RADIUS)
               : (gameState.currentStage === 'thin_ice'
                   ? (ICE_CFG.BASE_Y + (tiLayerCnt - 1) * HEX_CFG.THICKNESS)
-                  : (gameState.currentStage === 'hex_a_ring'
-                      ? (HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + (hrLayerCnt - 1) * HR_CFG.LAYER_STEP_R + HR_CFG.SPAWN_CLEARANCE)
-                      : 0)));
+                  : (gameState.currentStage === 'hex_a_ring' ? hrSpawnY : 0)));
         for (const rp of remotePlayers.values()) {
           rp.alive = true;
           const sp = getSpawnForSlot(rp.slot);
@@ -15268,6 +15403,7 @@
               hostElapsed: Number(gameState.elapsed.toFixed(2)),
               hostLowerAngle: Number(gameState.lowerAngle.toFixed(4)),
               hostUpperAngle: Number(gameState.upperAngle.toFixed(4)),
+              hostHrAngle: Number(gameState.hrAngle.toFixed(4)),
               hostSyncAt: nowMs,
               updatedAt: nowMs
             };
@@ -16013,7 +16149,7 @@
         // Restore saved local settings
         const saved = loadSavedSettings();
         gameState.stageSetting = saved.stageSetting;
-        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off' || saved.stageSetting === 'thin_ice')
+        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off' || saved.stageSetting === 'thin_ice' || saved.stageSetting === 'blast_ball' || saved.stageSetting === 'hex_a_ring')
           ? saved.stageSetting
           : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
@@ -16023,6 +16159,9 @@
         gameState.lowGravity = saved.lowGravity;
         gameState.roSameDir = saved.roSameDir;
         gameState.thinIceLayers = saved.thinIceLayers;
+        gameState.hrLayers = saved.hrLayers;
+        gameState.hrSpeedMult = saved.hrSpeedMult;
+        gameState.bbAmount = saved.bbAmount;
         gameState.blastBallCount = saved.blastBallCount;
         gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
@@ -16951,6 +17090,214 @@
         }
       }
 
+
+      function triggerHrTile(ht, syncOnline = true) {
+        if (!ht || ht.state !== 'solid' || ht.activeInMatch === false) return;
+        ht.state = 'triggered';
+        ht.timer = HR_CFG.TRIGGER_DURATION;
+        ht.topMat.map = null;
+        ht.topMat.color.setHex(0xffffff);
+        ht.topMat.emissive.setHex(0xeaf6ff);
+        ht.topMat.emissiveIntensity = 0.72;
+        ht.topMat.needsUpdate = true;
+        ht.sideMat.color.setHex(0xf4f8ff);
+
+        let playSfx = syncOnline;
+        if (!playSfx) {
+          if (ht.isSpawnTile) {
+            playSfx = Math.hypot(ht.x - player.x, ht.y - player.y, ht.z - player.z) < 16.0;
+          } else {
+            const wAng = ht.localAng + gameState.hrAngle;
+            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.radius;
+            const tz = Math.sin(wAng) * ht.radius;
+            playSfx = Math.hypot(ht.localX - player.x, ty - player.y, tz - player.z) < 16.0;
+          }
+        }
+        if (playSfx) sfx.playHexStep();
+
+        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
+          const fb = window.__JS_FIREBASE__;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            [`hrGoneTiles/${ht.id}`]: 1
+          }).catch(() => {});
+        }
+      }
+
+      function updateHrTiles(dt) {
+        let aliveMain = 0;
+        for (let i = 0; i < hrSpawnTiles.length; i++) {
+          const st = hrSpawnTiles[i];
+          if (st.state === 'triggered') {
+            st.timer -= dt;
+            const prog = 1 - Math.max(0, st.timer) / HR_CFG.TRIGGER_DURATION;
+            st.group.position.y = st.baseY - prog * 0.22;
+            if (st.timer <= 0) {
+              st.state = 'gone';
+              st.group.visible = false;
+            }
+          }
+        }
+        for (let i = 0; i < hrTiles.length; i++) {
+          const ht = hrTiles[i];
+          if (!ht.activeInMatch) continue;
+          if (ht.state === 'solid') {
+            aliveMain++;
+            continue;
+          }
+          if (ht.state === 'triggered') {
+            aliveMain++;
+            ht.timer -= dt;
+            const prog = 1 - Math.max(0, ht.timer) / HR_CFG.TRIGGER_DURATION;
+            ht.group.position.y = ht.baseRadius - prog * 0.22;
+            if (ht.timer <= 0) {
+              ht.state = 'gone';
+              ht.group.visible = false;
+            }
+          }
+        }
+        gameState.remainingTiles = aliveMain;
+      }
+
+      function getNearbyHrTiles(px, py, pz) {
+        const res = [];
+        const relY = py - HR_CFG.CENTER_Y;
+        const r = Math.hypot(relY, pz);
+        if (r < HR_CFG.BASE_RADIUS - 3.5 || r > HR_CFG.BASE_RADIUS + HR_CFG.MAX_LAYERS * HR_CFG.LAYER_STEP_R + 3.5) {
+          return res;
+        }
+        if (Math.abs(px) > HR_CFG.WIDTH * 0.5 + 2.8) return res;
+
+        const worldAng = Math.atan2(pz, relY);
+        const localAng = normalizeAngle2Pi(worldAng - gameState.hrAngle);
+        const dTheta = (Math.PI * 2) / HR_CFG.SEGS;
+        const centerSeg = Math.floor(localAng / dTheta) % HR_CFG.SEGS;
+        const halfCols = (HR_CFG.COLS - 1) * 0.5;
+        const centerCol = Math.round(px / HR_CFG.COL_STEP + halfCols);
+
+        const activeLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
+        const colsPerLayer = HR_CFG.COLS * HR_CFG.SEGS;
+        for (let li = 0; li < activeLayers; li++) {
+          const layerOffset = li * colsPerLayer;
+          for (let dc = -1; dc <= 1; dc++) {
+            const col = centerCol + dc;
+            if (col < 0 || col >= HR_CFG.COLS) continue;
+            const colOffset = layerOffset + col * HR_CFG.SEGS;
+            for (let ds = -2; ds <= 2; ds++) {
+              const seg = (centerSeg + ds + HR_CFG.SEGS) % HR_CFG.SEGS;
+              const ht = hrTiles[colOffset + seg];
+              if (ht && ht.activeInMatch && ht.state !== 'gone') {
+                res.push(ht);
+              }
+            }
+          }
+        }
+        return res;
+      }
+
+      function contactSphereVsHrTile(px, py, pz, sRad, ht, omega) {
+        const wAng = ht.localAng + gameState.hrAngle;
+        const cosA = Math.cos(wAng);
+        const sinA = Math.sin(wAng);
+        const dy = py - HR_CFG.CENTER_Y;
+        const dz = pz;
+
+        const lx = px - ht.localX;
+        const u = dy * cosA + dz * sinA;
+        const v = -dy * sinA + dz * cosA;
+
+        const uTop = ht.radius;
+        const uBot = ht.radius - HR_CFG.TILE_THICKNESS;
+        const tileRad = HR_CFG.TILE_RADIUS * 0.96;
+
+        const dHoriz = Math.hypot(lx, v);
+        const insideU = u >= uBot && u <= uTop;
+        const insideR = dHoriz <= tileRad;
+
+        let nlx = 0, nu = 1, nv = 0, pen = 0;
+        let qu = u, qv = v;
+
+        if (insideU && insideR) {
+          const penTop = (uTop - u) + sRad;
+          const penBot = (u - uBot) + sRad;
+          const penSide = (tileRad - dHoriz) + sRad;
+          if (penTop <= penBot && penTop <= penSide) {
+            nu = 1; pen = penTop; qu = uTop;
+          } else if (penBot <= penTop && penBot <= penSide) {
+            nu = -1; pen = penBot; qu = uBot;
+          } else {
+            nlx = dHoriz > 1e-4 ? lx / dHoriz : 1;
+            nv = dHoriz > 1e-4 ? v / dHoriz : 0;
+            nu = 0;
+            pen = penSide;
+          }
+        } else {
+          qu = THREE.MathUtils.clamp(u, uBot, uTop);
+          let qlx = lx;
+          qv = v;
+          if (dHoriz > tileRad && dHoriz > 1e-4) {
+            const sc = tileRad / dHoriz;
+            qlx = lx * sc;
+            qv = v * sc;
+          }
+          const rx = lx - qlx;
+          const ru = u - qu;
+          const rv = v - qv;
+          const dist = Math.hypot(rx, ru, rv);
+          if (dist >= sRad) return null;
+          if (dist < 1e-5) {
+            nlx = 0; nu = 1; nv = 0; pen = sRad;
+          } else {
+            nlx = rx / dist;
+            nu = ru / dist;
+            nv = rv / dist;
+            pen = sRad - dist;
+          }
+        }
+
+        const nx = nlx;
+        const ny = nu * cosA - nv * sinA;
+        const nz = nu * sinA + nv * cosA;
+
+        const contactYRel = cosA * qu - sinA * qv;
+        const contactZRel = sinA * qu + cosA * qv;
+        return {
+          nx, ny, nz, pen,
+          surfVx: 0,
+          surfVy: -omega * contactZRel,
+          surfVz: omega * contactYRel
+        };
+      }
+
+      function getHrSupportHeight(wx, wz, refY) {
+        let bestY = null;
+        for (let i = 0; i < hrSpawnTiles.length; i++) {
+          const st = hrSpawnTiles[i];
+          if (st.state === 'gone') continue;
+          if (typeof refY === 'number' && st.y > refY + 0.4) continue;
+          if (Math.hypot(wx - st.x, wz - st.z) <= 1.62) {
+            if (bestY === null || st.y > bestY) bestY = st.y;
+          }
+        }
+        const activeLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
+        const maxR = HR_CFG.BASE_RADIUS + (activeLayers - 1) * HR_CFG.LAYER_STEP_R;
+        if (Math.abs(wx) <= HR_CFG.WIDTH * 0.5 + 1.2 && Math.abs(wz) < maxR * 0.96) {
+          const estY = HR_CFG.CENTER_Y + Math.sqrt(Math.max(0, maxR * maxR - wz * wz));
+          const near = getNearbyHrTiles(wx, typeof refY === 'number' ? Math.min(estY, refY) : estY, wz);
+          for (let i = 0; i < near.length; i++) {
+            const ht = near[i];
+            const wAng = ht.localAng + gameState.hrAngle;
+            if (Math.cos(wAng) <= 0.15) continue;
+            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.radius;
+            const tz = Math.sin(wAng) * ht.radius;
+            if (typeof refY === 'number' && ty > refY + 0.5) continue;
+            if (Math.hypot(wx - ht.localX, wz - tz) <= HR_CFG.TILE_RADIUS * 1.1) {
+              if (bestY === null || ty > bestY) bestY = ty;
+            }
+          }
+        }
+        return bestY;
+      }
+
       function findHexTileUnder(wx, wz, refY) {
         const hitR = HEX_CFG.RADIUS * 1.02;
         const hitR2 = hitR * hitR;
@@ -17379,179 +17726,6 @@
       }
 
 
-      function contactSphereVsHrTile(px, py, pz, sRad, ht) {
-        const wAng = ht.localAng + gameState.hrAngle;
-        const cosA = Math.cos(wAng);
-        const sinA = Math.sin(wAng);
-        const hHalf = HR_CFG.TILE_THICKNESS * 0.5;
-        const centerR = ht.r - hHalf;
-        const tx = ht.x;
-        const ty = HR_CFG.CENTER_Y + cosA * centerR;
-        const tz = sinA * centerR;
-
-        const dx = px - tx;
-        const dy = py - ty;
-        const dz = pz - tz;
-        const rad = HR_CFG.TILE_RADIUS * 0.96;
-        if (Math.abs(dx) > rad + sRad + 0.08) return null;
-        if (dx * dx + dy * dy + dz * dz > (rad + sRad + hHalf + 0.15) * (rad + sRad + hHalf + 0.15)) return null;
-
-        // Local frame: X=(1,0,0), U=(0,cosA,sinA) outward radial, T=(0,-sinA,cosA) tangential
-        const lu = dy * cosA + dz * sinA;
-        const lt = -dy * sinA + dz * cosA;
-        const dPlane = Math.hypot(dx, lt);
-
-        const insideU = Math.abs(lu) <= hHalf;
-        const insideR = dPlane <= rad;
-        let nxL = 0, nuL = 0, ntL = 0, pen = 0;
-        let qu = lu, qt = lt;
-
-        if (insideU && insideR) {
-          const pTop = (hHalf - lu) + sRad;
-          const pBot = (lu + hHalf) + sRad;
-          const pSide = (rad - dPlane) + sRad;
-          if (pTop <= pBot && pTop <= pSide) {
-            nuL = 1; pen = pTop; qu = hHalf;
-          } else if (pBot <= pTop && pBot <= pSide) {
-            nuL = -1; pen = pBot; qu = -hHalf;
-          } else {
-            nxL = dPlane > 1e-4 ? dx / dPlane : 1;
-            ntL = dPlane > 1e-4 ? lt / dPlane : 0;
-            pen = pSide;
-          }
-        } else {
-          qu = THREE.MathUtils.clamp(lu, -hHalf, hHalf);
-          let qx = dx;
-          qt = lt;
-          if (dPlane > rad && dPlane > 1e-4) {
-            const sc = rad / dPlane;
-            qx = dx * sc;
-            qt = lt * sc;
-          }
-          const rx = dx - qx;
-          const ru = lu - qu;
-          const rt = lt - qt;
-          const dist = Math.hypot(rx, ru, rt);
-          if (dist >= sRad) return null;
-          if (dist < 1e-5) {
-            nuL = 1; pen = sRad;
-          } else {
-            nxL = rx / dist;
-            nuL = ru / dist;
-            ntL = rt / dist;
-            pen = sRad - dist;
-          }
-        }
-
-        const nx = nxL;
-        const ny = nuL * cosA - ntL * sinA;
-        const nz = nuL * sinA + ntL * cosA;
-        const contactYRel = cosA * (centerR + qu) - sinA * qt;
-        const contactZRel = sinA * (centerR + qu) + cosA * qt;
-        const wVel = HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1);
-        return {
-          nx, ny, nz, pen,
-          surfVx: 0,
-          surfVy: -wVel * contactZRel,
-          surfVz: wVel * contactYRel
-        };
-      }
-
-      function triggerHrTile(ht, syncOnline = true) {
-        if (!ht || ht.state !== 'solid') return;
-        ht.state = 'triggered';
-        ht.timer = HR_CFG.TRIGGER_DURATION;
-        ht.topMat.map = null;
-        ht.topMat.color.setHex(0xffffff);
-        ht.topMat.emissive.setHex(0xfff9c4);
-        ht.topMat.emissiveIntensity = 0.72;
-        ht.topMat.needsUpdate = true;
-        ht.sideMat.color.setHex(0xfff5e0);
-
-        if (syncOnline) {
-          sfx.playHexStep();
-        } else {
-          const ty = ht.isSpawnTile ? ht.y : (HR_CFG.CENTER_Y + Math.cos(ht.localAng + gameState.hrAngle) * ht.r);
-          const tz = ht.isSpawnTile ? ht.z : (Math.sin(ht.localAng + gameState.hrAngle) * ht.r);
-          if (Math.hypot(ht.x - player.x, ty - player.y, tz - player.z) < 18.0) {
-            sfx.playHexStep();
-          }
-        }
-
-        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
-          const fb = window.__JS_FIREBASE__;
-          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            [`hrGoneTiles/${ht.id}`]: 1
-          }).catch(() => {});
-        }
-      }
-
-      function updateHexRingTiles(dt) {
-        let aliveCount = 0;
-        const hexH = HR_CFG.TILE_THICKNESS;
-        for (let i = 0; i < hrTiles.length; i++) {
-          const ht = hrTiles[i];
-          if (!ht.activeInMatch) continue;
-          if (ht.state === 'solid') {
-            aliveCount++;
-          } else if (ht.state === 'triggered') {
-            aliveCount++;
-            ht.timer -= dt;
-            const prog = 1 - Math.max(0, ht.timer) / HR_CFG.TRIGGER_DURATION;
-            ht.group.position.y = (ht.baseR - hexH * 0.5) - prog * 0.22;
-            if (ht.timer <= 0) {
-              ht.state = 'gone';
-              ht.group.visible = false;
-            }
-          }
-        }
-        for (let i = 0; i < hrSpawnTiles.length; i++) {
-          const st = hrSpawnTiles[i];
-          if (st.state === 'triggered') {
-            st.timer -= dt;
-            const prog = 1 - Math.max(0, st.timer) / HR_CFG.TRIGGER_DURATION;
-            st.group.position.y = st.baseY - prog * 0.18;
-            if (st.timer <= 0) {
-              st.state = 'gone';
-              st.group.visible = false;
-            }
-          }
-        }
-        gameState.remainingTiles = aliveCount;
-      }
-
-      function getHexRingSupportHeight(wx, wz, refY) {
-        let bestY = null;
-        const rad = HR_CFG.TILE_RADIUS * 1.02;
-        const rad2 = rad * rad;
-        for (let i = 0; i < hrSpawnTiles.length; i++) {
-          const st = hrSpawnTiles[i];
-          if (st.state === 'gone') continue;
-          if (typeof refY === 'number' && st.y > refY + 0.35) continue;
-          const dx = wx - st.x;
-          const dz = wz - st.z;
-          if (dx * dx + dz * dz <= rad2) {
-            if (bestY === null || st.y > bestY) bestY = st.y;
-          }
-        }
-        for (let i = 0; i < hrTiles.length; i++) {
-          const ht = hrTiles[i];
-          if (!ht.activeInMatch || ht.state === 'gone') continue;
-          if (Math.abs(wx - ht.x) > rad) continue;
-          const wAng = ht.localAng + gameState.hrAngle;
-          const cosA = Math.cos(wAng);
-          if (cosA < 0.15) continue;
-          const tz = Math.sin(wAng) * ht.r;
-          const dz = wz - tz;
-          if ((wx - ht.x) * (wx - ht.x) + dz * dz > rad2) continue;
-          const ty = HR_CFG.CENTER_Y + cosA * ht.r;
-          if (typeof refY === 'number' && ty > refY + 0.45) continue;
-          if (bestY === null || ty > bestY) bestY = ty;
-        }
-        return bestY;
-      }
-
-
       function getRollOffSupportInfo(wx, wz, refY) {
         const R = RO_CFG.RADIUS;
         const R_in = R - RO_CFG.THICKNESS;
@@ -17766,7 +17940,7 @@
           return getBlastBallSupportHeight(wx, wz);
         }
         if (gameState.currentStage === 'hex_a_ring') {
-          return getHexRingSupportHeight(wx, wz, refY);
+          return getHrSupportHeight(wx, wz, refY);
         }
         const checkOffsets = [
           [0, 0],
@@ -17837,7 +18011,7 @@
           return;
         }
         if (gameState.currentStage === 'hex_a_ring') {
-          updateHexRingTiles(dt);
+          updateHrTiles(dt);
           return;
         }
         const minTiles = typeof gameState.minRemainingTiles === 'number'
@@ -18036,6 +18210,11 @@
             gameState.upperAngle += stepU;
             online.syncDeltaUpper -= stepU;
           }
+          if (Math.abs(online.syncDeltaHr || 0) > 0.001) {
+            const stepH = online.syncDeltaHr * blend;
+            gameState.hrAngle += stepH;
+            online.syncDeltaHr -= stepH;
+          }
         }
 
         for (let s = 0; s < SUBSTEPS; s++) {
@@ -18048,9 +18227,11 @@
               d.angle += d.dir * gameState.roOmega * subDt;
               d.pivot.rotation.x = d.angle;
             }
-          } else if (gameState.currentStage === 'hex_a_ring') {
-            gameState.hrAngle += HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1) * subDt;
-            if (hrDrumPivot) hrDrumPivot.rotation.x = gameState.hrAngle;
+          }
+          if (gameState.currentStage === 'hex_a_ring') {
+            const hrOmega = gameState.phase === 'countdown' ? 0 : (HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1));
+            gameState.hrAngle += hrOmega * subDt;
+            if (hrRingPivot) hrRingPivot.rotation.x = gameState.hrAngle;
           }
 
           if (gameState.phase !== 'playing') continue;
@@ -18821,6 +19002,43 @@
                   list.push(bestC);
                 }
               }
+            } else if (stg === 'hex_a_ring') {
+              const hrOmega = gameState.phase === 'countdown' ? 0 : (HR_CFG.BASE_OMEGA * (gameState.hrSpeedMult || 1));
+              for (let si = 0; si < hrSpawnTiles.length; si++) {
+                const st = hrSpawnTiles[si];
+                if (st.state === 'gone') continue;
+                const topY = st.y;
+                const botY = st.y - 0.44;
+                if (player.y > topY + 0.14 || player.y + pCapH < botY - 0.14) continue;
+                if (Math.abs(player.x - st.x) > 2.2 || Math.abs(player.z - st.z) > 2.2) continue;
+                let bestC = null;
+                for (let k = 0; k < sampleOffsets.length; k++) {
+                  const c = contactSphereVsCylinder(player.x, player.y + sampleOffsets[k], player.z, pRad, st.x, botY, topY, 1.56);
+                  if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
+                    bestC = c;
+                  }
+                }
+                if (bestC) {
+                  bestC.onStand = () => { if (st.state === 'solid') triggerHrTile(st, true); };
+                  list.push(bestC);
+                }
+              }
+              const nearTiles = getNearbyHrTiles(player.x, player.y + pRad, player.z);
+              for (let hi = 0; hi < nearTiles.length; hi++) {
+                const ht = nearTiles[hi];
+                let bestC = null;
+                for (let k = 0; k < sampleOffsets.length; k++) {
+                  const c = contactSphereVsHrTile(player.x, player.y + sampleOffsets[k], player.z, pRad, ht, hrOmega);
+                  if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
+                    bestC = c;
+                  }
+                }
+                if (bestC) {
+                  bestC.onStand = () => { if (ht.state === 'solid') triggerHrTile(ht, true); };
+                  list.push(bestC);
+                }
+              }
+
             } else if (stg === 'blast_ball') {
               const bbThick = BB_CFG.TILE_THICKNESS;
               for (let ti = 0; ti < bbTiles.length; ti++) {
@@ -18873,45 +19091,6 @@
                     const pc = contactSphereVsCylinder(player.x, player.y + sampleOffsets[si], player.z, pRad, px, pilBot, pilTop, 1.0);
                     if (pc) { list.push(pc); break; }
                   }
-                }
-              }
-            } else if (stg === 'hex_a_ring') {
-              // 1) Stationary orange spawn tiles above crest
-              const spRad = HR_CFG.TILE_RADIUS * 0.96;
-              for (let si = 0; si < hrSpawnTiles.length; si++) {
-                const st = hrSpawnTiles[si];
-                if (st.state === 'gone') continue;
-                const topY = st.y;
-                const botY = st.y - HR_CFG.TILE_THICKNESS;
-                if (player.y > topY + 0.12 || player.y + pCapH < botY - 0.12) continue;
-                if (Math.abs(player.x - st.x) > spRad + pRad + 0.1 || Math.abs(player.z - st.z) > spRad + pRad + 0.1) continue;
-                let bestC = null;
-                for (let k = 0; k < sampleOffsets.length; k++) {
-                  const c = contactSphereVsCylinder(player.x, player.y + sampleOffsets[k], player.z, pRad, st.x, botY, topY, spRad);
-                  if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
-                    bestC = c;
-                  }
-                }
-                if (bestC) {
-                  bestC.onStand = () => { if (st.state === 'solid') triggerHrTile(st, true); };
-                  list.push(bestC);
-                }
-              }
-              // 2) Rotating hex tiles on the cylinder (pure 3D normal-angle contacts)
-              for (let hi = 0; hi < hrTiles.length; hi++) {
-                const ht = hrTiles[hi];
-                if (!ht.activeInMatch || ht.state === 'gone') continue;
-                if (Math.abs(player.x - ht.x) > HR_CFG.TILE_RADIUS + pRad + 0.15) continue;
-                let bestC = null;
-                for (let k = 0; k < sampleOffsets.length; k++) {
-                  const c = contactSphereVsHrTile(player.x, player.y + sampleOffsets[k], player.z, pRad, ht);
-                  if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
-                    bestC = c;
-                  }
-                }
-                if (bestC) {
-                  bestC.onStand = () => { if (ht.state === 'solid') triggerHrTile(ht, true); };
-                  list.push(bestC);
                 }
               }
             } else if (stg === 'roll_off') {
@@ -19329,13 +19508,13 @@
           }
           if (gameState.currentStage === 'hex_a_ring') {
             gameState.menuOrbitAngle += dt * 0.18;
-            const r = 24.0;
+            const r = 23.0;
             camera.position.set(
               Math.cos(gameState.menuOrbitAngle) * r,
-              11.5,
+              11.2,
               Math.sin(gameState.menuOrbitAngle) * r
             );
-            camera.lookAt(0, 2.2, 0);
+            camera.lookAt(0, 3.6, 0);
             return;
           }
           gameState.menuOrbitAngle += dt * 0.22;
@@ -19397,12 +19576,11 @@
           c.position.z = Math.sin(c.userData.angle) * c.userData.dist;
           c.position.y = c.userData.baseY + Math.sin(timeSec * 0.8 + c.userData.angle * 3) * 0.6;
         }
-
-        for (const c of winterClouds) {
-          c.userData.angle += c.userData.speed * dt;
-          c.position.x = Math.cos(c.userData.angle) * c.userData.dist;
-          c.position.z = Math.sin(c.userData.angle) * c.userData.dist;
-          c.position.y = c.userData.baseY + Math.sin(timeSec * 0.7 + c.userData.angle * 3) * 0.5;
+        for (const wc of winterClouds) {
+          wc.userData.angle += wc.userData.speed * dt;
+          wc.position.x = Math.cos(wc.userData.angle) * wc.userData.dist;
+          wc.position.z = Math.sin(wc.userData.angle) * wc.userData.dist;
+          wc.position.y = wc.userData.baseY + Math.sin(timeSec * 0.7 + wc.userData.angle * 3) * 0.5;
         }
 
         for (const f of flags) {
@@ -19583,15 +19761,43 @@
         bbPlayerDot.setAttribute('stroke-width', '1.15');
         bbGroup.appendChild(bbPlayerDot);
         svg.appendChild(bbGroup);
+      }
 
-        // 6) Hex-A-Ring top-down scrolling ring map group
-        const hrGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      function ensureHrRadarGroup(svg) {
+        if (document.getElementById('radar-hr-group')) return;
+        const ns = 'http://www.w3.org/2000/svg';
+        const hrGroup = document.createElementNS(ns, 'g');
         hrGroup.setAttribute('id', 'radar-hr-group');
         hrGroup.style.display = 'none';
+
+        const frame = document.createElementNS(ns, 'rect');
+        frame.setAttribute('x', '-15.5');
+        frame.setAttribute('y', '-18.5');
+        frame.setAttribute('width', '31');
+        frame.setAttribute('height', '37');
+        frame.setAttribute('rx', '4');
+        frame.setAttribute('fill', 'rgba(20, 12, 44, 0.72)');
+        frame.setAttribute('stroke', '#38d9ff');
+        frame.setAttribute('stroke-width', '1.2');
+        hrGroup.appendChild(frame);
+
+        const cellsGroup = document.createElementNS(ns, 'g');
+        cellsGroup.setAttribute('id', 'radar-hr-cells');
+        hrGroup.appendChild(cellsGroup);
+
+        const hrDot = document.createElementNS(ns, 'circle');
+        hrDot.setAttribute('id', 'radar-hr-player-dot');
+        hrDot.setAttribute('r', '2.5');
+        hrDot.setAttribute('fill', '#ffffff');
+        hrDot.setAttribute('stroke', '#ff2e93');
+        hrDot.setAttribute('stroke-width', '1.15');
+        hrGroup.appendChild(hrDot);
         svg.appendChild(hrGroup);
       }
 
       function updateRadarVisuals() {
+        const radarSvg = document.getElementById('radar-svg');
+        if (radarSvg) ensureHrRadarGroup(radarSvg);
         const jsGroup = document.getElementById('radar-js-group');
         const hexGroup = document.getElementById('radar-hex-group');
         const roGroup = document.getElementById('radar-ro-group');
@@ -19611,54 +19817,49 @@
         if (hrGroup) hrGroup.style.display = isHr ? '' : 'none';
 
         if (isHr && hrGroup) {
-          hrGroup.innerHTML = '';
-          const ns = 'http://www.w3.org/2000/svg';
-          const bg = document.createElementNS(ns, 'rect');
-          bg.setAttribute('x', '-18');
-          bg.setAttribute('y', '-18');
-          bg.setAttribute('width', '36');
-          bg.setAttribute('height', '36');
-          bg.setAttribute('rx', '3');
-          bg.setAttribute('fill', 'rgba(255,46,147,0.34)');
-          hrGroup.appendChild(bg);
-
-          const halfRingW = ((HR_CFG.COLS - 1) * 1.5 * HR_CFG.TILE_RADIUS) * 0.5 + HR_CFG.TILE_RADIUS;
-          const viewHalfAng = Math.PI * 0.40;
-          const layerFill = ['#ff6b35', '#ffd52e', '#1688f0'];
-
-          const topCell = new Map();
-          for (let i = 0; i < hrTiles.length; i++) {
-            const ht = hrTiles[i];
-            if (!ht.activeInMatch || ht.state === 'gone') continue;
-            const key = `${ht.col}_${ht.row}`;
-            const cur = topCell.get(key);
-            if (!cur || ht.layerIdx > cur.layerIdx) topCell.set(key, ht);
+          const cellsGroup = document.getElementById('radar-hr-cells');
+          if (cellsGroup) {
+            const ns = 'http://www.w3.org/2000/svg';
+            cellsGroup.innerHTML = '';
+            const activeLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
+            const colW = 28 / HR_CFG.COLS;
+            const layerColors = ['#f56a2c', '#ffd026', '#1680f0'];
+            for (let col = 0; col < HR_CFG.COLS; col++) {
+              for (let seg = 0; seg < HR_CFG.SEGS; seg++) {
+                let topLayer = -1;
+                let topTriggered = false;
+                let sampleAng = 0;
+                for (let li = activeLayers - 1; li >= 0; li--) {
+                  const ht = hrTiles[li * HR_CFG.COLS * HR_CFG.SEGS + col * HR_CFG.SEGS + seg];
+                  if (ht && ht.activeInMatch && ht.state !== 'gone') {
+                    topLayer = li;
+                    topTriggered = ht.state === 'triggered';
+                    sampleAng = wrapAnglePi(ht.localAng + gameState.hrAngle);
+                    break;
+                  }
+                }
+                if (topLayer < 0) continue;
+                if (Math.abs(sampleAng) > 1.05) continue;
+                const rx = -14 + col * colW;
+                const ry = (sampleAng / 1.05) * 16.5;
+                const rect = document.createElementNS(ns, 'rect');
+                rect.setAttribute('x', (rx + 0.3).toFixed(1));
+                rect.setAttribute('y', (ry - 1.6).toFixed(1));
+                rect.setAttribute('width', (colW - 0.6).toFixed(1));
+                rect.setAttribute('height', '3.0');
+                rect.setAttribute('rx', '0.7');
+                rect.setAttribute('fill', topTriggered ? '#ffffff' : layerColors[topLayer]);
+                cellsGroup.appendChild(rect);
+              }
+            }
           }
-
-          for (const ht of topCell.values()) {
-            let wAng = ht.localAng + gameState.hrAngle;
-            wAng = ((wAng + Math.PI) % (Math.PI * 2) + (Math.PI * 2)) % (Math.PI * 2) - Math.PI;
-            if (Math.abs(wAng) > viewHalfAng) continue;
-            const sx = (ht.x / halfRingW) * 15.5;
-            const sy = (wAng / viewHalfAng) * 16.5;
-            const dot = document.createElementNS(ns, 'circle');
-            dot.setAttribute('cx', sx.toFixed(1));
-            dot.setAttribute('cy', sy.toFixed(1));
-            dot.setAttribute('r', '2.1');
-            dot.setAttribute('fill', ht.state === 'triggered' ? '#ffffff' : layerFill[ht.layerIdx]);
-            hrGroup.appendChild(dot);
+          const hrDot = document.getElementById('radar-hr-player-dot');
+          if (hrDot) {
+            const px = THREE.MathUtils.clamp((player.x / (HR_CFG.WIDTH * 0.5)) * 13.5, -14.0, 14.0);
+            const pz = THREE.MathUtils.clamp((player.z / 12.5) * 16.0, -16.5, 16.5);
+            hrDot.setAttribute('cx', px.toFixed(1));
+            hrDot.setAttribute('cy', pz.toFixed(1));
           }
-
-          const px = THREE.MathUtils.clamp((player.x / halfRingW) * 15.5, -17, 17);
-          const py = THREE.MathUtils.clamp((player.z / (HR_CFG.BASE_RADIUS * 0.85)) * 16.5, -17, 17);
-          const pDot = document.createElementNS(ns, 'circle');
-          pDot.setAttribute('cx', px.toFixed(1));
-          pDot.setAttribute('cy', py.toFixed(1));
-          pDot.setAttribute('r', '2.7');
-          pDot.setAttribute('fill', '#ffffff');
-          pDot.setAttribute('stroke', '#ff2e93');
-          pDot.setAttribute('stroke-width', '1.2');
-          hrGroup.appendChild(pDot);
           return;
         }
 
@@ -20332,17 +20533,18 @@
           if (radar) radar.style.display = '';
           updateRadarVisuals();
         } else if (gameState.currentStage === 'hex_a_ring') {
-          const actHrL = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
+          const activeHrLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
           let totalHr = 0;
-          for (let li = 0; li < actHrL; li++) totalHr += (hrLayerTotals[li] || 0);
+          for (let li = 0; li < activeHrLayers; li++) totalHr += (hrLayerTotals[li] || 0);
           const textWrap = document.getElementById('hud-tiles-text-wrap');
           if (textWrap) textWrap.style.display = '';
-          document.getElementById('hud-tiles-label').textContent = `残りリング(${actHrL}段)`;
+          document.getElementById('hud-tiles-label').textContent = `残りリング(${activeHrLayers}段)`;
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(totalHr);
           if (speedPill) speedPill.style.display = '';
-          document.getElementById('hud-speed-label').textContent = 'リング速度';
-          document.getElementById('hud-speed-mult').textContent = `×${gameState.hrSpeedMult || 1}`;
+          document.getElementById('hud-speed-label').textContent = 'リング速度（固定）';
+          const spMult = THREE.MathUtils.clamp(Math.round(gameState.hrSpeedMult || 1), 1, 5);
+          document.getElementById('hud-speed-mult').textContent = `×${spMult}`;
           document.getElementById('hud-speed-ms').textContent = '(一定)';
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
@@ -20467,13 +20669,7 @@
         const isTi = gameState.currentStage === 'thin_ice';
         const isBb = gameState.currentStage === 'blast_ball';
         const isHr = gameState.currentStage === 'hex_a_ring';
-        if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isTi && !isBb && !isHr;
-        if (hexArenaGroup) hexArenaGroup.visible = isHex;
-        if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
-        if (thinIceArenaGroup) thinIceArenaGroup.visible = isTi;
-        if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
-        if (hexRingArenaGroup) hexRingArenaGroup.visible = isHr;
-        syncStageBackgrounds(gameState.currentStage);
+        syncStageEnvironments();
         if (isRo && rollOffDrums.length === 2) {
           const offX = gameState.lowGravity ? RO_CFG.OFFSET_X_LOWGRAV : RO_CFG.OFFSET_X_NORMAL;
           if (gameState.roSameDir) {
@@ -20572,27 +20768,30 @@
           scheduleBlastBallDrops();
         }
 
-        gameState.hrAngle = 0;
-        if (hrDrumPivot) hrDrumPivot.rotation.x = 0;
         const activeHrLayers = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
-        let hrTotal = 0;
+        const hrTopR = HR_CFG.BASE_RADIUS + (activeHrLayers - 1) * HR_CFG.LAYER_STEP_R;
+        const hrSpawnY = HR_CFG.CENTER_Y + hrTopR + HR_CFG.SPAWN_LIFT;
+        gameState.hrAngle = 0;
+        if (hrRingPivot) hrRingPivot.rotation.x = 0;
+
+        let hrMainTotal = 0;
         for (let i = 0; i < hrTiles.length; i++) {
           const ht = hrTiles[i];
           const isAct = ht.layerIdx < activeHrLayers;
           ht.activeInMatch = isAct;
           ht.state = isAct ? 'solid' : 'gone';
           ht.timer = 0;
+          ht.radius = ht.baseRadius;
           ht.group.visible = isAct;
-          ht.group.position.set(ht.x, ht.baseR - HR_CFG.TILE_THICKNESS * 0.5, 0);
-          ht.topMat.map = ht.baseMap;
+          ht.group.position.set(ht.localX, ht.baseRadius, 0);
+          ht.topMat.map = ht.baseTex;
           ht.topMat.color.setHex(0xffffff);
           ht.topMat.emissive.setHex(0x000000);
           ht.topMat.emissiveIntensity = 0;
           ht.topMat.needsUpdate = true;
           ht.sideMat.color.setHex(ht.baseEdgeColor);
-          if (isAct) hrTotal++;
+          if (isAct) hrMainTotal++;
         }
-        const hrSpawnY = HR_CFG.CENTER_Y + HR_CFG.BASE_RADIUS + (activeHrLayers - 1) * HR_CFG.LAYER_STEP_R + HR_CFG.SPAWN_CLEARANCE;
         for (let i = 0; i < hrSpawnTiles.length; i++) {
           const st = hrSpawnTiles[i];
           st.state = 'solid';
@@ -20601,15 +20800,15 @@
           st.y = hrSpawnY;
           st.group.visible = true;
           st.group.position.set(st.x, hrSpawnY, st.z);
-          st.topMat.map = st.baseMap;
-          st.topMat.color.setHex(0xffffff);
+          st.topMat.map = null;
+          st.topMat.color.setHex(st.baseColor);
           st.topMat.emissive.setHex(0x000000);
           st.topMat.emissiveIntensity = 0;
           st.topMat.needsUpdate = true;
           st.sideMat.color.setHex(st.baseEdgeColor);
         }
 
-        gameState.remainingTiles = isHex ? hexMainTotal : (isTi ? tiTotal : (isBb ? bbTiles.length : (isHr ? hrTotal : ARENA.TILE_COUNT)));
+        gameState.remainingTiles = isHex ? hexMainTotal : (isTi ? tiTotal : (isBb ? bbTiles.length : (isHr ? hrMainTotal : ARENA.TILE_COUNT)));
         document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
         updateRadarVisuals();
 
@@ -20949,7 +21148,7 @@
             `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong><br />` +
             `🧊 パキパキアイス <strong style="color:#00838f;">${w.ti}%</strong><br />` +
             `💣 ブラストボール <strong style="color:#e64a19;">${w.bb}%</strong><br />` +
-            `💍 リングのノロイ <strong style="color:#ef6c00;">${w.hr}%</strong>`;
+            `💍 リングのノロイ <strong style="color:#1565c0;">${w.hr}%</strong>`;
           ['quick-weight-label', 'lobby-quick-weight-label'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = html;
@@ -22176,16 +22375,10 @@
                       : (isBb
                           ? '崩れ落ちる足場の上でブラストボールを投げ合い、最後まで生き残れ！'
                           : (isHr
-                              ? '回転する巨大な六角タイルリングの上を駆け抜け、スライムに落ちずに生き残れ！'
+                              ? '回転する巨大シリンダー上の消える六角形タイルを渡り歩き、最後まで生き残れ！'
                               : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード'))));
           }
-          if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isTi && !isBb && !isHr;
-          if (hexArenaGroup) hexArenaGroup.visible = isHex;
-          if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
-          if (thinIceArenaGroup) thinIceArenaGroup.visible = isTi;
-          if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
-          if (hexRingArenaGroup) hexRingArenaGroup.visible = isHr;
-          syncStageBackgrounds(gameState.currentStage);
+          syncStageEnvironments();
           const btnBestTitle = document.getElementById('btn-title-best');
           const btnRankTitle = document.getElementById('btn-open-ranking');
           if (btnBestTitle) btnBestTitle.style.display = (isHex || isTi || isBb || isHr) ? 'none' : '';
@@ -22217,7 +22410,9 @@
             const isHr = gameState.currentStage === 'hex_a_ring';
             const effBb = isHexStage
               ? Math.min(6, Math.max(0, gameState.blastBallCount || 0))
-              : ((isRo || isTi || isHr) ? Math.min(4, Math.max(0, gameState.blastBallCount || 0)) : (gameState.blastBallCount || 0));
+              : (isHr
+                  ? Math.min(HR_CFG.CANNON_COUNT, Math.max(0, gameState.blastBallCount || 0))
+                  : ((isRo || isTi) ? Math.min(4, Math.max(0, gameState.blastBallCount || 0)) : (gameState.blastBallCount || 0)));
             const bbAmt = (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal';
             const stgTxt = isHexStage
               ? '止まるなキケン(6層)'
@@ -22228,7 +22423,7 @@
                       : (isBb
                           ? (bbAmt === 'off' ? 'ブラストボール(OFF)' : (bbAmt === 'extra' ? 'ブラストボール(追いブラボ)' : 'ブラストボール(通常)'))
                           : (isHr
-                              ? `リングのノロイ(${gameState.hrLayers || 3}段 / 速度×${gameState.hrSpeedMult || 1})`
+                              ? `リングのノロイ(${gameState.hrLayers || 3}段・×${gameState.hrSpeedMult || 1})`
                               : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)))));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const sdTxt = isRo
@@ -22356,24 +22551,26 @@
             iceValEl.textContent = `${il}層`;
             iceSlider.disabled = readOnly;
           }
-          const hrLSlider = document.getElementById('hr-layers-slider');
-          const hrLValEl = document.getElementById('hr-layers-val');
-          if (hrLSlider && hrLValEl) {
+
+          const hrLayersSlider = document.getElementById('hr-layers-slider');
+          const hrLayersVal = document.getElementById('hr-layers-val');
+          if (hrLayersSlider && hrLayersVal) {
             const hl = THREE.MathUtils.clamp(Math.round(gameState.hrLayers || 3), 1, HR_CFG.MAX_LAYERS);
-            hrLSlider.value = String(hl);
-            hrLValEl.textContent = `${hl}段`;
-            hrLSlider.disabled = readOnly;
-          }
-          const hrSSlider = document.getElementById('hr-speed-slider');
-          const hrSValEl = document.getElementById('hr-speed-val');
-          if (hrSSlider && hrSValEl) {
-            const hs = THREE.MathUtils.clamp(Math.round(gameState.hrSpeedMult || 1), 1, 5);
-            hrSSlider.value = String(hs);
-            hrSValEl.textContent = `×${hs}`;
-            hrSSlider.disabled = readOnly;
+            hrLayersSlider.value = String(hl);
+            hrLayersVal.textContent = `${hl}段`;
+            hrLayersSlider.disabled = readOnly;
           }
 
-          const bbMax = isHexOnly ? 6 : ((isRoOnly || isTiOnly || isHrOnly) ? 4 : 8);
+          const hrSpeedSlider = document.getElementById('hr-speed-slider');
+          const hrSpeedVal = document.getElementById('hr-speed-val');
+          if (hrSpeedSlider && hrSpeedVal) {
+            const hs = THREE.MathUtils.clamp(Math.round(gameState.hrSpeedMult || 1), 1, 5);
+            hrSpeedSlider.value = String(hs);
+            hrSpeedVal.textContent = `×${hs}`;
+            hrSpeedSlider.disabled = readOnly;
+          }
+
+          const bbMax = isHexOnly ? 6 : (isHrOnly ? HR_CFG.CANNON_COUNT : ((isRoOnly || isTiOnly) ? 4 : 8));
           if ((gameState.blastBallCount || 0) > bbMax) {
             gameState.blastBallCount = bbMax;
           }
@@ -22391,7 +22588,9 @@
           if (bbHint) {
             bbHint.textContent = isHexOnly
               ? 'OFF〜6門（各層ランダム・重複なし）'
-              : ((isTiOnly || isHrOnly) ? 'OFF〜4門（1秒後に発射）' : '1個以上は記録更新なし');
+              : (isHrOnly
+                  ? `OFF〜${HR_CFG.CANNON_COUNT}門（前方固定大砲）`
+                  : (isTiOnly ? 'OFF〜4門（1秒後に発射）' : '1個以上は記録更新なし'));
           }
           const bbDesc = document.getElementById('blastball-desc');
           if (bbDesc) {
@@ -22399,10 +22598,10 @@
               ? 'ドラム上にスポーンする爆弾ボールを生成します（0でOFF / 1〜4個・1ドラム最大2個）'
               : (isTiOnly
                   ? 'アリーナ外の大砲からランダムな角度・勢いで爆弾ボールを発射します（0でOFF / 1〜4門）'
-                  : (isHrOnly
-                      ? 'リング前方に固定された大砲から爆弾ボールを発射します（0でOFF / 1〜4門）'
-                      : (isHexOnly
-                          ? '各層の外側をゆっくり周回する大砲から爆弾ボールを発射します（0でOFF / 1〜6門・重複なし）'
+                  : (isHexOnly
+                      ? '各層の外側をゆっくり周回する大砲から爆弾ボールを発射します（0でOFF / 1〜6門・重複なし）'
+                      : (isHrOnly
+                          ? 'リングの前方にある固定大砲からリング上へ爆弾ボールを発射します（0でOFF / 1〜3門）'
                           : '掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）')));
           }
           const kbDesc = document.getElementById('knockback-desc');
@@ -22623,10 +22822,11 @@
           blastballSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             const isHexSet = gameState.stageSetting === 'hex_a_gone';
-            const isMax4 = gameState.stageSetting === 'roll_off' || gameState.stageSetting === 'thin_ice' || gameState.stageSetting === 'hex_a_ring';
-            const maxBb = isHexSet ? 6 : (isMax4 ? 4 : 8);
+            const isHrSet = gameState.stageSetting === 'hex_a_ring';
+            const isMax4 = gameState.stageSetting === 'roll_off' || gameState.stageSetting === 'thin_ice';
+            const maxBb = isHexSet ? 6 : (isHrSet ? HR_CFG.CANNON_COUNT : (isMax4 ? 4 : 8));
             gameState.blastBallCount = THREE.MathUtils.clamp(parseInt(blastballSlider.value, 10) || 0, 0, maxBb);
-            if ((isMax4 || isHexSet) && gameState.blastBallCount <= 0) {
+            if ((isMax4 || isHexSet || isHrSet) && gameState.blastBallCount <= 0) {
               gameState.knockbackMult = 1.0;
             }
             applySettingChange();
