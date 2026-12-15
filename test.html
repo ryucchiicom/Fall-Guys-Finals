@@ -766,7 +766,7 @@
     }
 
     .stage-weight-hr {
-      background: linear-gradient(90deg, #ff6a3d, #ffd53b, #1185f0);
+      background: linear-gradient(90deg, #24d67a, #0ea85a);
       height: 100%;
     }
 
@@ -3348,7 +3348,7 @@
 
         <div class="help-item">
           <div class="help-item-title">📖 略称ガイド（ステージ名）</div>
-          <div class="help-item-body">・<strong>Jump</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Hex</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>Roll</strong>：ロールオフ（Roll Off）<br />・<strong>Ice</strong>：パキパキアイス（Thin Ice）<br />・<strong>Blast</strong>：ブラストボール（Blast Ball）<br />・<strong>Ring</strong>：リングのノロイ（Hex-A-Ring）</div>
+          <div class="help-item-body">・<strong>Jump</strong>：ジャンプ・ショーダウン（Jump Showdown）<br />・<strong>Gone</strong>：止まるなキケン（Hex-A-Gone）<br />・<strong>Roll</strong>：ロールオフ（Roll Off）<br />・<strong>Ice</strong>：パキパキアイス（Thin Ice）<br />・<strong>Blast</strong>：ブラストボール（Blast Ball）<br />・<strong>Ring</strong>：リングのノロイ（Hex-A-Ring）</div>
         </div>
 
         <div class="help-item">
@@ -3766,11 +3766,11 @@
         <div class="option-group" id="opt-group-hr-speed" style="display:none;">
           <div class="option-title">
             <span>🌀 リング回転速度</span>
-            <span style="font-size:0.7rem; color:#0277bd;">×1〜×5（一定速度）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">×1〜×10（一定速度）</span>
           </div>
           <div class="option-desc">リングの回転速度を設定します（時間経過による加速やスライム上昇はありません）</div>
           <div class="slider-row">
-            <input type="range" id="hr-speed-slider" class="fg-slider" min="1" max="5" step="1" value="1" />
+            <input type="range" id="hr-speed-slider" class="fg-slider" min="1" max="10" step="1" value="1" />
             <span class="slider-val-badge" id="hr-speed-val">×1</span>
           </div>
         </div>
@@ -3895,7 +3895,7 @@
             <button class="fg-primary-btn" id="btn-online-quick" style="font-size:1.04rem; padding:11px 16px;">⚡ クイックマッチ（自動参加）</button>
             <div class="stage-weight-bar">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap;">
-                <span id="quick-weight-label">🔄 Jump 25% / ⬡ Hex 25% / 🎡 Roll 25% / 🧊 Ice 25%</span>
+                <span id="quick-weight-label">🔄 Jump 25% / ⬡ Gone 25% / 🎡 Roll 25% / 🧊 Ice 25%</span>
                 <span style="font-size:0.66rem; color:#8674a6;">30分ごとに変動(最低10%)</span>
               </div>
               <div class="stage-weight-track">
@@ -4076,7 +4076,7 @@
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
           <button class="mode-btn" data-tab="qmp_total" data-cat="qmp">⚡ Total</button>
           <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 Jump</button>
-          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Hex</button>
+          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Gone</button>
           <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 Roll</button>
           <button class="mode-btn" data-tab="qmp_ti" data-cat="qmp">🧊 Ice</button>
           <button class="mode-btn" data-tab="qmp_bb" data-cat="qmp">💣 Blast</button>
@@ -6354,9 +6354,9 @@
         ROW_STEP_X: 1.5 * ((2 * Math.PI * 14.50 / 32) / Math.sqrt(3)),
         HALF_W: 9.25,
         DIR: 1,
-        BASE_OMEGA: 0.22,
+        BASE_OMEGA: 0.11,
         TRIGGER_DURATION: 0.65,
-        SPAWN_ELEV: 1.95,
+        SPAWN_ELEV: 10.0,
         CANNON_Z: -20.4,
         CANNON_Y: 8.6,
         CANNON_FIRE_DELAY: 1.0,
@@ -9119,15 +9119,15 @@
 
         const trigTopMat = new THREE.MeshPhongMaterial({
           color: 0xffffff,
-          emissive: 0xfff8e1,
-          emissiveIntensity: 0.72,
-          shininess: 48
+          emissive: 0xfff9c4,
+          emissiveIntensity: 0.65,
+          shininess: 38
         });
         const trigSideMat = new THREE.MeshPhongMaterial({
-          color: 0xfff4e0,
-          emissive: 0xffe0b2,
-          emissiveIntensity: 0.35,
-          shininess: 35
+          color: 0xfff5e0,
+          emissive: 0x000000,
+          emissiveIntensity: 0,
+          shininess: 32
         });
         hrTriggeredMats = [trigSideMat, trigTopMat, trigSideMat];
 
@@ -10755,7 +10755,7 @@
             ? THREE.MathUtils.clamp(Math.round(parsed.hexRingLayers), 1, 3)
             : DEFAULT_SETTINGS.hexRingLayers;
           const hrSpeed = typeof parsed.hexRingSpeed === 'number' && Number.isFinite(parsed.hexRingSpeed)
-            ? THREE.MathUtils.clamp(Math.round(parsed.hexRingSpeed), 1, 5)
+            ? THREE.MathUtils.clamp(Math.round(parsed.hexRingSpeed), 1, 10)
             : DEFAULT_SETTINGS.hexRingSpeed;
           const bbAmt = (parsed.bbAmount === 'off' || parsed.bbAmount === 'extra') ? parsed.bbAmount : 'normal';
           return {
@@ -10791,7 +10791,7 @@
             thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
-            hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5),
+            hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
             blastBallCount: gameState.blastBallCount,
             knockbackMult: gameState.knockbackMult
           }));
@@ -11164,7 +11164,7 @@
             if (typeof st.roSameDir === 'boolean') gameState.roSameDir = st.roSameDir;
             if (typeof st.thinIceLayers === 'number') gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(st.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
             if (typeof st.hexRingLayers === 'number') gameState.hexRingLayers = THREE.MathUtils.clamp(Math.round(st.hexRingLayers), 1, 3);
-            if (typeof st.hexRingSpeed === 'number') gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(st.hexRingSpeed), 1, 5);
+            if (typeof st.hexRingSpeed === 'number') gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(st.hexRingSpeed), 1, 10);
             if (st.bbAmount === 'off' || st.bbAmount === 'normal' || st.bbAmount === 'extra') gameState.bbAmount = st.bbAmount;
             if (typeof st.blastBallCount === 'number') gameState.blastBallCount = st.blastBallCount;
             if (typeof st.knockbackMult === 'number') gameState.knockbackMult = st.knockbackMult;
@@ -11210,7 +11210,7 @@
           `<div>名前: <strong>${String(d.name || 'ビーン').replace(/</g, '&lt;')}</strong></div>` +
           `<div>勝利数: <strong>${d.quickWins || 0}勝</strong></div>` +
           `<div>Total QMP: <strong>${d.qmp || 1000}</strong></div>` +
-          `<div style="font-size:0.68rem; color:#6b5b8a;">(Jump ${d.qmpJs || 1000} / Hex ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000} / Blast ${d.qmpBb || 1000} / Ring ${d.qmpHr || 1000})</div>` +
+          `<div style="font-size:0.68rem; color:#6b5b8a;">(Jump ${d.qmpJs || 1000} / Gone ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000} / Blast ${d.qmpBb || 1000} / Ring ${d.qmpHr || 1000})</div>` +
           `<div>Jump BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
           `<div>Roll BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / <img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoSameDir)} / 🪶<img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoLowGravSameDir)}</div>`
         );
@@ -11506,6 +11506,12 @@
         slopeNormalX: 0,
         slopeNormalZ: 0,
         jumpBuffer: 0,
+        groundSurfVx: 0,
+        groundSurfVy: 0,
+        groundSurfVz: 0,
+        lastSurfTimer: 0,
+        jumpSurfVx: 0,
+        jumpSurfVz: 0,
         diveActive: false,
         diveRecoveryTimer: 0,
         tumbleTimer: 0,
@@ -12672,6 +12678,31 @@
           }
         }
 
+        // Hex-A-Ring: blast explosion triggers solid ring/spawn tiles within blast radius (unified with Hex-A-Gone)
+        if (gameState.currentStage === 'hex_a_ring' && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+          const syncHost = !online.active || online.isHost;
+          for (let i = 0; i < hrTiles.length; i++) {
+            const ht = hrTiles[i];
+            if (!ht.activeInMatch || ht.state !== 'solid') continue;
+            const wAng = ht.theta + gameState.hrAngle;
+            const tx = ht.x;
+            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.rTop;
+            const tz = Math.sin(wAng) * ht.rTop;
+            const dist3D = Math.max(0, Math.hypot(tx - ball.x, ty - ball.y, tz - ball.z) - HR_CFG.HEX_R * 0.65);
+            if (dist3D < BLAST_CFG.EXPLODE_RADIUS * 0.88) {
+              triggerHexRingTile(ht, syncHost);
+            }
+          }
+          for (let i = 0; i < hrSpawnTiles.length; i++) {
+            const st = hrSpawnTiles[i];
+            if (st.state !== 'solid') continue;
+            const dist3D = Math.max(0, Math.hypot(st.x - ball.x, st.y - ball.y, st.z - ball.z) - 1.0);
+            if (dist3D < BLAST_CFG.EXPLODE_RADIUS * 0.88) {
+              triggerHexRingTile(st, syncHost);
+            }
+          }
+        }
+
         // Reset to yellow without respawning, increment explosionCount for purple cycle
         ball.armed = false;
         ball.fuseTime = 0;
@@ -13790,7 +13821,7 @@
           ? THREE.MathUtils.clamp(Math.round(online.roomData.hexRingLayers), 1, 3)
           : (gameState.hexRingLayers || 3);
         const roomHrSpeed = online.roomData && typeof online.roomData.hexRingSpeed === 'number'
-          ? THREE.MathUtils.clamp(Math.round(online.roomData.hexRingSpeed), 1, 5)
+          ? THREE.MathUtils.clamp(Math.round(online.roomData.hexRingSpeed), 1, 10)
           : (gameState.hexRingSpeed || 1);
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
@@ -14004,7 +14035,7 @@
             : THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3);
           const roomHrSpeed = (isPublic || isPrivRandom)
             ? 1
-            : THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+            : THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
           const roomBbAmount = (isPublic || isPrivRandom)
             ? rollRandomBbAmount()
             : ((gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal');
@@ -14401,7 +14432,7 @@
             gameState.hexRingLayers = THREE.MathUtils.clamp(Math.round(data.hexRingLayers), 1, 3);
           }
           if (typeof data.hexRingSpeed === 'number') {
-            gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(data.hexRingSpeed), 1, 5);
+            gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(data.hexRingSpeed), 1, 10);
           }
           if (data.hexRingGoneTiles && typeof data.hexRingGoneTiles === 'object' && gameState.currentStage === 'hex_a_ring') {
             for (const tid of Object.keys(data.hexRingGoneTiles)) {
@@ -14914,7 +14945,7 @@
             thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
-            hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5),
+            hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
             blastBallCount: THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8),
             knockbackMult: Number((gameState.knockbackMult || 1.0).toFixed(1)),
             updatedAt: Date.now()
@@ -15017,7 +15048,7 @@
             const hrBb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
             startPayload.roSameDir = false;
             startPayload.hexRingLayers = THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3);
-            startPayload.hexRingSpeed = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+            startPayload.hexRingSpeed = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
             startPayload.blastBallCount = hrBb;
             startPayload.knockbackMult = hrBb > 0 ? Number((gameState.knockbackMult || 1.0).toFixed(1)) : 1.0;
           } else if (!isQuick) {
@@ -15132,7 +15163,7 @@
           gameState.hexRingLayers = THREE.MathUtils.clamp(Math.round(roomData.hexRingLayers), 1, 3);
         }
         if (typeof roomData.hexRingSpeed === 'number') {
-          gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(roomData.hexRingSpeed), 1, 5);
+          gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(roomData.hexRingSpeed), 1, 10);
         }
         gameState.bbAmount = (roomData.bbAmount === 'off' || roomData.bbAmount === 'extra') ? roomData.bbAmount : 'normal';
         gameState.blastBallCount = typeof roomData.blastBallCount === 'number'
@@ -15804,7 +15835,7 @@
                 : fallbackProb);
           const stageMult = 1.0 / probA;
           const stgName = stgKey === 'hex_a_gone'
-            ? 'Hex'
+            ? 'Gone'
             : (stgKey === 'roll_off'
                 ? 'Roll'
                 : (stgKey === 'thin_ice'
@@ -17007,7 +17038,18 @@
         } else {
           ht.mesh.material = hrTriggeredMats;
         }
-        if (syncOnline) {
+        let nearPlayer = syncOnline;
+        if (!nearPlayer) {
+          if (ht.isSpawnTile) {
+            nearPlayer = Math.hypot(ht.x - player.x, ht.y - player.y, ht.z - player.z) < 16.0;
+          } else {
+            const wAng = ht.theta + gameState.hrAngle;
+            const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.rTop;
+            const tz = Math.sin(wAng) * ht.rTop;
+            nearPlayer = Math.hypot(ht.x - player.x, ty - player.y, tz - player.z) < 16.0;
+          }
+        }
+        if (nearPlayer) {
           sfx.playHexStep();
         }
         if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
@@ -17031,7 +17073,7 @@
             aliveCount++;
             ht.timer -= dt;
             const prog = 1 - Math.max(0, ht.timer) / HR_CFG.TRIGGER_DURATION;
-            ht.mesh.position.y = ht.rCenter - prog * 0.14;
+            ht.mesh.position.y = ht.rCenter - prog * 0.18;
             if (ht.timer <= 0) {
               ht.state = 'gone';
               ht.mesh.visible = false;
@@ -17043,7 +17085,7 @@
           if (st.state === 'triggered') {
             st.timer -= dt;
             const prog = 1 - Math.max(0, st.timer) / HR_CFG.TRIGGER_DURATION;
-            st.mesh.position.y = st.baseY - 0.21 - prog * 0.16;
+            st.mesh.position.y = st.baseY - 0.21 - prog * 0.18;
             if (st.timer <= 0) {
               st.state = 'gone';
               st.mesh.visible = false;
@@ -18032,7 +18074,7 @@
         }
 
         if (gameState.currentStage === 'hex_a_ring') {
-          const spdMult = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+          const spdMult = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
           if (gameState.phase === 'countdown') {
             gameState.hrOmega = 0;
           } else {
@@ -18071,6 +18113,14 @@
         if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
         if (player.slopeJumpTimer > 0) player.slopeJumpTimer = Math.max(0, player.slopeJumpTimer - dt);
         if (player.slopeJumpCooldown > 0) player.slopeJumpCooldown = Math.max(0, player.slopeJumpCooldown - dt);
+        if (player.lastSurfTimer > 0) {
+          player.lastSurfTimer = Math.max(0, player.lastSurfTimer - dt);
+          if (player.lastSurfTimer <= 0) {
+            player.groundSurfVx = 0;
+            player.groundSurfVy = 0;
+            player.groundSurfVz = 0;
+          }
+        }
 
         const SUBSTEPS = 4;
         const subDt = dt / SUBSTEPS;
@@ -18607,6 +18657,16 @@
               player.slopeJumpTimer = 0;
             }
 
+            // Inherit heavily damped surface inertia when jumping off moving platforms (Roll Off, Hex-A-Ring, etc.)
+            if (player.lastSurfTimer > 0) {
+              player.jumpSurfVx = player.groundSurfVx * 0.45;
+              player.jumpSurfVz = player.groundSurfVz * 0.45;
+              jumpVel += THREE.MathUtils.clamp(player.groundSurfVy * 0.15, -0.8, 1.4);
+              player.lastSurfTimer = 0;
+            } else {
+              player.jumpSurfVx = 0;
+              player.jumpSurfVz = 0;
+            }
             player.vy = jumpVel;
             player.grounded = false;
             player.coyoteTimer = 0;
@@ -18619,6 +18679,22 @@
           // 4) Integrate gravity & position (0.45x gravity only inside the blue low-gravity zone)
           const gravMult = isInLowGravityZone(player.x, player.y, player.z) ? 0.45 : 1.0;
           player.vy += PLAYER_CFG.GRAVITY * gravMult * subDt;
+          if (!player.grounded && (player.jumpSurfVx !== 0 || player.jumpSurfVz !== 0)) {
+            if (player.diveActive || player.tumbleTimer > 0) {
+              player.vx += player.jumpSurfVx * 0.5;
+              player.vz += player.jumpSurfVz * 0.5;
+              player.jumpSurfVx = 0;
+              player.jumpSurfVz = 0;
+            } else {
+              player.x += player.jumpSurfVx * subDt;
+              player.z += player.jumpSurfVz * subDt;
+              const inertiaDecay = Math.exp(-4.2 * subDt);
+              player.jumpSurfVx *= inertiaDecay;
+              player.jumpSurfVz *= inertiaDecay;
+              if (Math.abs(player.jumpSurfVx) < 0.01) player.jumpSurfVx = 0;
+              if (Math.abs(player.jumpSurfVz) < 0.01) player.jumpSurfVz = 0;
+            }
+          }
           player.x += player.vx * subDt;
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
@@ -18769,6 +18845,12 @@
               player.x += svx * subDt;
               player.y += svy * subDt;
               player.z += svz * subDt;
+              player.groundSurfVx = svx;
+              player.groundSurfVy = svy;
+              player.groundSurfVz = svz;
+              player.lastSurfTimer = PLAYER_CFG.COYOTE_TIME;
+              player.jumpSurfVx = 0;
+              player.jumpSurfVz = 0;
 
               if (c.onStand) c.onStand();
 
@@ -18842,6 +18924,10 @@
                     substepSlopeBestNy = ny;
                     substepSlopeNx = snx;
                     substepSlopeNz = snz;
+                    player.groundSurfVx = svx;
+                    player.groundSurfVy = svy;
+                    player.groundSurfVz = svz;
+                    player.lastSurfTimer = PLAYER_CFG.COYOTE_TIME;
                   }
                 }
               } else if (ny <= 0.12 && (Math.abs(svz) > 0.05 || Math.abs(svy) > 0.05)) {
@@ -20160,7 +20246,7 @@
           return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 Jump QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
         }
         if (tab === 'qmp_hex') {
-          return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Hex QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
+          return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Gone QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
         }
         if (tab === 'qmp_ro') {
           return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 Roll QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
@@ -20402,7 +20488,7 @@
           document.getElementById('hud-tiles-total').textContent = String(totalHr);
           if (speedPill) speedPill.style.display = '';
           document.getElementById('hud-speed-label').textContent = 'リング回転速度';
-          const spd = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+          const spd = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
           document.getElementById('hud-speed-mult').textContent = `×${spd}`;
           document.getElementById('hud-speed-ms').textContent = '(固定)';
           const radar = document.getElementById('tile-radar');
@@ -20647,14 +20733,29 @@
           ht.mesh.position.y = ht.rCenter;
           if (isAct) hrTotal++;
         }
+        const spawnSlot = online.active
+          ? online.mySlot
+          : Math.floor(Math.random() * ARENA.TILE_COUNT);
+        const activeHrSpawnSlots = new Set();
+        if (online.active) {
+          const freshPlayers = getFreshPlayersList();
+          for (let i = 0; i < freshPlayers.length; i++) {
+            const sIdx = ((Number(freshPlayers[i].slot) || 0) % ARENA.TILE_COUNT + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
+            activeHrSpawnSlots.add(sIdx);
+          }
+          activeHrSpawnSlots.add(((online.mySlot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT);
+        } else {
+          activeHrSpawnSlots.add(((spawnSlot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT);
+        }
         const hrSpawnY = HR_CFG.CENTER_Y + topHrR + HR_CFG.SPAWN_ELEV;
         for (let i = 0; i < hrSpawnTiles.length; i++) {
           const st = hrSpawnTiles[i];
-          st.state = 'solid';
+          const isUsedSlot = activeHrSpawnSlots.has(st.slotIdx);
+          st.state = isUsedSlot ? 'solid' : 'gone';
           st.timer = 0;
           st.y = hrSpawnY;
           st.baseY = hrSpawnY;
-          st.mesh.visible = true;
+          st.mesh.visible = isUsedSlot;
           st.mesh.position.set(st.x, hrSpawnY - 0.21, st.z);
           st.topMat.color.setHex(0xff6b47);
           st.topMat.emissive.setHex(0x000000);
@@ -20662,16 +20763,12 @@
           st.sideMat.color.setHex(0xd94524);
         }
         gameState.hrAngle = 0;
-        gameState.hrOmega = HR_CFG.BASE_OMEGA * THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+        gameState.hrOmega = HR_CFG.BASE_OMEGA * THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
         if (hrDrumPivot) hrDrumPivot.rotation.x = 0;
 
         gameState.remainingTiles = isHex ? hexMainTotal : (isTi ? tiTotal : (isBb ? bbTiles.length : (isHr ? hrTotal : ARENA.TILE_COUNT)));
         document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
         updateRadarVisuals();
-
-        const spawnSlot = online.active
-          ? online.mySlot
-          : Math.floor(Math.random() * ARENA.TILE_COUNT);
         const spawn = getSpawnForSlot(spawnSlot);
         player.x = spawn.x;
         player.y = isHex
@@ -20707,6 +20804,12 @@
         player.slopeNormalX = 0;
         player.slopeNormalZ = 0;
         player.roSlideTimer = 0;
+        player.groundSurfVx = 0;
+        player.groundSurfVy = 0;
+        player.groundSurfVz = 0;
+        player.lastSurfTimer = 0;
+        player.jumpSurfVx = 0;
+        player.jumpSurfVz = 0;
         player.jumpBuffer = 0;
         player.diveActive = false;
         player.diveRecoveryTimer = 0;
@@ -20733,8 +20836,8 @@
         gameState.maxSpeedMult = 1.0;
         gameState.nextDropTimer = 10.5;
         gameState.camYaw = spawn.camYaw;
-        gameState.camPitch = isHex ? 0.68 : 0.44;
-        gameState.camDist = isHex ? 9.2 : 7.8;
+        gameState.camPitch = isHex ? 0.68 : (isHr ? 0.58 : 0.44);
+        gameState.camDist = isHex ? 9.2 : (isHr ? 8.8 : 7.8);
         gameState.camShake = 0;
 
         const initDist = gameState.camDist;
@@ -21005,7 +21108,7 @@
             `🎡 ロールオフ <strong style="color:#7b1fa2;">${w.ro}%</strong><br />` +
             `🧊 パキパキアイス <strong style="color:#00838f;">${w.ti}%</strong><br />` +
             `💣 ブラストボール <strong style="color:#e64a19;">${w.bb}%</strong><br />` +
-            `💍 リングのノロイ <strong style="color:#1565c0;">${w.hr}%</strong>`;
+            `💍 リングのノロイ <strong style="color:#0ea85a;">${w.hr}%</strong>`;
           ['quick-weight-label', 'lobby-quick-weight-label'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = html;
@@ -21062,7 +21165,7 @@
           const expandedHtml =
             `<div>⚡ Total QMP: ${qmpVal}</div>` +
             `<div>🔄 Jump QMP: ${qmpJsVal}</div>` +
-            `<div>⬡ Hex QMP: ${qmpHexVal}</div>` +
+            `<div>⬡ Gone QMP: ${qmpHexVal}</div>` +
             `<div>🎡 Roll QMP: ${qmpRoVal}</div>` +
             `<div>🧊 Ice QMP: ${qmpTiVal}</div>` +
             `<div>💣 Blast QMP: ${qmpBbVal}</div>` +
@@ -22425,7 +22528,7 @@
           const hrSpeedSlider = document.getElementById('hr-speed-slider');
           const hrSpeedValEl = document.getElementById('hr-speed-val');
           if (hrSpeedSlider && hrSpeedValEl) {
-            const hs = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 5);
+            const hs = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
             hrSpeedSlider.value = String(hs);
             hrSpeedValEl.textContent = `×${hs}`;
             hrSpeedSlider.disabled = readOnly;
@@ -22673,7 +22776,7 @@
         if (hrSpeedSlider) {
           hrSpeedSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            gameState.hexRingSpeed = THREE.MathUtils.clamp(parseInt(hrSpeedSlider.value, 10) || 1, 1, 5);
+            gameState.hexRingSpeed = THREE.MathUtils.clamp(parseInt(hrSpeedSlider.value, 10) || 1, 1, 10);
             gameState.hrOmega = HR_CFG.BASE_OMEGA * gameState.hexRingSpeed;
             applySettingChange();
           });
