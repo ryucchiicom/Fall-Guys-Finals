@@ -6356,7 +6356,7 @@
         DIR: 1,
         BASE_OMEGA: 0.11,
         TRIGGER_DURATION: 0.65,
-        SPAWN_ELEV: 10.0,
+        SPAWN_ELEV: 5.0,
         CANNON_Z: -20.4,
         CANNON_Y: 8.6,
         CANNON_FIRE_DELAY: 1.0,
@@ -18657,11 +18657,11 @@
               player.slopeJumpTimer = 0;
             }
 
-            // Inherit heavily damped surface inertia when jumping off moving platforms (Roll Off, Hex-A-Ring, etc.)
+            // Inherit damped surface inertia when jumping off moving platforms (Roll Off, Hex-A-Ring, etc.)
             if (player.lastSurfTimer > 0) {
-              player.jumpSurfVx = player.groundSurfVx * 0.45;
-              player.jumpSurfVz = player.groundSurfVz * 0.45;
-              jumpVel += THREE.MathUtils.clamp(player.groundSurfVy * 0.15, -0.8, 1.4);
+              player.jumpSurfVx = player.groundSurfVx * 0.85;
+              player.jumpSurfVz = player.groundSurfVz * 0.85;
+              jumpVel += THREE.MathUtils.clamp(player.groundSurfVy * 0.30, -1.2, 2.2);
               player.lastSurfTimer = 0;
             } else {
               player.jumpSurfVx = 0;
@@ -18681,14 +18681,14 @@
           player.vy += PLAYER_CFG.GRAVITY * gravMult * subDt;
           if (!player.grounded && (player.jumpSurfVx !== 0 || player.jumpSurfVz !== 0)) {
             if (player.diveActive || player.tumbleTimer > 0) {
-              player.vx += player.jumpSurfVx * 0.5;
-              player.vz += player.jumpSurfVz * 0.5;
+              player.vx += player.jumpSurfVx * 0.7;
+              player.vz += player.jumpSurfVz * 0.7;
               player.jumpSurfVx = 0;
               player.jumpSurfVz = 0;
             } else {
               player.x += player.jumpSurfVx * subDt;
               player.z += player.jumpSurfVz * subDt;
-              const inertiaDecay = Math.exp(-4.2 * subDt);
+              const inertiaDecay = Math.exp(-2.6 * subDt);
               player.jumpSurfVx *= inertiaDecay;
               player.jumpSurfVz *= inertiaDecay;
               if (Math.abs(player.jumpSurfVx) < 0.01) player.jumpSurfVx = 0;
