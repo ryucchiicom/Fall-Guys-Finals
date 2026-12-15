@@ -9255,8 +9255,10 @@
         const cannonXs = [-2.4, 2.4, -7.0, 7.0];
         const cBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
         const cRimMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 65 });
-        const cPedMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
-        const cBaseMat = new THREE.MeshPhongMaterial({ color: 0x1644c9, shininess: 44 });
+        const hrBalloonTex = createCannonBalloonTexture();
+        const hrBalloonMat = new THREE.MeshPhongMaterial({ map: hrBalloonTex, shininess: 46 });
+        const hrBalloonNeckMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
+        const hrRopeMat = new THREE.MeshPhongMaterial({ color: 0xf5e6c8, shininess: 20 });
 
         for (let ci = 0; ci < cannonXs.length; ci++) {
           const cx = cannonXs[ci];
@@ -9268,18 +9270,46 @@
           baseGroup.position.set(cx, cy, cz);
           baseGroup.rotation.y = baseYaw;
 
-          const mountPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 15.8, 12), cBaseMat);
-          mountPillar.position.y = -8.2;
-          baseGroup.add(mountPillar);
+          // Hot-air balloon floating above the cannon (unified with Thin Ice & Hex-A-Gone)
+          const balloonGroup = new THREE.Group();
+          const envelope = new THREE.Mesh(new THREE.SphereGeometry(2.15, 22, 16), hrBalloonMat);
+          envelope.scale.set(1.0, 1.18, 1.0);
+          envelope.position.y = 5.4;
+          balloonGroup.add(envelope);
 
-          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.28, 0.75, 16), cPedMat);
-          turretBase.position.y = -0.65;
-          baseGroup.add(turretBase);
+          const lowerCone = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.56, 0.95, 18), hrBalloonNeckMat);
+          lowerCone.position.y = 3.15;
+          balloonGroup.add(lowerCone);
 
-          const turretCollar = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.14, 8, 18), cRimMat);
-          turretCollar.rotation.x = Math.PI * 0.5;
-          turretCollar.position.y = -0.26;
-          baseGroup.add(turretCollar);
+          const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.11, 8, 20), cRimMat);
+          neckRing.rotation.x = Math.PI * 0.5;
+          neckRing.position.y = 2.66;
+          balloonGroup.add(neckRing);
+
+          const ropeOffsets = [
+            [-0.44, -0.44, -0.78, -0.65],
+            [0.44, -0.44, 0.78, -0.65],
+            [-0.44, 0.44, -0.78, 0.65],
+            [0.44, 0.44, 0.78, 0.65]
+          ];
+          ropeOffsets.forEach(([tx, tz, bx, bz]) => {
+            const topP = new THREE.Vector3(tx, 2.66, tz);
+            const botP = new THREE.Vector3(bx, 0.35, bz);
+            const midP = topP.clone().add(botP).multiplyScalar(0.5);
+            const dir = botP.clone().sub(topP);
+            const len = dir.length();
+            const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 6), hrRopeMat);
+            rope.position.copy(midP);
+            rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+            balloonGroup.add(rope);
+          });
+
+          const harnessRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.10, 8, 20), cRimMat);
+          harnessRing.rotation.y = Math.PI * 0.5;
+          harnessRing.position.set(0, 0.02, 0.0);
+          balloonGroup.add(harnessRing);
+
+          baseGroup.add(balloonGroup);
 
           const barrelPivot = new THREE.Group();
           barrelPivot.rotation.x = -0.24;
@@ -12678,12 +12708,21 @@
           }
         }
 
-        // Hex-A-Ring: blast explosion triggers solid ring/spawn tiles within blast radius (unified with Hex-A-Gone)
+        // Hex-A-Ring: blast explosion triggers only topmost exposed ring tile per cell (shielding lower layers like Thin Ice)
         if (gameState.currentStage === 'hex_a_ring' && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
-          const syncHost = !online.active || online.isHost;
+          const topByCell = new Map();
           for (let i = 0; i < hrTiles.length; i++) {
             const ht = hrTiles[i];
-            if (!ht.activeInMatch || ht.state !== 'solid') continue;
+            if (!ht.activeInMatch || ht.state === 'gone') continue;
+            const key = `${ht.rowIndex}_${ht.colIndex}`;
+            const curTop = topByCell.get(key);
+            if (!curTop || ht.layerIdx > curTop.layerIdx) {
+              topByCell.set(key, ht);
+            }
+          }
+          const syncHost = !online.active || online.isHost;
+          for (const ht of topByCell.values()) {
+            if (ht.state !== 'solid') continue;
             const wAng = ht.theta + gameState.hrAngle;
             const tx = ht.x;
             const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.rTop;
@@ -12970,6 +13009,9 @@
         if (gameState.currentStage === 'hex_a_ring' && hrCannons.length > 0) {
           for (let ci = 0; ci < hrCannons.length; ci++) {
             const c = hrCannons[ci];
+            if (c.baseGroup.visible) {
+              c.baseGroup.position.y = c.y + Math.sin(gameState.envTime * 1.85 + c.idx * 1.55) * 0.42;
+            }
             if (c.recoil > 0) {
               c.recoil = Math.max(0, c.recoil - dt * 3.8);
               c.barrelPivot.position.z = -c.recoil * 0.72;
@@ -20486,11 +20528,7 @@
           document.getElementById('hud-tiles-label').textContent = `残りリングタイル(${activeHrLayers}段)`;
           document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
           document.getElementById('hud-tiles-total').textContent = String(totalHr);
-          if (speedPill) speedPill.style.display = '';
-          document.getElementById('hud-speed-label').textContent = 'リング回転速度';
-          const spd = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
-          document.getElementById('hud-speed-mult').textContent = `×${spd}`;
-          document.getElementById('hud-speed-ms').textContent = '(固定)';
+          if (speedPill) speedPill.style.display = 'none';
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
           updateRadarVisuals();
