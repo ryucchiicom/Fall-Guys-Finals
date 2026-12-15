@@ -370,6 +370,10 @@
       backdrop-filter: blur(5px);
     }
 
+    #host-leave-overlay {
+      z-index: 40;
+    }
+
     .fg-card {
       width: 100%;
       max-width: 490px;
@@ -2299,6 +2303,69 @@
       box-shadow: 0 0 0 5px rgba(255, 202, 40, 0.65), 0 4px 0 rgba(0, 0, 0, 0.28);
       filter: brightness(1.12);
     }
+    #room-share-overlay {
+      z-index: 35;
+    }
+
+    .room-share-qr-box {
+      width: 212px;
+      height: 212px;
+      margin: 4px auto 14px;
+      border-radius: 20px;
+      border: 3px solid #c9d8fa;
+      background: #ffffff;
+      box-shadow: inset 0 2px 8px rgba(106, 44, 145, 0.08);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .room-share-qr-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #6b5b8a;
+      letter-spacing: 1px;
+    }
+
+    .room-share-qr-img {
+      width: 100%;
+      height: 100%;
+      padding: 10px;
+      object-fit: contain;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+    }
+
+    .room-share-qr-img.loaded {
+      opacity: 1;
+    }
+
+    .room-share-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-height: 540px) {
+      .room-share-qr-box {
+        width: 144px;
+        height: 144px;
+        margin: 2px auto 8px;
+        border-radius: 16px;
+      }
+      .room-share-qr-img {
+        padding: 6px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2696,9 +2763,9 @@
         </div>
 
         <div class="option-group" style="margin-bottom:2px;">
-          <div class="option-title">
-            <span><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）</span>
-            <span id="settings-best-display" style="font-size:0.74rem; color:#7c4700;">--:--.- / --:--.-</span>
+          <div class="option-title" style="flex-wrap:wrap; gap:4px;">
+            <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）</span>
+            <span id="settings-best-display" style="font-size:0.72rem; color:#7c4700;">--:--.- / --:--.-</span>
           </div>
           <button class="fg-danger-btn" id="btn-delete-best">🗑️ ベスト記録を削除</button>
         </div>
@@ -2776,8 +2843,8 @@
           </div>
           <div class="option-desc">当たり判定がONのときのみ設定可能（相手を掴んで減速）</div>
           <div class="toggle-row" id="grab-picker">
-            <button class="mode-btn" data-val="on">🙌 ON</button>
-            <button class="mode-btn active" data-val="off">🚫 OFF</button>
+            <button class="mode-btn active" data-val="on">🙌 ON</button>
+            <button class="mode-btn" data-val="off">🚫 OFF</button>
           </div>
         </div>
 
@@ -2793,12 +2860,24 @@
           </div>
         </div>
 
+        <div class="option-group" id="opt-group-ro-samedir">
+          <div class="option-title">
+            <span>🔁 同方向回転</span>
+            <span style="font-size:0.7rem; color:#0277bd;">同方向ベストとして別保存</span>
+          </div>
+          <div class="option-desc">青とオレンジのドラムが同じ向きに回転します（回転方向は毎回ランダム）</div>
+          <div class="toggle-row" id="ro-samedir-picker">
+            <button class="mode-btn" data-val="on">🔁 ON</button>
+            <button class="mode-btn active" data-val="off">⇄ OFF（逆回転）</button>
+          </div>
+        </div>
+
         <div class="option-group" id="opt-group-blastball">
           <div class="option-title">
             <span>💣 ブラストボール生成数</span>
             <span style="font-size:0.7rem; color:#8674a6;">1個以上は記録更新なし</span>
           </div>
-          <div class="option-desc">掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）</div>
+          <div class="option-desc" id="blastball-desc">掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）</div>
           <div class="slider-row">
             <input type="range" id="blastball-slider" class="fg-slider" min="0" max="8" step="1" value="0" />
             <span class="slider-val-badge" id="blastball-val">OFF</span>
@@ -2810,7 +2889,7 @@
             <span>💥 吹っ飛び倍率（ネタ枠）</span>
             <span style="font-size:0.7rem; color:#8674a6;">1.0x以外は記録更新なし</span>
           </div>
-          <div class="option-desc">バーに当たったときの吹っ飛びの強さを変更します</div>
+          <div class="option-desc" id="knockback-desc">バーに当たったときの吹っ飛びの強さを変更します</div>
           <div class="slider-row">
             <input type="range" id="knockback-slider" class="fg-slider" min="1.0" max="10.0" step="0.5" value="1.0" />
             <span class="slider-val-badge" id="knockback-val">1.0x</span>
@@ -2897,6 +2976,10 @@
             <button class="fg-secondary-btn" id="btn-copy-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
 
+          <div id="lobby-share-link-wrap" style="margin-bottom:12px;">
+            <button class="fg-online-btn" id="btn-share-room-link" style="width:100%; font-size:0.88rem; padding:9px 12px;">🔗 リンクを共有</button>
+          </div>
+
           <div class="lobby-rule-summary-box">
             <div class="option-title" style="margin-bottom:2px;">
               <span>ルームのルール設定</span>
@@ -2930,11 +3013,37 @@
             ホストが対戦を開始するのを待っています...
           </div>
           <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
-          <div class="title-sub-actions">
+          <div class="title-sub-actions-3">
             <button class="fg-secondary-btn" id="btn-lobby-leave" style="width:100%;">退出</button>
             <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ 設定</button>
+            <button class="fg-settings-btn" id="btn-lobby-settings" style="width:100%;">🎨 カスタマイズ</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ROOM SHARE LINK & QR OVERLAY ================= -->
+  <div class="overlay hidden" id="room-share-overlay">
+    <div class="fg-card" style="max-width:380px;">
+      <div class="modal-banner">
+        <div class="modal-en">SHARE ROOM</div>
+        <div class="modal-jp" id="room-share-subtitle">招待リンクを共有</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="room-share-qr-box">
+          <div class="room-share-qr-loading" id="room-share-qr-loading">生成中…</div>
+          <img class="room-share-qr-img" id="room-share-qr-img" alt="ルーム招待QRコード" />
+        </div>
+        <div class="room-share-actions">
+          <button class="fg-secondary-btn" id="btn-room-share-copy" style="width:100%; padding:10px 8px;">📋 コピー</button>
+          <button class="fg-online-btn" id="btn-room-share-native" style="width:100%; padding:10px 8px; font-size:0.95rem;">📤 共有</button>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <button class="fg-primary-btn" id="btn-close-room-share" style="font-size:1.05rem; padding:11px 20px;">閉じる</button>
       </div>
     </div>
   </div>
@@ -2987,6 +3096,10 @@
           <div class="toggle-row" id="ranking-best-grav-picker">
             <button class="mode-btn active" data-bgrav="normal">通常</button>
             <button class="mode-btn" data-bgrav="lowgrav">🪶 低重力</button>
+          </div>
+          <div class="toggle-row" id="ranking-best-rot-picker" style="margin-top:6px; display:none;">
+            <button class="mode-btn active" data-brot="opposite">⇄ 逆回転（通常）</button>
+            <button class="mode-btn" data-brot="same">🔁 同方向回転</button>
           </div>
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
@@ -3479,6 +3592,18 @@
           this.bgmStepSec = 60 / this.bgmTempo / 4; // 16th-note step
           this.lowGravBgm = false;
 
+          // Screen-return / interruption recovery state
+          this.needsRecovery = false;
+          this.contextStalled = false;
+          this.wasHidden = false;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+          this._lastReturnRecoverAt = 0;
+          this._recoverSeq = 0;
+          this._verifyTimer = null;
+          this._bounceTimer = null;
+          this._recovering = false;
+
           // 64-step (4-bar) Final-Round Showdown motif (energetic, tense yet competitive, Final Fall vibe)
           this.leadPattern = [
             // Bar 1 (Em7 - punchy competitive showdown riff)
@@ -3521,10 +3646,14 @@
           return 440 * Math.pow(2, (midi - 69) / 12);
         }
 
-        applySilentModeSession() {
+        applySilentModeSession(forceRefresh = false) {
           try {
             if (navigator && navigator.audioSession) {
-              navigator.audioSession.type = this.playInSilentMode ? 'playback' : 'ambient';
+              const target = this.playInSilentMode ? 'playback' : 'ambient';
+              if (forceRefresh && this.playInSilentMode && navigator.audioSession.type === 'playback') {
+                navigator.audioSession.type = 'ambient';
+              }
+              navigator.audioSession.type = target;
             }
           } catch (_) {}
         }
@@ -3534,43 +3663,107 @@
           try {
             localStorage.setItem('fg_js_silent_audio', this.playInSilentMode ? '1' : '0');
           } catch (_) {}
-          this.applySilentModeSession();
+          this.applySilentModeSession(true);
+        }
+
+        _initContextGraph(ctx) {
+          this.ctx = ctx;
+
+          this.compressor = ctx.createDynamicsCompressor();
+          this.compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+          this.compressor.knee.setValueAtTime(18, ctx.currentTime);
+          this.compressor.ratio.setValueAtTime(4, ctx.currentTime);
+          this.compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+          this.compressor.release.setValueAtTime(0.14, ctx.currentTime);
+
+          this.masterGain = ctx.createGain();
+          this.masterGain.gain.setValueAtTime(0.92, ctx.currentTime);
+
+          this.bgmGain = ctx.createGain();
+          this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), ctx.currentTime);
+
+          this.sfxGain = ctx.createGain();
+          this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, ctx.currentTime);
+
+          this.bgmGain.connect(this.compressor);
+          this.sfxGain.connect(this.compressor);
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(ctx.destination);
+
+          const bufLen = ctx.sampleRate;
+          this.noiseBuffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+
+          ctx.onstatechange = () => {
+            if (this.ctx !== ctx) return;
+            if (ctx.state === 'interrupted') {
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+              this._lastKeepAliveTime = -1;
+            } else if (ctx.state === 'suspended') {
+              if (!document.hidden && !gameState.paused && this.bgmRunning && !this._recovering) {
+                this.needsRecovery = true;
+                this._clockConfirmedMoving = false;
+                this.resumeAll();
+              }
+            } else if (ctx.state === 'running') {
+              if (!document.hidden && !gameState.paused && this.bgmRunning) {
+                this.resumeBGM(true);
+              }
+            }
+          };
+        }
+
+        playSilentWake() {
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          try {
+            const buf = this.ctx.createBuffer(1, 1, this.ctx.sampleRate);
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+            src.connect(this.ctx.destination);
+            src.start(0);
+          } catch (_) {}
+        }
+
+        recreateContext() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.applySilentModeSession(true);
+          const oldCtx = this.ctx;
+          if (this.bgmTimerId) {
+            clearInterval(this.bgmTimerId);
+            this.bgmTimerId = null;
+          }
+          if (oldCtx) {
+            try { oldCtx.onstatechange = null; } catch (_) {}
+            try { oldCtx.close().catch(() => {}); } catch (_) {}
+          }
+          this.ctx = null;
+          const newCtx = new AudioCtx();
+          this._initContextGraph(newCtx);
+          this.contextStalled = false;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+          this.playSilentWake();
+          if (newCtx.state !== 'running') {
+            newCtx.resume().catch(() => {});
+          }
+          if (this.bgmRunning) {
+            this.bgmPaused = false;
+            this.resumeBGM(true);
+          }
+          return newCtx;
         }
 
         ensureContext() {
           this.applySilentModeSession();
-          if (!this.ctx) {
+          if (!this.ctx || this.ctx.state === 'closed') {
             const AudioCtx = window.AudioContext || window.webkitAudioContext;
             if (!AudioCtx) return null;
-            this.ctx = new AudioCtx();
-
-            this.compressor = this.ctx.createDynamicsCompressor();
-            this.compressor.threshold.setValueAtTime(-14, this.ctx.currentTime);
-            this.compressor.knee.setValueAtTime(18, this.ctx.currentTime);
-            this.compressor.ratio.setValueAtTime(4, this.ctx.currentTime);
-            this.compressor.attack.setValueAtTime(0.004, this.ctx.currentTime);
-            this.compressor.release.setValueAtTime(0.14, this.ctx.currentTime);
-
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.setValueAtTime(0.92, this.ctx.currentTime);
-
-            this.bgmGain = this.ctx.createGain();
-            this.bgmGain.gain.setValueAtTime(this.getMoodVolume(), this.ctx.currentTime);
-
-            this.sfxGain = this.ctx.createGain();
-            this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, this.ctx.currentTime);
-
-            this.bgmGain.connect(this.compressor);
-            this.sfxGain.connect(this.compressor);
-            this.compressor.connect(this.masterGain);
-            this.masterGain.connect(this.ctx.destination);
-
-            const bufLen = this.ctx.sampleRate;
-            this.noiseBuffer = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
-            const data = this.noiseBuffer.getChannelData(0);
-            for (let i = 0; i < bufLen; i++) {
-              data[i] = Math.random() * 2 - 1;
-            }
+            this._initContextGraph(new AudioCtx());
           }
 
           if (this.ctx.state !== 'running') {
@@ -3667,38 +3860,76 @@
           }
         }
 
-        resumeBGM() {
+        resumeBGM(force = false) {
           const ctx = this.ensureContext();
           if (!ctx) return;
           if (!this.bgmRunning) {
             this.startBGM();
             return;
           }
-          if (!this.bgmPaused) return;
+          if (!this.bgmPaused && !force && this.bgmTimerId) return;
 
+          const wasPaused = this.bgmPaused;
           this.bgmPaused = false;
-          this.bgmNextTime = ctx.currentTime + 0.05;
           const now = ctx.currentTime;
-          this.bgmGain.gain.cancelScheduledValues(now);
-          this.bgmGain.gain.setValueAtTime(0.0001, now);
-          this.bgmGain.gain.linearRampToValueAtTime(this.getMoodVolume(), now + 0.08);
+          if (wasPaused || !this.bgmTimerId || this.bgmNextTime < now - 0.2 || this.bgmNextTime > now + 0.6) {
+            this.bgmNextTime = now + 0.04;
+          }
+          const targetVol = this.getMoodVolume();
+          if (this.masterGain) {
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(0.92, now);
+          }
+          if (this.sfxGain) {
+            this.sfxGain.gain.cancelScheduledValues(now);
+            this.sfxGain.gain.setValueAtTime(0.95 * this.sfxVolume, now);
+          }
+          if (this.bgmGain) {
+            this.bgmGain.gain.cancelScheduledValues(now);
+            if (targetVol <= 0.0001) {
+              this.bgmGain.gain.setValueAtTime(0, now);
+            } else {
+              this.bgmGain.gain.setTargetAtTime(targetVol, now, 0.025);
+            }
+          }
 
           if (this.bgmTimerId) clearInterval(this.bgmTimerId);
           this.bgmTimerId = setInterval(() => this.schedulerTick(), 25);
         }
 
         suspendAll() {
+          if (this._bounceTimer) {
+            clearTimeout(this._bounceTimer);
+            this._bounceTimer = null;
+          }
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
           this.pauseBGM();
-          if (this.ctx && this.ctx.state === 'running') {
+          if (this.ctx && this.ctx.state !== 'closed' && this.ctx.state !== 'suspended') {
             this.ctx.suspend().catch(() => {});
           }
         }
 
+        handlePageHide() {
+          this.wasHidden = true;
+          this.needsRecovery = true;
+          this.contextStalled = false;
+          this._recoverSeq++;
+          this._recovering = false;
+          this.suspendAll();
+        }
+
         resumeAll() {
-          if (!this.ctx) return;
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          this.applySilentModeSession();
           const doResumeBgm = () => {
-            if (this.bgmRunning) {
-              this.resumeBGM();
+            if (!document.hidden && !gameState.paused && this.bgmRunning) {
+              this.playSilentWake();
+              this.resumeBGM(true);
             }
           };
           if (this.ctx.state !== 'running') {
@@ -3708,20 +3939,193 @@
           }
         }
 
-        // Reliable Pause -> 0.1s wait -> Resume cycle (matching manual ≡ -> Resume)
-        bounceResume() {
-          if (!this.ctx || !this.bgmRunning) return;
+        verifyAudioHealth(seq) {
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+          if (!this.ctx || this.ctx.state === 'closed') return;
+          const startTime = this.ctx.currentTime;
+          this._verifyTimer = setTimeout(() => {
+            this._verifyTimer = null;
+            if (seq !== this._recoverSeq || document.hidden || gameState.paused || !this.ctx) return;
+            if (this.ctx.state === 'running' && this.ctx.currentTime > startTime + 0.04) {
+              this._clockConfirmedMoving = true;
+              this.contextStalled = false;
+              this.needsRecovery = false;
+              this.wasHidden = false;
+              if (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId)) {
+                this.resumeBGM(true);
+              }
+            } else if (this.ctx.state === 'running' && this.ctx.currentTime <= startTime + 0.01) {
+              this.contextStalled = true;
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+            } else {
+              this.needsRecovery = true;
+              this._clockConfirmedMoving = false;
+            }
+          }, 260);
+        }
+
+        // Automatic Pause -> Resume cycle on screen return (matches manual Pause -> Resume)
+        recoverOnReturn(force = false) {
+          if (!this.ctx || document.hidden || gameState.paused) return;
+          const needsIt = force || this.wasHidden || this.needsRecovery || this.contextStalled ||
+            this.ctx.state !== 'running' || (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId));
+          if (!needsIt) return;
+
+          const nowPerf = performance.now();
+          if (!force && nowPerf - this._lastReturnRecoverAt < 180) return;
+          this._lastReturnRecoverAt = nowPerf;
+
           if (this._bounceTimer) {
             clearTimeout(this._bounceTimer);
             this._bounceTimer = null;
           }
-          this.suspendAll();
-          this._bounceTimer = setTimeout(() => {
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+
+          const seq = ++this._recoverSeq;
+          this._recovering = true;
+          this.needsRecovery = true;
+          this._clockConfirmedMoving = false;
+          this._lastKeepAliveTime = -1;
+
+          this.applySilentModeSession(true);
+          this.pauseBGM();
+
+          const finishResume = () => {
+            if (seq !== this._recoverSeq) return;
+            this._bounceTimer = setTimeout(() => {
+              this._bounceTimer = null;
+              if (seq !== this._recoverSeq) return;
+              this._recovering = false;
+              if (document.hidden || gameState.paused || !this.ctx) return;
+
+              this.applySilentModeSession();
+              this.playSilentWake();
+              const onResumed = () => {
+                if (seq !== this._recoverSeq || document.hidden || gameState.paused) return;
+                this.playSilentWake();
+                if (this.bgmRunning) this.resumeBGM(true);
+                this.verifyAudioHealth(seq);
+              };
+              if (this.ctx.state !== 'running') {
+                this.ctx.resume().then(onResumed).catch(() => {});
+                if (this.bgmRunning) this.resumeBGM(true);
+                this.verifyAudioHealth(seq);
+              } else {
+                onResumed();
+              }
+            }, 60);
+          };
+
+          if (this.ctx.state !== 'suspended' && this.ctx.state !== 'closed') {
+            let settled = false;
+            const onceFinish = () => {
+              if (settled) return;
+              settled = true;
+              finishResume();
+            };
+            this.ctx.suspend().then(onceFinish).catch(onceFinish);
+            setTimeout(onceFinish, 100);
+          } else {
+            finishResume();
+          }
+        }
+
+        // Synchronous user-gesture recovery (NEVER defers ctx.resume() into setTimeout)
+        recoverFromGesture(force = false) {
+          this.unlock();
+          if (gameState.paused && !force) return;
+
+          const broken = force || this.needsRecovery || this.wasHidden || this.contextStalled ||
+            !this.ctx || this.ctx.state !== 'running' ||
+            (this.bgmRunning && (this.bgmPaused || !this.bgmTimerId));
+          if (!broken) return;
+
+          if (this._bounceTimer) {
+            clearTimeout(this._bounceTimer);
             this._bounceTimer = null;
-            if (!document.hidden && !gameState.paused) {
-              this.resumeAll();
+          }
+          if (this._verifyTimer) {
+            clearTimeout(this._verifyTimer);
+            this._verifyTimer = null;
+          }
+
+          const seq = ++this._recoverSeq;
+          this._recovering = false;
+          this._lastKeepAliveTime = -1;
+          this.applySilentModeSession(true);
+
+          if (!this.ctx || this.ctx.state === 'closed' || this.contextStalled) {
+            this.recreateContext();
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          if (this.ctx.state !== 'running') {
+            this.ctx.resume().then(() => {
+              if (seq !== this._recoverSeq || document.hidden || (gameState.paused && !force)) return;
+              this.playSilentWake();
+              if (this.bgmRunning) this.resumeBGM(true);
+              this.verifyAudioHealth(seq);
+            }).catch(() => {});
+            this.playSilentWake();
+            if (this.bgmRunning) this.resumeBGM(true);
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          // Context claims 'running' after background return without confirmed advancing clock -> rebuild cleanly inside gesture
+          if ((this.wasHidden || this.needsRecovery) && !this._clockConfirmedMoving) {
+            this.recreateContext();
+            this.verifyAudioHealth(seq);
+            return;
+          }
+
+          this.playSilentWake();
+          if (this.bgmRunning) this.resumeBGM(true);
+          this.verifyAudioHealth(seq);
+        }
+
+        keepAliveTick() {
+          if (!this.ctx || !this.bgmRunning || document.hidden || gameState.paused) return;
+          if (this._recovering) return;
+
+          const curTime = this.ctx.currentTime;
+          if (this.ctx.state === 'running') {
+            if (this._lastKeepAliveTime >= 0) {
+              if (curTime > this._lastKeepAliveTime + 0.05) {
+                this._clockConfirmedMoving = true;
+                this.contextStalled = false;
+                if (this.bgmPaused || !this.bgmTimerId || this.needsRecovery) {
+                  this.resumeBGM(true);
+                  this.needsRecovery = false;
+                  this.wasHidden = false;
+                }
+              } else if (curTime <= this._lastKeepAliveTime + 0.005) {
+                this.contextStalled = true;
+                this.needsRecovery = true;
+                this._clockConfirmedMoving = false;
+                if (performance.now() - this._lastReturnRecoverAt > 1500) {
+                  this.recoverOnReturn(true);
+                }
+              }
             }
-          }, 100);
+          } else {
+            this.needsRecovery = true;
+            this._clockConfirmedMoving = false;
+            this.resumeAll();
+          }
+          this._lastKeepAliveTime = curTime;
+        }
+
+        bounceResume() {
+          this.recoverOnReturn(true);
         }
 
         resetAudio(mood = 'playing') {
@@ -3772,7 +4176,7 @@
           if (this.ctx.state !== 'running') return;
 
           const lookahead = 0.13;
-          if (this.bgmNextTime < this.ctx.currentTime - 0.25) {
+          if (this.bgmNextTime < this.ctx.currentTime - 0.25 || this.bgmNextTime > this.ctx.currentTime + 1.0) {
             this.bgmNextTime = this.ctx.currentTime + 0.04;
           }
 
@@ -4699,6 +5103,13 @@
           { type: 'solid', obs: 'wall_blue' },
           { type: 'solid', obs: null },
           { type: 'solid', obs: null }
+        ],
+        // 4 Blast Ball spawn pad candidates (max 2 per drum, all on obstacle-free solid segments)
+        BLAST_SPAWN_CANDIDATES: [
+          { drumIdx: 0, segIdx: 0,  localX: 0 },
+          { drumIdx: 0, segIdx: 6,  localX: 0 },
+          { drumIdx: 1, segIdx: 10, localX: 0 },
+          { drumIdx: 1, segIdx: 3,  localX: 0 }
         ]
       };
 
@@ -6622,8 +7033,9 @@
         minRemainingTiles: 2,
         endlessMode: false,
         playerCollision: true,
-        grabEnabled: false,
+        grabEnabled: true,
         lowGravity: false,
+        roSameDir: false,
         blastBallCount: 0,
         knockbackMult: 1.0
       };
@@ -6659,6 +7071,14 @@
         if (setting === 'jump_showdown') return 'jump_showdown';
         const stages = ['jump_showdown', 'hex_a_gone', 'roll_off'];
         return stages[Math.floor(Math.random() * stages.length)];
+      }
+
+      // Unified random Blast Ball rule (10% chance for Blast Ball on JS & RO, matching JS count spec)
+      function rollRandomBlastBallCount(stage) {
+        if (stage === 'jump_showdown' || stage === 'roll_off') {
+          return Math.random() < 0.1 ? 3 : 0;
+        }
+        return 0;
       }
 
       // New QMP formula: initial 1000, reference (EV=0) = 2000, 5x larger delta, optional weightMult (1/a for stage QMP)
@@ -6703,8 +7123,9 @@
             minRemainingTiles: minTiles,
             endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
             playerCollision: col,
-            grabEnabled: col && typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : false,
+            grabEnabled: col && (typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : DEFAULT_SETTINGS.grabEnabled),
             lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
+            roSameDir: typeof parsed.roSameDir === 'boolean' ? parsed.roSameDir : DEFAULT_SETTINGS.roSameDir,
             blastBallCount: bb,
             knockbackMult: kb
           };
@@ -6722,6 +7143,7 @@
             playerCollision: gameState.playerCollision,
             grabEnabled: gameState.playerCollision ? gameState.grabEnabled : false,
             lowGravity: gameState.lowGravity,
+            roSameDir: Boolean(gameState.roSameDir),
             blastBallCount: gameState.blastBallCount,
             knockbackMult: gameState.knockbackMult
           }));
@@ -6885,6 +7307,8 @@
           bestTimeLowGrav: gameState.bestTimeLowGrav || 0,
           bestTimeRo: gameState.bestTimeRo || 0,
           bestTimeRoLowGrav: gameState.bestTimeRoLowGrav || 0,
+          bestTimeRoSameDir: gameState.bestTimeRoSameDir || 0,
+          bestTimeRoLowGravSameDir: gameState.bestTimeRoLowGravSameDir || 0,
           doubleJumpDive: Boolean(gameState.doubleJumpDive),
           pauseOnJump: Boolean(gameState.pauseOnJump),
           bgmVolume: Math.round((sfx.bgmVolume || 0) * 100),
@@ -6903,6 +7327,8 @@
           (d.bestTimeLowGrav || 0) > 0 ||
           (d.bestTimeRo || 0) > 0 ||
           (d.bestTimeRoLowGrav || 0) > 0 ||
+          (d.bestTimeRoSameDir || 0) > 0 ||
+          (d.bestTimeRoLowGravSameDir || 0) > 0 ||
           (d.qmp || 1000) !== 1000 ||
           (d.qmpJs || 1000) !== 1000 ||
           (d.qmpHex || 1000) !== 1000 ||
@@ -6922,6 +7348,8 @@
           Math.abs((a.bestTimeLowGrav || 0) - (b.bestTimeLowGrav || 0)) > 0.05 ||
           Math.abs((a.bestTimeRo || 0) - (b.bestTimeRo || 0)) > 0.05 ||
           Math.abs((a.bestTimeRoLowGrav || 0) - (b.bestTimeRoLowGrav || 0)) > 0.05 ||
+          Math.abs((a.bestTimeRoSameDir || 0) - (b.bestTimeRoSameDir || 0)) > 0.05 ||
+          Math.abs((a.bestTimeRoLowGravSameDir || 0) - (b.bestTimeRoLowGravSameDir || 0)) > 0.05 ||
           (a.name || '') !== (b.name || '')
         );
       }
@@ -6962,7 +7390,9 @@
             ['bestTime', 'fg_js_best_time'],
             ['bestTimeLowGrav', 'fg_js_best_time_lowgrav'],
             ['bestTimeRo', 'fg_ro_best_time'],
-            ['bestTimeRoLowGrav', 'fg_ro_best_time_lowgrav']
+            ['bestTimeRoLowGrav', 'fg_ro_best_time_lowgrav'],
+            ['bestTimeRoSameDir', 'fg_ro_best_time_samedir'],
+            ['bestTimeRoLowGravSameDir', 'fg_ro_best_time_lowgrav_samedir']
           ];
           bestFields.forEach(([prop, key]) => {
             if (typeof data[prop] === 'number' && Number.isFinite(data[prop]) && data[prop] >= 0) {
@@ -7036,6 +7466,7 @@
             if (typeof st.playerCollision === 'boolean') gameState.playerCollision = st.playerCollision;
             if (typeof st.grabEnabled === 'boolean') gameState.grabEnabled = gameState.playerCollision && st.grabEnabled;
             if (typeof st.lowGravity === 'boolean') gameState.lowGravity = st.lowGravity;
+            if (typeof st.roSameDir === 'boolean') gameState.roSameDir = st.roSameDir;
             if (typeof st.blastBallCount === 'number') gameState.blastBallCount = st.blastBallCount;
             if (typeof st.knockbackMult === 'number') gameState.knockbackMult = st.knockbackMult;
             saveLocalSettings();
@@ -7082,7 +7513,7 @@
           `<div>Total QMP: <strong>${d.qmp || 1000}</strong></div>` +
           `<div style="font-size:0.68rem; color:#6b5b8a;">(JS ${d.qmpJs || 1000} / Hex ${d.qmpHex || 1000} / RO ${d.qmpRo || 1000})</div>` +
           `<div>JS BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
-          `<div>RO BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)}</div>`
+          `<div>RO BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / 🔁${f(d.bestTimeRoSameDir)} / 🪶🔁${f(d.bestTimeRoLowGravSameDir)}</div>`
         );
       }
 
@@ -7228,11 +7659,14 @@
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
         lowGravity: initialSettings.lowGravity,
+        roSameDir: initialSettings.roSameDir,
+        roSameDirSign: 1,
         blastBallCount: initialSettings.blastBallCount,
         knockbackMult: initialSettings.knockbackMult,
         showBothBests: false,
         showAllQmp: false,
         customizeSource: 'title', // 'title' | 'lobby'
+        settingsSource: 'title', // 'title' | 'lobby'
         quickWins: (() => {
           try {
             const v = parseInt(localStorage.getItem('fg_js_quick_wins') || '0', 10);
@@ -7272,6 +7706,8 @@
         bestTimeLowGrav: parseFloat(localStorage.getItem('fg_js_best_time_lowgrav') || '0'),
         bestTimeRo: parseFloat(localStorage.getItem('fg_ro_best_time') || '0'),
         bestTimeRoLowGrav: parseFloat(localStorage.getItem('fg_ro_best_time_lowgrav') || '0'),
+        bestTimeRoSameDir: parseFloat(localStorage.getItem('fg_ro_best_time_samedir') || '0'),
+        bestTimeRoLowGravSameDir: parseFloat(localStorage.getItem('fg_ro_best_time_lowgrav_samedir') || '0'),
         rankingTab: 'normal',
 
         lowerAngle: 0,
@@ -7361,7 +7797,116 @@
       };
 
       let blastBalls = [];
+      let rollOffBlastPads = [];
+      let blastPadTexture = null;
       let lastHostBallSync = 0;
+
+      function createBlastPadTexture() {
+        if (blastPadTexture) return blastPadTexture;
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        const cx = 256;
+        const cy = 256;
+        const outerR = 252;
+        const innerRingOuter = 148;
+        const innerCenterR = 118;
+
+        ctx.clearRect(0, 0, 512, 512);
+
+        // Outer alternating vibrant pink & white radial stripes (24 segments)
+        const stripeCount = 24;
+        const step = (Math.PI * 2) / stripeCount;
+        for (let i = 0; i < stripeCount; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerR, i * step, (i + 1) * step);
+          ctx.closePath();
+          ctx.fillStyle = i % 2 === 0 ? '#ff0088' : '#ffffff';
+          ctx.fill();
+        }
+
+        // Thin hot-pink outer rim bevel
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 4, 0, Math.PI * 2);
+        ctx.lineWidth = 10;
+        ctx.strokeStyle = '#e6007a';
+        ctx.stroke();
+
+        // Crisp white inner bezel ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerRingOuter, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Subtle shadow around recessed pink center
+        const centerGrad = ctx.createRadialGradient(cx, cy - 10, 12, cx, cy, innerCenterR);
+        centerGrad.addColorStop(0.0, '#ff1493');
+        centerGrad.addColorStop(0.78, '#ff0084');
+        centerGrad.addColorStop(1.0, '#d6006e');
+        ctx.beginPath();
+        ctx.arc(cx, cy, innerCenterR, 0, Math.PI * 2);
+        ctx.fillStyle = centerGrad;
+        ctx.fill();
+
+        blastPadTexture = new THREE.CanvasTexture(canvas);
+        blastPadTexture.encoding = THREE.sRGBEncoding;
+        return blastPadTexture;
+      }
+
+      function createBlastSpawnPadMesh() {
+        const topMat = new THREE.MeshPhongMaterial({
+          map: createBlastPadTexture(),
+          shininess: 48
+        });
+        const sideMat = new THREE.MeshPhongMaterial({
+          color: 0xe6007a,
+          shininess: 52
+        });
+        const geo = new THREE.CylinderGeometry(1.14, 1.24, 0.22, 32);
+        const mesh = new THREE.Mesh(geo, [sideMat, topMat, sideMat]);
+        mesh.receiveShadow = true;
+        return mesh;
+      }
+
+      function clearRollOffBlastPads() {
+        for (const pad of rollOffBlastPads) {
+          if (pad.parent) pad.parent.remove(pad.holder);
+          if (pad.mesh) {
+            pad.mesh.geometry.dispose();
+            if (Array.isArray(pad.mesh.material)) {
+              pad.mesh.material.forEach((m) => m.dispose());
+            } else if (pad.mesh.material) {
+              pad.mesh.material.dispose();
+            }
+          }
+        }
+        rollOffBlastPads = [];
+      }
+
+      function getRollOffPadWorldPose(drumIdx, localAng, localX) {
+        const d = rollOffDrums[drumIdx];
+        const wAng = localAng + (d ? d.angle : 0);
+        const cosA = Math.cos(wAng);
+        const sinA = Math.sin(wAng);
+        const rPad = RO_CFG.RADIUS + 0.13 + BLAST_CFG.RADIUS;
+        return {
+          x: (d ? d.x : 0) + localX,
+          y: RO_CFG.CENTER_Y + cosA * rPad,
+          z: sinA * rPad,
+          nx: 0,
+          ny: cosA,
+          nz: sinA,
+          wAng
+        };
+      }
+
+      function spawnBlastRespawnEffect(pos) {
+        spawnGrabRing(pos, 0xff2e93, 0.35, 2.55, 0.36);
+        spawnGrabRing(pos, 0xffeb3b, 0.20, 1.85, 0.28);
+        spawnBurst(pos, 16, [0xffd52e, 0xff2e93, 0xffffff], 2.0, 6.2, 2.6);
+      }
 
       function createBlastBallMesh() {
         const root = new THREE.Group();
@@ -7435,6 +7980,7 @@
         }
         blastBalls = [];
         player.heldBallId = null;
+        clearRollOffBlastPads();
       }
 
       function getValidBlastSpawnSlots() {
@@ -7448,6 +7994,32 @@
       }
 
       function respawnBlastBall(ball) {
+        if (ball.isRoBall) {
+          const pose = getRollOffPadWorldPose(ball.roDrumIdx, ball.roLocalAng, ball.roLocalX);
+          ball.active = true;
+          ball.pinned = true;
+          ball.x = pose.x;
+          ball.y = pose.y;
+          ball.z = pose.z;
+          ball.vx = 0;
+          ball.vy = 0;
+          ball.vz = 0;
+          ball.holderId = null;
+          ball.armed = false;
+          ball.fuseTime = 0;
+          ball.lastFlashOn = false;
+          ball.explosionCount = 0;
+          ball.mesh.root.visible = true;
+          ball.mesh.root.position.set(ball.x, ball.y, ball.z);
+          ball.mesh.root.rotation.set(pose.wAng, 0, 0);
+          ball.mesh.shadow.visible = false;
+          ball.mesh.bodyMat.color.setHex(0xffd52e);
+          ball.mesh.bodyMat.emissive.setHex(0x000000);
+          ball.mesh.bodyMat.emissiveIntensity = 0;
+          spawnBlastRespawnEffect(new THREE.Vector3(ball.x, ball.y, ball.z));
+          return;
+        }
+
         const valid = getValidBlastSpawnSlots();
         if (valid.length === 0) {
           ball.active = false;
@@ -7459,6 +8031,7 @@
         const slot = valid[Math.floor(rVal * valid.length)];
         const sp = getSpawnForSlot(slot);
         ball.active = true;
+        ball.pinned = false;
         ball.x = sp.x;
         ball.y = BLAST_CFG.SPAWN_Y;
         ball.z = sp.z;
@@ -7471,9 +8044,11 @@
         ball.lastFlashOn = false;
         ball.explosionCount = 0;
         ball.mesh.root.visible = true;
+        ball.mesh.root.position.set(ball.x, ball.y, ball.z);
         ball.mesh.bodyMat.color.setHex(0xffd52e);
         ball.mesh.bodyMat.emissive.setHex(0x000000);
         ball.mesh.bodyMat.emissiveIntensity = 0;
+        spawnBlastRespawnEffect(new THREE.Vector3(ball.x, ball.y, ball.z));
       }
 
       function spawnInitialBlastBalls() {
@@ -7482,6 +8057,65 @@
         if (online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby') {
           return;
         }
+
+        if (gameState.currentStage === 'roll_off') {
+          const count = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
+          if (count <= 0 || rollOffDrums.length < 2) return;
+
+          const cands = RO_CFG.BLAST_SPAWN_CANDIDATES;
+          const indices = cands.map((_, idx) => idx);
+          for (let i = indices.length - 1; i > 0; i--) {
+            const rVal = online.active ? nextMatchRand() : Math.random();
+            const j = Math.floor(rVal * (i + 1));
+            const tmp = indices[i];
+            indices[i] = indices[j];
+            indices[j] = tmp;
+          }
+
+          const segStep = (Math.PI * 2) / RO_CFG.SEGMENTS;
+          for (let i = 0; i < count; i++) {
+            const c = cands[indices[i]];
+            const localAng = (c.segIdx + 0.5) * segStep;
+            const drum = rollOffDrums[c.drumIdx];
+            const padHolder = new THREE.Group();
+            padHolder.rotation.x = localAng;
+            const padMesh = createBlastSpawnPadMesh();
+            padMesh.position.set(c.localX, RO_CFG.RADIUS + 0.02, 0);
+            padHolder.add(padMesh);
+            drum.pivot.add(padHolder);
+            rollOffBlastPads.push({ parent: drum.pivot, holder: padHolder, mesh: padMesh });
+
+            const pose = getRollOffPadWorldPose(c.drumIdx, localAng, c.localX);
+            const mesh = createBlastBallMesh();
+            const ball = {
+              id: i,
+              active: true,
+              isRoBall: true,
+              pinned: true,
+              roDrumIdx: c.drumIdx,
+              roLocalAng: localAng,
+              roLocalX: c.localX,
+              x: pose.x,
+              y: pose.y,
+              z: pose.z,
+              vx: 0,
+              vy: 0,
+              vz: 0,
+              holderId: null,
+              armed: false,
+              fuseTime: 0,
+              lastFlashOn: false,
+              explosionCount: 0,
+              mesh
+            };
+            mesh.root.position.set(ball.x, ball.y, ball.z);
+            mesh.root.rotation.set(pose.wAng, 0, 0);
+            mesh.shadow.visible = false;
+            blastBalls.push(ball);
+          }
+          return;
+        }
+
         const count = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8);
         if (count <= 0) return;
 
@@ -7501,6 +8135,8 @@
           const ball = {
             id: i,
             active: true,
+            isRoBall: false,
+            pinned: false,
             x: sp.x,
             y: BLAST_CFG.SPAWN_Y,
             z: sp.z,
@@ -7583,7 +8219,7 @@
           }
         }
 
-        // Chain explosion: launch nearby blast balls like players & start their fast 2nd-phase fuse
+        // Chain explosion: launch nearby blast balls (including pinned RO balls) & start their fast 2nd-phase fuse
         const phase1DurChain = BLAST_CFG.PHASE1_LOOPS * 2 * BLAST_CFG.PHASE1_STEP;
         for (const other of blastBalls) {
           if (other.id === ball.id || !other.active) continue;
@@ -7592,6 +8228,7 @@
           const bz = other.z - ball.z;
           const dist = Math.hypot(bx, by, bz);
           if (dist < BLAST_CFG.EXPLODE_RADIUS) {
+            other.pinned = false;
             if (other.holderId === online.myId) {
               player.heldBallId = null;
             }
@@ -7698,8 +8335,20 @@
             }
           }
 
-          // 2) Position update: held vs free physics
-          if (ball.holderId === online.myId && player.heldBallId === ball.id) {
+          // 2) Position update: Roll Off pinned-to-pad vs held vs free physics
+          if (ball.pinned && ball.isRoBall) {
+            const pose = getRollOffPadWorldPose(ball.roDrumIdx, ball.roLocalAng, ball.roLocalX);
+            ball.x = pose.x;
+            ball.y = pose.y;
+            ball.z = pose.z;
+            ball.vx = 0;
+            ball.vy = 0;
+            ball.vz = 0;
+            ball.mesh.root.position.set(ball.x, ball.y, ball.z);
+            ball.mesh.root.rotation.set(pose.wAng, 0, 0);
+            ball.mesh.shadow.visible = false;
+            continue;
+          } else if (ball.holderId === online.myId && player.heldBallId === ball.id) {
             const dirX = Math.sin(player.facing);
             const dirZ = Math.cos(player.facing);
             ball.x = player.x + dirX * 0.88;
@@ -7733,56 +8382,192 @@
             ball.vx *= Math.max(0, 1 - 0.85 * dt);
             ball.vz *= Math.max(0, 1 - 0.85 * dt);
 
-            // Tile floor bounce
-            const supY = getSupportingTileHeight(ball.x, ball.z);
-            if (supY !== null && ball.y - BLAST_CFG.RADIUS <= supY && ball.y - BLAST_CFG.RADIUS >= supY - 0.85 && ball.vy <= 0) {
-              ball.y = supY + BLAST_CFG.RADIUS;
-              if (Math.abs(ball.vy) > 2.2) {
-                ball.vy = -ball.vy * 0.46;
-              } else {
-                ball.vy = 0;
-                ball.vx *= Math.max(0, 1 - 3.0 * dt);
-                ball.vz *= Math.max(0, 1 - 3.0 * dt);
+            if (gameState.currentStage === 'roll_off') {
+              // Roll Off rotating drum surface bounce, tangential carry & player-like steep slope sliding
+              const roInfo = getRollOffSupportInfo(ball.x, ball.z);
+              if (roInfo && ball.y - BLAST_CFG.RADIUS <= roInfo.y + 0.08 && ball.y - BLAST_CFG.RADIUS >= roInfo.y - 1.35 && ball.vy <= 0.5) {
+                ball.y = roInfo.y + BLAST_CFG.RADIUS;
+                const tangVz = roInfo.drum.dir * gameState.roOmega * (roInfo.y - RO_CFG.CENTER_Y);
+                ball.z += tangVz * dt;
+                if (roInfo.tooSteep) {
+                  // Same steep-slope rapid slide as player (>48 deg)
+                  const slideSign = Math.sign(roInfo.worldAng) || 1;
+                  ball.vz += slideSign * 38.0 * dt;
+                  ball.vy = Math.min(ball.vy, -6.5);
+                } else {
+                  ball.vz += Math.sin(roInfo.worldAng) * 20.0 * dt;
+                  if (Math.abs(ball.vy) > 2.2) {
+                    ball.vy = -ball.vy * 0.46;
+                  } else {
+                    ball.vy = 0;
+                    ball.vx *= Math.max(0, 1 - 2.2 * dt);
+                    ball.vz *= Math.max(0, 1 - 1.1 * dt);
+                  }
+                }
               }
-            }
 
-            // Hub & outer fence collision
-            const distC = Math.hypot(ball.x, ball.z);
-            const minHub = ARENA.HUB_RADIUS + BLAST_CFG.RADIUS;
-            if (distC < minHub && ball.y < BAR_CFG.UPPER_Y + 1.5 && ball.y > -2.0) {
-              const nx = distC > 1e-4 ? ball.x / distC : 1;
-              const nz = distC > 1e-4 ? ball.z / distC : 0;
-              ball.x = nx * minHub;
-              ball.z = nz * minHub;
-              const vn = ball.vx * nx + ball.vz * nz;
-              if (vn < 0) {
-                ball.vx -= vn * nx * 1.4;
-                ball.vz -= vn * nz * 1.4;
+              // Roll Off obstacle collisions (bumpers & walls)
+              const R = RO_CFG.RADIUS;
+              for (let di = 0; di < rollOffDrums.length; di++) {
+                const d = rollOffDrums[di];
+                for (let si = 0; si < d.slices.length; si++) {
+                  const obsList = d.slices[si].obsList;
+                  if (!obsList || obsList.length === 0) continue;
+                  for (let oi = 0; oi < obsList.length; oi++) {
+                    const obs = obsList[oi];
+                    const wAng = obs.localAng + d.angle;
+                    const cosA = Math.cos(wAng);
+                    const sinA = Math.sin(wAng);
+                    if (cosA < -0.15) continue;
+
+                    const ox = d.x + obs.localX;
+                    const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
+                    const oz = sinA * (R + obs.height * 0.48);
+
+                    if (obs.kind === 'bumper') {
+                      const dx = ball.x - ox;
+                      const dy = ball.y - oy;
+                      const dz = ball.z - oz;
+                      const dist = Math.hypot(dx, dy, dz);
+                      const minD = obs.radius + BLAST_CFG.RADIUS;
+                      if (dist < minD && dist > 1e-4) {
+                        const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+                        ball.x += nx * (minD - dist + 0.01);
+                        ball.y += ny * (minD - dist + 0.01);
+                        ball.z += nz * (minD - dist + 0.01);
+                        const vn = ball.vx * nx + ball.vy * ny + ball.vz * nz;
+                        if (vn < 0) {
+                          ball.vx -= vn * nx * 1.5;
+                          ball.vy -= vn * ny * 1.3;
+                          ball.vz -= vn * nz * 1.5;
+                        }
+                      }
+                    } else {
+                      const relX = ball.x - ox;
+                      const relY = ball.y - oy;
+                      const relZ = ball.z - oz;
+                      const upY = cosA, upZ = sinA;
+                      const tanY = -sinA, tanZ = cosA;
+                      const lUp = relY * upY + relZ * upZ;
+                      const lTan = relY * tanY + relZ * tanZ;
+                      const hW = obs.halfW + BLAST_CFG.RADIUS;
+                      const hH = obs.height * 0.5 + BLAST_CFG.RADIUS;
+                      const hT = obs.halfT + BLAST_CFG.RADIUS;
+                      if (Math.abs(relX) < hW && Math.abs(lUp) < hH && Math.abs(lTan) < hT) {
+                        const penX = hW - Math.abs(relX);
+                        const penU = hH - Math.abs(lUp);
+                        const penT = hT - Math.abs(lTan);
+                        let nx = 0, ny = 0, nz = 0, pen = 0;
+                        if (penT <= penX && penT <= penU) {
+                          const s = lTan >= 0 ? 1 : -1;
+                          ny = tanY * s; nz = tanZ * s; pen = penT;
+                        } else if (penU <= penX) {
+                          const s = lUp >= 0 ? 1 : -1;
+                          ny = upY * s; nz = upZ * s; pen = penU;
+                        } else {
+                          nx = relX >= 0 ? 1 : -1; pen = penX;
+                        }
+                        ball.x += nx * (pen + 0.01);
+                        ball.y += ny * (pen + 0.01);
+                        ball.z += nz * (pen + 0.01);
+                        if (ny >= Math.cos(RO_CFG.MAX_STAND_SLOPE_RAD)) {
+                          const wallTangVz = d.dir * gameState.roOmega * (R + obs.height * 0.5) * cosA;
+                          ball.z += wallTangVz * dt;
+                          if (Math.abs(ball.vy) > 2.2) {
+                            ball.vy = -ball.vy * 0.42;
+                          } else {
+                            ball.vy = 0;
+                            ball.vx *= Math.max(0, 1 - 2.2 * dt);
+                            ball.vz *= Math.max(0, 1 - 1.2 * dt);
+                          }
+                        } else {
+                          const drumVz = d.dir * gameState.roOmega * (R + 1.5) * cosA;
+                          const vn = ball.vx * nx + ball.vy * ny + (ball.vz - drumVz) * nz;
+                          if (vn < 0) {
+                            ball.vx -= vn * nx * 1.4;
+                            ball.vy -= vn * ny * 1.3;
+                            ball.vz -= vn * nz * 1.4;
+                          }
+                          ball.vz = THREE.MathUtils.lerp(ball.vz, drumVz + nz * 3.5, 0.35);
+                        }
+                      }
+                    }
+                  }
+                }
               }
-            }
-            const maxOut = ARENA.FENCE_RADIUS - 1.0;
-            if (distC > maxOut) {
-              const nx = ball.x / distC;
-              const nz = ball.z / distC;
-              ball.x = nx * maxOut;
-              ball.z = nz * maxOut;
-              const vn = ball.vx * nx + ball.vz * nz;
-              if (vn > 0) {
-                ball.vx -= vn * nx * 1.4;
-                ball.vz -= vn * nz * 1.4;
+
+              // Roll Off outer stadium rim collision
+              const distC = Math.hypot(ball.x, ball.z);
+              const maxOut = 21.5;
+              if (distC > maxOut) {
+                const nx = ball.x / distC;
+                const nz = ball.z / distC;
+                ball.x = nx * maxOut;
+                ball.z = nz * maxOut;
+                const vn = ball.vx * nx + ball.vz * nz;
+                if (vn > 0) {
+                  ball.vx -= vn * nx * 1.4;
+                  ball.vz -= vn * nz * 1.4;
+                }
               }
-            }
 
-            // Rotating bars collision
-            resolveBallBarCollision(ball, gameState.lowerAngle, -gameState.lowerOmega, BAR_CFG.LOWER_Y, BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_START_R, BAR_CFG.LOWER_END_R);
-            resolveBallBarCollision(ball, gameState.lowerAngle + Math.PI, -gameState.lowerOmega, BAR_CFG.LOWER_Y, BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_START_R, BAR_CFG.LOWER_END_R);
-            resolveBallBarCollision(ball, gameState.upperAngle, -gameState.upperOmega, BAR_CFG.UPPER_Y, BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_START_R, BAR_CFG.UPPER_END_R);
-            resolveBallBarCollision(ball, gameState.upperAngle + Math.PI, -gameState.upperOmega, BAR_CFG.UPPER_Y, BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_START_R, BAR_CFG.UPPER_END_R);
+              // Respawn back to original spawn pad if fallen into rising slime
+              if (ball.y <= gameState.slimeY + 0.25) {
+                spawnBurst(new THREE.Vector3(ball.x, gameState.slimeY + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
+                respawnBlastBall(ball);
+              }
+            } else {
+              // Tile floor bounce
+              const supY = getSupportingTileHeight(ball.x, ball.z);
+              if (supY !== null && ball.y - BLAST_CFG.RADIUS <= supY && ball.y - BLAST_CFG.RADIUS >= supY - 0.85 && ball.vy <= 0) {
+                ball.y = supY + BLAST_CFG.RADIUS;
+                if (Math.abs(ball.vy) > 2.2) {
+                  ball.vy = -ball.vy * 0.46;
+                } else {
+                  ball.vy = 0;
+                  ball.vx *= Math.max(0, 1 - 3.0 * dt);
+                  ball.vz *= Math.max(0, 1 - 3.0 * dt);
+                }
+              }
 
-            // Respawn if fallen into slime
-            if (ball.y <= ARENA.SLIME_Y + 0.25) {
-              spawnBurst(new THREE.Vector3(ball.x, ARENA.SLIME_Y + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
-              respawnBlastBall(ball);
+              // Hub & outer fence collision
+              const distC = Math.hypot(ball.x, ball.z);
+              const minHub = ARENA.HUB_RADIUS + BLAST_CFG.RADIUS;
+              if (distC < minHub && ball.y < BAR_CFG.UPPER_Y + 1.5 && ball.y > -2.0) {
+                const nx = distC > 1e-4 ? ball.x / distC : 1;
+                const nz = distC > 1e-4 ? ball.z / distC : 0;
+                ball.x = nx * minHub;
+                ball.z = nz * minHub;
+                const vn = ball.vx * nx + ball.vz * nz;
+                if (vn < 0) {
+                  ball.vx -= vn * nx * 1.4;
+                  ball.vz -= vn * nz * 1.4;
+                }
+              }
+              const maxOut = ARENA.FENCE_RADIUS - 1.0;
+              if (distC > maxOut) {
+                const nx = ball.x / distC;
+                const nz = ball.z / distC;
+                ball.x = nx * maxOut;
+                ball.z = nz * maxOut;
+                const vn = ball.vx * nx + ball.vz * nz;
+                if (vn > 0) {
+                  ball.vx -= vn * nx * 1.4;
+                  ball.vz -= vn * nz * 1.4;
+                }
+              }
+
+              // Rotating bars collision
+              resolveBallBarCollision(ball, gameState.lowerAngle, -gameState.lowerOmega, BAR_CFG.LOWER_Y, BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_START_R, BAR_CFG.LOWER_END_R);
+              resolveBallBarCollision(ball, gameState.lowerAngle + Math.PI, -gameState.lowerOmega, BAR_CFG.LOWER_Y, BAR_CFG.LOWER_RADIUS, BAR_CFG.LOWER_START_R, BAR_CFG.LOWER_END_R);
+              resolveBallBarCollision(ball, gameState.upperAngle, -gameState.upperOmega, BAR_CFG.UPPER_Y, BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_START_R, BAR_CFG.UPPER_END_R);
+              resolveBallBarCollision(ball, gameState.upperAngle + Math.PI, -gameState.upperOmega, BAR_CFG.UPPER_Y, BAR_CFG.UPPER_RADIUS, BAR_CFG.UPPER_START_R, BAR_CFG.UPPER_END_R);
+
+              // Respawn if fallen into slime
+              if (ball.y <= ARENA.SLIME_Y + 0.25) {
+                spawnBurst(new THREE.Vector3(ball.x, ARENA.SLIME_Y + 0.3, ball.z), 10, [0xff85c0, 0xffffff], 1.5, 5.0, 3.5);
+                respawnBlastBall(ball);
+              }
             }
           }
 
@@ -7811,10 +8596,10 @@
         const minBB = BLAST_CFG.RADIUS * 2.02;
         for (let i = 0; i < blastBalls.length; i++) {
           const a = blastBalls[i];
-          if (!a.active || a.holderId) continue;
+          if (!a.active || a.holderId || a.pinned) continue;
           for (let j = i + 1; j < blastBalls.length; j++) {
             const b = blastBalls[j];
-            if (!b.active || b.holderId) continue;
+            if (!b.active || b.holderId || b.pinned) continue;
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const dz = b.z - a.z;
@@ -8016,6 +8801,14 @@
         try {
           localStorage.setItem('fg_js_name', finalName);
         } catch (_) {}
+        if (online.active && online.roomCode) {
+          const myDoc = online.playersMap.get(online.myId);
+          if (myDoc) myDoc.name = finalName;
+          sendMyOnlineState(true, false);
+          if (online.roomData && online.roomData.status === 'lobby') {
+            renderLobbyUI();
+          }
+        }
         scheduleCloudUpload();
         return finalName;
       }
@@ -8096,6 +8889,10 @@
         if (codeBar) {
           codeBar.style.display = isQuickRoomTop ? 'none' : 'flex';
         }
+        const shareLinkWrap = document.getElementById('lobby-share-link-wrap');
+        if (shareLinkWrap) {
+          shareLinkWrap.style.display = 'block';
+        }
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
 
         const list = getFreshPlayersList();
@@ -8155,6 +8952,7 @@
         const collisionOn = online.roomData ? online.roomData.playerCollision !== false : gameState.playerCollision;
         const grabOn = collisionOn && (online.roomData ? Boolean(online.roomData.grabEnabled) : gameState.grabEnabled);
         const lowGravOn = online.roomData ? Boolean(online.roomData.lowGravity) : gameState.lowGravity;
+        const roSameDirOn = online.roomData ? Boolean(online.roomData.roSameDir) : gameState.roSameDir;
         const bbCount = online.roomData && typeof online.roomData.blastBallCount === 'number'
           ? online.roomData.blastBallCount
           : gameState.blastBallCount;
@@ -8176,22 +8974,55 @@
         const chipsEl = document.getElementById('lobby-rule-chips');
         if (chipsEl) {
           chipsEl.innerHTML = '';
-          const labels = isQuickLobbySecret
-            ? [
-                '💥 当たり判定 ON',
-                '🙌 掴み ON',
-                '❓ ステージ＆特殊ルールは開始時に判明！'
-              ]
-            : [
-                stageLabel,
-                minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
-                endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
-                collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
-                grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-                lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
-                bbCount > 0 ? `💣 ブラボ ${bbCount}個` : '💣 ブラボ OFF',
-                `💥 吹っ飛び ${kbMult.toFixed(1)}x`
-              ];
+          let labels;
+          if (isQuickLobbySecret) {
+            labels = [
+              '💥 当たり判定 ON',
+              '🙌 掴み ON',
+              '❓ ステージ＆特殊ルールは開始時に判明！'
+            ];
+          } else if (roomStageSetting === 'random') {
+            labels = [
+              '🎲 ランダム (1/3ずつ)',
+              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+              '🪶 低重量 20% / 🔁 同方向 20% / 💣 ブラボ 10%'
+            ];
+          } else if (roomStageSetting === 'hex_a_gone') {
+            labels = [
+              stageLabel,
+              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力'
+            ];
+          } else if (roomStageSetting === 'roll_off') {
+            const roBb = Math.min(4, Math.max(0, bbCount));
+            labels = [
+              stageLabel,
+              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
+              roSameDirOn ? '🔁 同方向回転 ON' : '⇄ 通常回転',
+              roBb > 0 ? `💣 ブラボ ${roBb}個` : '💣 ブラボ OFF'
+            ];
+            if (roBb > 0) {
+              labels.push(`💥 吹っ飛び ${kbMult.toFixed(1)}x`);
+            }
+          } else {
+            labels = [
+              stageLabel,
+              minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
+              endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
+              collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
+              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
+              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
+              bbCount > 0 ? `💣 ブラボ ${bbCount}個` : '💣 ブラボ OFF',
+              `💥 吹っ飛び ${kbMult.toFixed(1)}x`
+            ];
+          }
           labels.forEach((txt) => {
             const chip = document.createElement('span');
             chip.className = 'lobby-rule-chip';
@@ -8271,10 +9102,26 @@
           const pickedQuick = isPublic ? pickWeightedQuickStage(stageWeight) : null;
           const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(gameState.stageSetting);
           const roomStageProb = isPublic ? pickedQuick.prob : (1 / 3);
-          // Quick match: 20% Low Gravity, 10% Blast Ball (JS only)
-          const roomLowGrav = isPublic ? (Math.random() < 0.2) : gameState.lowGravity;
-          const roomBlastBalls = isPublic ? (roomStage === 'jump_showdown' && Math.random() < 0.1 ? 3 : 0) : gameState.blastBallCount;
-          const roomKb = isPublic ? 1.0 : gameState.knockbackMult;
+          // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball (JS & RO)
+          const isPrivRandom = !isPublic && roomStageSetting === 'random';
+          const roomLowGrav = isPublic ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
+          const roomRoSameDir = isPublic
+            ? (roomStage === 'roll_off' && Math.random() < 0.2)
+            : (isPrivRandom ? false : (roomStageSetting === 'roll_off' && Boolean(gameState.roSameDir)));
+          const roomRoSameDirSign = Math.random() < 0.5 ? 1 : -1;
+          let roomBlastBalls = 0;
+          if (isPublic) {
+            roomBlastBalls = rollRandomBlastBallCount(roomStage);
+          } else if (isPrivRandom || roomStageSetting === 'hex_a_gone') {
+            roomBlastBalls = 0;
+          } else if (roomStageSetting === 'roll_off') {
+            roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
+          } else {
+            roomBlastBalls = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8);
+          }
+          const roomKb = (isPublic || isPrivRandom || roomStageSetting === 'hex_a_gone' || (roomStageSetting === 'roll_off' && roomBlastBalls <= 0))
+            ? 1.0
+            : gameState.knockbackMult;
 
           await withTimeout(
             fb.setDoc(roomRef, {
@@ -8290,6 +9137,8 @@
               playerCollision: roomCollision,
               grabEnabled: roomGrab,
               lowGravity: roomLowGrav,
+              roSameDir: roomRoSameDir,
+              roSameDirSign: roomRoSameDirSign,
               blastBallCount: roomBlastBalls,
               knockbackMult: roomKb,
               quickStartAt: null,
@@ -8348,11 +9197,14 @@
         }
       }
 
-      async function joinOnlineRoomByCode(rawCode) {
+      async function joinOnlineRoomByCode(rawCode, opts = {}) {
         if (online.busy) return;
+        const fromUrl = Boolean(opts && opts.fromUrl);
         const code = String(rawCode || '').trim().toUpperCase();
         if (code.length < 3) {
-          showOnlineMessage('ルームコードを入力してください。');
+          const msg = fromUrl ? '現在その部屋はありません' : 'ルームコードを入力してください。';
+          showOnlineMessage(msg);
+          if (fromUrl) showSyncToast(msg, true);
           return;
         }
         setOnlineButtonsDisabled(true);
@@ -8367,7 +9219,7 @@
             'ルーム情報の取得がタイムアウトしました。もう一度お試しください。'
           );
           if (!roomSnap.exists()) {
-            throw new Error(`ルーム「${code}」が見つかりません。`);
+            throw new Error(fromUrl ? '現在その部屋はありません' : `ルーム「${code}」が見つかりません。`);
           }
           const rData = roomSnap.data();
           if (rData.status !== 'lobby') {
@@ -8389,6 +9241,9 @@
               if (typeof p.slot === 'number') usedSlots.add(p.slot);
             }
           });
+          if (fromUrl && activeCount === 0 && (now - (rData.updatedAt || rData.createdAt || 0) > 25000)) {
+            throw new Error('現在その部屋はありません');
+          }
           if (activeCount >= MAX_ROOM_PLAYERS) {
             throw new Error('このルームは満員（8人）です。');
           }
@@ -8423,7 +9278,9 @@
           showOnlineMessage('');
         } catch (err) {
           console.error(err);
-          showOnlineMessage(err.message || 'ルーム参加に失敗しました。');
+          const errMsg = err.message || 'ルーム参加に失敗しました。';
+          showOnlineMessage(errMsg);
+          if (fromUrl) showSyncToast(errMsg, true);
         } finally {
           setOnlineButtonsDisabled(false);
         }
@@ -8590,6 +9447,11 @@
               return;
             }
             leaveOnlineRoom(false);
+            if (!online.merging) {
+              document.getElementById('settings-overlay').classList.add('hidden');
+              document.getElementById('customize-overlay').classList.add('hidden');
+              document.getElementById('online-overlay').classList.remove('hidden');
+            }
             showOnlineMessage('ルームが閉じられました。');
             return;
           }
@@ -8631,6 +9493,10 @@
           gameState.playerCollision = data.playerCollision !== false;
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
           gameState.lowGravity = Boolean(data.lowGravity);
+          gameState.roSameDir = Boolean(data.roSameDir);
+          if (data.roSameDirSign === 1 || data.roSameDirSign === -1) {
+            gameState.roSameDirSign = data.roSameDirSign;
+          }
           gameState.blastBallCount = typeof data.blastBallCount === 'number'
             ? THREE.MathUtils.clamp(Math.round(data.blastBallCount), 0, 8)
             : 0;
@@ -8663,14 +9529,24 @@
             for (const hb of data.hostBalls) {
               const b = blastBalls.find((x) => x.id === hb.id);
               if (!b || b.holderId === online.myId) continue;
+              const wasPinned = Boolean(b.pinned);
               b.holderId = hb.h || null;
               b.armed = Boolean(hb.a);
               b.explosionCount = hb.e || 0;
+              if (b.isRoBall && typeof hb.p === 'boolean') {
+                b.pinned = hb.p;
+                if (!wasPinned && b.pinned) {
+                  const pose = getRollOffPadWorldPose(b.roDrumIdx, b.roLocalAng, b.roLocalX);
+                  b.x = pose.x; b.y = pose.y; b.z = pose.z;
+                  b.vx = 0; b.vy = 0; b.vz = 0;
+                  spawnBlastRespawnEffect(new THREE.Vector3(b.x, b.y, b.z));
+                }
+              }
               const predFuse = (hb.f || 0) + (b.armed ? ballLag : 0);
               if (Math.abs(b.fuseTime - predFuse) > 0.25) {
                 b.fuseTime = THREE.MathUtils.lerp(b.fuseTime, predFuse, 0.45);
               }
-              if (!b.holderId) {
+              if (!b.holderId && !b.pinned) {
                 const predX = hb.x + (hb.vx || 0) * ballLag;
                 const predY = hb.y + (hb.vy || 0) * ballLag * 0.5;
                 const predZ = hb.z + (hb.vz || 0) * ballLag;
@@ -8871,6 +9747,7 @@
                 if (nextHeldBallId !== null) {
                   const heldBall = blastBalls.find((b) => b.id === nextHeldBallId);
                   if (heldBall && heldBall.holderId !== online.myId) {
+                    heldBall.pinned = false;
                     heldBall.holderId = rp.id;
                     if (!heldBall.armed) {
                       heldBall.armed = true;
@@ -8992,6 +9869,7 @@
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
             lowGravity: Boolean(gameState.lowGravity),
+            roSameDir: Boolean(gameState.roSameDir),
             blastBallCount: THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8),
             knockbackMult: Number((gameState.knockbackMult || 1.0).toFixed(1)),
             updatedAt: Date.now()
@@ -9028,7 +9906,7 @@
                 ? online.roomData.stageProb
                 : (chosenStage === 'hex_a_gone' ? curWeight.hex / 100 : (chosenStage === 'roll_off' ? curWeight.ro / 100 : curWeight.js / 100)))
             : (1 / 3);
-          await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+          const startPayload = {
             status: 'countdown',
             stage: chosenStage,
             stageProb: chosenProb,
@@ -9043,7 +9921,29 @@
             droppedTiles: [],
             hexGoneTiles: {},
             updatedAt: now
-          });
+          };
+          // Private room Random rule: 1/3 stage, 20% low gravity, 20% RO same-dir, 10% blast ball (JS & RO)
+          if (!isQuick && gameState.stageSetting === 'random') {
+            startPayload.minRemainingTiles = 2;
+            startPayload.lowGravity = Math.random() < 0.2;
+            startPayload.roSameDir = chosenStage === 'roll_off' && Math.random() < 0.2;
+            startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
+            startPayload.blastBallCount = rollRandomBlastBallCount(chosenStage);
+            startPayload.knockbackMult = 1.0;
+          } else if (!isQuick && gameState.stageSetting === 'roll_off') {
+            const roBb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 4);
+            startPayload.roSameDir = Boolean(gameState.roSameDir);
+            startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
+            startPayload.blastBallCount = roBb;
+            startPayload.knockbackMult = roBb > 0 ? Number((gameState.knockbackMult || 1.0).toFixed(1)) : 1.0;
+          } else if (!isQuick && gameState.stageSetting === 'hex_a_gone') {
+            startPayload.roSameDir = false;
+            startPayload.blastBallCount = 0;
+            startPayload.knockbackMult = 1.0;
+          } else if (!isQuick) {
+            startPayload.roSameDir = false;
+          }
+          await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), startPayload);
         } catch (err) {
           console.error(err);
           showOnlineMessage('試合の開始に失敗しました。');
@@ -9073,6 +9973,10 @@
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
         gameState.lowGravity = Boolean(roomData.lowGravity);
+        gameState.roSameDir = Boolean(roomData.roSameDir);
+        if (roomData.roSameDirSign === 1 || roomData.roSameDirSign === -1) {
+          gameState.roSameDirSign = roomData.roSameDirSign;
+        }
         gameState.blastBallCount = typeof roomData.blastBallCount === 'number'
           ? THREE.MathUtils.clamp(Math.round(roomData.blastBallCount), 0, 8)
           : 0;
@@ -9080,12 +9984,19 @@
         clearAllInputs();
         updateTouchGrabVisibility();
 
+        const settingsOvBeforeStart = document.getElementById('settings-overlay');
+        if (settingsOvBeforeStart && !settingsOvBeforeStart.classList.contains('hidden')) {
+          getSanitizedName();
+          settingsOvBeforeStart.classList.add('hidden');
+        }
         document.getElementById('start-overlay').classList.add('hidden');
         document.getElementById('customize-overlay').classList.add('hidden');
         document.getElementById('online-overlay').classList.add('hidden');
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvHide = document.getElementById('room-share-overlay');
+        if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
 
         seedMatchRng(roomData.seed);
         resetArenaAndPlayer();
@@ -9237,6 +10148,7 @@
                 vy: Number(b.vy.toFixed(2)),
                 vz: Number(b.vz.toFixed(2)),
                 h: b.holderId || null,
+                p: Boolean(b.pinned),
                 a: Boolean(b.armed),
                 f: Number(b.fuseTime.toFixed(2)),
                 e: b.explosionCount || 0
@@ -9853,11 +10765,18 @@
 
         if (online.isHost && fb) {
           try {
-            await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            const lobbyUpdate = {
               status: 'lobby',
               quickStartAt: null,
               updatedAt: Date.now()
-            });
+            };
+            if (online.roomData && !online.roomData.isPublic && gameState.stageSetting === 'random') {
+              lobbyUpdate.lowGravity = false;
+              lobbyUpdate.roSameDir = false;
+              lobbyUpdate.blastBallCount = 0;
+              lobbyUpdate.knockbackMult = 1.0;
+            }
+            await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), lobbyUpdate);
           } catch (_) {}
         }
         sendMyOnlineState(true, true);
@@ -9885,6 +10804,8 @@
 
         document.getElementById('host-leave-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvLeave = document.getElementById('room-share-overlay');
+        if (roomShareOvLeave) roomShareOvLeave.classList.add('hidden');
         document.getElementById('hud-online-pill').style.display = 'none';
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
@@ -9905,6 +10826,7 @@
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
         gameState.lowGravity = saved.lowGravity;
+        gameState.roSameDir = saved.roSameDir;
         gameState.blastBallCount = saved.blastBallCount;
         gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
@@ -10088,28 +11010,23 @@
         const joyKnob = document.getElementById('joystick-knob');
         const maxR = 46;
 
-        // Global gesture audio unlock & recovery (handles iOS/mobile resume after returning to tab)
+        // Global synchronous gesture audio unlock & recovery (never defer ctx.resume() on iOS Safari)
         const unlockAudioOnGesture = () => {
-          sfx.unlock();
-          if (!gameState.paused) {
-            if (sfx.ctx && (sfx.ctx.state !== 'running' || sfx.bgmPaused)) {
-              sfx.bounceResume();
-            } else {
-              sfx.resumeAll();
-            }
-          }
+          sfx.recoverFromGesture(false);
         };
+        window.addEventListener('touchstart', unlockAudioOnGesture, { capture: true, passive: true });
+        window.addEventListener('touchend', unlockAudioOnGesture, { capture: true, passive: true });
+        window.addEventListener('click', unlockAudioOnGesture, { capture: true, passive: true });
         window.addEventListener('pointerdown', (e) => {
+          unlockAudioOnGesture();
           const onUI = isInteractiveUI(e.target);
           if (onUI) {
-            // Defer audio/touch-UI class changes so the very first tap's click event on buttons is never cancelled
+            // Defer only touch-UI class changes so the very first tap's click event on buttons is never cancelled
             setTimeout(() => {
-              unlockAudioOnGesture();
               if (e.pointerType === 'touch') enableTouchMode();
               else if (e.pointerType === 'mouse') disableTouchMode();
             }, 0);
           } else {
-            unlockAudioOnGesture();
             if (e.pointerType === 'touch') enableTouchMode();
             else if (e.pointerType === 'mouse') disableTouchMode();
           }
@@ -10367,7 +11284,7 @@
 
           const refreshGrabBtnLabel = () => {
             const playerGrabOn = online.active && gameState.playerCollision && gameState.grabEnabled;
-            const blastBallOn = (gameState.blastBallCount || 0) > 0;
+            const blastBallOn = gameState.currentStage !== 'hex_a_gone' && (gameState.blastBallCount || 0) > 0;
             const onlySub = (blastBallOn && !playerGrabOn) ? '<span class="grab-only-sub">BlastBallOnly</span>' : '';
 
             btnGrab.classList.remove('grab-small-text', 'grab-locked');
@@ -11200,6 +12117,7 @@
                   }
                 }
                 if (bestBall) {
+                  bestBall.pinned = false;
                   player.heldBallId = bestBall.id;
                   bestBall.holderId = online.myId;
                   sfx.playBlastGrab();
@@ -11491,7 +12409,7 @@
                 const nx = dx / d;
                 const nz = dz / d;
                 const overlap = minBallDist - d;
-                if (b.holderId) {
+                if (b.holderId || b.pinned) {
                   player.x += nx * overlap * 0.6;
                   player.z += nz * overlap * 0.6;
                 } else {
@@ -12481,27 +13399,57 @@
 
       function getActiveBestTime() {
         if (gameState.currentStage === 'roll_off') {
-          return gameState.lowGravity ? (gameState.bestTimeRoLowGrav || 0) : (gameState.bestTimeRo || 0);
+          if (gameState.lowGravity && gameState.roSameDir) return gameState.bestTimeRoLowGravSameDir || 0;
+          if (gameState.roSameDir) return gameState.bestTimeRoSameDir || 0;
+          if (gameState.lowGravity) return gameState.bestTimeRoLowGrav || 0;
+          return gameState.bestTimeRo || 0;
         }
         return gameState.lowGravity ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
+      }
+
+      function getActiveBestPrefix() {
+        if (gameState.currentStage === 'roll_off') {
+          if (gameState.lowGravity && gameState.roSameDir) return '🪶🔁';
+          if (gameState.roSameDir) return '🔁';
+          if (gameState.lowGravity) return '🪶';
+          return '';
+        }
+        return gameState.lowGravity ? '🪶' : '';
       }
 
       function syncBestTimeDisplays() {
         const isRo = gameState.currentStage === 'roll_off';
         const activeBest = getActiveBestTime();
         const activeStr = activeBest > 0 ? formatTime(activeBest) : '--:--.-';
+        const prefix = getActiveBestPrefix();
         const nVal = isRo ? gameState.bestTimeRo : gameState.bestTime;
         const lgVal = isRo ? gameState.bestTimeRoLowGrav : gameState.bestTimeLowGrav;
+        const sdVal = gameState.bestTimeRoSameDir || 0;
+        const lgsdVal = gameState.bestTimeRoLowGravSameDir || 0;
         const normalStr = nVal > 0 ? formatTime(nVal) : '--:--.-';
         const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
-        document.getElementById('hud-best').textContent = gameState.lowGravity ? `🪶${lgStr}` : normalStr;
+        const sdStr = sdVal > 0 ? formatTime(sdVal) : '--:--.-';
+        const lgsdStr = lgsdVal > 0 ? formatTime(lgsdVal) : '--:--.-';
+        document.getElementById('hud-best').textContent = `${prefix}${activeStr}`;
         if (gameState.showBothBests) {
-          document.getElementById('title-best').textContent = `通常 ${normalStr} / 🪶 ${lgStr}`;
+          document.getElementById('title-best').textContent = isRo
+            ? `通常 ${normalStr} / 🪶 ${lgStr} / 🔁 ${sdStr} / 🪶🔁 ${lgsdStr}`
+            : `通常 ${normalStr} / 🪶 ${lgStr}`;
         } else {
-          document.getElementById('title-best').textContent = gameState.lowGravity ? `🪶 ${lgStr}` : activeStr;
+          document.getElementById('title-best').textContent = prefix ? `${prefix} ${activeStr}` : activeStr;
+        }
+        const settingsBestTitle = document.getElementById('settings-best-title');
+        if (settingsBestTitle) {
+          settingsBestTitle.innerHTML = isRo
+            ? '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（RO 4種）'
+            : '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録（通常 / 🪶低重力）';
         }
         const settingsBest = document.getElementById('settings-best-display');
-        if (settingsBest) settingsBest.textContent = `${normalStr} / 🪶${lgStr}`;
+        if (settingsBest) {
+          settingsBest.textContent = isRo
+            ? `${normalStr} / 🪶${lgStr} / 🔁${sdStr} / 🪶🔁${lgsdStr}`
+            : `${normalStr} / 🪶${lgStr}`;
+        }
       }
 
       function getRankingUid() {
@@ -12522,10 +13470,16 @@
           return { field: 'bestLowGrav', isQmp: false, labelHtml: '🔄 JS低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
         }
         if (tab === 'ro_normal') {
-          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 RO通常ベスト', val: gameState.bestTimeRo || 0 };
+          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 RO 通常ベスト', val: gameState.bestTimeRo || 0 };
         }
         if (tab === 'ro_lowgrav') {
-          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🎡 RO低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
+          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🎡 RO 低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
+        }
+        if (tab === 'ro_same') {
+          return { field: 'bestRoSameDir', isQmp: false, labelHtml: '🎡 RO 同方向ベスト', val: gameState.bestTimeRoSameDir || 0 };
+        }
+        if (tab === 'ro_lowgrav_same') {
+          return { field: 'bestRoLowGravSameDir', isQmp: false, labelHtml: '🎡 RO 低重力・同方向ベスト', val: gameState.bestTimeRoLowGravSameDir || 0 };
         }
         if (tab === 'qmp_total') {
           return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
@@ -12618,12 +13572,22 @@
 
         if (activeCat === 'best') {
           const curBStage = gameState.rankingTab.startsWith('ro_') ? 'ro' : 'js';
-          const curBGrav = gameState.rankingTab.endsWith('lowgrav') ? 'lowgrav' : 'normal';
+          const curBGrav = (gameState.rankingTab === 'lowgrav' || gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same')
+            ? 'lowgrav'
+            : 'normal';
+          const curBRot = (gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same')
+            ? 'same'
+            : 'opposite';
           document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.bstage === curBStage);
           });
           document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.bgrav === curBGrav);
+          });
+          const rotPicker = document.getElementById('ranking-best-rot-picker');
+          if (rotPicker) rotPicker.style.display = curBStage === 'ro' ? 'flex' : 'none';
+          document.querySelectorAll('#ranking-best-rot-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.brot === curBRot);
           });
         } else {
           document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
@@ -12790,8 +13754,10 @@
           if (shouldPause) {
             sfx.suspendAll();
           } else {
-            sfx.resumeAll();
+            sfx.recoverFromGesture(true);
           }
+        } else if (!shouldPause) {
+          sfx.recoverFromGesture(false);
         }
       }
 
@@ -12843,6 +13809,17 @@
         if (rollOffArenaGroup) rollOffArenaGroup.visible = isRo;
         if (isRo && rollOffDrums.length === 2) {
           const offX = gameState.lowGravity ? RO_CFG.OFFSET_X_LOWGRAV : RO_CFG.OFFSET_X_NORMAL;
+          if (gameState.roSameDir) {
+            const dirSign = (online.active && online.roomData && (online.roomData.roSameDirSign === 1 || online.roomData.roSameDirSign === -1))
+              ? online.roomData.roSameDirSign
+              : (online.active ? (nextMatchRand() < 0.5 ? 1 : -1) : (Math.random() < 0.5 ? 1 : -1));
+            gameState.roSameDirSign = dirSign;
+            rollOffDrums[0].dir = dirSign;
+            rollOffDrums[1].dir = dirSign;
+          } else {
+            rollOffDrums[0].dir = 1;
+            rollOffDrums[1].dir = -1;
+          }
           rollOffDrums[0].x = -offX;
           rollOffDrums[0].pivot.position.x = -offX;
           rollOffDrums[0].angle = 0;
@@ -12952,7 +13929,7 @@
         camera.position.set(initCamX, initCamY, initCamZ);
         camera.lookAt(spawn.x, player.y + 1.35, spawn.z);
 
-        if (!isHex && !isRo) {
+        if (!isHex) {
           spawnInitialBlastBalls();
         } else {
           clearBlastBalls();
@@ -12977,6 +13954,8 @@
         document.getElementById('pause-overlay').classList.add('hidden');
         document.getElementById('result-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
+        const roomShareOvHide = document.getElementById('room-share-overlay');
+        if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
         document.getElementById('btn-retry').style.display = 'block';
@@ -13017,10 +13996,33 @@
           syncBestTimeDisplays();
           return false;
         }
-        // Roll Off saves its own separate Normal / Low Gravity best times
+        // Roll Off: no best record update if blastBallCount > 0 or knockback != 1.0x
         if (gameState.currentStage === 'roll_off') {
+          if (
+            (gameState.blastBallCount || 0) > 0 ||
+            Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
+          ) {
+            syncBestTimeDisplays();
+            return false;
+          }
           let isNewBestRo = false;
-          if (gameState.lowGravity) {
+          if (gameState.lowGravity && gameState.roSameDir) {
+            if (gameState.elapsed > gameState.bestTimeRoLowGravSameDir) {
+              gameState.bestTimeRoLowGravSameDir = gameState.elapsed;
+              try {
+                localStorage.setItem('fg_ro_best_time_lowgrav_samedir', gameState.bestTimeRoLowGravSameDir.toFixed(2));
+              } catch (_) {}
+              isNewBestRo = true;
+            }
+          } else if (gameState.roSameDir) {
+            if (gameState.elapsed > gameState.bestTimeRoSameDir) {
+              gameState.bestTimeRoSameDir = gameState.elapsed;
+              try {
+                localStorage.setItem('fg_ro_best_time_samedir', gameState.bestTimeRoSameDir.toFixed(2));
+              } catch (_) {}
+              isNewBestRo = true;
+            }
+          } else if (gameState.lowGravity) {
             if (gameState.elapsed > gameState.bestTimeRoLowGrav) {
               gameState.bestTimeRoLowGrav = gameState.elapsed;
               try {
@@ -13095,9 +14097,10 @@
         const resBestBox = resBestEl ? resBestEl.closest('.stat-box') : null;
         if (resBestBox) resBestBox.style.display = isHexRes ? 'none' : '';
         const activeBestVal = getActiveBestTime();
+        const activeBestPref = getActiveBestPrefix();
         if (resBestEl) {
           resBestEl.textContent = activeBestVal > 0
-            ? (gameState.lowGravity ? `🪶 ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
+            ? (activeBestPref ? `${activeBestPref} ${formatTime(activeBestVal)}` : formatTime(activeBestVal))
             : '--:--.-';
         }
         document.getElementById('res-jumps-speed').textContent = isHexRes
@@ -13239,6 +14242,7 @@
           });
         }
         window.syncQuickWinsAndCostumeLocks = syncQuickWinsAndCostumeLocks;
+        window.syncQuickStageWeightUI = syncQuickStageWeightUI;
         syncQuickWinsAndCostumeLocks();
 
         const btnToggleSkins = document.getElementById('btn-toggle-all-skins');
@@ -13265,6 +14269,14 @@
               localStorage.setItem('fg_js_costume', gameState.selectedCostume);
             } catch (_) {}
             applyCostume(gameState.selectedCostume);
+            if (online.active && online.roomCode) {
+              const myDoc = online.playersMap.get(online.myId);
+              if (myDoc) myDoc.costume = gameState.selectedCostume;
+              sendMyOnlineState(true, false);
+              if (online.roomData && online.roomData.status === 'lobby') {
+                renderLobbyUI();
+              }
+            }
             sfx.playJump();
             scheduleCloudUpload();
           });
@@ -13524,14 +14536,34 @@
 
         document.getElementById('btn-delete-best').addEventListener('click', () => {
           sfx.unlock();
-          if (gameState.bestTime <= 0 && gameState.bestTimeLowGrav <= 0) return;
-          if (!window.confirm('通常・低重力のベスト記録を削除しますか？')) return;
-          gameState.bestTime = 0;
-          gameState.bestTimeLowGrav = 0;
-          try {
-            localStorage.removeItem('fg_js_best_time');
-            localStorage.removeItem('fg_js_best_time_lowgrav');
-          } catch (_) {}
+          if (gameState.currentStage === 'roll_off') {
+            if (
+              gameState.bestTimeRo <= 0 &&
+              gameState.bestTimeRoLowGrav <= 0 &&
+              gameState.bestTimeRoSameDir <= 0 &&
+              gameState.bestTimeRoLowGravSameDir <= 0
+            ) return;
+            if (!window.confirm('ロールオフのベスト記録（全4種）を削除しますか？')) return;
+            gameState.bestTimeRo = 0;
+            gameState.bestTimeRoLowGrav = 0;
+            gameState.bestTimeRoSameDir = 0;
+            gameState.bestTimeRoLowGravSameDir = 0;
+            try {
+              localStorage.removeItem('fg_ro_best_time');
+              localStorage.removeItem('fg_ro_best_time_lowgrav');
+              localStorage.removeItem('fg_ro_best_time_samedir');
+              localStorage.removeItem('fg_ro_best_time_lowgrav_samedir');
+            } catch (_) {}
+          } else {
+            if (gameState.bestTime <= 0 && gameState.bestTimeLowGrav <= 0) return;
+            if (!window.confirm('通常・低重力のベスト記録を削除しますか？')) return;
+            gameState.bestTime = 0;
+            gameState.bestTimeLowGrav = 0;
+            try {
+              localStorage.removeItem('fg_js_best_time');
+              localStorage.removeItem('fg_js_best_time_lowgrav');
+            } catch (_) {}
+          }
           syncBestTimeDisplays();
           scheduleCloudUpload();
         });
@@ -13575,6 +14607,16 @@
           });
         }
 
+        function buildRankingBestTab(stage, isLowGrav, isSameDir) {
+          if (stage === 'ro') {
+            if (isLowGrav && isSameDir) return 'ro_lowgrav_same';
+            if (isSameDir) return 'ro_same';
+            if (isLowGrav) return 'ro_lowgrav';
+            return 'ro_normal';
+          }
+          return isLowGrav ? 'lowgrav' : 'normal';
+        }
+
         // Ranking overlay controls
         document.getElementById('btn-open-ranking').addEventListener('click', () => {
           sfx.unlock();
@@ -13582,9 +14624,11 @@
           document.getElementById('ranking-overlay').classList.remove('hidden');
           const initTab = gameState.currentStage === 'hex_a_gone'
             ? 'qmp_hex'
-            : (gameState.currentStage === 'roll_off'
-                ? (gameState.lowGravity ? 'ro_lowgrav' : 'ro_normal')
-                : (gameState.lowGravity ? 'lowgrav' : 'normal'));
+            : buildRankingBestTab(
+                gameState.currentStage === 'roll_off' ? 'ro' : 'js',
+                Boolean(gameState.lowGravity),
+                Boolean(gameState.roSameDir)
+              );
           loadOnlineRanking(initTab);
         });
         document.getElementById('btn-close-ranking').addEventListener('click', () => {
@@ -13601,28 +14645,35 @@
             if (btn.dataset.cat === 'qmp') {
               loadOnlineRanking('qmp_total');
             } else {
-              loadOnlineRanking(gameState.lowGravity ? 'lowgrav' : 'normal');
+              loadOnlineRanking(buildRankingBestTab(
+                gameState.currentStage === 'roll_off' ? 'ro' : 'js',
+                Boolean(gameState.lowGravity),
+                Boolean(gameState.roSameDir)
+              ));
             }
           });
         });
         document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            const isLg = gameState.rankingTab.endsWith('lowgrav');
-            const nextTab = btn.dataset.bstage === 'ro'
-              ? (isLg ? 'ro_lowgrav' : 'ro_normal')
-              : (isLg ? 'lowgrav' : 'normal');
-            loadOnlineRanking(nextTab);
+            const isLg = gameState.rankingTab === 'lowgrav' || gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same';
+            const isSame = gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same';
+            loadOnlineRanking(buildRankingBestTab(btn.dataset.bstage, isLg, isSame));
           });
         });
         document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
             const isRo = gameState.rankingTab.startsWith('ro_');
-            const nextTab = isRo
-              ? (btn.dataset.bgrav === 'lowgrav' ? 'ro_lowgrav' : 'ro_normal')
-              : (btn.dataset.bgrav === 'lowgrav' ? 'lowgrav' : 'normal');
-            loadOnlineRanking(nextTab);
+            const isSame = gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same';
+            loadOnlineRanking(buildRankingBestTab(isRo ? 'ro' : 'js', btn.dataset.bgrav === 'lowgrav', isSame));
+          });
+        });
+        document.querySelectorAll('#ranking-best-rot-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            const isLg = gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same';
+            loadOnlineRanking(buildRankingBestTab('ro', isLg, btn.dataset.brot === 'same'));
           });
         });
         document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((btn) => {
@@ -13634,10 +14685,23 @@
 
         document.getElementById('btn-open-settings').addEventListener('click', () => {
           sfx.unlock();
+          gameState.settingsSource = 'title';
           syncBestTimeDisplays();
           document.getElementById('start-overlay').classList.add('hidden');
           document.getElementById('settings-overlay').classList.remove('hidden');
         });
+
+        const btnLobbySettings = document.getElementById('btn-lobby-settings');
+        if (btnLobbySettings) {
+          btnLobbySettings.addEventListener('click', () => {
+            sfx.unlock();
+            gameState.settingsSource = 'lobby';
+            syncBestTimeDisplays();
+            syncQuickWinsAndCostumeLocks();
+            document.getElementById('online-overlay').classList.add('hidden');
+            document.getElementById('settings-overlay').classList.remove('hidden');
+          });
+        }
 
         // Double-jump-to-dive setting
         function syncDoubleJumpDiveUI() {
@@ -13730,15 +14794,21 @@
         }
 
         document.getElementById('btn-close-settings').addEventListener('click', () => {
+          getSanitizedName();
           document.getElementById('settings-overlay').classList.add('hidden');
-          document.getElementById('start-overlay').classList.remove('hidden');
+          if (gameState.settingsSource === 'lobby' && online.active) {
+            renderLobbyUI();
+            document.getElementById('online-overlay').classList.remove('hidden');
+          } else {
+            document.getElementById('start-overlay').classList.remove('hidden');
+          }
         });
 
         function updateTouchGrabVisibility() {
           const btnGrab = document.getElementById('btn-touch-grab');
           if (!btnGrab) return;
           const playerGrabOn = online.active && gameState.playerCollision && gameState.grabEnabled;
-          const blastBallOn = (gameState.blastBallCount || 0) > 0;
+          const blastBallOn = gameState.currentStage !== 'hex_a_gone' && (gameState.blastBallCount || 0) > 0;
           const show = playerGrabOn || blastBallOn;
           btnGrab.classList.toggle('visible', show);
           if (!show) {
@@ -13800,19 +14870,22 @@
           const summary = document.getElementById('title-rule-summary');
           if (summary) {
             const isJs = gameState.currentStage === 'jump_showdown';
+            const isRo = gameState.currentStage === 'roll_off';
+            const effBb = isRo ? Math.min(4, Math.max(0, gameState.blastBallCount || 0)) : (gameState.blastBallCount || 0);
             const stgTxt = gameState.currentStage === 'hex_a_gone'
               ? '止まるなキケン(6層)'
-              : (gameState.currentStage === 'roll_off'
+              : (isRo
                   ? 'ロールオフ'
                   : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
-            const bbTxt = (isJs && (gameState.blastBallCount || 0) > 0)
-              ? ` / ブラボ ${gameState.blastBallCount}個`
+            const sdTxt = (isRo && gameState.roSameDir) ? ' / 同方向回転' : '';
+            const bbTxt = ((isJs || isRo) && effBb > 0)
+              ? ` / ブラボ ${effBb}個`
               : '';
-            const kbTxt = (isJs && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
+            const kbTxt = ((isJs || (isRo && effBb > 0)) && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001)
               ? ` / 吹っ飛び ${gameState.knockbackMult.toFixed(1)}x`
               : '';
-            summary.textContent = stgTxt + lgTxt + bbTxt + kbTxt;
+            summary.textContent = stgTxt + lgTxt + sdTxt + bbTxt + kbTxt;
           }
         }
 
@@ -13860,59 +14933,97 @@
             b.disabled = grabDisabled;
           });
 
+          const isLobbySettings = gameState.customizeSource === 'lobby' && online.active;
+          if (!isLobbySettings && gameState.stageSetting === 'random') {
+            gameState.stageSetting = gameState.currentStage === 'hex_a_gone'
+              ? 'hex_a_gone'
+              : (gameState.currentStage === 'roll_off' ? 'roll_off' : 'jump_showdown');
+          }
+
           const hideQuickSecret = isQuickLobby && online.roomData && online.roomData.status === 'lobby';
           const activeStageSet = gameState.stageSetting || 'jump_showdown';
           const isHexOnly = activeStageSet === 'hex_a_gone';
           const isRoOnly = activeStageSet === 'roll_off';
-          const hideJsOnly = isHexOnly || isRoOnly;
+          const isRandomRule = !isQuickLobby && activeStageSet === 'random';
           const dividerEl = document.getElementById('stage-rules-divider');
           if (dividerEl) {
             dividerEl.textContent = isHexOnly
               ? '▼ 止まるなキケン のルール設定 ▼'
               : (isRoOnly
                   ? '▼ ロールオフ のルール設定 ▼'
-                  : (activeStageSet === 'random' ? '▼ 全ステージ共通・個別ルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
+                  : (isRandomRule ? '▼ ランダム（1/3ずつ・低重量20%・同方向20%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼'));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
           const optLg = document.getElementById('opt-group-low-gravity');
+          const optRoSame = document.getElementById('opt-group-ro-samedir');
           const optBb = document.getElementById('opt-group-blastball');
           const optKb = document.getElementById('opt-group-knockback');
-          if (optTileFall) optTileFall.style.display = hideJsOnly ? 'none' : '';
-          if (optLg) optLg.style.display = hideQuickSecret ? 'none' : '';
-          if (optBb) optBb.style.display = (hideQuickSecret || hideJsOnly) ? 'none' : '';
-          if (optKb) optKb.style.display = hideJsOnly ? 'none' : '';
+          if (optTileFall) optTileFall.style.display = (isHexOnly || isRoOnly || isRandomRule) ? 'none' : '';
+          if (optLg) optLg.style.display = (hideQuickSecret || isRandomRule) ? 'none' : '';
+          if (optRoSame) optRoSame.style.display = (hideQuickSecret || !isRoOnly) ? 'none' : '';
+          if (optBb) optBb.style.display = (hideQuickSecret || isHexOnly || isRandomRule) ? 'none' : '';
+          if (optKb) optKb.style.display = (isHexOnly || isRandomRule || isQuickLobby) ? 'none' : '';
           const lowGravHint = document.getElementById('low-grav-hint');
           if (lowGravHint) {
             lowGravHint.textContent = isHexOnly ? '滞空時間が伸びる' : '低重力ベストとして別保存';
+          }
+
+          const bbMax = isRoOnly ? 4 : 8;
+          if (isRoOnly && (gameState.blastBallCount || 0) > 4) {
+            gameState.blastBallCount = 4;
+          }
+          if (isRoOnly && (gameState.blastBallCount || 0) <= 0 && Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001) {
+            gameState.knockbackMult = 1.0;
+          }
+
+          const bbDesc = document.getElementById('blastball-desc');
+          if (bbDesc) {
+            bbDesc.textContent = isRoOnly
+              ? 'ドラム上にスポーンする爆弾ボールを生成します（0でOFF / 1〜4個・1ドラム最大2個）'
+              : '掴んで投げると爆発する爆弾ボールを生成します（0でOFF / 1〜8個）';
+          }
+          const kbDesc = document.getElementById('knockback-desc');
+          if (kbDesc) {
+            kbDesc.textContent = isRoOnly
+              ? 'ブラストボールがONのときのみ設定可能（爆風の吹っ飛びの強さを変更します）'
+              : 'バーやブラストボールの吹っ飛びの強さを変更します';
           }
 
           document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.lowGravity);
             b.disabled = readOnly;
           });
+          document.querySelectorAll('#ro-samedir-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.roSameDir));
+            b.disabled = readOnly;
+          });
 
           const bbSlider = document.getElementById('blastball-slider');
           const bbValEl = document.getElementById('blastball-val');
           if (bbSlider && bbValEl) {
-            const bb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8);
+            bbSlider.max = String(bbMax);
+            const bb = THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, bbMax);
             bbSlider.value = String(bb);
             bbValEl.textContent = bb === 0 ? 'OFF' : `${bb}個`;
             bbSlider.disabled = readOnly;
           }
 
+          const kbDisabled = readOnly || (isRoOnly && (gameState.blastBallCount || 0) <= 0);
           const kbSlider = document.getElementById('knockback-slider');
           const kbValEl = document.getElementById('knockback-val');
           if (kbSlider && kbValEl) {
-            kbSlider.value = String((gameState.knockbackMult || 1.0).toFixed(1));
-            kbValEl.textContent = `${(gameState.knockbackMult || 1.0).toFixed(1)}x`;
-            kbSlider.disabled = readOnly;
+            const effKb = (isRoOnly && (gameState.blastBallCount || 0) <= 0) ? 1.0 : (gameState.knockbackMult || 1.0);
+            kbSlider.value = String(effKb.toFixed(1));
+            kbValEl.textContent = `${effKb.toFixed(1)}x`;
+            kbSlider.disabled = kbDisabled;
           }
 
-          ['opt-group-tile-fall', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-blastball', 'opt-group-knockback'].forEach((id) => {
+          ['opt-group-tile-fall', 'opt-group-collision', 'opt-group-low-gravity', 'opt-group-ro-samedir', 'opt-group-blastball'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.classList.toggle('is-disabled', readOnly);
           });
+          if (optKb) optKb.classList.toggle('is-disabled', kbDisabled);
           const optEndlessEl = document.getElementById('opt-group-endless');
           if (optEndlessEl) optEndlessEl.classList.toggle('is-disabled', endlessReadOnly);
           if (optEndlessEl && dividerEl && optTileFall && optEndlessEl.parentNode) {
@@ -13921,10 +15032,6 @@
             } else {
               optEndlessEl.parentNode.insertBefore(optEndlessEl, optTileFall.nextSibling);
             }
-          }
-          const isLobbySettings = gameState.customizeSource === 'lobby' && online.active;
-          if (!isLobbySettings && gameState.stageSetting === 'random') {
-            gameState.stageSetting = gameState.currentStage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
           }
           document.querySelectorAll('#stage-rule-picker .mode-btn').forEach((b) => {
             if (b.dataset.val === 'random') {
@@ -14035,13 +15142,32 @@
           });
         });
 
+        document.querySelectorAll('#ro-samedir-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.roSameDir = btn.dataset.val === 'on';
+            applySettingChange();
+            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'roll_off') {
+              resetArenaAndPlayer();
+            }
+          });
+        });
+
         const blastballSlider = document.getElementById('blastball-slider');
         if (blastballSlider) {
           blastballSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            gameState.blastBallCount = THREE.MathUtils.clamp(parseInt(blastballSlider.value, 10) || 0, 0, 8);
+            const maxBb = gameState.stageSetting === 'roll_off' ? 4 : 8;
+            gameState.blastBallCount = THREE.MathUtils.clamp(parseInt(blastballSlider.value, 10) || 0, 0, maxBb);
+            if (gameState.stageSetting === 'roll_off' && gameState.blastBallCount <= 0) {
+              gameState.knockbackMult = 1.0;
+            }
             applySettingChange();
             updateTouchGrabVisibility();
+            if (gameState.phase === 'menu' && !online.active && gameState.currentStage !== 'hex_a_gone') {
+              spawnInitialBlastBalls();
+            }
           });
         }
 
@@ -14049,6 +15175,7 @@
         if (knockbackSlider) {
           knockbackSlider.addEventListener('input', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            if (gameState.stageSetting === 'roll_off' && (gameState.blastBallCount || 0) <= 0) return;
             gameState.knockbackMult = parseFloat(knockbackSlider.value) || 1.0;
             applySettingChange();
           });
@@ -14095,6 +15222,7 @@
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
             gameState.lowGravity = DEFAULT_SETTINGS.lowGravity;
+            gameState.roSameDir = DEFAULT_SETTINGS.roSameDir;
             gameState.blastBallCount = DEFAULT_SETTINGS.blastBallCount;
             gameState.knockbackMult = DEFAULT_SETTINGS.knockbackMult;
             applySettingChange();
@@ -14180,6 +15308,183 @@
           }
         });
 
+        let roomShareQrReqId = 0;
+        let roomShareCopyTimer = null;
+
+        function isQuickMatchShareMode() {
+          return Boolean(online.roomData && online.roomData.isPublic);
+        }
+
+        function getRoomShareUrl(code) {
+          const url = new URL(window.location.href);
+          url.search = '';
+          url.hash = '';
+          if (isQuickMatchShareMode()) {
+            return url.toString() + '?qm';
+          }
+          url.searchParams.set('room', code);
+          return url.toString();
+        }
+
+        function copyTextWithFallback(text) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            return navigator.clipboard.writeText(text);
+          }
+          return new Promise((resolve, reject) => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.focus();
+              ta.select();
+              const ok = document.execCommand('copy');
+              document.body.removeChild(ta);
+              if (ok) resolve();
+              else reject(new Error('copy failed'));
+            } catch (e) {
+              reject(e);
+            }
+          });
+        }
+
+        function openRoomShareModal() {
+          if (!online.roomCode) return;
+          const overlay = document.getElementById('room-share-overlay');
+          const qrImg = document.getElementById('room-share-qr-img');
+          const qrLoading = document.getElementById('room-share-qr-loading');
+          const copyBtn = document.getElementById('btn-room-share-copy');
+          if (!overlay || !qrImg || !qrLoading) return;
+
+          const isQuickShare = isQuickMatchShareMode();
+          const shareSubEl = document.getElementById('room-share-subtitle');
+          if (shareSubEl) {
+            shareSubEl.textContent = isQuickShare ? 'クイックマッチのリンクを共有' : '招待リンクを共有';
+          }
+          const shareUrl = getRoomShareUrl(online.roomCode);
+          const reqId = ++roomShareQrReqId;
+
+          if (roomShareCopyTimer) {
+            clearTimeout(roomShareCopyTimer);
+            roomShareCopyTimer = null;
+          }
+          if (copyBtn) copyBtn.textContent = '📋 コピー';
+
+          const encoded = encodeURIComponent(shareUrl);
+          const primarySrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=1&data=${encoded}`;
+          const fallbackSrc = `https://quickchart.io/qr?size=240&margin=1&text=${encoded}`;
+
+          const alreadyLoadedSame = (
+            (qrImg.getAttribute('src') === primarySrc || qrImg.getAttribute('src') === fallbackSrc) &&
+            qrImg.complete &&
+            qrImg.naturalWidth > 0
+          );
+
+          overlay.classList.remove('hidden');
+
+          if (alreadyLoadedSame) {
+            qrLoading.style.display = 'none';
+            qrImg.classList.add('loaded');
+            return;
+          }
+
+          qrImg.classList.remove('loaded');
+          qrLoading.textContent = '生成中…';
+          qrLoading.style.display = 'flex';
+
+          let triedFallback = false;
+          qrImg.onload = () => {
+            if (reqId !== roomShareQrReqId) return;
+            qrLoading.style.display = 'none';
+            qrImg.classList.add('loaded');
+          };
+          qrImg.onerror = () => {
+            if (reqId !== roomShareQrReqId) return;
+            if (!triedFallback) {
+              triedFallback = true;
+              qrImg.src = fallbackSrc;
+              return;
+            }
+            qrLoading.textContent = 'QR生成失敗';
+            qrLoading.style.display = 'flex';
+          };
+
+          qrImg.removeAttribute('src');
+          qrImg.src = primarySrc;
+        }
+
+        const btnShareRoomLink = document.getElementById('btn-share-room-link');
+        if (btnShareRoomLink) {
+          btnShareRoomLink.addEventListener('click', () => {
+            sfx.unlock();
+            openRoomShareModal();
+          });
+        }
+
+        const btnCloseRoomShare = document.getElementById('btn-close-room-share');
+        if (btnCloseRoomShare) {
+          btnCloseRoomShare.addEventListener('click', () => {
+            document.getElementById('room-share-overlay').classList.add('hidden');
+          });
+        }
+
+        const roomShareOverlayEl = document.getElementById('room-share-overlay');
+        if (roomShareOverlayEl) {
+          roomShareOverlayEl.addEventListener('click', (e) => {
+            if (e.target === roomShareOverlayEl) {
+              roomShareOverlayEl.classList.add('hidden');
+            }
+          });
+        }
+
+        const btnRoomShareCopy = document.getElementById('btn-room-share-copy');
+        if (btnRoomShareCopy) {
+          btnRoomShareCopy.addEventListener('click', () => {
+            if (!online.roomCode) return;
+            sfx.unlock();
+            const shareUrl = getRoomShareUrl(online.roomCode);
+            copyTextWithFallback(shareUrl).then(() => {
+              btnRoomShareCopy.textContent = '✅ コピー完了';
+              showSyncToast('🔗 招待リンクをコピーしました！');
+              if (roomShareCopyTimer) clearTimeout(roomShareCopyTimer);
+              roomShareCopyTimer = setTimeout(() => {
+                btnRoomShareCopy.textContent = '📋 コピー';
+                roomShareCopyTimer = null;
+              }, 1600);
+            }).catch(() => {
+              showSyncToast('コピーに失敗しました', true);
+            });
+          });
+        }
+
+        const btnRoomShareNative = document.getElementById('btn-room-share-native');
+        if (btnRoomShareNative) {
+          btnRoomShareNative.addEventListener('click', async () => {
+            if (!online.roomCode) return;
+            sfx.unlock();
+            const shareUrl = getRoomShareUrl(online.roomCode);
+            if (navigator.share) {
+              try {
+                const isQuickShare = isQuickMatchShareMode();
+                await navigator.share({
+                  title: 'フォールガイズファイナル',
+                  text: isQuickShare ? 'クイックマッチで対戦しよう！' : `ルーム「${online.roomCode}」で対戦しよう！`,
+                  url: shareUrl
+                });
+                return;
+              } catch (err) {
+                if (err && err.name === 'AbortError') return;
+              }
+            }
+            copyTextWithFallback(shareUrl).then(() => {
+              showSyncToast('🔗 招待リンクをコピーしました！');
+            }).catch(() => {
+              showSyncToast('共有に対応していません', true);
+            });
+          });
+        }
+
 
         document.getElementById('btn-lobby-start').addEventListener('click', () => {
           sfx.unlock();
@@ -14245,13 +15550,13 @@
 
         const tryResumeAudioOnReturn = () => {
           if (!document.hidden && !gameState.paused) {
-            sfx.bounceResume();
+            sfx.recoverOnReturn(false);
           }
         };
 
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
-            sfx.suspendAll();
+            sfx.handlePageHide();
             if (online.active && !online.spectating) {
               if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
                 handleOnlineForfeit('画面を閉じたため脱落');
@@ -14265,7 +15570,13 @@
         });
 
         window.addEventListener('focus', tryResumeAudioOnReturn);
-        window.addEventListener('pageshow', tryResumeAudioOnReturn);
+        window.addEventListener('pageshow', (e) => {
+          if (e && e.persisted) {
+            sfx.wasHidden = true;
+            sfx.needsRecovery = true;
+          }
+          tryResumeAudioOnReturn();
+        });
 
         window.addEventListener('gamepadconnected', () => {
           const toastEl = document.getElementById('impact-toast');
@@ -14287,6 +15598,7 @@
         });
 
         window.addEventListener('pagehide', () => {
+          sfx.handlePageHide();
           if (online.active && !online.spectating) {
             if (gameState.phase === 'playing' || gameState.phase === 'countdown') {
               handleOnlineForfeit('接続切断のため脱落');
@@ -14459,6 +15771,7 @@
       // =========================================================================
       function getActiveOverlayElement() {
         const ids = [
+          'room-share-overlay',
           'host-leave-overlay',
           'help-overlay',
           'ranking-overlay',
@@ -14602,6 +15915,7 @@
               else if (activeOverlay.id === 'settings-overlay') document.getElementById('btn-close-settings').click();
               else if (activeOverlay.id === 'customize-overlay') document.getElementById('btn-close-customize').click();
               else if (activeOverlay.id === 'host-leave-overlay') document.getElementById('btn-host-leave-cancel').click();
+              else if (activeOverlay.id === 'room-share-overlay') document.getElementById('btn-close-room-share').click();
               else if (activeOverlay.id === 'online-overlay' && !online.active) document.getElementById('btn-online-back').click();
             }
           }
@@ -14644,14 +15958,12 @@
         const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
         lastFrameTime = now;
 
-        // Continuously ensure audio resumes whenever visible & not paused (same as Resume button)
+        // Continuously verify audio clock & resume whenever visible & not paused
         if (!document.hidden && !gameState.paused && sfx.ctx && sfx.bgmRunning) {
           audioKeepAliveAccum += dt;
           if (audioKeepAliveAccum >= 0.45) {
             audioKeepAliveAccum = 0;
-            if (sfx.ctx.state !== 'running' || sfx.bgmPaused) {
-              sfx.resumeAll();
-            }
+            sfx.keepAliveTick();
           }
         }
 
@@ -14789,6 +16101,49 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       }
 
+      function handleUrlRoomParam() {
+        let hasQm = false;
+        let roomParam = null;
+        try {
+          const params = new URLSearchParams(window.location.search);
+          hasQm = params.has('qm');
+          roomParam = params.get('room');
+        } catch (_) {
+          return;
+        }
+        if (!hasQm && roomParam === null) return;
+        try {
+          const cleanUrl = new URL(window.location.href);
+          cleanUrl.searchParams.delete('qm');
+          cleanUrl.searchParams.delete('room');
+          window.history.replaceState({}, '', cleanUrl.toString());
+        } catch (_) {}
+
+        setOnlineButtonsDisabled(false);
+        showOnlineMessage('');
+        if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+        if (window.syncQuickStageWeightUI) window.syncQuickStageWeightUI();
+        renderLobbyUI();
+        document.getElementById('start-overlay').classList.add('hidden');
+        document.getElementById('online-overlay').classList.remove('hidden');
+
+        if (hasQm) {
+          quickMatchOnline();
+          return;
+        }
+
+        const code = String(roomParam).trim().toUpperCase();
+        const codeInput = document.getElementById('online-code-input');
+        if (codeInput) codeInput.value = code;
+
+        if (!code || code.length < 3) {
+          showOnlineMessage('現在その部屋はありません');
+          showSyncToast('現在その部屋はありません', true);
+          return;
+        }
+        joinOnlineRoomByCode(code, { fromUrl: true });
+      }
+
       let __booted = false;
       function bootGame() {
         if (__booted) return;
@@ -14804,6 +16159,7 @@
           window.addEventListener('resize', onWindowResize);
           requestAnimationFrame(animate);
           initCloudAuth();
+          handleUrlRoomParam();
         } catch (err) {
           console.error('Initialization failed:', err);
         }
