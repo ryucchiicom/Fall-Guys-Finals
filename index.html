@@ -3775,6 +3775,18 @@
           </div>
         </div>
 
+        <div class="option-group" id="opt-group-hr-midrev" style="display:none;">
+          <div class="option-title">
+            <span>🔄 2層目(黄色)のみ逆回転</span>
+            <span style="font-size:0.7rem; color:#0277bd;">2段以上で有効</span>
+          </div>
+          <div class="option-desc">2層目の黄色タイルだけ逆向きに回転します</div>
+          <div class="toggle-row" id="hr-midrev-picker">
+            <button class="mode-btn" data-val="on">🔄 ON（逆回転）</button>
+            <button class="mode-btn active" data-val="off">➡️ OFF（通常）</button>
+          </div>
+        </div>
+
         <div class="option-group" id="opt-group-collision">
           <div class="option-title">
             <span>当たり判定<span class="online-only-badge">オンラインのみ</span></span>
@@ -6202,6 +6214,7 @@
       let winterClouds = [];
       let hexRingArenaGroup = null;
       let hrDrumPivot = null;
+      let hrMidDrumPivot = null;
       let hrTiles = [];
       let hrTileMap = new Map();
       let hrSpawnTiles = [];
@@ -9112,6 +9125,10 @@
         hrDrumPivot.position.set(0, HR_CFG.CENTER_Y, 0);
         hexRingArenaGroup.add(hrDrumPivot);
 
+        hrMidDrumPivot = new THREE.Group();
+        hrMidDrumPivot.position.set(0, HR_CFG.CENTER_Y, 0);
+        hexRingArenaGroup.add(hrMidDrumPivot);
+
         const hexR = HR_CFG.HEX_R;
         const thick = HR_CFG.THICKNESS;
         const hexGeo = new THREE.CylinderGeometry(hexR * 0.945, hexR * 0.96, thick, 6);
@@ -9156,7 +9173,7 @@
           const midRim = new THREE.Mesh(new THREE.TorusGeometry(rimR - 0.52, 0.22, 10, 64), rimCyanMat);
           midRim.rotation.y = Math.PI * 0.5;
           midRim.position.x = ex;
-          hrDrumPivot.add(midRim);
+          hrMidDrumPivot.add(midRim);
 
           const innerRim = new THREE.Mesh(new THREE.TorusGeometry(rimR - 1.04, 0.24, 10, 64), rimOrangeMat);
           innerRim.rotation.y = Math.PI * 0.5;
@@ -9188,7 +9205,7 @@
               mesh.position.set(tx, rCenter, 0);
               mesh.receiveShadow = true;
               holder.add(mesh);
-              hrDrumPivot.add(holder);
+              (li === 1 ? hrMidDrumPivot : hrDrumPivot).add(holder);
 
               const tileObj = {
                 id,
@@ -10652,6 +10669,7 @@
         thinIceLayers: 3,
         hexRingLayers: 3,
         hexRingSpeed: 1,
+        hexRingMidRev: false,
         bbAmount: 'normal',
         blastBallCount: 0,
         knockbackMult: 1.0
@@ -10787,6 +10805,7 @@
           const hrSpeed = typeof parsed.hexRingSpeed === 'number' && Number.isFinite(parsed.hexRingSpeed)
             ? THREE.MathUtils.clamp(Math.round(parsed.hexRingSpeed), 1, 10)
             : DEFAULT_SETTINGS.hexRingSpeed;
+          const hrMidRev = typeof parsed.hexRingMidRev === 'boolean' ? parsed.hexRingMidRev : DEFAULT_SETTINGS.hexRingMidRev;
           const bbAmt = (parsed.bbAmount === 'off' || parsed.bbAmount === 'extra') ? parsed.bbAmount : 'normal';
           return {
             stageSetting: stg,
@@ -10799,6 +10818,7 @@
             thinIceLayers: iceLayers,
             hexRingLayers: hrLayers,
             hexRingSpeed: hrSpeed,
+            hexRingMidRev: hrMidRev,
             bbAmount: bbAmt,
             blastBallCount: bb,
             knockbackMult: kb
@@ -10822,6 +10842,7 @@
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
             hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
+            hexRingMidRev: Boolean(gameState.hexRingMidRev),
             blastBallCount: gameState.blastBallCount,
             knockbackMult: gameState.knockbackMult
           }));
@@ -11195,6 +11216,7 @@
             if (typeof st.thinIceLayers === 'number') gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(st.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
             if (typeof st.hexRingLayers === 'number') gameState.hexRingLayers = THREE.MathUtils.clamp(Math.round(st.hexRingLayers), 1, 3);
             if (typeof st.hexRingSpeed === 'number') gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(st.hexRingSpeed), 1, 10);
+            if (typeof st.hexRingMidRev === 'boolean') gameState.hexRingMidRev = st.hexRingMidRev;
             if (st.bbAmount === 'off' || st.bbAmount === 'normal' || st.bbAmount === 'extra') gameState.bbAmount = st.bbAmount;
             if (typeof st.blastBallCount === 'number') gameState.blastBallCount = st.blastBallCount;
             if (typeof st.knockbackMult === 'number') gameState.knockbackMult = THREE.MathUtils.clamp(Math.round(st.knockbackMult), 1, 10);
@@ -11393,6 +11415,7 @@
         thinIceLayers: initialSettings.thinIceLayers,
         hexRingLayers: initialSettings.hexRingLayers,
         hexRingSpeed: initialSettings.hexRingSpeed,
+        hexRingMidRev: initialSettings.hexRingMidRev,
         hrAngle: 0,
         hrOmega: HR_CFG.BASE_OMEGA * (initialSettings.hexRingSpeed || 1),
         bbAmount: initialSettings.bbAmount,
@@ -12708,29 +12731,37 @@
           }
         }
 
-        // Hex-A-Ring: blast explosion triggers only topmost exposed ring tile per cell (shielding lower layers like Thin Ice)
+        // Hex-A-Ring: blast explosion triggers only exposed ring tiles (shielding tiles covered by an upper layer even when Layer 2 rotates in reverse)
         if (gameState.currentStage === 'hex_a_ring' && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
-          const topByCell = new Map();
+          const syncHost = !online.active || online.isHost;
+          const toTriggerHr = [];
+          const coverXLim = HR_CFG.HEX_R * 0.85;
+          const coverArcLim = HR_CFG.HEX_R * 0.85;
           for (let i = 0; i < hrTiles.length; i++) {
             const ht = hrTiles[i];
-            if (!ht.activeInMatch || ht.state === 'gone') continue;
-            const key = `${ht.rowIndex}_${ht.colIndex}`;
-            const curTop = topByCell.get(key);
-            if (!curTop || ht.layerIdx > curTop.layerIdx) {
-              topByCell.set(key, ht);
-            }
-          }
-          const syncHost = !online.active || online.isHost;
-          for (const ht of topByCell.values()) {
-            if (ht.state !== 'solid') continue;
-            const wAng = ht.theta + gameState.hrAngle;
+            if (!ht.activeInMatch || ht.state !== 'solid') continue;
+            const wAng = ht.theta + getHrLayerAngle(ht.layerIdx);
             const tx = ht.x;
             const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.rTop;
             const tz = Math.sin(wAng) * ht.rTop;
             const dist3D = Math.max(0, Math.hypot(tx - ball.x, ty - ball.y, tz - ball.z) - HR_CFG.HEX_R * 0.65);
-            if (dist3D < BLAST_CFG.EXPLODE_RADIUS * 0.88) {
-              triggerHexRingTile(ht, syncHost);
+            if (dist3D >= BLAST_CFG.EXPLODE_RADIUS * 0.88) continue;
+
+            let covered = false;
+            for (let j = 0; j < hrTiles.length; j++) {
+              const up = hrTiles[j];
+              if (!up.activeInMatch || up.state === 'gone' || up.layerIdx <= ht.layerIdx) continue;
+              if (Math.abs(up.x - ht.x) > coverXLim) continue;
+              const upAng = up.theta + getHrLayerAngle(up.layerIdx);
+              if (Math.abs(wrapAnglePi(upAng - wAng)) * up.rTop <= coverArcLim) {
+                covered = true;
+                break;
+              }
             }
+            if (!covered) toTriggerHr.push(ht);
+          }
+          for (let i = 0; i < toTriggerHr.length; i++) {
+            triggerHexRingTile(toTriggerHr[i], syncHost);
           }
           for (let i = 0; i < hrSpawnTiles.length; i++) {
             const st = hrSpawnTiles[i];
@@ -13865,6 +13896,7 @@
         const roomHrSpeed = online.roomData && typeof online.roomData.hexRingSpeed === 'number'
           ? THREE.MathUtils.clamp(Math.round(online.roomData.hexRingSpeed), 1, 10)
           : (gameState.hexRingSpeed || 1);
+        const roomHrMidRev = online.roomData ? Boolean(online.roomData.hexRingMidRev) : Boolean(gameState.hexRingMidRev);
         const stageLabel = roomStageSetting === 'hex_a_gone'
           ? '⬡ 止まるなキケン'
           : (roomStageSetting === 'roll_off'
@@ -13903,6 +13935,7 @@
             labels = [
               stageLabel,
               `💍 ${roomHrLayers}段 / 速度×${roomHrSpeed}`,
+              ...(roomHrLayers >= 2 && roomHrMidRev ? ['🔄 2層目逆回転 ON'] : []),
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
@@ -14078,6 +14111,9 @@
           const roomHrSpeed = (isPublic || isPrivRandom)
             ? 1
             : THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
+          const roomHrMidRev = (isPublic || isPrivRandom)
+            ? false
+            : (roomStageSetting === 'hex_a_ring' && Boolean(gameState.hexRingMidRev) && roomHrLayers >= 2);
           const roomBbAmount = (isPublic || isPrivRandom)
             ? rollRandomBbAmount()
             : ((gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal');
@@ -14122,6 +14158,7 @@
               bbAmount: roomBbAmount,
               hexRingLayers: roomHrLayers,
               hexRingSpeed: roomHrSpeed,
+              hexRingMidRev: roomHrMidRev,
               blastBallCount: roomBlastBalls,
               knockbackMult: roomKb,
               quickStartAt: null,
@@ -14476,6 +14513,9 @@
           if (typeof data.hexRingSpeed === 'number') {
             gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(data.hexRingSpeed), 1, 10);
           }
+          if (typeof data.hexRingMidRev === 'boolean') {
+            gameState.hexRingMidRev = data.hexRingMidRev;
+          }
           if (data.hexRingGoneTiles && typeof data.hexRingGoneTiles === 'object' && gameState.currentStage === 'hex_a_ring') {
             for (const tid of Object.keys(data.hexRingGoneTiles)) {
               const ht = hrTileMap.get(tid);
@@ -14509,6 +14549,7 @@
           if (isQuickLobbySecret) {
             gameState.lowGravity = false;
             gameState.roSameDir = false;
+            gameState.hexRingMidRev = false;
             gameState.bbAmount = 'normal';
             gameState.blastBallCount = 0;
             gameState.knockbackMult = 1.0;
@@ -14988,6 +15029,7 @@
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
             hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
+            hexRingMidRev: Boolean(gameState.hexRingMidRev),
             blastBallCount: THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8),
             knockbackMult: THREE.MathUtils.clamp(Math.round(gameState.knockbackMult || 1), 1, 10),
             updatedAt: Date.now()
@@ -15060,6 +15102,7 @@
             startPayload.thinIceLayers = 1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS);
             startPayload.hexRingLayers = 3;
             startPayload.hexRingSpeed = 1;
+            startPayload.hexRingMidRev = false;
             startPayload.bbAmount = rollRandomBbAmount();
             startPayload.blastBallCount = rollRandomBlastBallCount(chosenStage);
             startPayload.knockbackMult = 1.0;
@@ -15091,6 +15134,7 @@
             startPayload.roSameDir = false;
             startPayload.hexRingLayers = THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3);
             startPayload.hexRingSpeed = THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
+            startPayload.hexRingMidRev = Boolean(gameState.hexRingMidRev) && startPayload.hexRingLayers >= 2;
             startPayload.blastBallCount = hrBb;
             startPayload.knockbackMult = hrBb > 0 ? THREE.MathUtils.clamp(Math.round(gameState.knockbackMult || 1), 1, 10) : 1;
           } else if (!isQuick) {
@@ -15207,6 +15251,7 @@
         if (typeof roomData.hexRingSpeed === 'number') {
           gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(roomData.hexRingSpeed), 1, 10);
         }
+        gameState.hexRingMidRev = Boolean(roomData.hexRingMidRev);
         gameState.bbAmount = (roomData.bbAmount === 'off' || roomData.bbAmount === 'extra') ? roomData.bbAmount : 'normal';
         gameState.blastBallCount = typeof roomData.blastBallCount === 'number'
           ? THREE.MathUtils.clamp(Math.round(roomData.blastBallCount), 0, 8)
@@ -16084,6 +16129,7 @@
             if (online.roomData && !online.roomData.isPublic && gameState.stageSetting === 'random') {
               lobbyUpdate.lowGravity = false;
               lobbyUpdate.roSameDir = false;
+              lobbyUpdate.hexRingMidRev = false;
               lobbyUpdate.blastBallCount = 0;
               lobbyUpdate.knockbackMult = 1.0;
             }
@@ -16139,6 +16185,9 @@
         gameState.lowGravity = saved.lowGravity;
         gameState.roSameDir = saved.roSameDir;
         gameState.thinIceLayers = saved.thinIceLayers;
+        gameState.hexRingLayers = saved.hexRingLayers;
+        gameState.hexRingSpeed = saved.hexRingSpeed;
+        gameState.hexRingMidRev = saved.hexRingMidRev;
         gameState.blastBallCount = saved.blastBallCount;
         gameState.knockbackMult = saved.knockbackMult;
         syncCustomizeUI();
@@ -17068,6 +17117,14 @@
       }
 
 
+      function getHrLayerDir(layerIdx) {
+        return (layerIdx === 1 && gameState.hexRingMidRev) ? -HR_CFG.DIR : HR_CFG.DIR;
+      }
+
+      function getHrLayerAngle(layerIdx) {
+        return (layerIdx === 1 && gameState.hexRingMidRev) ? normalizeAngle2Pi(-gameState.hrAngle) : gameState.hrAngle;
+      }
+
       function triggerHexRingTile(ht, syncOnline = true) {
         if (!ht || ht.state !== 'solid') return;
         ht.state = 'triggered';
@@ -17085,7 +17142,7 @@
           if (ht.isSpawnTile) {
             nearPlayer = Math.hypot(ht.x - player.x, ht.y - player.y, ht.z - player.z) < 16.0;
           } else {
-            const wAng = ht.theta + gameState.hrAngle;
+            const wAng = ht.theta + getHrLayerAngle(ht.layerIdx);
             const ty = HR_CFG.CENTER_Y + Math.cos(wAng) * ht.rTop;
             const tz = Math.sin(wAng) * ht.rTop;
             nearPlayer = Math.hypot(ht.x - player.x, ty - player.y, tz - player.z) < 16.0;
@@ -17150,7 +17207,7 @@
         if (Math.abs(du) > a + sRad + 0.08) return null;
 
         const wAng = Math.atan2(lz, ly);
-        const localAng = wAng - gameState.hrAngle;
+        const localAng = wAng - getHrLayerAngle(ht.layerIdx);
         const dAng = wrapAnglePi(localAng - ht.theta);
         const dv = dAng * ht.rTop;
         if (Math.abs(dv) > h + sRad + 0.08) return null;
@@ -17205,7 +17262,7 @@
           qy = cosW * rClamped; qz = sinW * rClamped;
         }
 
-        const wVel = HR_CFG.DIR * gameState.hrOmega;
+        const wVel = getHrLayerDir(ht.layerIdx) * gameState.hrOmega;
         const surfVy = -wVel * qz;
         const surfVz = wVel * qy;
         return { nx, ny, nz, pen, surfVx: 0, surfVy, surfVz };
@@ -17238,7 +17295,7 @@
           if (best && surfY <= best.y) continue;
 
           const wAng = Math.atan2(wz, ly);
-          const localAng = wAng - gameState.hrAngle;
+          const localAng = wAng - getHrLayerAngle(li);
           for (let i = 0; i < hrTiles.length; i++) {
             const ht = hrTiles[i];
             if (ht.layerIdx !== li || !ht.activeInMatch || ht.state === 'gone') continue;
@@ -17246,7 +17303,7 @@
             if (du > a) continue;
             const dv = Math.abs(wrapAnglePi(localAng - ht.theta) * R);
             if (Math.max(dv, du * 0.8660254 + dv * 0.5) <= h + 0.12) {
-              const wVel = HR_CFG.DIR * gameState.hrOmega;
+              const wVel = getHrLayerDir(li) * gameState.hrOmega;
               best = { y: surfY, isDrum: true, surfVy: -wVel * wz, surfVz: wVel * ly };
               break;
             }
@@ -18201,6 +18258,9 @@
           if (gameState.currentStage === 'hex_a_ring' && hrDrumPivot) {
             gameState.hrAngle = normalizeAngle2Pi(gameState.hrAngle + HR_CFG.DIR * gameState.hrOmega * subDt);
             hrDrumPivot.rotation.x = gameState.hrAngle;
+            if (hrMidDrumPivot) {
+              hrMidDrumPivot.rotation.x = getHrLayerAngle(1);
+            }
           }
 
           if (gameState.phase !== 'playing') continue;
@@ -19829,10 +19889,11 @@
             const colHexes = ['#ff6a3d', '#ffd53b', '#1185f0'];
             for (let li = 0; li < activeLayers; li++) {
               const col = colHexes[li];
+              const layerAng = getHrLayerAngle(li);
               for (let i = 0; i < hrTiles.length; i++) {
                 const ht = hrTiles[i];
                 if (ht.layerIdx !== li || !ht.activeInMatch || ht.state === 'gone') continue;
-                const wAng = wrapAnglePi(ht.theta + gameState.hrAngle);
+                const wAng = wrapAnglePi(ht.theta + layerAng);
                 if (Math.abs(wAng) > 0.85) continue;
                 const rx = (ht.x / HR_CFG.HALF_W) * 14.5;
                 const ry = (Math.sin(wAng) / Math.sin(0.85)) * 14.5;
@@ -20805,6 +20866,7 @@
         gameState.hrAngle = 0;
         gameState.hrOmega = HR_CFG.BASE_OMEGA * THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
         if (hrDrumPivot) hrDrumPivot.rotation.x = 0;
+        if (hrMidDrumPivot) hrMidDrumPivot.rotation.x = 0;
 
         gameState.remainingTiles = isHex ? hexMainTotal : (isTi ? tiTotal : (isBb ? bbTiles.length : (isHr ? hrTotal : ARENA.TILE_COUNT)));
         document.getElementById('hud-tiles').textContent = String(gameState.remainingTiles);
@@ -22427,7 +22489,7 @@
                       : (isBb
                           ? (bbAmt === 'off' ? 'ブラストボール(OFF)' : (bbAmt === 'extra' ? 'ブラストボール(追いブラボ)' : 'ブラストボール(通常)'))
                           : (isHr
-                              ? `リングのノロイ(${gameState.hexRingLayers || 3}段 / ×${gameState.hexRingSpeed || 1})`
+                              ? `リングのノロイ(${gameState.hexRingLayers || 3}段 / ×${gameState.hexRingSpeed || 1}${(gameState.hexRingLayers || 3) >= 2 && gameState.hexRingMidRev ? ' / 2層目逆回転' : ''})`
                               : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)))));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const sdTxt = isRo
@@ -22528,6 +22590,7 @@
           const optIceLayers = document.getElementById('opt-group-ice-layers');
           const optHrLayers = document.getElementById('opt-group-hr-layers');
           const optHrSpeed = document.getElementById('opt-group-hr-speed');
+          const optHrMidRev = document.getElementById('opt-group-hr-midrev');
           const optLg = document.getElementById('opt-group-low-gravity');
           const optRoSame = document.getElementById('opt-group-ro-samedir');
           const optBb = document.getElementById('opt-group-blastball');
@@ -22537,6 +22600,7 @@
           if (optIceLayers) optIceLayers.style.display = (hideQuickSecret || !isTiOnly) ? 'none' : '';
           if (optHrLayers) optHrLayers.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
           if (optHrSpeed) optHrSpeed.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
+          if (optHrMidRev) optHrMidRev.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
           if (optLg) optLg.style.display = (hideQuickSecret || isRandomRule) ? 'none' : '';
           if (optRoSame) optRoSame.style.display = (hideQuickSecret || !isRoOnly) ? 'none' : '';
           if (optBb) optBb.style.display = (hideQuickSecret || isRandomRule || isBbOnly) ? 'none' : '';
@@ -22622,6 +22686,13 @@
           document.querySelectorAll('#ro-samedir-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.roSameDir));
             b.disabled = readOnly;
+          });
+          const hrMidRevDisabled = readOnly || (gameState.hexRingLayers || 3) < 2;
+          if (optHrMidRev) optHrMidRev.classList.toggle('is-disabled', hrMidRevDisabled);
+          document.querySelectorAll('#hr-midrev-picker .mode-btn').forEach((b) => {
+            const effMidRev = (gameState.hexRingLayers || 3) >= 2 && Boolean(gameState.hexRingMidRev);
+            b.classList.toggle('active', (b.dataset.val === 'on') === effMidRev);
+            b.disabled = hrMidRevDisabled;
           });
           const curBbAmt = (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal';
           document.querySelectorAll('#bb-amount-picker .mode-btn').forEach((b) => {
@@ -22824,6 +22895,19 @@
           });
         }
 
+        document.querySelectorAll('#hr-midrev-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            if ((gameState.hexRingLayers || 3) < 2) return;
+            sfx.unlock();
+            gameState.hexRingMidRev = btn.dataset.val === 'on';
+            applySettingChange();
+            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'hex_a_ring' && hrMidDrumPivot) {
+              hrMidDrumPivot.rotation.x = getHrLayerAngle(1);
+            }
+          });
+        });
+
         const blastballSlider = document.getElementById('blastball-slider');
         if (blastballSlider) {
           blastballSlider.addEventListener('input', () => {
@@ -22916,6 +23000,7 @@
             gameState.thinIceLayers = DEFAULT_SETTINGS.thinIceLayers;
             gameState.hexRingLayers = DEFAULT_SETTINGS.hexRingLayers;
             gameState.hexRingSpeed = DEFAULT_SETTINGS.hexRingSpeed;
+            gameState.hexRingMidRev = DEFAULT_SETTINGS.hexRingMidRev;
             gameState.bbAmount = DEFAULT_SETTINGS.bbAmount;
             gameState.blastBallCount = DEFAULT_SETTINGS.blastBallCount;
             gameState.knockbackMult = DEFAULT_SETTINGS.knockbackMult;
