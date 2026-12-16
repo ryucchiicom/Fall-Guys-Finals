@@ -18873,6 +18873,7 @@
 
           const applyUnifiedContact = (c) => {
             if (!c || c.pen <= 0) return;
+            if (c.onTouch) c.onTouch();
             const nx = c.nx, ny = c.ny, nz = c.nz;
             const svx = c.surfVx || 0, svy = c.surfVy || 0, svz = c.surfVz || 0;
 
@@ -18893,8 +18894,6 @@
               player.lastSurfTimer = PLAYER_CFG.COYOTE_TIME;
               player.jumpSurfVx = 0;
               player.jumpSurfVz = 0;
-
-              if (c.onStand) c.onStand();
 
               if (player.tumbleTimer > 0 && !player.tumbleLanded && relVn <= 0.6) {
                 player.tumbleLanded = true;
@@ -19001,7 +19000,7 @@
                   }
                 }
                 if (bestC) {
-                  bestC.onStand = isIce
+                  bestC.onTouch = isIce
                     ? (() => { if (ht.state === 'solid') touchThinIceTile(ht, true); })
                     : (() => { if (ht.state === 'solid') triggerHexTile(ht, true); });
                   list.push(bestC);
@@ -19113,7 +19112,7 @@
                   }
                 }
                 if (bestC) {
-                  bestC.onStand = () => { if (st.state === 'solid') triggerHexRingTile(st, true); };
+                  bestC.onTouch = () => { if (st.state === 'solid') triggerHexRingTile(st, true); };
                   list.push(bestC);
                 }
               }
@@ -19133,7 +19132,7 @@
                     }
                   }
                   if (bestC) {
-                    bestC.onStand = () => { if (ht.state === 'solid') triggerHexRingTile(ht, true); };
+                    bestC.onTouch = () => { if (ht.state === 'solid') triggerHexRingTile(ht, true); };
                     list.push(bestC);
                   }
                 }
@@ -19146,6 +19145,9 @@
           const pass1 = gatherStageContacts();
           pass1.sort((a, b) => (b.ny - a.ny) || (b.pen - a.pen));
           for (let ci = 0; ci < pass1.length; ci++) {
+            if (pass1[ci].pen > 0 && pass1[ci].onTouch) {
+              pass1[ci].onTouch();
+            }
             if (pass1[ci].ny >= standCos) {
               applyUnifiedContact(pass1[ci]);
             }
