@@ -3777,13 +3777,13 @@
 
         <div class="option-group" id="opt-group-hr-midrev" style="display:none;">
           <div class="option-title">
-            <span>🔄 2層目(黄色)のみ逆回転</span>
+            <span><img class="ui-icon" src="images/different direction.png" alt="" />2層目(黄色)のみ逆回転</span>
             <span style="font-size:0.7rem; color:#0277bd;">2段以上で有効</span>
           </div>
           <div class="option-desc">2層目の黄色タイルだけ逆向きに回転します</div>
           <div class="toggle-row" id="hr-midrev-picker">
-            <button class="mode-btn" data-val="on">🔄 ON（逆回転）</button>
-            <button class="mode-btn active" data-val="off">➡️ OFF（通常）</button>
+            <button class="mode-btn" data-val="on"><img class="ui-icon" src="images/different direction.png" alt="" />ON（逆回転）</button>
+            <button class="mode-btn active" data-val="off"><img class="ui-icon" src="images/same direction.png" alt="" />OFF（同方向）</button>
           </div>
         </div>
 
@@ -13928,14 +13928,18 @@
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-              '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / 💣 ブラボ 10%'
+              '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / <img class="ui-icon" src="images/different direction.png" alt="" />2層目逆回転 10% / 💣 ブラボ 10%'
             ];
           } else if (roomStageSetting === 'hex_a_ring') {
             const hrBb = Math.min(4, Math.max(0, bbCount));
             labels = [
               stageLabel,
               `💍 ${roomHrLayers}段 / 速度×${roomHrSpeed}`,
-              ...(roomHrLayers >= 2 && roomHrMidRev ? ['🔄 2層目逆回転 ON'] : []),
+              ...(roomHrLayers >= 2
+                ? [roomHrMidRev
+                    ? '<img class="ui-icon" src="images/different direction.png" alt="" />2層目逆回転 ON'
+                    : '<img class="ui-icon" src="images/same direction.png" alt="" />同方向回転（通常）']
+                : []),
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
@@ -14111,9 +14115,9 @@
           const roomHrSpeed = (isPublic || isPrivRandom)
             ? 1
             : THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10);
-          const roomHrMidRev = (isPublic || isPrivRandom)
-            ? false
-            : (roomStageSetting === 'hex_a_ring' && Boolean(gameState.hexRingMidRev) && roomHrLayers >= 2);
+          const roomHrMidRev = isPublic
+            ? (roomStage === 'hex_a_ring' && Math.random() < 0.1)
+            : (isPrivRandom ? false : (roomStageSetting === 'hex_a_ring' && Boolean(gameState.hexRingMidRev) && roomHrLayers >= 2));
           const roomBbAmount = (isPublic || isPrivRandom)
             ? rollRandomBbAmount()
             : ((gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal');
@@ -15102,7 +15106,7 @@
             startPayload.thinIceLayers = 1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS);
             startPayload.hexRingLayers = 3;
             startPayload.hexRingSpeed = 1;
-            startPayload.hexRingMidRev = false;
+            startPayload.hexRingMidRev = chosenStage === 'hex_a_ring' && Math.random() < 0.1;
             startPayload.bbAmount = rollRandomBbAmount();
             startPayload.blastBallCount = rollRandomBlastBallCount(chosenStage);
             startPayload.knockbackMult = 1.0;
@@ -22489,12 +22493,14 @@
                       : (isBb
                           ? (bbAmt === 'off' ? 'ブラストボール(OFF)' : (bbAmt === 'extra' ? 'ブラストボール(追いブラボ)' : 'ブラストボール(通常)'))
                           : (isHr
-                              ? `リングのノロイ(${gameState.hexRingLayers || 3}段 / ×${gameState.hexRingSpeed || 1}${(gameState.hexRingLayers || 3) >= 2 && gameState.hexRingMidRev ? ' / 2層目逆回転' : ''})`
+                              ? `リングのノロイ(${gameState.hexRingLayers || 3}段 / ×${gameState.hexRingSpeed || 1})`
                               : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)))));
             const lgTxt = gameState.lowGravity ? ' / 低重量' : '';
             const sdTxt = isRo
               ? (gameState.roSameDir ? ` / ${SAME_DIR_ICON_HTML}同方向回転` : ` / ${DIFF_DIR_ICON_HTML}逆回転`)
-              : '';
+              : (isHr && (gameState.hexRingLayers || 3) >= 2
+                  ? (gameState.hexRingMidRev ? ` / ${DIFF_DIR_ICON_HTML}2層目逆回転` : ` / ${SAME_DIR_ICON_HTML}同方向回転`)
+                  : '');
             const bbTxt = (!isBb && effBb > 0)
               ? ((isTi || isHexStage || isHr) ? ` / 大砲 ${effBb}門` : ` / ブラボ ${effBb}個`)
               : '';
@@ -22583,7 +22589,7 @@
                           ? '▼ ブラストボール のルール設定 ▼'
                           : (isHrOnly
                               ? '▼ リングのノロイ のルール設定 ▼'
-                              : (isRandomRule ? '▼ ランダム（1/6ずつ・低重量20%・同方向20%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))));
+                              : (isRandomRule ? '▼ ランダム（1/6ずつ・低重量20%・同方向20%・2層目逆回転10%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
