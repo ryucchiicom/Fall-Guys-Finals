@@ -4478,6 +4478,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js";
     import {
       getFirestore,
       initializeFirestore,
@@ -4521,6 +4522,15 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    let appCheck = null;
+    try {
+      appCheck = initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider('6Lfun0ouAAAAAE6tX76UnN7YZeeqZMy-q5PKsO04'),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (e) {
+      console.warn('Firebase App Check skipped:', e);
+    }
     let analytics = null;
     try {
       analytics = getAnalytics(app);
@@ -4728,6 +4738,7 @@
     window.__JS_FIREBASE__ = {
       app,
       analytics,
+      appCheck,
       db,
       rtdb,
       auth,
