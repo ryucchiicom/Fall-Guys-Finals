@@ -721,7 +721,7 @@
     }
 
     .swatch.parrot {
-      background: linear-gradient(155deg, #e61c34 0%, #ff334b 45%, #ffca28 52%, #26d0ce 68%, #2979ff 100%);
+      background: linear-gradient(180deg, #e51c3c 0%, #e51c3c 44%, #ffca28 46%, #ffca28 54%, #26c6da 56%, #1e88e5 100%);
     }
 
     .stage-weight-bar {
@@ -775,7 +775,7 @@
     }
 
     .stage-weight-cm {
-      background: linear-gradient(90deg, #ff3b8d, #ffca28);
+      background: linear-gradient(90deg, #ffca28, #ff2e93);
       height: 100%;
     }
 
@@ -3562,7 +3562,7 @@
 
         <div class="help-item">
           <div class="help-item-title">⚡ QMP（クイックマッチポイント）とは</div>
-          <div class="help-item-body">クイックマッチ専用のレートです。初期値1000からスタートし、優勝すると上昇・脱落すると減少します。総合の <strong>Total QMP</strong> に加え、<strong>Race QMP</strong>・<strong>Survival QMP</strong>・各ステージ別QMPが独立して変動し、QMP表示をタップすると個別レートを確認できます。</div>
+          <div class="help-item-body">クイックマッチ専用のレートです。初期値1000からスタートし、優勝すると上昇・脱落すると減少します。総合の <strong>Total QMP</strong> のほかに <strong>Race QMP</strong>・<strong>Survival QMP</strong> と各ステージ別のQMPが独立して変動し、QMP表示をタップすると個別レートを確認できます。</div>
         </div>
 
         <div class="help-item">
@@ -3591,8 +3591,8 @@
         </div>
 
         <div class="help-item" style="margin-bottom:2px;">
-          <div class="help-item-title">🕵️ 制作主なりすまし注意報（？）</div>
-          <div class="help-item-body">最近ロビーやランキングで「自分が制作者です！」と名乗るビーンが出没しているとかいないとか…👀<br />本当の制作主のIDは <strong>#107298</strong> です！それ以外の自称制作者を見かけたら、優しくスルーしてクラウンを奪いましょう👑</div>
+          <div class="help-item-title">🕵️ 本物の制作者を探せ！（小ネタ）</div>
+          <div class="help-item-body">最近「自分が制作者だ！」と自称しているビーンがたまに出没しているらしいですが、本当の制作主のIDは <strong>#107298</strong> です（笑）もしロビーやランキングで見かけたら「本物だ！」と優しく見守ってあげてください👀✨</div>
         </div>
       </div>
 
@@ -4374,7 +4374,7 @@
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
           <button class="mode-btn" data-tab="qmp_total" data-cat="qmp">⚡ Total</button>
-          <button class="mode-btn" data-tab="qmp_race" data-cat="qmp">🏁 Race</button>
+          <button class="mode-btn" data-tab="qmp_race" data-cat="qmp">🏃 Race</button>
           <button class="mode-btn" data-tab="qmp_survival" data-cat="qmp">🛡️ Survival</button>
           <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 Jump</button>
           <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Gone</button>
@@ -6524,18 +6524,16 @@
       let hrTriggeredMats = null;
 
       let crownMountainArenaGroup = null;
-      let cmStaticBoxes = [];
-      let cmRampFloors = [];
-      let cmFenceWalls = [];
-      let cmDoors = [];
+      let cmCrownGroup = null;
+      let cmCrownY = 21.8;
+      let cmGates = [];
       let cmBumpers = [];
+      let cmHammers = [];
+      let cmStaticBoxes = [];
       let cmCannons = [];
       let cmBalls = [];
-      let cmCrownGroup = null;
-      let cmCrownState = { x: 0, y: 26.2, z: -104.8, phase: 0 };
-      let cmCannonTimer = 1.6;
-      let cmCannonSeq = 0;
-      let cmYellowBallTex = null;
+      let cmBallFireTimer = 1.1;
+      let cmBallIdCounter = 0;
       let flags = [];
       let tiles = [];
       let lowerBarPivot, upperBarPivot;
@@ -6693,65 +6691,24 @@
 
 
       const CM_CFG = {
-        START_Z: 6.2,
-        GOAL_Z: -104.8,
-        CROWN_X: 0,
-        CROWN_BASE_Y: 26.55,
-        CROWN_AMP_Y: 1.45,
-        CROWN_SPEED: 2.15,
-        CROWN_Z: -104.8,
-        CROWN_GRAB_RADIUS: 2.30,
-        BALL_RADIUS: 1.62,
-        BALL_INTERVAL: 1.35,
-        MAX_BALLS: 10,
-        RESPAWN_Y: -7.0,
-        FENCE_HEIGHT: 65.0
+        START_Z: 48.0,
+        START_LIP_Z: 40.0,
+        HILL_START_Z: 37.5,
+        HILL_END_Z: -26.0,
+        STAIR1_Z: -28.5,
+        STAIR2_Z: -31.0,
+        STAIR3_Z: -33.5,
+        TOP_END_Z: -47.5,
+        CROWN_Z: -50.2,
+        CROWN_BASE_Y: 21.8,
+        CROWN_AMP: 1.85,
+        CROWN_SPEED: 1.38,
+        CROWN_GRAB_RADIUS: 2.25,
+        FENCE_HEIGHT: 46.0,
+        BALL_RADIUS: 1.38,
+        BALL_MAX: 11,
+        BALL_FIRE_INTERVAL: 1.25
       };
-
-      function createParrotBodyTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 0, 512);
-        grad.addColorStop(0.0, '#e61c34');
-        grad.addColorStop(0.42, '#d81632');
-        grad.addColorStop(0.56, '#7a75e6');
-        grad.addColorStop(0.76, '#2bc4d9');
-        grad.addColorStop(1.0, '#1e88e5');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 512, 512);
-
-        // Layered scalloped crimson feathers across upper body
-        ctx.fillStyle = '#c4122b';
-        for (let row = 0; row < 5; row++) {
-          const y = 76 + row * 40;
-          for (let col = -1; col < 10; col++) {
-            const x = col * 58 + (row % 2) * 29;
-            ctx.beginPath();
-            ctx.arc(x, y, 24, 0, Math.PI);
-            ctx.fill();
-          }
-        }
-        ctx.strokeStyle = 'rgba(255, 118, 128, 0.35)';
-        ctx.lineWidth = 4;
-        for (let row = 0; row < 5; row++) {
-          const y = 76 + row * 40;
-          for (let col = -1; col < 10; col++) {
-            const x = col * 58 + (row % 2) * 29;
-            ctx.beginPath();
-            ctx.arc(x, y, 22, 0.15, Math.PI - 0.15);
-            ctx.stroke();
-          }
-        }
-
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.RepeatWrapping;
-        return tex;
-      }
-
-      const parrotTexture = createParrotBodyTexture();
 
       function createLionDanceBodyTexture() {
         const canvas = document.createElement('canvas');
@@ -6813,6 +6770,46 @@
 
       const lionDanceTexture = createLionDanceBodyTexture();
       const punkTexture = createPunkBodyTexture();
+
+      function createParrotBodyTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 512);
+        grad.addColorStop(0.0, '#e51c3c');
+        grad.addColorStop(0.36, '#d81b45');
+        grad.addColorStop(0.46, '#38c7e0');
+        grad.addColorStop(0.74, '#42b8e8');
+        grad.addColorStop(1.0, '#5c6bc0');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Scalloped red feather pattern across upper body
+        ctx.fillStyle = '#c41230';
+        for (let row = 0; row < 3; row++) {
+          const y = 78 + row * 44;
+          for (let col = -1; col < 10; col++) {
+            const x = col * 64 + (row % 2) * 32;
+            ctx.beginPath();
+            ctx.arc(x, y, 28, 0, Math.PI);
+            ctx.fill();
+          }
+        }
+        // Soft cyan belly feather highlight
+        ctx.fillStyle = 'rgba(215, 252, 255, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(256, 360, 118, 95, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        return tex;
+      }
+
+      const parrotTexture = createParrotBodyTexture();
 
       function createSnowboarderBodyTexture() {
         const canvas = document.createElement('canvas');
@@ -7262,10 +7259,10 @@
 
         if (gameState.currentStage === 'crown_mountain') {
           return {
-            HALF_W: 20.0,
-            HALF_D: 125.0,
-            MIN_Y: -8.0,
-            MAX_Y: 62.0
+            HALF_W: 16.5,
+            HALF_D: 56.0,
+            MIN_Y: -10.0,
+            MAX_Y: 46.0
           };
         }
         return { ...LOW_GRAV_BOX, HALF_D: LOW_GRAV_BOX.HALF_W };
@@ -9725,174 +9722,82 @@
       }
 
 
-      function createCmStripeDoorTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#e0167b';
-        ctx.fillRect(0, 0, 512, 256);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(0, 0, 512, 256);
-        ctx.clip();
-        for (let x = -256; x < 768; x += 72) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x + 30, 0);
-          ctx.lineTo(x + 150, 256);
-          ctx.lineTo(x + 120, 256);
-          ctx.closePath();
-          ctx.fill();
+      function getCrownMountainHalfWidth(z) {
+        if (z >= CM_CFG.START_LIP_Z) return 9.0;
+        if (z >= CM_CFG.HILL_START_Z) {
+          const t = (CM_CFG.START_LIP_Z - z) / (CM_CFG.START_LIP_Z - CM_CFG.HILL_START_Z);
+          return 9.0 + t * 2.0;
         }
-        ctx.restore();
-
-        ctx.strokeStyle = '#ff6bb5';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(5, 5, 502, 246);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.RepeatWrapping;
-        return tex;
-      }
-
-      function createCmFloorChevronTexture(isConveyor) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        if (isConveyor) {
-          ctx.fillStyle = '#ffe580';
-          ctx.fillRect(0, 0, 512, 512);
-          ctx.fillStyle = '#ff9f43';
-          for (let y = 0; y < 512; y += 128) {
-            ctx.beginPath();
-            ctx.moveTo(40, y + 108);
-            ctx.lineTo(256, y + 20);
-            ctx.lineTo(472, y + 108);
-            ctx.lineTo(472, y + 128);
-            ctx.lineTo(256, y + 66);
-            ctx.lineTo(40, y + 128);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.fillStyle = '#ffffff';
-          for (let y = 0; y < 512; y += 128) {
-            ctx.beginPath();
-            ctx.moveTo(96, y + 108);
-            ctx.lineTo(256, y + 40);
-            ctx.lineTo(416, y + 108);
-            ctx.lineTo(256, y + 74);
-            ctx.closePath();
-            ctx.fill();
-          }
-        } else {
-          ctx.fillStyle = '#0f8ef0';
-          ctx.fillRect(0, 0, 512, 512);
-          const g = ctx.createLinearGradient(0, 0, 512, 512);
-          g.addColorStop(0, 'rgba(56, 198, 255, 0.22)');
-          g.addColorStop(1, 'rgba(8, 92, 184, 0.22)');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, 0, 512, 512);
-
-          // Crisp Fall Guys white double-chevrons pointing uphill (-Z)
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
-          ctx.lineWidth = 14;
-          ctx.lineCap = 'round';
-          ctx.lineJoin = 'round';
-          [128, 384].forEach((cx) => {
-            [150, 390].forEach((cy) => {
-              ctx.beginPath();
-              ctx.moveTo(cx - 42, cy + 16);
-              ctx.lineTo(cx, cy - 16);
-              ctx.lineTo(cx + 42, cy + 16);
-              ctx.stroke();
-              ctx.beginPath();
-              ctx.moveTo(cx - 42, cy + 44);
-              ctx.lineTo(cx, cy + 12);
-              ctx.lineTo(cx + 42, cy + 44);
-              ctx.stroke();
-            });
-          });
+        if (z >= CM_CFG.STAIR3_Z) return 11.0;
+        if (z >= CM_CFG.TOP_END_Z) {
+          const t = (CM_CFG.STAIR3_Z - z) / (CM_CFG.STAIR3_Z - CM_CFG.TOP_END_Z);
+          return 11.0 + t * 2.5;
         }
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        return tex;
+        return 13.5;
       }
 
-      function createCmYellowBallTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 256;
-        const ctx = canvas.getContext('2d');
-        const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0, '#ffe169');
-        grad.addColorStop(0.5, '#f7c137');
-        grad.addColorStop(1, '#d9981c');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 512, 256);
+      function getCrownMountainFloorInfo(wx, wz) {
+        if (wz > CM_CFG.START_Z + 0.15 || wz < CM_CFG.TOP_END_Z - 0.15) return null;
+        const hw = getCrownMountainHalfWidth(wz);
+        if (Math.abs(wx) > hw + 0.15) return null;
 
-        ctx.strokeStyle = 'rgba(180, 118, 12, 0.42)';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(0, 128);
-        ctx.lineTo(512, 128);
-        ctx.stroke();
-        for (let x = 64; x < 512; x += 128) {
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, 256);
-          ctx.stroke();
+        // Start flat deck (z: 48 .. 40)
+        if (wz >= CM_CFG.START_LIP_Z) {
+          return { y: 0.0, nx: 0, ny: 1, nz: 0 };
         }
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.wrapS = THREE.RepeatWrapping;
-        return tex;
+        // Orange ramp lip (z: 40 .. 37.5, y: 0 -> 0.5)
+        if (wz >= CM_CFG.HILL_START_Z) {
+          const t = (CM_CFG.START_LIP_Z - wz) / (CM_CFG.START_LIP_Z - CM_CFG.HILL_START_Z);
+          const y = 0.5 * t;
+          const slope = 0.5 / 2.5;
+          const len = Math.hypot(1, slope);
+          return { y, nx: 0, ny: 1 / len, nz: slope / len };
+        }
+        // Main blue uphill hill (z: 37.5 .. -26.0, y: 0.5 -> 13.2)
+        if (wz >= CM_CFG.HILL_END_Z) {
+          const span = CM_CFG.HILL_START_Z - CM_CFG.HILL_END_Z; // 63.5
+          const t = (CM_CFG.HILL_START_Z - wz) / span;
+          const y = 0.5 + 12.7 * t;
+          const slope = 12.7 / span;
+          const len = Math.hypot(1, slope);
+          return { y, nx: 0, ny: 1 / len, nz: slope / len };
+        }
+        // 3-step staircase (orange -> purple -> blue)
+        if (wz >= CM_CFG.STAIR1_Z) {
+          return { y: 14.1, nx: 0, ny: 1, nz: 0 };
+        }
+        if (wz >= CM_CFG.STAIR2_Z) {
+          return { y: 15.0, nx: 0, ny: 1, nz: 0 };
+        }
+        if (wz >= CM_CFG.STAIR3_Z) {
+          return { y: 15.9, nx: 0, ny: 1, nz: 0 };
+        }
+        // Upper summit wings & central yellow-white chevron crown ramp (z: -33.5 .. -47.5)
+        if (Math.abs(wx) <= 3.45 && wz <= -35.0) {
+          const span = (-35.0) - CM_CFG.TOP_END_Z; // 12.5
+          const t = THREE.MathUtils.clamp((-35.0 - wz) / span, 0, 1);
+          const y = 16.0 + 3.6 * t;
+          const slope = 3.6 / span;
+          const len = Math.hypot(1, slope);
+          return { y, nx: 0, ny: 1 / len, nz: slope / len };
+        }
+        // Side upper wings gently sloping up (15.9 -> 17.6)
+        const spanW = CM_CFG.STAIR3_Z - CM_CFG.TOP_END_Z; // 14.0
+        const tw = THREE.MathUtils.clamp((CM_CFG.STAIR3_Z - wz) / spanW, 0, 1);
+        const yw = 15.9 + 1.7 * tw;
+        const slopeW = 1.7 / spanW;
+        const lenW = Math.hypot(1, slopeW);
+        return { y: yw, nx: 0, ny: 1 / lenW, nz: slopeW / lenW };
       }
 
-      function createCmFallGuysBannerTexture() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 384;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#0d6fc9';
-        ctx.fillRect(0, 0, 256, 384);
-        ctx.fillStyle = '#b85a1c';
-        ctx.fillRect(0, 286, 256, 98);
-        ctx.strokeStyle = '#ff7b29';
-        ctx.lineWidth = 14;
-        ctx.strokeRect(7, 7, 242, 370);
-        ctx.fillStyle = '#ff4b9a';
-        ctx.font = '900 58px "Fredoka", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('FALL', 128, 138);
-        ctx.fillStyle = '#ffd54f';
-        ctx.font = '900 52px "Fredoka", sans-serif';
-        ctx.fillText('GUYS', 128, 206);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      // Simple glossy red stacked-sphere bumper: EXACT same 4-sphere shape & collision dims as Roll Off bumper
-      function createCmRedBumperMesh() {
+      function createCmRedSimpleBumperMesh() {
+        // Shape & dimensions strictly match Roll Off bumper (4 stacked oblate spheres, radius 0.60 * 1.22), fresh simple red aesthetic
         const grp = new THREE.Group();
-        const redMat = new THREE.MeshPhongMaterial({
-          color: 0xd9145a,
-          emissive: 0x3b0316,
-          emissiveIntensity: 0.12,
-          specular: 0xffa6c9,
-          shininess: 88
-        });
-        const baseMat = new THREE.MeshPhongMaterial({ color: 0xf58a1f, shininess: 48 });
-        const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.78, 0.22, 16), baseMat);
+        const redMat = new THREE.MeshPhongMaterial({ color: 0xe5193b, specular: 0xffb3c1, shininess: 85 });
+        const orangeBaseMat = new THREE.MeshPhongMaterial({ color: 0xf58216, shininess: 48 });
+        const baseDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.76, 0.22, 16), orangeBaseMat);
         baseDisc.position.y = 0.11;
         grp.add(baseDisc);
-
         const sphereGeo = new THREE.SphereGeometry(0.60, 16, 12);
         for (let k = 0; k < 4; k++) {
           const seg = new THREE.Mesh(sphereGeo, redMat);
@@ -9904,775 +9809,662 @@
         return grp;
       }
 
-      function getCmFloorY(x, z) {
-        // Start flat deck: z in [0, 10.5]
-        if (z >= 0) {
-          return 0.0;
+      function createCmStripedGateTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        // Left half solid magenta-red, right half red/pink + white diagonal stripes (matching images 2 & 3)
+        ctx.fillStyle = '#e01b6c';
+        ctx.fillRect(0, 0, 512, 256);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(256, 0, 256, 256);
+        ctx.clip();
+        ctx.fillStyle = '#f2eef8';
+        for (let x = 160; x < 640; x += 56) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 28, 0);
+          ctx.lineTo(x + 110, 256);
+          ctx.lineTo(x + 82, 256);
+          ctx.closePath();
+          ctx.fill();
         }
-        // Orange ramp transition: z in [-2.0, 0]
-        if (z >= -2.0) {
-          const t = (0 - z) / 2.0;
-          return t * 0.55;
-        }
-        // Section 1 gentle slope: z in [-18.0, -2.0] -> y: 0.55 -> 2.85
-        if (z >= -18.0) {
-          const t = (-2.0 - z) / 16.0;
-          return 0.55 + t * 2.30;
-        }
-        // Main mountain slope (Sections 2-3-4): z in [-68.0, -18.0] -> y: 2.85 -> 17.85
-        if (z >= -68.0) {
-          const t = (-18.0 - z) / 50.0;
-          return 2.85 + t * 15.0;
-        }
-        // Bumper / Spinner upper slope: z in [-82.0, -68.0] -> y: 17.85 -> 20.65
-        if (z >= -82.0) {
-          const t = (-68.0 - z) / 14.0;
-          return 17.85 + t * 2.80;
-        }
-        // 3 colored stairs: Orange, Purple, Blue
-        if (z >= -84.5) return 21.35;
-        if (z >= -87.0) return 22.10;
-        if (z >= -89.5) return 22.85;
-        // Summit center yellow ramp/conveyor (x in [-3.3, 3.3], z in [-104.5, -91.0])
-        if (Math.abs(x) <= 3.35 && z <= -91.0 && z >= -104.8) {
-          const t = THREE.MathUtils.clamp((-91.0 - z) / 13.5, 0, 1);
-          return 22.85 + t * 1.55;
-        }
-        // Summit flat blue deck
-        return 22.85;
+        ctx.restore();
+
+        ctx.fillStyle = '#ff6aa8';
+        ctx.fillRect(0, 0, 512, 16);
+        ctx.fillRect(0, 240, 512, 16);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
       }
 
-      function getCmHalfWidth(z) {
-        if (z >= 0.0) return 9.0;
-        if (z >= -10.0) {
-          const t = (0.0 - z) / 10.0;
-          return THREE.MathUtils.lerp(9.0, 13.4, Math.sin(t * Math.PI * 0.5));
+      function createCmHillTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 1024);
+        grad.addColorStop(0.0, '#1095f0');
+        grad.addColorStop(0.5, '#19a3f8');
+        grad.addColorStop(1.0, '#0f86e0');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 1024);
+
+        // Subtle yellow divider stripes across the hill
+        ctx.fillStyle = '#ffca28';
+        [180, 420, 680, 910].forEach((y) => {
+          ctx.fillRect(0, y, 512, 10);
+        });
+
+        // White uphill chevron arrows
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        const drawChev = (cx, cy) => {
+          for (let k = 0; k < 2; k++) {
+            const yy = cy + k * 22;
+            ctx.beginPath();
+            ctx.moveTo(cx - 26, yy + 16);
+            ctx.lineTo(cx, yy - 12);
+            ctx.lineTo(cx + 26, yy + 16);
+            ctx.stroke();
+          }
+        };
+        [950, 740, 520, 300].forEach((cy) => {
+          drawChev(88, cy);
+          drawChev(424, cy);
+        });
+
+        // Rolling boulder warning triangle near bottom center
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(256, 860);
+        ctx.lineTo(316, 954);
+        ctx.lineTo(196, 954);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#1462b8';
+        ctx.beginPath();
+        ctx.moveTo(256, 882);
+        ctx.lineTo(298, 942);
+        ctx.lineTo(214, 942);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(262, 922, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createCmCrownRampTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(0, 0, 256, 512);
+
+        for (let y = -64; y < 576; y += 84) {
+          ctx.fillStyle = '#ffaa3b';
+          ctx.beginPath();
+          ctx.moveTo(0, y + 64);
+          ctx.lineTo(128, y + 12);
+          ctx.lineTo(256, y + 64);
+          ctx.lineTo(256, y + 96);
+          ctx.lineTo(128, y + 44);
+          ctx.lineTo(0, y + 96);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(24, y + 46);
+          ctx.lineTo(128, y + 2);
+          ctx.lineTo(232, y + 46);
+          ctx.lineTo(232, y + 66);
+          ctx.lineTo(128, y + 22);
+          ctx.lineTo(24, y + 66);
+          ctx.closePath();
+          ctx.fill();
         }
-        if (z >= -18.0) {
-          const t = (-10.0 - z) / 8.0;
-          return THREE.MathUtils.lerp(13.4, 12.4, t);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createCmBannerTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#c97422';
+        ctx.fillRect(0, 0, 256, 512);
+        ctx.strokeStyle = '#6a2c91';
+        ctx.lineWidth = 18;
+        ctx.strokeRect(10, 10, 236, 492);
+        ctx.fillStyle = '#2d4ac4';
+        ctx.font = '900 72px "Fredoka", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('FALL', 128, 195);
+        ctx.fillText('GUYS', 128, 285);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createCmHammerHeadTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 256;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ec2289';
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.fillStyle = '#f8e6f4';
+        for (let x = -128; x < 384; x += 58) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x + 24, 0);
+          ctx.lineTo(x + 114, 256);
+          ctx.lineTo(x + 90, 256);
+          ctx.closePath();
+          ctx.fill();
         }
-        if (z >= -89.5) return 12.4;
-        if (z >= -99.5) {
-          const t = (-89.5 - z) / 10.0;
-          return THREE.MathUtils.lerp(12.4, 14.4, t);
-        }
-        const t = THREE.MathUtils.clamp((-99.5 - z) / 9.5, 0, 1);
-        return THREE.MathUtils.lerp(14.4, 11.2, t);
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.wrapS = THREE.RepeatWrapping;
+        return tex;
       }
 
       function buildCrownMountainArena() {
-        cmStaticBoxes = [];
-        cmRampFloors = [];
-        cmFenceWalls = [];
-        cmDoors = [];
+        cmGates = [];
         cmBumpers = [];
+        cmHammers = [];
+        cmStaticBoxes = [];
         cmCannons = [];
-        cmBalls = [];
 
-        const blueFloorTex = createCmFloorChevronTexture(false);
-        blueFloorTex.repeat.set(2, 6);
-        const blueFloorMat = new THREE.MeshPhongMaterial({ map: blueFloorTex, shininess: 30 });
-        const solidBlueMat = new THREE.MeshPhongMaterial({ color: 0x1295f0, shininess: 32 });
-        const orangeMat = new THREE.MeshPhongMaterial({ color: 0xf77b1e, shininess: 38 });
-        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x7b2cbf, shininess: 42 });
-        const deepBlueMat = new THREE.MeshPhongMaterial({ color: 0x2648c7, shininess: 38 });
-        const greenBlockMat = new THREE.MeshPhongMaterial({ color: 0x67cc58, shininess: 36 });
-        const greenSideMat = new THREE.MeshPhongMaterial({ color: 0x3b9e38, shininess: 30 });
-        const yellowRailMat = new THREE.MeshPhongMaterial({ color: 0xffb72b, shininess: 46 });
-        const railCapMat = new THREE.MeshPhongMaterial({ color: 0xe68a19, shininess: 44 });
-        const cyanWallMat = new THREE.MeshPhongMaterial({ color: 0x62e6ff, shininess: 48 });
-        const whiteTrimMat = new THREE.MeshPhongMaterial({ color: 0xf0f6ff, shininess: 44 });
-        const pinkAccentMat = new THREE.MeshPhongMaterial({ color: 0xff2e88, shininess: 52 });
-        const yellowDiamondMat = new THREE.MeshPhongMaterial({ color: 0xffd52e, shininess: 55 });
-        const woodFenceMat = new THREE.MeshPhongMaterial({ color: 0xc98b52, shininess: 34 });
-        const stripeDoorTex = createCmStripeDoorTexture();
-        const stripeDoorMat = new THREE.MeshPhongMaterial({ map: stripeDoorTex, shininess: 46 });
-        const conveyorTex = createCmFloorChevronTexture(true);
-        conveyorTex.repeat.set(1, 3.2);
-        const conveyorMat = new THREE.MeshPhongMaterial({ map: conveyorTex, shininess: 34 });
-        const bannerTex = createCmFallGuysBannerTexture();
-        const bannerMat = new THREE.MeshPhongMaterial({ map: bannerTex, side: THREE.DoubleSide, shininess: 26 });
-        cmYellowBallTex = createCmYellowBallTexture();
+        const blueDeckMat = new THREE.MeshPhongMaterial({ color: 0x1295e8, shininess: 32 });
+        const orangeMat = new THREE.MeshPhongMaterial({ color: 0xf57c16, shininess: 38 });
+        const purpleMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 38 });
+        const stepBlueMat = new THREE.MeshPhongMaterial({ color: 0x2679e8, shininess: 38 });
+        const greenBlockMat = new THREE.MeshPhongMaterial({ color: 0x58d669, shininess: 35 });
+        const greenTopMat = new THREE.MeshPhongMaterial({ color: 0x76eb86, shininess: 40 });
+        const yellowDiamMat = new THREE.MeshPhongMaterial({ color: 0xf7df48, shininess: 48 });
+        const pinkDiamMat = new THREE.MeshPhongMaterial({ color: 0xff4c9b, shininess: 48 });
+        const cyanWallMat = new THREE.MeshPhongMaterial({ color: 0xaef0ff, shininess: 46 });
+        const railTanMat = new THREE.MeshPhongMaterial({ color: 0xe6a83c, shininess: 42 });
+        const woodFenceMat = new THREE.MeshPhongMaterial({ color: 0xd49642, shininess: 34 });
+        const pinkPostMat = new THREE.MeshPhongMaterial({ color: 0xe81c85, shininess: 55 });
+        const hillTex = createCmHillTexture();
+        const hillMat = new THREE.MeshPhongMaterial({ map: hillTex, color: 0xffffff, shininess: 28 });
+        const gateTex = createCmStripedGateTexture();
+        const gatePanelMat = new THREE.MeshPhongMaterial({ map: gateTex, color: 0xffffff, shininess: 45 });
+        const hammerTex = createCmHammerHeadTexture();
+        const hammerHeadMat = new THREE.MeshPhongMaterial({ map: hammerTex, color: 0xffffff, shininess: 55 });
 
-        function addStaticBox(cx, cy, cz, sx, sy, sz, mat, rotY = 0, rotX = 0, addCollider = true) {
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat);
-          mesh.position.set(cx, cy, cz);
-          mesh.rotation.order = 'YXZ';
-          mesh.rotation.y = rotY;
-          mesh.rotation.x = rotX;
-          mesh.receiveShadow = true;
-          mesh.castShadow = sy > 0.6;
-          crownMountainArenaGroup.add(mesh);
-          if (addCollider) {
-            cmStaticBoxes.push({
-              cx, cy, cz,
-              hx: sx * 0.5, hy: sy * 0.5, hz: sz * 0.5,
-              rotY, rotX,
-              cosY: Math.cos(-rotY), sinY: Math.sin(-rotY),
-              cosX: Math.cos(-rotX), sinX: Math.sin(-rotX)
-            });
-          }
-          return mesh;
-        }
+        // 1) Start flat platform (z: 40 .. 48)
+        const startMesh = new THREE.Mesh(new THREE.BoxGeometry(18.4, 2.0, 8.2), blueDeckMat);
+        startMesh.position.set(0, -1.0, 44.0);
+        startMesh.receiveShadow = true;
+        crownMountainArenaGroup.add(startMesh);
 
-        // Helper to build a continuous sloped deck segment from z0 (near) to z1 (far)
-        function addSlopeDeck(z0, z1, y0, y1, w0, w1, mat, thickness = 1.4) {
-          const dz = z0 - z1;
-          const dy = y1 - y0;
-          const len = Math.hypot(dz, dy);
-          const pitch = Math.atan2(dy, dz); // +X rotation tilts -Z end UP
-          const midZ = (z0 + z1) * 0.5;
-          const midY = (y0 + y1) * 0.5;
-          const avgW = (w0 + w1) * 0.5;
-          const mesh = new THREE.Mesh(new THREE.BoxGeometry(avgW, thickness, len + 0.16), mat);
-          mesh.position.set(0, midY - Math.cos(pitch) * (thickness * 0.5), midZ - Math.sin(pitch) * (thickness * 0.5));
-          mesh.rotation.x = pitch;
-          mesh.receiveShadow = true;
-          crownMountainArenaGroup.add(mesh);
-
-          // Decorative underside beam
-          const under = new THREE.Mesh(new THREE.BoxGeometry(avgW - 0.6, 2.2, len), purpleMat);
-          under.position.set(0, midY - thickness - 1.0, midZ);
-          under.rotation.x = pitch;
-          crownMountainArenaGroup.add(under);
-
-          // Exact slope collider entry
-          const ny = dz / len;
-          const nz = dy / len; // normal points +Y and +Z (back down slope)
-          cmRampFloors.push({
-            zMin: z1, zMax: z0,
-            y0, y1,
-            halfW0: w0 * 0.5, halfW1: w1 * 0.5,
-            nx: 0, ny, nz
+        // Start guardrails & 2 FALL GUYS banners
+        [-9.2, 9.2].forEach((rx) => {
+          [0.55, 1.35, 2.15].forEach((ry) => {
+            const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 8.4, 10), railTanMat);
+            tube.rotation.x = Math.PI * 0.5;
+            tube.position.set(rx, ry, 44.0);
+            crownMountainArenaGroup.add(tube);
           });
-        }
-
-        // 1) Start Platform (z: +10.2 to 0, y = 0, w = 18.0)
-        addStaticBox(0, -0.7, 5.1, 18.0, 1.4, 10.2, solidBlueMat, 0, 0, true);
-        // White start line + chevron
-        addStaticBox(0, 0.02, 2.2, 16.4, 0.04, 0.45, whiteTrimMat, 0, 0, false);
-
-        // Start left/right yellow chunky Fall Guys rails + FALL GUYS banners (Image 2)
-        [-9.2, 9.2].forEach((sx) => {
-          [1.0, 5.4, 9.8].forEach((pz) => {
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.72, 2.8, 12), yellowRailMat);
-            post.position.set(sx, 1.2, pz);
+          [40.1, 47.9].forEach((pz) => {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.50, 2.9, 10), railTanMat);
+            post.position.set(rx, 1.4, pz);
             crownMountainArenaGroup.add(post);
-            const cap = new THREE.Mesh(new THREE.SphereGeometry(0.72, 12, 10), railCapMat);
-            cap.position.set(sx, 2.6, pz);
-            crownMountainArenaGroup.add(cap);
-          });
-          [0.9, 1.8].forEach((ry) => {
-            const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 9.2, 10), yellowRailMat);
-            rail.rotation.x = Math.PI * 0.5;
-            rail.position.set(sx, ry, 5.4);
-            crownMountainArenaGroup.add(rail);
-          });
-          // FALL GUYS Flag Banner
-          const fPole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 5.8, 8), railCapMat);
-          fPole.position.set(sx * 1.02, 4.4, 1.2);
-          crownMountainArenaGroup.add(fPole);
-          const fBoard = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.6), bannerMat);
-          fBoard.position.set(sx * 1.02, 5.1, 1.1);
-          crownMountainArenaGroup.add(fBoard);
-        });
-
-        // 2) Orange transition wedge (z: 0 to -2.0)
-        addSlopeDeck(0.0, -2.0, 0.0, 0.55, 19.6, 22.0, orangeMat, 1.2);
-
-        // 3) Section 1 wide curved bowl floor (z: -2.0 to -18.0)
-        addSlopeDeck(-2.0, -10.0, 0.55, 1.70, 24.4, 26.8, solidBlueMat, 1.4);
-        addSlopeDeck(-10.0, -18.0, 1.70, 2.85, 26.8, 25.0, solidBlueMat, 1.4);
-
-        // Rainbow Arch at z = -11.5 (Image 2!)
-        const archZ = -11.5;
-        const archBaseY = getCmFloorY(0, archZ);
-        [-3.9, 3.9].forEach((ax) => {
-          const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.74, 4.2, 14), purpleMat);
-          pillar.position.set(ax, archBaseY + 2.1, archZ);
-          pillar.castShadow = true;
-          crownMountainArenaGroup.add(pillar);
-          cmStaticBoxes.push({
-            cx: ax, cy: archBaseY + 2.1, cz: archZ,
-            hx: 0.75, hy: 2.1, hz: 0.75,
-            rotY: 0, rotX: 0, cosY: 1, sinY: 0, cosX: 1, sinX: 0
           });
         });
-        const archCols = [0x4cd964, 0xff4c4c, 0xff9f1a, 0x29b6f6, 0x8e44ad];
-        archCols.forEach((col, i) => {
-          const a0 = Math.PI - (i / archCols.length) * Math.PI;
-          const a1 = Math.PI - ((i + 1) / archCols.length) * Math.PI;
-          const midA = (a0 + a1) * 0.5;
+        const backRail = new THREE.Mesh(new THREE.BoxGeometry(18.8, 2.5, 0.65), railTanMat);
+        backRail.position.set(0, 1.25, 48.2);
+        crownMountainArenaGroup.add(backRail);
+
+        const bannerTex = createCmBannerTexture();
+        const bannerMat = new THREE.MeshPhongMaterial({ map: bannerTex, side: THREE.DoubleSide, shininess: 28 });
+        [-9.5, 9.5].forEach((bx) => {
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 7.6, 8), purpleMat);
+          pole.position.set(bx, 3.8, 40.3);
+          crownMountainArenaGroup.add(pole);
+          const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 4.6), bannerMat);
+          sign.position.set(bx, 5.4, 40.5);
+          crownMountainArenaGroup.add(sign);
+        });
+
+        // 2) Orange ramp lip (z: 40 .. 37.5, y: 0 -> 0.5)
+        const lipLen = Math.hypot(2.5, 0.5);
+        const lipPitch = Math.atan2(0.5, 2.5);
+        const lipMesh = new THREE.Mesh(new THREE.BoxGeometry(20.8, 1.8, lipLen + 0.2), orangeMat);
+        lipMesh.position.set(0, 0.25 - 0.9, 38.75);
+        lipMesh.rotation.x = lipPitch;
+        lipMesh.receiveShadow = true;
+        crownMountainArenaGroup.add(lipMesh);
+
+        // 3) Main Blue Uphill Slope (z: 37.5 .. -26.0, y: 0.5 -> 13.2)
+        const hillSpanZ = CM_CFG.HILL_START_Z - CM_CFG.HILL_END_Z; // 63.5
+        const hillRiseY = 12.7;
+        const hillLen = Math.hypot(hillSpanZ, hillRiseY);
+        const hillPitch = Math.atan2(hillRiseY, hillSpanZ);
+        const hillMesh = new THREE.Mesh(new THREE.BoxGeometry(22.2, 2.4, hillLen + 0.4), [
+          purpleMat, purpleMat, hillMat, purpleMat, purpleMat, purpleMat
+        ]);
+        hillMesh.position.set(0, 0.5 + hillRiseY * 0.5 - 1.2 * Math.cos(hillPitch), (CM_CFG.HILL_START_Z + CM_CFG.HILL_END_Z) * 0.5);
+        hillMesh.rotation.x = hillPitch;
+        hillMesh.receiveShadow = true;
+        crownMountainArenaGroup.add(hillMesh);
+
+        // Sloped side guardrails along main hill (visual; physics uses ultra-tall invisible fence!)
+        [-11.35, 11.35].forEach((sx) => {
+          const wall = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.6, hillLen + 0.8), cyanWallMat);
+          wall.position.set(sx, 0.5 + hillRiseY * 0.5 + 0.95, (CM_CFG.HILL_START_Z + CM_CFG.HILL_END_Z) * 0.5);
+          wall.rotation.x = hillPitch;
+          crownMountainArenaGroup.add(wall);
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.5, hillLen + 0.8), railTanMat);
+          cap.position.set(sx, 0.5 + hillRiseY * 0.5 + 2.35, (CM_CFG.HILL_START_Z + CM_CFG.HILL_END_Z) * 0.5);
+          cap.rotation.x = hillPitch;
+          crownMountainArenaGroup.add(cap);
+        });
+
+        // 4) Colorful Rainbow Arch + Curved White/Cyan Entry Bumper Walls (Zone 1, z = 31.5)
+        const archBaseY = getCrownMountainFloorInfo(0, 31.5).y;
+        const archGroup = new THREE.Group();
+        archGroup.position.set(0, archBaseY, 31.5);
+        [-4.6, 4.6].forEach((px) => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 4.4, 14), purpleMat);
+          leg.position.set(px, 2.2, 0);
+          archGroup.add(leg);
+        });
+        const archColors = [0x4cd964, 0xff4d6d, 0xff9800, 0x29b6f6, 0x7e57c2];
+        for (let ai = 0; ai < 5; ai++) {
+          const a0 = (ai / 5) * Math.PI;
+          const a1 = ((ai + 1) / 5) * Math.PI;
           const seg = new THREE.Mesh(
-            new THREE.BoxGeometry(2.6, 1.1, 1.1),
+            new THREE.TorusGeometry(4.6, 0.65, 10, 14, a1 - a0 + 0.03),
+            new THREE.MeshPhongMaterial({ color: archColors[ai], shininess: 48 })
+          );
+          seg.position.set(0, 4.3, 0);
+          seg.rotation.z = a0;
+          archGroup.add(seg);
+        }
+        [-2.4, 2.4].forEach((ex) => {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.16, 8, 16), purpleMat);
+          ring.position.set(ex, 7.6, 0.65);
+          archGroup.add(ring);
+        });
+        crownMountainArenaGroup.add(archGroup);
+
+        // Helper to place a solid box obstacle resting on the hill
+        function addCmStaticBox(cx, cz, w, h, d, yaw, mat, topMat) {
+          const fl = getCrownMountainFloorInfo(cx, cz);
+          const baseY = fl ? fl.y : 0;
+          const mats = topMat ? [mat, mat, topMat, mat, mat, mat] : mat;
+          const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+          mesh.position.set(cx, baseY + h * 0.5 - 0.12, cz);
+          mesh.rotation.y = yaw;
+          mesh.castShadow = true;
+          mesh.receiveShadow = true;
+          crownMountainArenaGroup.add(mesh);
+          cmStaticBoxes.push({
+            cx,
+            cy: baseY + h * 0.5 - 0.12,
+            cz,
+            hw: w * 0.5,
+            hh: h * 0.5,
+            hd: d * 0.5,
+            yaw
+          });
+        }
+
+        // Zone 1: Left & right curved white/cyan bumper walls framing the Rainbow Arch
+        addCmStaticBox(-7.4, 31.8, 5.2, 2.2, 1.5, 0.34, cyanWallMat);
+        addCmStaticBox(7.4, 31.8, 5.2, 2.2, 1.5, -0.34, cyanWallMat);
+
+        // Zone 2: Green raised blocks (Left, Right, and Center T-block)
+        addCmStaticBox(-8.2, 22.0, 5.2, 1.25, 3.0, 0, greenBlockMat, greenTopMat);
+        addCmStaticBox(8.2, 22.0, 5.2, 1.25, 3.0, 0, greenBlockMat, greenTopMat);
+        addCmStaticBox(0.0, 14.5, 6.2, 1.45, 2.8, 0, greenBlockMat, greenTopMat);
+        addCmStaticBox(0.0, 16.5, 1.5, 1.45, 2.2, 0, greenBlockMat, greenTopMat);
+
+        // Zone 2 & 3: Red & white diagonal-striped Rotating Gates (spin around center vertical axis with inertia!)
+        function addCmRotatingGate(cx, cz, width) {
+          const fl = getCrownMountainFloorInfo(cx, cz);
+          const baseY = fl ? fl.y : 0;
+          const pivot = new THREE.Group();
+          pivot.position.set(cx, baseY, cz);
+
+          const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 3.0, 12), purpleMat);
+          hub.position.y = 1.45;
+          pivot.add(hub);
+
+          const panelH = 2.45;
+          const panelT = 0.58;
+          const panel = new THREE.Mesh(new THREE.BoxGeometry(width, panelH, panelT), gatePanelMat);
+          panel.position.y = 1.35;
+          panel.castShadow = true;
+          panel.receiveShadow = true;
+          pivot.add(panel);
+
+          crownMountainArenaGroup.add(pivot);
+          cmGates.push({
+            cx,
+            baseY,
+            cz,
+            halfW: width * 0.5,
+            halfT: panelT * 0.5,
+            height: panelH + 0.35,
+            angle: 0,
+            angVel: 0,
+            pivot
+          });
+        }
+        // Row 1 (2 gates flanking center green T-block)
+        addCmRotatingGate(-7.2, 14.5, 5.4);
+        addCmRotatingGate(7.2, 14.5, 5.4);
+        // Row 2 (3 staggered gates in Zone 3)
+        addCmRotatingGate(0.0, 3.8, 5.6);
+        addCmRotatingGate(-6.9, -1.5, 5.4);
+        addCmRotatingGate(6.9, -1.5, 5.4);
+
+        // Zone 4: 4 Diamond blocks (2 yellow lower, 2 pink upper) + side wedges
+        addCmStaticBox(-4.3, -7.8, 2.5, 2.6, 2.5, Math.PI * 0.25, yellowDiamMat);
+        addCmStaticBox(4.3, -7.8, 2.5, 2.6, 2.5, Math.PI * 0.25, yellowDiamMat);
+        addCmStaticBox(-4.3, -12.6, 2.5, 2.6, 2.5, Math.PI * 0.25, pinkDiamMat);
+        addCmStaticBox(4.3, -12.6, 2.5, 2.6, 2.5, Math.PI * 0.25, pinkDiamMat);
+        addCmStaticBox(-10.1, -10.2, 2.2, 2.5, 2.2, Math.PI * 0.25, yellowDiamMat);
+        addCmStaticBox(10.1, -10.2, 2.2, 2.5, 2.2, Math.PI * 0.25, yellowDiamMat);
+
+        // Zone 4 & 6: Red Stacked Bumpers (shape & hitbox unified with Roll Off!)
+        function addCmBumper(bx, bz) {
+          const fl = getCrownMountainFloorInfo(bx, bz);
+          const baseY = fl ? fl.y : 0;
+          const mesh = createCmRedSimpleBumperMesh();
+          mesh.position.set(bx, baseY, bz);
+          crownMountainArenaGroup.add(mesh);
+          cmBumpers.push({ x: bx, baseY, z: bz, radius: 0.78, height: 3.1, mesh });
+        }
+        [
+          [-6.8, -17.4], [0.0, -18.0], [6.8, -17.4],
+          [-3.8, -22.4], [3.8, -22.4], [8.6, -23.0],
+          [-7.6, -37.2], [7.6, -37.2]
+        ].forEach(([bx, bz]) => addCmBumper(bx, bz));
+
+        // Zone 4 & 6: Pink Spinning Hammers (vertical pole + horizontal rotating striped mallet)
+        function addCmHammer(hx, hz, speed, phase) {
+          const fl = getCrownMountainFloorInfo(hx, hz);
+          const baseY = fl ? fl.y : 0;
+          const pivot = new THREE.Group();
+          pivot.position.set(hx, baseY, hz);
+
+          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 2.4, 12), pinkPostMat);
+          post.position.y = 1.2;
+          pivot.add(post);
+
+          const armLen = 2.0;
+          const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, armLen, 10), pinkPostMat);
+          shaft.rotation.z = Math.PI * 0.5;
+          shaft.position.set(armLen * 0.5, 1.35, 0);
+          pivot.add(shaft);
+
+          const head = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.45, 16), hammerHeadMat);
+          head.position.set(armLen, 1.35, 0);
+          head.castShadow = true;
+          pivot.add(head);
+
+          crownMountainArenaGroup.add(pivot);
+          cmHammers.push({
+            x: hx,
+            baseY,
+            z: hz,
+            armLen,
+            headRad: 0.72,
+            headY: baseY + 1.35,
+            speed,
+            angle: phase,
+            pivot
+          });
+        }
+        addCmHammer(-7.6, -22.6, 2.4, 0.0);
+        addCmHammer(0.0, -22.8, -2.5, 1.4);
+        addCmHammer(-5.2, -39.5, 2.6, 0.7);
+        addCmHammer(5.2, -39.5, -2.6, 2.2);
+
+        // 5) Zone 5: 3-Step Staircase (Orange -> Purple -> Blue)
+        const stepsCfg = [
+          { z0: -26.0, z1: -28.5, y: 14.1, mat: orangeMat },
+          { z0: -28.5, z1: -31.0, y: 15.0, mat: purpleMat },
+          { z0: -31.0, z1: -33.5, y: 15.9, mat: stepBlueMat }
+        ];
+        stepsCfg.forEach((st) => {
+          const depth = st.z0 - st.z1;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(22.4, 3.2, depth + 0.06), st.mat);
+          m.position.set(0, st.y - 1.6, (st.z0 + st.z1) * 0.5);
+          m.receiveShadow = true;
+          crownMountainArenaGroup.add(m);
+        });
+
+        // 6) Zone 6 & 7: Upper Summit Wings + Central Yellow/White Chevron Crown Ramp + Wooden Fences + Purple Triangles
+        const wingSpanZ = CM_CFG.STAIR3_Z - CM_CFG.TOP_END_Z; // 14.0
+        const wingRiseY = 1.7;
+        const wingLen = Math.hypot(wingSpanZ, wingRiseY);
+        const wingPitch = Math.atan2(wingRiseY, wingSpanZ);
+        const wingDeck = new THREE.Mesh(new THREE.BoxGeometry(26.8, 2.6, wingLen + 0.2), blueDeckMat);
+        wingDeck.position.set(0, 15.9 + wingRiseY * 0.5 - 1.3, (CM_CFG.STAIR3_Z + CM_CFG.TOP_END_Z) * 0.5);
+        wingDeck.rotation.x = wingPitch;
+        wingDeck.receiveShadow = true;
+        crownMountainArenaGroup.add(wingDeck);
+
+        // Central Yellow & White Chevron Crown Ramp (x: -3.45 .. +3.45, z: -35.0 .. -47.5, y: 16.0 -> 19.6)
+        const rampSpanZ = 12.5;
+        const rampRiseY = 3.6;
+        const rampLen = Math.hypot(rampSpanZ, rampRiseY);
+        const rampPitch = Math.atan2(rampRiseY, rampSpanZ);
+        const rampTex = createCmCrownRampTexture();
+        const rampTopMat = new THREE.MeshPhongMaterial({ map: rampTex, color: 0xffffff, shininess: 35 });
+        const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(6.9, 1.4, rampLen), [
+          railTanMat, railTanMat, rampTopMat, railTanMat, railTanMat, railTanMat
+        ]);
+        rampMesh.position.set(0, 16.0 + rampRiseY * 0.5 - 0.7 * Math.cos(rampPitch), -41.25);
+        rampMesh.rotation.x = rampPitch;
+        rampMesh.receiveShadow = true;
+        crownMountainArenaGroup.add(rampMesh);
+
+        // Purple triangular dividers flanking central ramp (Area 7)
+        [-1, 1].forEach((side) => {
+          addCmStaticBox(side * 5.2, -43.5, 3.0, 2.2, 6.2, side * 0.34, purpleMat);
+          // Warm wooden-tan side guardrails along upper wings
+          const fence = new THREE.Mesh(new THREE.BoxGeometry(0.75, 2.5, wingLen + 0.6), woodFenceMat);
+          fence.position.set(side * 13.4, 15.9 + wingRiseY * 0.5 + 1.1, (CM_CFG.STAIR3_Z + CM_CFG.TOP_END_Z) * 0.5);
+          fence.rotation.x = wingPitch;
+          crownMountainArenaGroup.add(fence);
+          // Front inner wood guide rail flanking the summit gap on left/right wings
+          addCmStaticBox(side * 8.6, -47.2, 9.6, 2.3, 0.75, 0, woodFenceMat);
+        });
+
+        // 7) Floating Golden Crown (smoothly moves vertically up and down!)
+        cmCrownGroup = new THREE.Group();
+        const crownGoldMat = new THREE.MeshPhongMaterial({
+          color: 0xffd22b,
+          emissive: 0x995800,
+          emissiveIntensity: 0.36,
+          specular: 0xffffff,
+          shininess: 110
+        });
+        const crownTrimMat = new THREE.MeshPhongMaterial({
+          color: 0xff9800,
+          emissive: 0x663300,
+          emissiveIntensity: 0.25,
+          shininess: 90
+        });
+        const crownBand = new THREE.Mesh(new THREE.CylinderGeometry(1.08, 0.92, 0.85, 18), crownGoldMat);
+        cmCrownGroup.add(crownBand);
+        const crownBottomRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.14, 10, 22), crownTrimMat);
+        crownBottomRing.rotation.x = Math.PI * 0.5;
+        crownBottomRing.position.y = -0.38;
+        cmCrownGroup.add(crownBottomRing);
+        for (let ci = 0; ci < 6; ci++) {
+          const a = (ci / 6) * Math.PI * 2;
+          const prong = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.72, 4), crownGoldMat);
+          prong.position.set(Math.cos(a) * 0.92, 0.74, Math.sin(a) * 0.92);
+          prong.rotation.y = -a;
+          cmCrownGroup.add(prong);
+          const jewel = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), crownTrimMat);
+          jewel.position.set(Math.cos(a) * 0.96, 1.08, Math.sin(a) * 0.96);
+          cmCrownGroup.add(jewel);
+        }
+        const glowRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.55, 0.08, 8, 28),
+          new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.78 })
+        );
+        glowRing.rotation.x = Math.PI * 0.5;
+        cmCrownGroup.add(glowRing);
+        cmCrownGroup.position.set(0, CM_CFG.CROWN_BASE_Y, CM_CFG.CROWN_Z);
+        crownMountainArenaGroup.add(cmCrownGroup);
+
+        // Rainbow decorative backdrop behind the Crown & 5 Giant Pink Cannons
+        const backdropColors = [0xff2e93, 0xff9800, 0xffeb3b, 0x29b6f6];
+        backdropColors.forEach((col, bi) => {
+          const arc = new THREE.Mesh(
+            new THREE.TorusGeometry(14.5 - bi * 0.75, 0.42, 10, 36, Math.PI),
             new THREE.MeshPhongMaterial({ color: col, shininess: 48 })
           );
-          seg.position.set(Math.cos(midA) * 3.9, archBaseY + 4.1 + Math.sin(midA) * 3.8, archZ);
-          seg.rotation.z = midA - Math.PI * 0.5;
-          crownMountainArenaGroup.add(seg);
-        });
-        // Flanking white/cyan curved guide walls beside arch (Image 2 & Image 3)
-        [-7.6, 7.6].forEach((wx) => {
-          const sgn = Math.sign(wx);
-          const wy = getCmFloorY(wx, -11.2);
-          addStaticBox(wx, wy + 1.0, -11.2, 3.6, 2.0, 1.2, whiteTrimMat, sgn * 0.35, 0, true);
-          addStaticBox(wx, wy + 2.02, -11.2, 3.65, 0.22, 1.25, cyanWallMat, sgn * 0.35, 0, false);
+          arc.position.set(0, 15.2, -52.8);
+          crownMountainArenaGroup.add(arc);
         });
 
-        // 4) Main Mountain Slope (z: -18.0 to -68.0) & Upper Bumper Slope (z: -68.0 to -82.0)
-        addSlopeDeck(-18.0, -68.0, 2.85, 17.85, 25.0, 25.0, blueFloorMat, 1.5);
-        addSlopeDeck(-68.0, -82.0, 17.85, 20.65, 25.0, 25.0, solidBlueMat, 1.5);
-
-        // Section 2 Green step blocks (left, right, and center T-block — Image 2 & Image 3)
-        const gY1 = getCmFloorY(-9.2, -22.2);
-        addStaticBox(-9.2, gY1 + 0.52, -22.2, 6.2, 1.25, 3.2, greenBlockMat, 0, 0.29, true);
-        addStaticBox(9.2, gY1 + 0.52, -22.2, 6.2, 1.25, 3.2, greenBlockMat, 0, 0.29, true);
-        const gYc = getCmFloorY(0, -28.6);
-        addStaticBox(0, gYc + 0.52, -28.6, 6.4, 1.25, 2.8, greenBlockMat, 0, 0.29, true);
-        addStaticBox(0, gYc + 0.35, -26.4, 1.4, 1.15, 2.4, greenSideMat, 0, 0.29, true);
-
-        // Section 2 & 3: 5 Big Red-White Diagonal-Striped Rotating Doors (centered vertical pivots!)
-        function addCmRotatingDoor(x, z, width, height, thickness, initAngle = 0, isSmallSpinner = false) {
-          const baseY = getCmFloorY(x, z);
-          const pivotGroup = new THREE.Group();
-          pivotGroup.position.set(x, baseY, z);
-
-          const post = new THREE.Mesh(
-            new THREE.CylinderGeometry(isSmallSpinner ? 0.42 : 0.34, isSmallSpinner ? 0.48 : 0.40, height + 0.35, 14),
-            pinkAccentMat
-          );
-          post.position.y = height * 0.5 + 0.1;
-          pivotGroup.add(post);
-
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(width, height, thickness), stripeDoorMat);
-          blade.position.y = height * 0.5 + 0.15;
-          blade.castShadow = true;
-          blade.receiveShadow = true;
-          pivotGroup.add(blade);
-
-          // Top & bottom cap rings on center pivot
-          const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.18, 14), whiteTrimMat);
-          cap.position.y = height + 0.22;
-          pivotGroup.add(cap);
-
-          pivotGroup.rotation.y = initAngle;
-          crownMountainArenaGroup.add(pivotGroup);
-
-          cmDoors.push({
-            x,
-            y: baseY,
-            z,
-            halfW: width * 0.5,
-            height,
-            halfT: thickness * 0.5,
-            angle: initAngle,
-            initAngle,
-            omega: 0,
-            // Moment of inertia scaled to width^2 so bigger doors feel weightier
-            inertia: isSmallSpinner ? 2.4 : 6.2,
-            damping: isSmallSpinner ? 0.85 : 0.72,
-            group: pivotGroup
-          });
-        }
-
-        // Row 1 (Section 2): 2 big striped rotating doors flanking the center green block
-        addCmRotatingDoor(-7.8, -32.0, 5.6, 2.5, 0.58, 0.22, false);
-        addCmRotatingDoor(7.8, -32.0, 5.6, 2.5, 0.58, -0.22, false);
-        // Row 2 (Section 3): 3 big striped rotating doors across the mid-upper slope
-        addCmRotatingDoor(-7.8, -48.5, 5.6, 2.5, 0.58, 0.25, false);
-        addCmRotatingDoor(0.0, -44.2, 5.8, 2.5, 0.58, -0.18, false);
-        addCmRotatingDoor(7.8, -48.5, 5.6, 2.5, 0.58, -0.25, false);
-
-        // Section 4: 4 Diamond (Rhombus) Pillars (2 Yellow, 2 Pink — Image 2 & Image 3)
-        [
-          { x: -4.4, z: -56.5, mat: yellowDiamondMat },
-          { x:  4.4, z: -56.5, mat: yellowDiamondMat },
-          { x: -4.4, z: -62.8, mat: pinkAccentMat },
-          { x:  4.4, z: -62.8, mat: pinkAccentMat }
-        ].forEach((dm) => {
-          const dy = getCmFloorY(dm.x, dm.z);
-          addStaticBox(dm.x, dy + 1.35, dm.z, 2.35, 3.0, 2.35, dm.mat, Math.PI * 0.25, 0, true);
-        });
-
-        // Section 4-5: Simple Red Bumpers (EXACT Roll Off shape & collision) + Small Striped Rotating Spinners (Image 1 & Image 3)
-        const cmBumperPositions = [
-          [-8.8, -71.5],
-          [-2.8, -74.2],
-          [ 3.4, -72.0],
-          [ 8.8, -74.5],
-          [-6.4, -78.2],
-          [ 6.4, -78.2],
-          [-7.6, -93.6],
-          [ 7.6, -93.6]
+        const cannonPinkMat = new THREE.MeshPhongMaterial({ color: 0xec3388, shininess: 60 });
+        const cannonRimMat = new THREE.MeshPhongMaterial({ color: 0xd0d8e8, shininess: 75 });
+        const cannonConfigs = [
+          { x: -14.2, y: 24.5, z: -53.2, yaw:  0.18 },
+          { x: -7.4,  y: 28.0, z: -55.0, yaw:  0.09 },
+          { x:  0.0,  y: 30.8, z: -56.2, yaw:  0.00 },
+          { x:  7.4,  y: 28.0, z: -55.0, yaw: -0.09 },
+          { x:  14.2, y: 24.5, z: -53.2, yaw: -0.18 }
         ];
-        cmBumperPositions.forEach(([bx, bz]) => {
-          const by = getCmFloorY(bx, bz);
-          const bMesh = createCmRedBumperMesh();
-          bMesh.position.set(bx, by, bz);
-          crownMountainArenaGroup.add(bMesh);
-          cmBumpers.push({ x: bx, y: by, z: bz, radius: 0.78, height: 3.1 });
-        });
+        cannonConfigs.forEach((cc, idx) => {
+          const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 16.0, 16), purpleMat);
+          ped.position.set(cc.x, cc.y - 9.0, cc.z);
+          crownMountainArenaGroup.add(ped);
 
-        // Smaller rotating striped obstacles in bumper zone & summit wings (Image 1 & Image 3)
-        addCmRotatingDoor(-5.8, -74.0, 3.4, 2.2, 0.65, 0.35, true);
-        addCmRotatingDoor(0.6, -76.4, 3.4, 2.2, 0.65, -0.35, true);
-        addCmRotatingDoor(6.0, -73.8, 3.4, 2.2, 0.65, 0.40, true);
-        addCmRotatingDoor(-7.8, -97.0, 3.2, 2.1, 0.62, 0.30, true);
-        addCmRotatingDoor(7.8, -97.0, 3.2, 2.1, 0.62, -0.30, true);
-
-        // 5) Section 5: 3 Colored Wide Stairs (Orange -> Purple -> Deep Blue — Image 1 & Image 3)
-        addStaticBox(0, 21.35 - 0.85, -83.25, 25.0, 1.7, 2.55, orangeMat, 0, 0, true);
-        addStaticBox(0, 22.10 - 0.85, -85.75, 25.0, 1.7, 2.55, purpleMat, 0, 0, true);
-        addStaticBox(0, 22.85 - 0.85, -88.25, 25.0, 1.7, 2.55, deepBlueMat, 0, 0, true);
-
-        // 6) Section 6 & 7: Summit Blue Deck + Central Yellow Chevron Lane + Purple Side Triangles
-        addStaticBox(0, 22.85 - 0.9, -99.2, 29.0, 1.8, 19.6, solidBlueMat, 0, 0, true);
-
-        // Central golden-yellow chevron ramp leading straight up to the Crown (Image 3 Section 6)
-        const convDz = 13.5;
-        const convDy = 1.55;
-        const convLen = Math.hypot(convDz, convDy);
-        const convPitch = Math.atan2(convDy, convDz);
-        const convMesh = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.75, convLen), conveyorMat);
-        convMesh.position.set(0, 22.85 + convDy * 0.5 - 0.32, -91.0 - convDz * 0.5);
-        convMesh.rotation.x = convPitch;
-        convMesh.receiveShadow = true;
-        crownMountainArenaGroup.add(convMesh);
-        cmRampFloors.push({
-          zMin: -104.8, zMax: -91.0,
-          y0: 22.85, y1: 24.40,
-          halfW0: 3.35, halfW1: 3.35,
-          nx: 0, ny: convDz / convLen, nz: convDy / convLen,
-          isCenterRamp: true
-        });
-        // Yellow lane borders
-        [-3.42, 3.42].forEach((rx) => {
-          const border = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.45, convLen), yellowRailMat);
-          border.position.set(rx, 22.85 + convDy * 0.5 + 0.05, -91.0 - convDz * 0.5);
-          border.rotation.x = convPitch;
-          crownMountainArenaGroup.add(border);
-        });
-
-        // Purple triangular wedge decorations flanking the yellow summit ramp (Image 3 Section 7)
-        [-1, 1].forEach((side) => {
-          const wedge = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.35, 3), purpleMat);
-          wedge.position.set(side * 6.8, 22.92, -100.4);
-          wedge.rotation.y = side > 0 ? Math.PI * 0.5 : -Math.PI * 0.5;
-          crownMountainArenaGroup.add(wedge);
-        });
-
-        // Decorative rainbow curved back trim behind summit (Image 1!)
-        const summitRainbowCols = [0xff2e93, 0xffca28, 0x29b6f6];
-        summitRainbowCols.forEach((col, i) => {
-          const arcBar = new THREE.Mesh(
-            new THREE.BoxGeometry(26.0 - i * 1.2, 0.65, 0.8),
-            new THREE.MeshPhongMaterial({ color: col, shininess: 50 })
-          );
-          arcBar.position.set(0, 24.6 + i * 0.62, -108.5);
-          crownMountainArenaGroup.add(arcBar);
-        });
-
-        // 7) Visual Side Guardrails along the mountain + VERY TALL invisible collision fences (65m tall!)
-        const fenceNodes = [
-          { z:  10.2, hw:  9.0 },
-          { z:   0.0, hw:  9.0 },
-          { z:  -5.0, hw: 12.2 },
-          { z: -10.0, hw: 13.4 },
-          { z: -18.0, hw: 12.4 },
-          { z: -44.0, hw: 12.4 },
-          { z: -68.0, hw: 12.4 },
-          { z: -82.0, hw: 12.4 },
-          { z: -89.5, hw: 12.4 },
-          { z: -99.5, hw: 14.3 },
-          { z: -108.6, hw: 11.4 }
-        ];
-        for (let i = 0; i < fenceNodes.length - 1; i++) {
-          const a = fenceNodes[i];
-          const b = fenceNodes[i + 1];
-          const ya = getCmFloorY(0, a.z);
-          const yb = getCmFloorY(0, b.z);
-          [-1, 1].forEach((side) => {
-            const x0 = side * a.hw;
-            const z0 = a.z;
-            const x1 = side * b.hw;
-            const z1 = b.z;
-            // Store ultra-tall 2D line segment fence collider (inward normal points toward course center)
-            const dx = x1 - x0;
-            const dz = z1 - z0;
-            const segLen = Math.hypot(dx, dz) || 1;
-            let nx = -dz / segLen;
-            let nz = dx / segLen;
-            // Ensure normal points inward toward x=0
-            const midX = (x0 + x1) * 0.5;
-            if (nx * (-midX) < 0) {
-              nx = -nx;
-              nz = -nz;
-            }
-            cmFenceWalls.push({ x0, z0, x1, z1, dx, dz, lenSq: dx * dx + dz * dz, nx, nz });
-
-            // Visual low wooden/colorful guardrail matching Images 1 & 2
-            if (a.z < 0.0) {
-              const midZ = (z0 + z1) * 0.5;
-              const midY = (ya + yb) * 0.5;
-              const len3 = Math.hypot(x1 - x0, yb - ya, z1 - z0);
-              const railMatUse = (i % 3 === 0) ? cyanWallMat : (i % 3 === 1 ? pinkAccentMat : woodFenceMat);
-              const rail = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.35, len3), railMatUse);
-              rail.position.set(midX + side * 0.25, midY + 0.72, midZ);
-              rail.lookAt(x1 + side * 0.25, yb + 0.72, z1);
-              crownMountainArenaGroup.add(rail);
-
-              const post = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.42, 2.2, 10), yellowRailMat);
-              post.position.set(x1 + side * 0.25, yb + 1.0, z1);
-              crownMountainArenaGroup.add(post);
-            }
-          });
-        }
-        // Back wall behind start (z = +10.2, inward normal = (0, -1)) & Back wall behind summit (z = -108.4, inward normal = (0, +1))
-        cmFenceWalls.push({ x0: -9.5, z0: 10.2, x1: 9.5, z1: 10.2, dx: 19.0, dz: 0, lenSq: 361, nx: 0, nz: -1 });
-        cmFenceWalls.push({ x0: -12.0, z0: -108.2, x1: 12.0, z1: -108.2, dx: 24.0, dz: 0, lenSq: 576, nx: 0, nz: 1 });
-
-        // 8) 5 Giant Pink Bulbous Cannons at Summit (Image 1, 2, 3!)
-        const cannonPinkMat = new THREE.MeshPhongMaterial({ color: 0xe6368d, shininess: 55 });
-        const cannonRimMat = new THREE.MeshPhongMaterial({ color: 0xd0d9e6, shininess: 80 });
-        const cannonPedMat = new THREE.MeshPhongMaterial({ color: 0x862bb5, shininess: 46 });
-        const cmCannonSpecs = [
-          { x: -13.6, y: 27.6, z: -108.4, aimX: -7.5 },
-          { x:  -7.0, y: 29.8, z: -110.8, aimX: -3.5 },
-          { x:   0.0, y: 32.0, z: -112.4, aimX:  0.0 },
-          { x:   7.0, y: 29.8, z: -110.8, aimX:  3.5 },
-          { x:  13.6, y: 27.6, z: -108.4, aimX:  7.5 }
-        ];
-        cmCannonSpecs.forEach((spec, idx) => {
-          const grp = new THREE.Group();
-          grp.position.set(spec.x, spec.y, spec.z);
-
-          const ped = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.35, 7.6, 16), cannonPedMat);
-          ped.position.y = -4.2;
-          grp.add(ped);
+          const cGrp = new THREE.Group();
+          cGrp.position.set(cc.x, cc.y, cc.z);
+          cGrp.rotation.y = cc.yaw;
 
           const barrelPivot = new THREE.Group();
-          // Aim forward (+Z) and upward slightly so balls arc over the summit and bounce down
-          barrelPivot.rotation.x = 0.58;
-          const belly = new THREE.Mesh(new THREE.SphereGeometry(2.55, 18, 14), cannonPinkMat);
-          belly.scale.set(1.0, 1.32, 1.0);
-          belly.position.y = 0.6;
+          barrelPivot.rotation.x = -0.35; // Aimed slightly upward & forward (+Z)
+          const belly = new THREE.Mesh(new THREE.SphereGeometry(2.7, 18, 14), cannonPinkMat);
+          belly.scale.set(1.0, 1.0, 1.35);
           barrelPivot.add(belly);
 
-          const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 2.15, 2.8, 18), cannonPinkMat);
-          neck.position.y = 3.2;
+          const neck = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 2.35, 3.2, 18), cannonPinkMat);
+          neck.rotation.x = Math.PI * 0.5;
+          neck.position.z = 2.6;
           barrelPivot.add(neck);
 
-          const muzzleRim = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.34, 10, 20), cannonRimMat);
-          muzzleRim.rotation.x = Math.PI * 0.5;
-          muzzleRim.position.y = 4.6;
-          barrelPivot.add(muzzleRim);
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(1.80, 0.36, 10, 22), cannonRimMat);
+          rim.position.z = 4.2;
+          barrelPivot.add(rim);
 
-          const muzzleHole = new THREE.Mesh(
-            new THREE.CircleGeometry(1.38, 16),
-            new THREE.MeshBasicMaterial({ color: 0x261233 })
-          );
-          muzzleHole.rotation.x = -Math.PI * 0.5;
-          muzzleHole.position.y = 4.55;
-          barrelPivot.add(muzzleHole);
-
-          grp.add(barrelPivot);
-          crownMountainArenaGroup.add(grp);
-
+          cGrp.add(barrelPivot);
+          crownMountainArenaGroup.add(cGrp);
           cmCannons.push({
             idx,
-            x: spec.x,
-            y: spec.y + 4.0,
-            z: spec.z + 2.8,
-            aimX: spec.aimX,
-            group: grp,
+            x: cc.x,
+            y: cc.y,
+            z: cc.z,
+            yaw: cc.yaw,
             barrelPivot,
             recoil: 0
           });
         });
-
-        // 9) Iconic Floating Golden 3D Crown (smoothly oscillating vertically!)
-        cmCrownGroup = new THREE.Group();
-        const crownGoldMat = new THREE.MeshPhongMaterial({
-          color: 0xffd52e,
-          emissive: 0xb86800,
-          emissiveIntensity: 0.38,
-          specular: 0xfff8cc,
-          shininess: 110
-        });
-        const crownGemMat = new THREE.MeshPhongMaterial({
-          color: 0xff2e88,
-          emissive: 0x990b4a,
-          emissiveIntensity: 0.45,
-          shininess: 100
-        });
-
-        const baseBand = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.05, 0.72, 20, 1, false), crownGoldMat);
-        baseBand.castShadow = true;
-        cmCrownGroup.add(baseBand);
-
-        const bottomRim = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.16, 10, 24), crownGoldMat);
-        bottomRim.rotation.x = Math.PI * 0.5;
-        bottomRim.position.y = -0.34;
-        cmCrownGroup.add(bottomRim);
-
-        for (let i = 0; i < 6; i++) {
-          const a = (i / 6) * Math.PI * 2;
-          const prong = new THREE.Mesh(new THREE.ConeGeometry(0.38, 0.98, 6), crownGoldMat);
-          prong.position.set(Math.cos(a) * 1.12, 0.74, Math.sin(a) * 1.12);
-          prong.rotation.z = -Math.cos(a) * 0.22;
-          prong.rotation.x = Math.sin(a) * 0.22;
-          cmCrownGroup.add(prong);
-
-          const tipBall = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), crownGoldMat);
-          tipBall.position.set(Math.cos(a) * 1.24, 1.25, Math.sin(a) * 1.24);
-          cmCrownGroup.add(tipBall);
-
-          const gem = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), crownGemMat);
-          gem.position.set(Math.cos(a + Math.PI / 6) * 1.18, 0.0, Math.sin(a + Math.PI / 6) * 1.18);
-          cmCrownGroup.add(gem);
-        }
-
-        // Golden aura halo ring around the crown so players can easily gauge height
-        const crownHalo = new THREE.Mesh(
-          new THREE.TorusGeometry(1.65, 0.08, 8, 28),
-          new THREE.MeshBasicMaterial({ color: 0xffe875, transparent: true, opacity: 0.75 })
-        );
-        crownHalo.rotation.x = Math.PI * 0.5;
-        crownHalo.position.y = -0.45;
-        cmCrownGroup.add(crownHalo);
-
-        cmCrownGroup.position.set(CM_CFG.CROWN_X, CM_CFG.CROWN_BASE_Y, CM_CFG.CROWN_Z);
-        crownMountainArenaGroup.add(cmCrownGroup);
       }
 
       function clearCmBalls() {
         for (let i = 0; i < cmBalls.length; i++) {
-          if (cmBalls[i].mesh) crownMountainArenaGroup.remove(cmBalls[i].mesh);
+          const b = cmBalls[i];
+          scene.remove(b.mesh);
+          scene.remove(b.shadow);
+          b.mesh.material.dispose();
+          b.shadow.material.dispose();
         }
         cmBalls = [];
       }
 
-      function resetCrownMountainStage() {
-        clearCmBalls();
-        cmCannonTimer = 1.1;
-        cmCannonSeq = 0;
-        cmCrownState.phase = 0;
-        cmCrownState.x = CM_CFG.CROWN_X;
-        cmCrownState.y = CM_CFG.CROWN_BASE_Y;
-        cmCrownState.z = CM_CFG.CROWN_Z;
-        if (cmCrownGroup) {
-          cmCrownGroup.position.set(cmCrownState.x, cmCrownState.y, cmCrownState.z);
-          cmCrownGroup.rotation.y = 0;
-        }
-        for (let i = 0; i < cmDoors.length; i++) {
-          cmDoors[i].angle = cmDoors[i].initAngle;
-          cmDoors[i].omega = 0;
-          cmDoors[i].group.rotation.y = cmDoors[i].initAngle;
-        }
-        for (let i = 0; i < cmCannons.length; i++) {
-          cmCannons[i].recoil = 0;
-          cmCannons[i].barrelPivot.position.y = 0;
-        }
-      }
+      function spawnCmCannonBall(cannonIdx) {
+        const c = cmCannons[cannonIdx];
+        if (!c) return;
+        const randFn = () => (online.active ? nextMatchRand() : Math.random());
+        const r = CM_CFG.BALL_RADIUS;
+        const mat = new THREE.MeshPhongMaterial({
+          color: 0xf7cf4a,
+          specular: 0xfff5cc,
+          shininess: 48
+        });
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+        mesh.castShadow = true;
+        scene.add(mesh);
 
-      function fireCmCannonBall() {
-        if (cmCannons.length === 0) return;
-        const rng = online.active ? nextMatchRand() : Math.random();
-        const cIdx = (cmCannonSeq + Math.floor(rng * 2)) % cmCannons.length;
-        cmCannonSeq = (cmCannonSeq + 1) % cmCannons.length;
-        const c = cmCannons[cIdx];
+        const sGeo = new THREE.PlaneGeometry(r * 2.3, r * 2.3);
+        sGeo.rotateX(-Math.PI * 0.5);
+        const sMat = new THREE.MeshBasicMaterial({
+          map: sharedShadowTex,
+          transparent: true,
+          depthWrite: false,
+          opacity: 0.68
+        });
+        const shadow = new THREE.Mesh(sGeo, sMat);
+        scene.add(shadow);
+
+        const spreadX = (randFn() - 0.5) * 6.5;
+        const fwdSpeed = 12.5 + randFn() * 7.5;
+        const upSpeed = 4.5 + randFn() * 4.5;
+        const bx = c.x + Math.sin(c.yaw) * 4.4;
+        const by = c.y + 1.4;
+        const bz = c.z + Math.cos(c.yaw) * 4.4;
+
+        mesh.position.set(bx, by, bz);
         c.recoil = 1.0;
 
-        if (cmBalls.length >= CM_CFG.MAX_BALLS) {
-          const oldest = cmBalls.shift();
-          if (oldest && oldest.mesh) crownMountainArenaGroup.remove(oldest.mesh);
-        }
-
-        const ballMat = new THREE.MeshPhongMaterial({
-          map: cmYellowBallTex,
-          color: 0xffffff,
-          specular: 0xfff2b0,
-          shininess: 52
-        });
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(CM_CFG.BALL_RADIUS, 18, 14), ballMat);
-        mesh.castShadow = true;
-        mesh.position.set(c.x, c.y, c.z);
-        crownMountainArenaGroup.add(mesh);
-
-        const rng2 = online.active ? nextMatchRand() : Math.random();
-        const rng3 = online.active ? nextMatchRand() : Math.random();
-        const vx = (c.aimX - c.x) * 0.24 + (rng2 - 0.5) * 4.6;
-        const vy = 7.8 + rng3 * 3.4;
-        const vz = 13.5 + rng2 * 4.5;
-
-        cmBalls.push({
-          x: c.x,
-          y: c.y,
-          z: c.z,
-          vx,
-          vy,
-          vz,
-          radius: CM_CFG.BALL_RADIUS,
-          age: 0,
-          mesh
-        });
-        if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
+        const mPos = new THREE.Vector3(bx, by, bz);
+        spawnBurst(mPos, 10, [0xffffff, 0xffd54f, 0xff6aa8], 2.0, 6.0, 2.0);
+        if (Math.hypot(bx - player.x, bz - player.z) < 42.0) {
           sfx.playCannonFire();
         }
+
+        cmBalls.push({
+          id: cmBallIdCounter++,
+          x: bx,
+          y: by,
+          z: bz,
+          vx: Math.sin(c.yaw) * fwdSpeed + spreadX,
+          vy: upSpeed,
+          vz: Math.cos(c.yaw) * fwdSpeed,
+          mesh,
+          shadow
+        });
       }
 
-      // Sphere vs oriented static box collider for Crown Mountain
-      function contactSphereVsCmBox(px, py, pz, sRad, b) {
-        const dx = px - b.cx;
-        const dy = py - b.cy;
-        const dz = pz - b.cz;
-        // Undo Y rotation then X rotation into box local space
-        const rx1 = dx * b.cosY - dz * b.sinY;
-        const rz1 = dx * b.sinY + dz * b.cosY;
-        const ry1 = dy;
-
-        const lx = rx1;
-        const ly = ry1 * b.cosX - rz1 * b.sinX;
-        const lz = ry1 * b.sinX + rz1 * b.cosX;
-
-        if (Math.abs(lx) > b.hx + sRad + 0.05 || Math.abs(ly) > b.hy + sRad + 0.05 || Math.abs(lz) > b.hz + sRad + 0.05) {
-          return null;
-        }
-        const inside = Math.abs(lx) <= b.hx && Math.abs(ly) <= b.hy && Math.abs(lz) <= b.hz;
-        let lnx = 0, lny = 0, lnz = 0, pen = 0;
-        if (inside) {
-          const pxPen = (b.hx - Math.abs(lx)) + sRad;
-          const pyPen = (b.hy - Math.abs(ly)) + sRad;
-          const pzPen = (b.hz - Math.abs(lz)) + sRad;
-          if (pyPen <= pxPen && pyPen <= pzPen) {
-            lny = ly >= 0 ? 1 : -1; pen = pyPen;
-          } else if (pxPen <= pzPen) {
-            lnx = lx >= 0 ? 1 : -1; pen = pxPen;
-          } else {
-            lnz = lz >= 0 ? 1 : -1; pen = pzPen;
-          }
-        } else {
-          const cx = THREE.MathUtils.clamp(lx, -b.hx, b.hx);
-          const cy = THREE.MathUtils.clamp(ly, -b.hy, b.hy);
-          const cz = THREE.MathUtils.clamp(lz, -b.hz, b.hz);
-          const ex = lx - cx;
-          const ey = ly - cy;
-          const ez = lz - cz;
-          const dist = Math.hypot(ex, ey, ez);
-          if (dist >= sRad) return null;
-          if (dist < 1e-5) {
-            lny = 1; pen = sRad;
-          } else {
-            lnx = ex / dist; lny = ey / dist; lnz = ez / dist; pen = sRad - dist;
-          }
-        }
-        // Transform normal back to world space (forward X rot then forward Y rot)
-        const cosXF = b.cosX;
-        const sinXF = -b.sinX;
-        const wy1 = lny * cosXF - lnz * sinXF;
-        const wz1 = lny * sinXF + lnz * cosXF;
-        const wx1 = lnx;
-
-        const cosYF = b.cosY;
-        const sinYF = -b.sinY;
-        const nx = wx1 * cosYF - wz1 * sinYF;
-        const nz = wx1 * sinYF + wz1 * cosYF;
-        return { nx, ny: wy1, nz, pen };
-      }
-
-      // Dynamic rotating striped door collision with rotational impulse & natural energy-transfer deceleration
-      function resolveCmDoorInteraction(entity, entityRad, entityMass, entityHeight, restitution, isPlayer) {
-        for (let i = 0; i < cmDoors.length; i++) {
-          const door = cmDoors[i];
-          if (entity.y > door.y + door.height + 0.35 || entity.y + entityHeight < door.y - 0.35) continue;
-          const dx = entity.x - door.x;
-          const dz = entity.z - door.z;
-          const maxReach = door.halfW + entityRad + 0.8;
-          if (dx * dx + dz * dz > maxReach * maxReach) continue;
-
-          const cosA = Math.cos(door.angle);
-          const sinA = Math.sin(door.angle);
-          // Blade local X axis (along width): (cosA, -sinA), local Z axis (normal to blade face): (sinA, cosA)
-          const u = dx * cosA - dz * sinA;
-          const v = dx * sinA + dz * cosA;
-
-          const cu = THREE.MathUtils.clamp(u, -door.halfW, door.halfW);
-          const cv = THREE.MathUtils.clamp(v, -door.halfT, door.halfT);
-          let ex = u - cu;
-          let ez = v - cv;
-          let dist = Math.hypot(ex, ez);
-          let lu = 0, lv = 0, pen = 0;
-
-          if (dist < 1e-5) {
-            // Inside blade rectangle
-            const pu = (door.halfW - Math.abs(u)) + entityRad;
-            const pv = (door.halfT - Math.abs(v)) + entityRad;
-            if (pv <= pu) {
-              lv = v >= 0 ? 1 : -1;
-              pen = pv;
-            } else {
-              lu = u >= 0 ? 1 : -1;
-              pen = pu;
-            }
-          } else {
-            if (dist >= entityRad) continue;
-            lu = ex / dist;
-            lv = ez / dist;
-            pen = entityRad - dist;
-          }
-
-          // Convert local normal (lu, lv) back to world XZ
-          const nx = lu * cosA + lv * sinA;
-          const nz = -lu * sinA + lv * cosA;
-
-          // Push entity out cleanly
-          entity.x += nx * (pen + 0.01);
-          entity.z += nz * (pen + 0.01);
-
-          // Contact point lever arm relative to door center in world XZ
-          const rx = (cu * cosA + cv * sinA);
-          const rz = (-cu * sinA + cv * cosA);
-          // Velocity of door surface at contact point for rotation.y = angle:
-          // d/dt(cosA, -sinA) = (-sinA, -cosA) * omega => v_door = (rz * omega, -rx * omega)
-          const doorVx = rz * door.omega;
-          const doorVz = -rx * door.omega;
-
-          const relVx = entity.vx - doorVx;
-          const relVz = entity.vz - doorVz;
-          const relVn = relVx * nx + relVz * nz;
-
-          if (relVn < 0) {
-            // 2D cross product for torque around +Y axis: tau_y = rz * Fx - rx * Fz
-            const rCrossN = rz * nx - rx * nz;
-            const invMass = 1.0 / entityMass;
-            const invI = 1.0 / door.inertia;
-            const denom = invMass + (rCrossN * rCrossN) * invI;
-            const j = -(1.0 + restitution) * relVn / Math.max(0.05, denom);
-
-            // Entity receives +j * n (naturally decelerates into rotational energy!)
-            entity.vx += j * nx * invMass;
-            entity.vz += j * nz * invMass;
-
-            // Door receives opposite impulse -j * n -> deltaOmega = -(rCrossN * j) * invI
-            door.omega -= (rCrossN * j) * invI;
-            door.omega = THREE.MathUtils.clamp(door.omega, -9.5, 9.5);
-
-            // Slight extra damping when player pushes the door so energy transfer feels crisp & natural
-            if (isPlayer) {
-              const pushLoss = Math.min(0.28, Math.abs(relVn) * 0.025);
-              entity.vx *= (1.0 - pushLoss);
-              entity.vz *= (1.0 - pushLoss);
-            }
-          }
-        }
-      }
-
-      function respawnPlayerOnCrownMountain() {
+      function respawnCrownMountainPlayer() {
         const spawnSlot = online.active ? online.mySlot : 0;
         const sp = getSpawnForSlot(spawnSlot);
         player.x = sp.x;
-        player.y = 0.25;
+        player.y = 0.05;
         player.z = sp.z;
         player.vx = 0;
         player.vy = 0;
@@ -10680,34 +10472,38 @@
         player.facing = sp.facing;
         player.grounded = true;
         player.airTime = 0;
+        player.coyoteTimer = 0;
         player.diveActive = false;
         player.diveRecoveryTimer = 0;
         player.tumbleTimer = 0;
         player.tumbleLanded = false;
-        player.grabbing = false;
         player.grabTargetId = null;
-        spawnBlastRespawnEffect(new THREE.Vector3(player.x, player.y + 0.85, player.z));
-        sfx.playBlastGrab();
+        player.prevGrabTargetId = null;
+        player.grabbing = false;
+        // Identical respawn particle effect to Blast Ball
+        spawnBlastRespawnEffect(new THREE.Vector3(player.x, player.y + 0.75, player.z));
+        sfx.playJump();
       }
 
-      function triggerCrownMountainWin() {
+      function triggerCrownMountainVictory() {
         if (gameState.phase !== 'playing') return;
         if (online.active) {
           if (online.finishingMatch) return;
           online.finishingMatch = true;
           const fb = window.__JS_FIREBASE__;
           if (fb && online.roomCode) {
-            const myDoc = online.playersMap.get(online.myId);
-            const nextWins = (myDoc && typeof myDoc.wins === 'number' ? myDoc.wins : 0) + 1;
+            const myEntry = online.playersMap.get(online.myId);
+            const nextWins = (myEntry && myEntry.wins ? myEntry.wins : 0) + 1;
             fb.setDoc(
               fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId),
-              { wins: nextWins },
+              { wins: nextWins, lastSeen: Date.now() },
               { merge: true }
             ).catch(() => {});
             fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
               status: 'finished',
               winnerId: online.myId,
-              winnerName: getSanitizedName(),
+              winnerName: online.myName,
+              finishReason: 'crown',
               updatedAt: Date.now()
             }).catch(() => {
               online.finishingMatch = false;
@@ -10720,179 +10516,283 @@
         sfx.setBGMMood('result');
         sfx.playVictory();
         spawnBurst(
-          new THREE.Vector3(cmCrownState.x, cmCrownState.y + 0.6, cmCrownState.z),
+          new THREE.Vector3(player.x, player.y + 2.8, player.z),
           65,
-          [0xffd52e, 0xff2e93, 0x29b6f6, 0x4cd964, 0xffffff],
-          2.5,
-          9.5,
+          [0xff2e93, 0xffca28, 0x29b6f6, 0x4cd964, 0xffffff],
+          2.2,
+          9.0,
           6.0,
           true
         );
         populateResultUI(true, false);
-        const en = document.getElementById('result-en');
         const jp = document.getElementById('result-jp');
-        if (en) en.textContent = 'CROWN!';
         if (jp) jp.textContent = 'クラウンを掴んだ！優勝！';
         checkAppUpdateAfterMatch();
       }
 
+      function contactSphereVsYawBox(px, py, pz, sRad, cx, cy, cz, hw, hh, hd, yaw) {
+        const dx = px - cx;
+        const dy = py - cy;
+        const dz = pz - cz;
+        const cosY = Math.cos(-yaw);
+        const sinY = Math.sin(-yaw);
+        const lx = dx * cosY - dz * sinY;
+        const lz = dx * sinY + dz * cosY;
+        const ly = dy;
+        if (Math.abs(lx) > hw + sRad + 0.05 || Math.abs(ly) > hh + sRad + 0.05 || Math.abs(lz) > hd + sRad + 0.05) {
+          return null;
+        }
+        const inside = Math.abs(lx) <= hw && Math.abs(ly) <= hh && Math.abs(lz) <= hd;
+        let lnx = 0, lny = 0, lnz = 0, pen = 0;
+        let qlx = lx, qlz = lz;
+        if (inside) {
+          const pX = (hw - Math.abs(lx)) + sRad;
+          const pY = (hh - Math.abs(ly)) + sRad;
+          const pZ = (hd - Math.abs(lz)) + sRad;
+          if (pY <= pX && pY <= pZ) {
+            lny = ly >= 0 ? 1 : -1;
+            pen = pY;
+          } else if (pZ <= pX) {
+            lnz = lz >= 0 ? 1 : -1;
+            pen = pZ;
+            qlz = lnz * hd;
+          } else {
+            lnx = lx >= 0 ? 1 : -1;
+            pen = pX;
+            qlx = lnx * hw;
+          }
+        } else {
+          qlx = THREE.MathUtils.clamp(lx, -hw, hw);
+          const qly = THREE.MathUtils.clamp(ly, -hh, hh);
+          qlz = THREE.MathUtils.clamp(lz, -hd, hd);
+          const rx = lx - qlx;
+          const ry = ly - qly;
+          const rz = lz - qlz;
+          const dist = Math.hypot(rx, ry, rz);
+          if (dist >= sRad) return null;
+          if (dist < 1e-5) {
+            lny = 1; pen = sRad;
+          } else {
+            lnx = rx / dist; lny = ry / dist; lnz = rz / dist; pen = sRad - dist;
+          }
+        }
+        const fCos = Math.cos(yaw);
+        const fSin = Math.sin(yaw);
+        const nx = lnx * fCos - lnz * fSin;
+        const nz = lnx * fSin + lnz * fCos;
+        return { nx, ny: lny, nz, pen, qlx, qlz, lnx, lnz };
+      }
+
       function updateCrownMountainStage(dt) {
-        if (gameState.currentStage !== 'crown_mountain') return;
+        const clock = (gameState.phase === 'playing' || gameState.phase === 'spectating')
+          ? gameState.elapsed
+          : gameState.envTime;
 
-        // 1) Smoothly oscillate Crown vertically & rotate gently
-        if (gameState.phase !== 'countdown') {
-          cmCrownState.phase += dt * CM_CFG.CROWN_SPEED;
-        }
-        cmCrownState.y = CM_CFG.CROWN_BASE_Y + Math.sin(cmCrownState.phase) * CM_CFG.CROWN_AMP_Y;
+        // 1) Smooth vertical bobbing & gentle rotation of Golden Crown
+        cmCrownY = CM_CFG.CROWN_BASE_Y + CM_CFG.CROWN_AMP * Math.sin(clock * CM_CFG.CROWN_SPEED);
         if (cmCrownGroup) {
-          cmCrownGroup.position.set(cmCrownState.x, cmCrownState.y, cmCrownState.z);
-          cmCrownGroup.rotation.y += dt * 1.45;
+          cmCrownGroup.position.set(0, cmCrownY, CM_CFG.CROWN_Z);
+          cmCrownGroup.rotation.y = clock * 1.15;
         }
 
-        // 2) Advance rotating striped doors with inertia & angular damping
-        for (let i = 0; i < cmDoors.length; i++) {
-          const d = cmDoors[i];
-          d.angle += d.omega * dt;
-          d.omega *= Math.exp(-d.damping * dt);
-          if (Math.abs(d.omega) < 0.004) d.omega = 0;
-          d.group.rotation.y = d.angle;
+        // 2) Update Rotating Gates inertia & natural angular damping
+        const gateDamp = Math.exp(-1.55 * dt);
+        for (let i = 0; i < cmGates.length; i++) {
+          const g = cmGates[i];
+          g.angle += g.angVel * dt;
+          g.angVel *= gateDamp;
+          if (Math.abs(g.angVel) < 0.004) g.angVel = 0;
+          g.pivot.rotation.y = g.angle;
         }
 
-        // 3) Cannon recoil animation & periodic giant yellow ball firing
+        // 3) Update Pink Spinning Hammers
+        for (let i = 0; i < cmHammers.length; i++) {
+          const h = cmHammers[i];
+          h.angle += h.speed * dt;
+          h.pivot.rotation.y = h.angle;
+        }
+
+        // 4) Cannon recoil & scheduled Giant Yellow Ball firing
         for (let i = 0; i < cmCannons.length; i++) {
           const c = cmCannons[i];
           if (c.recoil > 0) {
-            c.recoil = Math.max(0, c.recoil - dt * 3.2);
-            c.barrelPivot.position.y = -Math.sin(c.recoil * Math.PI) * 0.85;
+            c.recoil = Math.max(0, c.recoil - dt * 3.4);
+            c.barrelPivot.position.z = -c.recoil * 1.15;
           }
         }
-        if (gameState.phase === 'playing' || gameState.phase === 'spectating' || gameState.phase === 'menu') {
-          cmCannonTimer -= dt;
-          if (cmCannonTimer <= 0) {
-            fireCmCannonBall();
-            cmCannonTimer = CM_CFG.BALL_INTERVAL;
+        if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
+          cmBallFireTimer -= dt;
+          if (cmBallFireTimer <= 0) {
+            const randFn = () => (online.active ? nextMatchRand() : Math.random());
+            cmBallFireTimer = CM_CFG.BALL_FIRE_INTERVAL * (0.78 + randFn() * 0.45);
+            if (cmBalls.length < CM_CFG.BALL_MAX && cmCannons.length > 0) {
+              const cIdx = Math.floor(randFn() * cmCannons.length);
+              spawnCmCannonBall(cIdx);
+            }
           }
         }
 
-        // 4) Simulate giant yellow cannonballs rolling & bouncing down the mountain
-        const grav = gameState.lowGravity ? PLAYER_CFG.GRAVITY * 0.45 : PLAYER_CFG.GRAVITY;
+        // 5) Giant Yellow Ball physics (gravity, slope bounce/roll, gate torque, bumpers, blocks, player impact)
+        const bRad = CM_CFG.BALL_RADIUS;
         for (let i = cmBalls.length - 1; i >= 0; i--) {
           const b = cmBalls[i];
-          b.age += dt;
+          const grav = isInLowGravityZone(b.x, b.y, b.z) ? PLAYER_CFG.GRAVITY * 0.48 : PLAYER_CFG.GRAVITY;
           b.vy += grav * dt;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
           b.z += b.vz * dt;
 
-          // Floor slope & stairs bounce/roll
-          const floorY = getCmFloorY(b.x, b.z);
-          if (b.y - b.radius < floorY && b.z <= 10.5 && b.z >= -108.5) {
-            b.y = floorY + b.radius;
-            if (b.vy < -3.0) {
-              b.vy = -b.vy * 0.46;
-            } else {
-              b.vy = 0;
-            }
-            // Downhill gravitational acceleration along +Z slope
-            if (b.z < -2.0 && b.z > -82.0) {
-              b.vz += 11.5 * dt;
-            } else {
-              b.vz += 4.2 * dt;
-            }
-            b.vx *= Math.max(0, 1 - 0.35 * dt);
+          // Ultra-tall side fence bounce
+          const hw = getCrownMountainHalfWidth(b.z) - bRad;
+          if (b.x > hw) {
+            b.x = hw;
+            if (b.vx > 0) b.vx = -b.vx * 0.65;
+          } else if (b.x < -hw) {
+            b.x = -hw;
+            if (b.vx < 0) b.vx = -b.vx * 0.65;
           }
 
-          // Side tall fence bounce
-          const hw = getCmHalfWidth(b.z) - b.radius;
-          if (Math.abs(b.x) > hw && hw > 1.0) {
-            b.x = Math.sign(b.x) * hw;
-            b.vx = -b.vx * 0.65;
+          // Floor bounce & downhill rolling acceleration
+          const fl = getCrownMountainFloorInfo(b.x, b.z);
+          if (fl && b.y - bRad <= fl.y) {
+            b.y = fl.y + bRad;
+            const vn = b.vx * fl.nx + b.vy * fl.ny + b.vz * fl.nz;
+            if (vn < -1.8) {
+              b.vx -= 1.52 * vn * fl.nx;
+              b.vy -= 1.52 * vn * fl.ny;
+              b.vz -= 1.52 * vn * fl.nz;
+            } else if (vn < 0) {
+              b.vx -= vn * fl.nx;
+              b.vy -= vn * fl.ny;
+              b.vz -= vn * fl.nz;
+            }
+            // Downhill gravity component along slope (+Z)
+            b.vz += Math.max(0, fl.nz) * 26.0 * dt;
+            b.vx *= Math.max(0, 1 - 0.16 * dt);
+            b.vz *= Math.max(0, 1 - 0.08 * dt);
           }
 
-          // Collide balls with rotating striped doors (spins the doors!)
-          resolveCmDoorInteraction(b, b.radius, 3.2, b.radius * 2, 0.38, false);
+          // Static blocks bounce
+          for (let si = 0; si < cmStaticBoxes.length; si++) {
+            const sb = cmStaticBoxes[si];
+            const c = contactSphereVsYawBox(b.x, b.y, b.z, bRad, sb.cx, sb.cy, sb.cz, sb.hw, sb.hh, sb.hd, sb.yaw);
+            if (c) {
+              b.x += c.nx * c.pen;
+              b.y += c.ny * c.pen;
+              b.z += c.nz * c.pen;
+              const vn = b.vx * c.nx + b.vy * c.ny + b.vz * c.nz;
+              if (vn < 0) {
+                b.vx -= 1.55 * vn * c.nx;
+                b.vy -= 1.55 * vn * c.ny;
+                b.vz -= 1.55 * vn * c.nz;
+              }
+            }
+          }
 
-          // Collide balls with red bumpers
+          // Red bumpers bounce
           for (let bi = 0; bi < cmBumpers.length; bi++) {
             const bp = cmBumpers[bi];
-            if (b.y - b.radius > bp.y + bp.height || b.y + b.radius < bp.y) continue;
+            if (b.y + bRad < bp.baseY || b.y - bRad > bp.baseY + bp.height) continue;
             const dx = b.x - bp.x;
             const dz = b.z - bp.z;
-            const d = Math.hypot(dx, dz);
-            const minD = b.radius + bp.radius;
-            if (d > 1e-4 && d < minD) {
-              const nx = dx / d;
-              const nz = dz / d;
-              b.x = bp.x + nx * minD;
-              b.z = bp.z + nz * minD;
-              const vn = b.vx * nx + b.vz * nz;
-              if (vn < 0) {
-                b.vx -= vn * nx * 1.65;
-                b.vz -= vn * nz * 1.65;
-              }
+            const dist = Math.hypot(dx, dz);
+            const minD = bRad + bp.radius;
+            if (dist < minD && dist > 1e-4) {
+              const nx = dx / dist;
+              const nz = dz / dist;
+              b.x += nx * (minD - dist);
+              b.z += nz * (minD - dist);
+              b.vx = nx * 10.5;
+              b.vz = Math.max(nz * 10.5, 4.5);
+              b.vy = Math.max(b.vy, 3.8);
             }
           }
 
-          // Collide balls with static diamond pillars / arch pillars
-          for (let si = 0; si < cmStaticBoxes.length; si++) {
-            const box = cmStaticBoxes[si];
-            if (box.hy < 0.9) continue; // skip flat floor slabs
-            const c = contactSphereVsCmBox(b.x, b.y, b.z, b.radius, box);
-            if (c && c.ny < 0.7) {
+          // Rotating Gates collision: giant ball pushes & spins the gate with rotational energy transfer!
+          for (let gi = 0; gi < cmGates.length; gi++) {
+            const g = cmGates[gi];
+            const c = contactSphereVsYawBox(b.x, b.y, b.z, bRad, g.cx, g.baseY + g.height * 0.5, g.cz, g.halfW, g.height * 0.5, g.halfT, g.angle);
+            if (c && Math.abs(c.ny) < 0.6) {
               b.x += c.nx * c.pen;
               b.z += c.nz * c.pen;
-              const vn = b.vx * c.nx + b.vz * c.nz;
-              if (vn < 0) {
-                b.vx -= vn * c.nx * 1.55;
-                b.vz -= vn * c.nz * 1.55;
+              const rx = b.x - g.cx;
+              const rz = b.z - g.cz;
+              const gateVx = g.angVel * rz;
+              const gateVz = -g.angVel * rx;
+              const relVn = (b.vx - gateVx) * c.nx + (b.vz - gateVz) * c.nz;
+              if (relVn < 0) {
+                const impulseMag = -relVn;
+                const fx = -c.nx * impulseMag;
+                const fz = -c.nz * impulseMag;
+                const torqueY = rz * fx - rx * fz;
+                g.angVel = THREE.MathUtils.clamp(g.angVel + torqueY * 0.19, -9.0, 9.0);
+                // Natural deceleration of ball due to rotational energy transferred to gate
+                const dampFactor = 0.58;
+                b.vx -= relVn * c.nx * dampFactor;
+                b.vz -= relVn * c.nz * dampFactor;
+                b.vx *= 0.84;
+                b.vz *= 0.84;
               }
             }
           }
 
-          // Collide balls with local player (heavy Fall Guys ball knockback!)
+          // Player-vs-GiantBall collision
           if (gameState.phase === 'playing' && !online.spectating) {
-            const pMidY = player.y + 0.85;
+            const pCenterY = player.y + 0.84;
             const dx = player.x - b.x;
-            const dy = pMidY - b.y;
+            const dy = pCenterY - b.y;
             const dz = player.z - b.z;
             const dist = Math.hypot(dx, dy, dz);
-            const minDist = b.radius + PLAYER_CFG.RADIUS + 0.12;
-            if (dist > 1e-4 && dist < minDist) {
+            const minD = PLAYER_CFG.RADIUS + bRad;
+            if (dist < minD && dist > 1e-4) {
               const nx = dx / dist;
               const ny = dy / dist;
               const nz = dz / dist;
-              const pen = minDist - dist;
-              player.x += nx * (pen + 0.08);
-              player.z += nz * (pen + 0.08);
+              const pen = minD - dist;
+              player.x += nx * (pen + 0.06);
+              player.y += Math.max(0, ny) * (pen + 0.04);
+              player.z += nz * (pen + 0.06);
               const kb = gameState.knockbackMult || 1.0;
-              const ballSpd = Math.hypot(b.vx, b.vz);
-              const launch = Math.min(20.0, (9.5 + ballSpd * 0.45) * kb);
-              player.vx = nx * launch + b.vx * 0.35;
-              player.vz = nz * launch + b.vz * 0.35;
-              player.vy = Math.max(player.vy, Math.min(11.0, (5.2 + Math.max(0, ny) * 3.5) * Math.sqrt(kb)));
+              const hitSpd = Math.max(10.5, Math.hypot(b.vx, b.vz) * 0.85) * kb;
+              player.vx = nx * hitSpd + b.vx * 0.35;
+              player.vz = nz * hitSpd + b.vz * 0.35;
+              player.vy = Math.max(player.vy, 6.2 * Math.min(2.2, kb));
               player.grounded = false;
               player.coyoteTimer = 0;
-              player.tumbleTimer = Math.max(player.tumbleTimer, 0.72);
+              player.tumbleTimer = 0.72;
               player.tumbleLanded = false;
-              gameState.camShake = Math.max(gameState.camShake, 0.24);
-              sfx.playBarHit(12.5);
-              spawnBurst(new THREE.Vector3(player.x, player.y + 0.8, player.z), 10, [0xffe169, 0xffffff], 2.0, 6.5, 3.0);
+              player.tumbleSpinX = (Math.random() - 0.5) * 12;
+              player.tumbleSpinZ = (Math.random() - 0.5) * 12;
+              gameState.camShake = Math.min(0.45, 0.25 * Math.sqrt(kb));
+              sfx.playBarHit(14.0);
+              spawnBurst(new THREE.Vector3(player.x, player.y + 0.9, player.z), 12, [0xffd54f, 0xffffff, 0xff2e93], 2.5, 7.5, 2.5);
             }
           }
 
-          // Roll visual spin
-          if (b.mesh) {
-            b.mesh.position.set(b.x, b.y, b.z);
-            b.mesh.rotation.x += (b.vz / b.radius) * dt;
-            b.mesh.rotation.z -= (b.vx / b.radius) * dt;
+          // Visual update & rolling spin
+          b.mesh.position.set(b.x, b.y, b.z);
+          b.mesh.rotation.x += (b.vz / bRad) * dt;
+          b.mesh.rotation.z -= (b.vx / bRad) * dt;
+          if (fl) {
+            b.shadow.visible = true;
+            b.shadow.position.set(b.x, fl.y + 0.06, b.z);
+            const hAbove = Math.max(0, (b.y - bRad) - fl.y);
+            b.shadow.scale.setScalar(THREE.MathUtils.clamp(1.0 - hAbove * 0.08, 0.3, 1.0));
+          } else {
+            b.shadow.visible = false;
           }
 
-          if (b.z > 16.0 || b.y < -18.0 || b.age > 24.0) {
-            if (b.mesh) crownMountainArenaGroup.remove(b.mesh);
+          // Despawn past start line or fallen into void
+          if (b.z > CM_CFG.START_Z + 5.0 || b.y < -14.0) {
+            scene.remove(b.mesh);
+            scene.remove(b.shadow);
+            b.mesh.material.dispose();
+            b.shadow.material.dispose();
             cmBalls.splice(i, 1);
           }
         }
       }
+
 
 
       // =========================================================================
@@ -11018,7 +10918,7 @@
         snowman:     { texKey: null,          color: 0xf5f9ff, limbColor: 0xdceafb, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: true,  lionDance: false, punk: false },
         lion_dance:  { texKey: 'lion_dance',  color: 0xffffff, limbColor: 0xd91c18, limbColorAlt: 0xe6980c, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDance: true,  punk: false, parrot: false },
         punk:        { texKey: 'punk',        color: 0xffffff, limbColor: 0x7232db, limbColorAlt: 0x1a7ae0, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDance: false, punk: true,  parrot: false },
-        parrot:      { texKey: 'parrot',      color: 0xffffff, limbColor: 0xf57c00, limbColorAlt: 0xf57c00, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDance: false, punk: false, parrot: true  }
+        parrot:      { texKey: 'parrot',      color: 0xffffff, limbColor: 0x34c6de, limbColorAlt: 0xf57c16, crown: false, taco: false, kraken: false, skier: false, dragon: false, snowboarder: false, snowman: false, lionDance: false, punk: false, parrot: true  }
       };
 
       const COSTUME_UNLOCK_WINS = {
@@ -11444,95 +11344,98 @@
         punkGroup.visible = false;
         parentGroup.add(punkGroup);
 
-        // ---- 9) PARROT (Front-center colorful macaw/parrot bean from Image 1) ----
+        // ---- 9) PARROT (Foreground macaw/parrot bean from Image 1: red feathered hood/cape, cyan wings, colorful tail fan, yellow side eyes) ----
         const parrotGroup = new THREE.Group();
-        const prRedMat = new THREE.MeshPhongMaterial({ color: 0xe61c34, shininess: 48 });
-        const prDarkRedMat = new THREE.MeshPhongMaterial({ color: 0xb81228, shininess: 40 });
-        const prYellowMat = new THREE.MeshPhongMaterial({ color: 0xffd52e, shininess: 55 });
-        const prAquaMat = new THREE.MeshPhongMaterial({ color: 0x3ad6d0, shininess: 50 });
-        const prBlueMat = new THREE.MeshPhongMaterial({ color: 0x2278e8, shininess: 48 });
-        const prBeakMat = new THREE.MeshPhongMaterial({ color: 0xf5a623, shininess: 65 });
+        const prRedMat = new THREE.MeshPhongMaterial({ color: 0xe51c3c, shininess: 48 });
+        const prDarkRedMat = new THREE.MeshPhongMaterial({ color: 0xb8122f, shininess: 42 });
+        const prCyanMat = new THREE.MeshPhongMaterial({ color: 0x35c9e0, shininess: 48 });
+        const prYellowMat = new THREE.MeshPhongMaterial({ color: 0xffd54f, shininess: 55 });
+        const prGreenMat = new THREE.MeshPhongMaterial({ color: 0x4cd964, shininess: 45 });
+        const prOrangeMat = new THREE.MeshPhongMaterial({ color: 0xf57c16, shininess: 52 });
 
-        // Red feathered parrot hood + crest tuft
-        const prHood = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.54), prRedMat);
-        prHood.position.set(0, 1.24, -0.02);
+        // Red feathered hood over top & back of head
+        const prHood = new THREE.Mesh(new THREE.SphereGeometry(0.52, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), prRedMat);
+        prHood.position.set(0, 1.25, -0.02);
         parrotGroup.add(prHood);
 
-        // Crest plumes on top
-        [0, 1, 2].forEach((ci) => {
-          const crest = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.30, 6), ci === 1 ? prRedMat : prDarkRedMat);
-          crest.position.set((ci - 1) * 0.08, 1.80 - Math.abs(ci - 1) * 0.04, -0.06 - ci * 0.02);
-          crest.rotation.x = -0.42;
+        // Cute parrot crest feathers on crown
+        [-0.08, 0.0, 0.08].forEach((cx, idx) => {
+          const crest = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.28 + (idx === 1 ? 0.08 : 0), 7), prRedMat);
+          crest.position.set(cx, 1.80, -0.05);
+          crest.rotation.x = -0.32;
+          crest.rotation.z = -cx * 1.8;
           parrotGroup.add(crest);
         });
 
-        // Curved golden parrot beak on front + yellow eye patches
-        const prBeakTop = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 8), prBeakMat);
-        prBeakTop.rotation.x = Math.PI * 0.56;
-        prBeakTop.position.set(0, 1.28, 0.56);
-        parrotGroup.add(prBeakTop);
+        // Layered red feather cape down the back (exact silhouette from Image 1)
+        const capeRows = [
+          { y: 1.24, z: -0.42, spread: 0.28, count: 3, sc: 1.0 },
+          { y: 0.98, z: -0.48, spread: 0.36, count: 4, sc: 1.08 },
+          { y: 0.72, z: -0.46, spread: 0.30, count: 3, sc: 0.96 }
+        ];
+        capeRows.forEach((row, rIdx) => {
+          for (let fi = 0; fi < row.count; fi++) {
+            const frac = row.count === 1 ? 0 : (fi / (row.count - 1)) * 2 - 1;
+            const feather = new THREE.Mesh(
+              new THREE.SphereGeometry(0.18 * row.sc, 10, 8),
+              rIdx % 2 === 0 ? prRedMat : prDarkRedMat
+            );
+            feather.scale.set(0.85, 1.28, 0.45);
+            feather.position.set(frac * row.spread, row.y, row.z + Math.abs(frac) * 0.08);
+            feather.rotation.x = 0.22;
+            parrotGroup.add(feather);
+          }
+        });
 
+        // Yellow round bird-eye patches on sides of hood + small orange beak crest above face
         [-0.36, 0.36].forEach((ex) => {
-          const eyePatch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), prYellowMat);
-          eyePatch.scale.set(0.55, 0.95, 1.0);
-          eyePatch.position.set(ex, 1.38, 0.16);
-          parrotGroup.add(eyePatch);
+          const patch = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), prYellowMat);
+          patch.scale.set(0.55, 1.0, 1.0);
+          patch.position.set(ex, 1.46, 0.24);
+          parrotGroup.add(patch);
         });
+        const prBeak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 6), prOrangeMat);
+        prBeak.rotation.x = Math.PI * 0.45;
+        prBeak.position.set(0, 1.54, 0.46);
+        parrotGroup.add(prBeak);
 
-        // Layered scalloped red feather cape down the back (clearly visible from behind like Image 1!)
-        for (let row = 0; row < 3; row++) {
-          const count = 3 + (row % 2);
-          for (let k = 0; k < count; k++) {
-            const frac = (k - (count - 1) * 0.5);
-            const plum = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), row % 2 === 0 ? prRedMat : prDarkRedMat);
-            plum.scale.set(1.0, 1.35, 0.45);
-            plum.position.set(frac * 0.22, 1.22 - row * 0.23, -0.45 - row * 0.02);
-            plum.rotation.x = 0.22;
-            parrotGroup.add(plum);
-          }
-        }
-
-        // Colorful outstretched feathered wings (red shoulder + yellow mid + aqua tip feathers)
+        // Outstretched cyan feathered wings with yellow tips on left & right sides
         [-1, 1].forEach((side) => {
-          const wingPivot = new THREE.Group();
-          wingPivot.position.set(side * 0.54, 1.04, -0.06);
-          wingPivot.rotation.z = side * -0.45;
-          wingPivot.rotation.y = side * -0.22;
-
-          const wTop = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.10, 0.26), prRedMat);
-          wTop.position.set(side * 0.14, 0.04, 0);
-          wingPivot.add(wTop);
-
-          const wMid = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.09, 0.28), prYellowMat);
-          wMid.position.set(side * 0.26, -0.02, -0.03);
-          wingPivot.add(wMid);
-
-          for (let fi = 0; fi < 3; fi++) {
-            const feather = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.11), fi === 2 ? prBlueMat : prAquaMat);
-            feather.position.set(side * (0.42 + fi * 0.03), -0.05, -0.10 + fi * 0.09);
-            feather.rotation.y = side * (fi - 1) * 0.16;
-            wingPivot.add(feather);
-          }
-          parrotGroup.add(wingPivot);
+          const wing = new THREE.Group();
+          wing.position.set(side * 0.56, 0.96, -0.06);
+          wing.rotation.z = side * -0.35;
+          wing.rotation.y = side * -0.25;
+          const wMain = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.34), prCyanMat);
+          wMain.position.x = side * 0.14;
+          wing.add(wMain);
+          const wTip = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.10, 0.28), prYellowMat);
+          wTip.position.set(side * 0.34, -0.02, -0.02);
+          wing.add(wTip);
+          parrotGroup.add(wing);
         });
 
-        // Colorful fanned parrot tail sticking out at lower back (red, yellow, aqua)
-        const tailGroup = new THREE.Group();
-        tailGroup.position.set(0, 0.46, -0.50);
-        tailGroup.rotation.x = -0.35;
-        const tailMats = [prAquaMat, prYellowMat, prRedMat, prYellowMat, prAquaMat];
-        tailMats.forEach((tm, ti) => {
-          const tf = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.44), tm);
-          tf.position.set((ti - 2) * 0.09, 0, -0.18);
-          tf.rotation.y = (ti - 2) * -0.18;
-          tailGroup.add(tf);
+        // Colorful horizontal parrot tail fan sticking out behind
+        const tailFan = new THREE.Group();
+        tailFan.position.set(0, 0.48, -0.52);
+        tailFan.rotation.x = 0.24;
+        [
+          { x: -0.18, mat: prCyanMat, rotY: 0.25 },
+          { x: -0.06, mat: prGreenMat, rotY: 0.08 },
+          { x:  0.06, mat: prYellowMat, rotY: -0.08 },
+          { x:  0.18, mat: prRedMat, rotY: -0.25 }
+        ].forEach((tf) => {
+          const pl = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.42), tf.mat);
+          pl.position.set(tf.x, 0, -0.14);
+          pl.rotation.y = tf.rotY;
+          tailFan.add(pl);
         });
-        parrotGroup.add(tailGroup);
+        parrotGroup.add(tailFan);
 
         parrotGroup.visible = false;
         parentGroup.add(parrotGroup);
 
         return { tacoGroup, krakenGroup, skierGroup, dragonGroup, snowboarderGroup, snowmanGroup, lionDanceGroup, punkGroup, parrotGroup };
+
       }
 
       function createSelfMarkerSprite() {
@@ -11730,6 +11633,7 @@
         playerMesh.snowmanGroup = extraAcc.snowmanGroup;
         playerMesh.lionDanceGroup = extraAcc.lionDanceGroup;
         playerMesh.punkGroup = extraAcc.punkGroup;
+
         playerMesh.parrotGroup = extraAcc.parrotGroup;
         const selfMarkerSprite = createSelfMarkerSprite();
         root.add(selfMarkerSprite);
@@ -12046,6 +11950,7 @@
         extraAcc.snowmanGroup.visible = Boolean(cfg.snowman);
         extraAcc.lionDanceGroup.visible = Boolean(cfg.lionDance);
         extraAcc.punkGroup.visible = Boolean(cfg.punk);
+
         extraAcc.parrotGroup.visible = Boolean(cfg.parrot);
 
         const nameSprite = createNameTagSprite(playerName);
@@ -12085,8 +11990,9 @@
           snowmanGroup: extraAcc.snowmanGroup,
           lionDanceGroup: extraAcc.lionDanceGroup,
           punkGroup: extraAcc.punkGroup,
-          parrotGroup: extraAcc.parrotGroup,
           nameSprite,
+
+          parrotGroup: extraAcc.parrotGroup,
           shadowDisc,
           costumeKey,
           paletteKey: '',
@@ -12305,8 +12211,15 @@
         knockbackMult: 1.0
       };
 
+      const RACE_STAGES = ['crown_mountain'];
       function isRaceStage(stage) {
-        return stage === 'crown_mountain';
+        return RACE_STAGES.includes(stage);
+      }
+
+      function getCategoryProbForWeight(stage, w) {
+        const racePct = Math.max(5, Number(w.cm) || 5);
+        const survPct = Math.max(5, 100 - racePct);
+        return isRaceStage(stage) ? (racePct / 100) : (survPct / 100);
       }
 
       // Deterministic 30-minute 7-stage probability (minimum 5% each, U-shaped / inverse-normal bias)
@@ -12325,7 +12238,7 @@
         const r4 = invNormalSkew(slot * 7123.47 + 5.678);
         const r5 = invNormalSkew(slot * 8642.31 + 2.468);
         const r6 = invNormalSkew(slot * 4567.89 + 9.135);
-        const r7 = invNormalSkew(slot * 6283.18 + 4.321);
+        const r7 = invNormalSkew(slot * 6283.19 + 4.321);
         const sum = r1 + r2 + r3 + r4 + r5 + r6 + r7;
         const minP = 5;
         const rem = 100 - minP * 7; // 65
@@ -12356,20 +12269,20 @@
           bb = arr[4];
           hr = arr[5];
         }
-        const racePct = cm;
-        const survivalPct = js + hex + ro + ti + bb + hr;
-        return { js, hex, ro, ti, bb, hr, cm, racePct, survivalPct, slot };
+        return { js, hex, ro, ti, bb, hr, cm, slot };
       }
 
       function pickWeightedQuickStage(w) {
         const r = Math.random() * 100;
-        if (r < w.js) return { stage: 'jump_showdown', prob: w.js / 100, catProb: w.survivalPct / 100 };
-        if (r < w.js + w.hex) return { stage: 'hex_a_gone', prob: w.hex / 100, catProb: w.survivalPct / 100 };
-        if (r < w.js + w.hex + w.ro) return { stage: 'roll_off', prob: w.ro / 100, catProb: w.survivalPct / 100 };
-        if (r < w.js + w.hex + w.ro + w.ti) return { stage: 'thin_ice', prob: w.ti / 100, catProb: w.survivalPct / 100 };
-        if (r < w.js + w.hex + w.ro + w.ti + w.bb) return { stage: 'blast_ball', prob: w.bb / 100, catProb: w.survivalPct / 100 };
-        if (r < w.js + w.hex + w.ro + w.ti + w.bb + w.hr) return { stage: 'hex_a_ring', prob: w.hr / 100, catProb: w.survivalPct / 100 };
-        return { stage: 'crown_mountain', prob: w.cm / 100, catProb: w.racePct / 100 };
+        let stage = 'crown_mountain';
+        let prob = w.cm / 100;
+        if (r < w.js) { stage = 'jump_showdown'; prob = w.js / 100; }
+        else if (r < w.js + w.hex) { stage = 'hex_a_gone'; prob = w.hex / 100; }
+        else if (r < w.js + w.hex + w.ro) { stage = 'roll_off'; prob = w.ro / 100; }
+        else if (r < w.js + w.hex + w.ro + w.ti) { stage = 'thin_ice'; prob = w.ti / 100; }
+        else if (r < w.js + w.hex + w.ro + w.ti + w.bb) { stage = 'blast_ball'; prob = w.bb / 100; }
+        else if (r < w.js + w.hex + w.ro + w.ti + w.bb + w.hr) { stage = 'hex_a_ring'; prob = w.hr / 100; }
+        return { stage, prob, categoryProb: getCategoryProbForWeight(stage, w) };
       }
 
       function resolveStageChoice(setting) {
@@ -12640,6 +12553,8 @@
           controlConfig: controlConfig,
           quickWins: gameState.quickWins || 0,
           qmp: gameState.qmp || 1000,
+          qmpRace: gameState.qmpRace || 1000,
+          qmpSurvival: gameState.qmpSurvival || 1000,
           qmpJs: gameState.qmpJs || 1000,
           qmpHex: gameState.qmpHex || 1000,
           qmpRo: gameState.qmpRo || 1000,
@@ -12647,9 +12562,9 @@
           qmpBb: gameState.qmpBb || 1000,
           qmpHr: gameState.qmpHr || 1000,
           qmpCm: gameState.qmpCm || 1000,
-          qmpRace: gameState.qmpRace || 1000,
-          qmpSurvival: gameState.qmpSurvival || 1000,
           maxQmp: gameState.maxQmp || 1000,
+          maxQmpRace: gameState.maxQmpRace || 1000,
+          maxQmpSurvival: gameState.maxQmpSurvival || 1000,
           maxQmpJs: gameState.maxQmpJs || 1000,
           maxQmpHex: gameState.maxQmpHex || 1000,
           maxQmpRo: gameState.maxQmpRo || 1000,
@@ -12657,8 +12572,6 @@
           maxQmpBb: gameState.maxQmpBb || 1000,
           maxQmpHr: gameState.maxQmpHr || 1000,
           maxQmpCm: gameState.maxQmpCm || 1000,
-          maxQmpRace: gameState.maxQmpRace || 1000,
-          maxQmpSurvival: gameState.maxQmpSurvival || 1000,
           bestTime: gameState.bestTime || 0,
           bestTimeLowGrav: gameState.bestTimeLowGrav || 0,
           bestTimeRo: gameState.bestTimeRo || 0,
@@ -12703,6 +12616,8 @@
         return (
           (a.quickWins || 0) !== (b.quickWins || 0) ||
           (a.qmp || 1000) !== (b.qmp || 1000) ||
+          (a.qmpRace || 1000) !== (b.qmpRace || 1000) ||
+          (a.qmpSurvival || 1000) !== (b.qmpSurvival || 1000) ||
           (a.qmpJs || 1000) !== (b.qmpJs || 1000) ||
           (a.qmpHex || 1000) !== (b.qmpHex || 1000) ||
           (a.qmpRo || 1000) !== (b.qmpRo || 1000) ||
@@ -12710,8 +12625,6 @@
           (a.qmpBb || 1000) !== (b.qmpBb || 1000) ||
           (a.qmpHr || 1000) !== (b.qmpHr || 1000) ||
           (a.qmpCm || 1000) !== (b.qmpCm || 1000) ||
-          (a.qmpRace || 1000) !== (b.qmpRace || 1000) ||
-          (a.qmpSurvival || 1000) !== (b.qmpSurvival || 1000) ||
           Math.abs((a.bestTime || 0) - (b.bestTime || 0)) > 0.05 ||
           Math.abs((a.bestTimeLowGrav || 0) - (b.bestTimeLowGrav || 0)) > 0.05 ||
           Math.abs((a.bestTimeRo || 0) - (b.bestTimeRo || 0)) > 0.05 ||
@@ -12743,6 +12656,8 @@
           }
           const qmpFields = [
             ['qmp', 'fg_js_qmp_total'],
+            ['qmpRace', 'fg_js_qmp_race'],
+            ['qmpSurvival', 'fg_js_qmp_survival'],
             ['qmpJs', 'fg_js_qmp_js'],
             ['qmpHex', 'fg_js_qmp_hex'],
             ['qmpRo', 'fg_js_qmp_ro'],
@@ -12750,18 +12665,16 @@
             ['qmpBb', 'fg_js_qmp_bb'],
             ['qmpHr', 'fg_js_qmp_hr'],
             ['qmpCm', 'fg_js_qmp_cm'],
-            ['qmpRace', 'fg_js_qmp_race'],
-            ['qmpSurvival', 'fg_js_qmp_survival'],
             ['maxQmp', 'fg_js_max_qmp_total'],
+            ['maxQmpRace', 'fg_js_max_qmp_race'],
+            ['maxQmpSurvival', 'fg_js_max_qmp_survival'],
             ['maxQmpJs', 'fg_js_max_qmp_js'],
             ['maxQmpHex', 'fg_js_max_qmp_hex'],
             ['maxQmpRo', 'fg_js_max_qmp_ro'],
             ['maxQmpTi', 'fg_js_max_qmp_ti'],
             ['maxQmpBb', 'fg_js_max_qmp_bb'],
             ['maxQmpHr', 'fg_js_max_qmp_hr'],
-            ['maxQmpCm', 'fg_js_max_qmp_cm'],
-            ['maxQmpRace', 'fg_js_max_qmp_race'],
-            ['maxQmpSurvival', 'fg_js_max_qmp_survival']
+            ['maxQmpCm', 'fg_js_max_qmp_cm']
           ];
           qmpFields.forEach(([prop, key]) => {
             if (typeof data[prop] === 'number' && Number.isFinite(data[prop]) && data[prop] >= 1000) {
@@ -12927,7 +12840,7 @@
           `<div>名前: <strong>${String(d.name || 'ビーン').replace(/</g, '&lt;')}</strong></div>` +
           `<div>勝利数: <strong>${d.quickWins || 0}勝</strong></div>` +
           `<div>Total QMP: <strong>${d.qmp || 1000}</strong></div>` +
-          `<div style="font-size:0.68rem; color:#6b5b8a;">(Race ${d.qmpRace || 1000} / Survival ${d.qmpSurvival || 1000} | Jump ${d.qmpJs || 1000} / Gone ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000} / Blast ${d.qmpBb || 1000} / Ring ${d.qmpHr || 1000} / Crown ${d.qmpCm || 1000})</div>` +
+          `<div style="font-size:0.68rem; color:#6b5b8a;">(Race ${d.qmpRace || 1000} / Surv ${d.qmpSurvival || 1000} / Jump ${d.qmpJs || 1000} / Gone ${d.qmpHex || 1000} / Roll ${d.qmpRo || 1000} / Ice ${d.qmpTi || 1000} / Blast ${d.qmpBb || 1000} / Ring ${d.qmpHr || 1000} / Crown ${d.qmpCm || 1000})</div>` +
           `<div>Jump BEST: <strong>${f(d.bestTime)}</strong> / 🪶${f(d.bestTimeLowGrav)}</div>` +
           `<div>Roll BEST: <strong>${f(d.bestTimeRo)}</strong> / 🪶${f(d.bestTimeRoLowGrav)} / <img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoSameDir)} / 🪶<img class="ui-icon" src="images/same direction.png" alt="同方向" />${f(d.bestTimeRoLowGravSameDir)}</div>`
         );
@@ -13099,6 +13012,8 @@
           }
         })(),
         qmp: loadQmpKey('fg_js_qmp_total', 'fg_js_qmp'),
+        qmpRace: loadQmpKey('fg_js_qmp_race', null),
+        qmpSurvival: loadQmpKey('fg_js_qmp_survival', 'fg_js_qmp_total'),
         qmpJs: loadQmpKey('fg_js_qmp_js', 'fg_js_qmp'),
         qmpHex: loadQmpKey('fg_js_qmp_hex', null),
         qmpRo: loadQmpKey('fg_js_qmp_ro', null),
@@ -13106,9 +13021,9 @@
         qmpBb: loadQmpKey('fg_js_qmp_bb', null),
         qmpHr: loadQmpKey('fg_js_qmp_hr', null),
         qmpCm: loadQmpKey('fg_js_qmp_cm', null),
-        qmpRace: loadQmpKey('fg_js_qmp_race', null),
-        qmpSurvival: loadQmpKey('fg_js_qmp_survival', null),
         maxQmp: Math.max(loadQmpKey('fg_js_max_qmp_total', 'fg_js_qmp_total'), loadQmpKey('fg_js_qmp_total', 'fg_js_qmp')),
+        maxQmpRace: Math.max(loadQmpKey('fg_js_max_qmp_race', 'fg_js_qmp_race'), loadQmpKey('fg_js_qmp_race', null)),
+        maxQmpSurvival: Math.max(loadQmpKey('fg_js_max_qmp_survival', 'fg_js_qmp_survival'), loadQmpKey('fg_js_qmp_survival', 'fg_js_qmp_total')),
         maxQmpJs: Math.max(loadQmpKey('fg_js_max_qmp_js', 'fg_js_qmp_js'), loadQmpKey('fg_js_qmp_js', 'fg_js_qmp')),
         maxQmpHex: Math.max(loadQmpKey('fg_js_max_qmp_hex', 'fg_js_qmp_hex'), loadQmpKey('fg_js_qmp_hex', null)),
         maxQmpRo: Math.max(loadQmpKey('fg_js_max_qmp_ro', 'fg_js_qmp_ro'), loadQmpKey('fg_js_qmp_ro', null)),
@@ -13116,8 +13031,6 @@
         maxQmpBb: Math.max(loadQmpKey('fg_js_max_qmp_bb', 'fg_js_qmp_bb'), loadQmpKey('fg_js_qmp_bb', null)),
         maxQmpHr: Math.max(loadQmpKey('fg_js_max_qmp_hr', 'fg_js_qmp_hr'), loadQmpKey('fg_js_qmp_hr', null)),
         maxQmpCm: Math.max(loadQmpKey('fg_js_max_qmp_cm', 'fg_js_qmp_cm'), loadQmpKey('fg_js_qmp_cm', null)),
-        maxQmpRace: Math.max(loadQmpKey('fg_js_max_qmp_race', 'fg_js_qmp_race'), loadQmpKey('fg_js_qmp_race', null)),
-        maxQmpSurvival: Math.max(loadQmpKey('fg_js_max_qmp_survival', 'fg_js_qmp_survival'), loadQmpKey('fg_js_qmp_survival', null)),
         hostLeaveGoTitle: false,
         paletteColor: (() => {
           try {
@@ -15356,8 +15269,8 @@
         }
 
         if (gameState.currentStage === 'crown_mountain') {
-          const x = ((idx - 3.5) / 3.5) * 6.4;
-          const z = CM_CFG.START_Z + (idx % 2 === 0 ? 0.0 : 1.1);
+          const x = -7.0 + idx * 2.0;
+          const z = 44.5;
           return { x, z, facing: Math.PI, camYaw: 0 };
         }
         const ang = idx * ((Math.PI * 2) / ARENA.TILE_COUNT) + Math.PI * 0.5;
@@ -15487,7 +15400,7 @@
         if (key === 'lion_dance') return 'radial-gradient(circle at 40% 35%,#ffca28,#e5221e)';
         if (key === 'punk') return 'linear-gradient(135deg,#8b3dff 48%,#2084f5 52%)';
 
-        if (key === 'parrot') return 'linear-gradient(155deg,#e61c34 0%,#ff334b 45%,#ffca28 52%,#26d0ce 68%,#2979ff 100%)';
+        if (key === 'parrot') return 'linear-gradient(180deg,#e51c3c 44%,#ffca28 50%,#26c6da 56%)';
         return 'radial-gradient(circle at 35% 35%, #f5c42e, #e66200)';
       }
 
@@ -15696,14 +15609,12 @@
           } else if (roomStageSetting === 'crown_mountain') {
             labels = [
               stageLabel,
-              '🏁 レース（クラウン掴みで優勝）',
+              '🏃 レース（クラウン掴みで優勝）',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
-              grabOn ? '🙌 掴み ON' : '🚫 掴み OFF (CrownOnly)',
-              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力'
+              grabOn ? '🙌 掴み ON' : '👑 CrownOnly',
+              lowGravOn ? '🪶 低重量 ON' : '⚖️ 通常重力',
+              `💥 吹っ飛び ${Math.round(kbMult)}x`
             ];
-            if (Math.abs((kbMult || 1) - 1) > 0.001) {
-              labels.push(`💥 吹っ飛び ${Math.round(kbMult)}x`);
-            }
           } else if (roomStageSetting === 'hex_a_ring') {
             const hrBb = Math.min(4, Math.max(0, bbCount));
             labels = [
@@ -15878,7 +15789,7 @@
           const pickedQuick = isPublic ? pickWeightedQuickStage(stageWeight) : null;
           const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(gameState.stageSetting);
           const roomStageProb = isPublic ? pickedQuick.prob : (1 / 7);
-          const roomCatProb = isPublic ? pickedQuick.catProb : (isRaceStage(roomStage) ? (1 / 7) : (6 / 7));
+          const roomCategoryProb = isPublic ? pickedQuick.categoryProb : (isRaceStage(roomStage) ? (1 / 7) : (6 / 7));
           // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball special
           const isPrivRandom = !isPublic && roomStageSetting === 'random';
           const roomLowGrav = isPublic ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
@@ -15931,7 +15842,8 @@
               stageSetting: roomStageSetting,
               stage: roomStage,
               stageProb: roomStageProb,
-              catProb: roomCatProb,
+
+              categoryProb: roomCategoryProb,
               minRemainingTiles: roomMinTiles,
               endlessMode: roomEndless,
               playerCollision: roomCollision,
@@ -16864,15 +16776,15 @@
                                     : (chosenStage === 'crown_mountain' ? curWeight.cm / 100 : curWeight.js / 100)))))))
             : (1 / 7);
           const chosenCatProb = isQuick
-            ? (typeof online.roomData?.catProb === 'number' && online.roomData.catProb > 0
-                ? online.roomData.catProb
-                : (isRaceStage(chosenStage) ? curWeight.racePct / 100 : curWeight.survivalPct / 100))
+            ? (typeof online.roomData?.categoryProb === 'number' && online.roomData.categoryProb > 0
+                ? online.roomData.categoryProb
+                : getCategoryProbForWeight(chosenStage, curWeight))
             : (isRaceStage(chosenStage) ? (1 / 7) : (6 / 7));
           const startPayload = {
             status: 'countdown',
             stage: chosenStage,
             stageProb: chosenProb,
-            catProb: chosenCatProb,
+            categoryProb: chosenCatProb,
             round: nextRound,
             seed,
             matchPlayerCount: Math.max(fresh.length, 1),
@@ -16932,6 +16844,7 @@
             startPayload.hexRingMidRev = Boolean(gameState.hexRingMidRev) && startPayload.hexRingLayers >= 2;
             startPayload.blastBallCount = hrBb;
             startPayload.knockbackMult = hrBb > 0 ? THREE.MathUtils.clamp(Math.round(gameState.knockbackMult || 1), 1, 10) : 1;
+
           } else if (!isQuick && gameState.stageSetting === 'crown_mountain') {
             startPayload.roSameDir = false;
             startPayload.blastBallCount = 0;
@@ -16966,7 +16879,6 @@
           const stgKey = (roomData.stage === 'hex_a_gone' || roomData.stage === 'roll_off' || roomData.stage === 'thin_ice' || roomData.stage === 'blast_ball' || roomData.stage === 'hex_a_ring' || roomData.stage === 'crown_mountain')
             ? roomData.stage
             : 'jump_showdown';
-          const isRace = isRaceStage(stgKey);
           const fallbackW = getStageWeight();
           const fallbackProb = stgKey === 'hex_a_gone'
             ? fallbackW.hex / 100
@@ -16979,15 +16891,16 @@
                         : (stgKey === 'hex_a_ring'
                             ? fallbackW.hr / 100
                             : (stgKey === 'crown_mountain' ? fallbackW.cm / 100 : fallbackW.js / 100)))));
-          const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.96)
+          const probA = (typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.95)
             ? roomData.stageProb
             : fallbackProb;
-          const fallbackCatProb = isRace ? (fallbackW.racePct / 100) : (fallbackW.survivalPct / 100);
-          const catProbA = (typeof roomData.catProb === 'number' && roomData.catProb >= 0.04 && roomData.catProb <= 0.98)
-            ? roomData.catProb
-            : fallbackCatProb;
           const stageMult = 1.0 / probA;
-          const catMult = 1.0 / catProbA;
+          const isRace = isRaceStage(stgKey);
+          const fallbackCatProb = getCategoryProbForWeight(stgKey, fallbackW);
+          const catProb = (typeof roomData.categoryProb === 'number' && roomData.categoryProb >= 0.04 && roomData.categoryProb <= 0.96)
+            ? roomData.categoryProb
+            : fallbackCatProb;
+          const catMult = 1.0 / catProb;
 
           const preTotal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
           const preCat = isRace
@@ -17026,7 +16939,7 @@
             stgKey,
             isRace,
             probA,
-            catProbA,
+            catProb,
             playerCount: online.matchPlayerCount,
             preTotal,
             preCat,
@@ -17596,23 +17509,6 @@
         const isQuick = Boolean(online.roomData.isPublic);
         const isEndless = Boolean(online.roomData.endlessMode);
 
-
-        if (gameState.currentStage === 'crown_mountain') {
-          if (online.matchPlayerCount >= 2 && fresh.length <= 1) {
-            online.finishingMatch = true;
-            const lone = fresh[0] || null;
-            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-              status: 'finished',
-              winnerId: lone ? lone.id : null,
-              winnerName: lone ? lone.name : null,
-              updatedAt: Date.now()
-            }).catch(() => {
-              online.finishingMatch = false;
-            });
-          }
-          return;
-        }
-
         // Quick match: if 1 survivor remains and that survivor's personal endlessMode is ON, keep playing;
         // when they eventually fall, they still win!
         if (isQuick && online.matchPlayerCount >= 2) {
@@ -17749,7 +17645,7 @@
           online.pendingQmpBet = null;
 
           const stgKey = bet ? bet.stgKey : (roomData.stage || gameState.currentStage);
-          const isRace = bet ? bet.isRace : isRaceStage(stgKey);
+          const isRace = bet ? Boolean(bet.isRace) : isRaceStage(stgKey);
           const fallbackW = getStageWeight();
           const fallbackProb = stgKey === 'hex_a_gone'
             ? fallbackW.hex / 100
@@ -17764,17 +17660,16 @@
                             : (stgKey === 'crown_mountain' ? fallbackW.cm / 100 : fallbackW.js / 100)))));
           const probA = bet
             ? bet.probA
-            : ((typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.96)
+            : ((typeof roomData.stageProb === 'number' && roomData.stageProb >= 0.04 && roomData.stageProb <= 0.95)
                 ? roomData.stageProb
                 : fallbackProb);
-          const fallbackCatProb = isRace ? (fallbackW.racePct / 100) : (fallbackW.survivalPct / 100);
-          const catProbA = bet
-            ? bet.catProbA
-            : ((typeof roomData.catProb === 'number' && roomData.catProb >= 0.04 && roomData.catProb <= 0.98)
-                ? roomData.catProb
-                : fallbackCatProb);
           const stageMult = 1.0 / probA;
-          const catMult = 1.0 / catProbA;
+          const catProb = bet
+            ? bet.catProb
+            : ((typeof roomData.categoryProb === 'number' && roomData.categoryProb >= 0.04 && roomData.categoryProb <= 0.96)
+                ? roomData.categoryProb
+                : getCategoryProbForWeight(stgKey, fallbackW));
+          const catMult = 1.0 / catProb;
           const catName = isRace ? 'Race' : 'Survival';
           const stgName = stgKey === 'hex_a_gone'
             ? 'Gone'
@@ -17916,24 +17811,31 @@
         // Customize banner & ranking for online match
         const en = document.getElementById('result-en');
         const jp = document.getElementById('result-jp');
+        const isCrownWin = roomData.finishReason === 'crown' || gameState.currentStage === 'crown_mountain';
         if (isVictory) {
           en.textContent = 'CROWN!';
-          jp.textContent = (gameState.currentStage === 'crown_mountain'
-            ? 'クラウンを掴んだ！オンライン優勝！'
-            : (roomData.winnerId === 'timeout'
-                ? '5分間耐え抜いた！オンライン優勝！'
-                : '最後まで生き残った！オンライン優勝！')) + qmpDeltaText;
+          jp.textContent = (roomData.winnerId === 'timeout'
+            ? '5分間耐え抜いた！オンライン優勝！'
+            : (isCrownWin ? 'クラウンを掴んだ！オンライン優勝！' : '最後まで生き残った！オンライン優勝！')) + qmpDeltaText;
         } else {
           en.textContent = 'ELIMINATED!';
           const myForfeit = myDoc && myDoc.forfeitReason ? `（${myDoc.forfeitReason}）` : '';
           jp.textContent = (roomData.winnerName
             ? `優勝: ${roomData.winnerName}${myForfeit}`
-            : (myDoc && myDoc.forfeitReason ? myDoc.forfeitReason : 'スライムに落ちてしまった！')) + qmpDeltaText;
+            : (myDoc && myDoc.forfeitReason ? myDoc.forfeitReason : (isCrownWin ? 'クラウンを逃してしまった！' : 'スライムに落ちてしまった！'))) + qmpDeltaText;
         }
         document.getElementById('res-time').textContent = formatTime(mySurviveTime);
 
         const rankBox = document.getElementById('online-ranking-box');
         const list = getFreshPlayersList().sort((a, b) => {
+          if (isCrownWin) {
+            const aW = a.id === roomData.winnerId ? 1 : 0;
+            const bW = b.id === roomData.winnerId ? 1 : 0;
+            if (aW !== bW) return bW - aW;
+            const az = typeof a.z === 'number' ? a.z : 50;
+            const bz = typeof b.z === 'number' ? b.z : 50;
+            return az - bz;
+          }
           const aAlive = a.alive !== false ? 1 : 0;
           const bAlive = b.alive !== false ? 1 : 0;
           if (aAlive !== bAlive) return bAlive - aAlive;
@@ -18592,10 +18494,10 @@
             const crownOnlyOn = gameState.currentStage === 'crown_mountain';
             const blastBallOn = gameState.currentStage === 'blast_ball'
               ? (gameState.bbAmount !== 'off')
-              : ((gameState.blastBallCount || 0) > 0);
-            const onlySub = (crownOnlyOn && !playerGrabOn)
-              ? '<span class="grab-only-sub">CrownOnly</span>'
-              : ((blastBallOn && !playerGrabOn) ? '<span class="grab-only-sub">BlastBallOnly</span>' : '');
+              : (!crownOnlyOn && (gameState.blastBallCount || 0) > 0);
+            const onlySub = !playerGrabOn
+              ? (crownOnlyOn ? '<span class="grab-only-sub">CrownOnly</span>' : (blastBallOn ? '<span class="grab-only-sub">BlastBallOnly</span>' : ''))
+              : '';
 
             btnGrab.classList.remove('grab-small-text', 'grab-locked');
             if (player.touchGrabLocked) {
@@ -19864,8 +19766,8 @@
         }
 
         if (gameState.currentStage === 'crown_mountain') {
-          if (wz > 10.6 || wz < -109.2) return null;
-          return getCmFloorY(wx, wz);
+          const fl = getCrownMountainFloorInfo(wx, wz);
+          return fl ? fl.y : null;
         }
         const checkOffsets = [
           [0, 0],
@@ -19937,6 +19839,11 @@
         }
         if (gameState.currentStage === 'hex_a_ring') {
           updateHexRingTiles(dt);
+          return;
+        }
+
+        if (gameState.currentStage === 'crown_mountain') {
+          updateCrownMountainStage(dt);
           return;
         }
         const minTiles = typeof gameState.minRemainingTiles === 'number'
@@ -20260,12 +20167,12 @@
               const handY = player.y + 1.02;
 
 
-              // 0) Crown Mountain: grabbing the oscillating Golden Crown wins immediately!
-              if (canGrabCrown) {
-                const cdHand = Math.hypot(handX - cmCrownState.x, handY - cmCrownState.y, handZ - cmCrownState.z);
-                const cdBody = Math.hypot(player.x - cmCrownState.x, (player.y + 1.0) - cmCrownState.y, player.z - cmCrownState.z);
-                if (Math.min(cdHand, cdBody) <= CM_CFG.CROWN_GRAB_RADIUS) {
-                  triggerCrownMountainWin();
+              // 0) Crown Mountain: grabbing the floating Golden Crown triggers instant victory!
+              if (canGrabCrown && gameState.phase === 'playing') {
+                const crownDist = Math.hypot(handX - 0, handY - cmCrownY, handZ - CM_CFG.CROWN_Z);
+                const bodyCrownDist = Math.hypot(player.x - 0, (player.y + 0.95) - cmCrownY, player.z - CM_CFG.CROWN_Z);
+                if (crownDist <= CM_CFG.CROWN_GRAB_RADIUS || bodyCrownDist <= CM_CFG.CROWN_GRAB_RADIUS) {
+                  triggerCrownMountainVictory();
                   break;
                 }
               }
@@ -20740,25 +20647,46 @@
             }
           }
 
-          // 6) Outer guardrail soft boundary (skipped for linear Crown Mountain which uses tall perimeter fence walls)
-          const maxOuter = gameState.currentStage === 'hex_a_gone'
-            ? HEX_CFG.OUTER_BOUND_R
-            : (gameState.currentStage === 'thin_ice'
-                ? ICE_CFG.OUTER_BOUND_R
-                : (gameState.currentStage === 'blast_ball'
-                    ? BB_CFG.OUTER_BOUND_R
-                    : (gameState.currentStage === 'hex_a_ring'
-                        ? HR_CFG.OUTER_BOUND_R
-                        : (gameState.currentStage === 'roll_off' ? 21.5 : (ARENA.FENCE_RADIUS - 1.0)))));
-          if (gameState.currentStage !== 'crown_mountain' && distCenter > maxOuter) {
-            const nx = player.x / distCenter;
-            const nz = player.z / distCenter;
-            player.x = nx * maxOuter;
-            player.z = nz * maxOuter;
-            const vn = player.vx * nx + player.vz * nz;
-            if (vn > 0) {
-              player.vx -= vn * nx * 1.4;
-              player.vz -= vn * nz * 1.4;
+          // 6) Outer guardrail boundary (Crown Mountain uses ultra-tall side/back fences so players cannot fall over sides)
+          if (gameState.currentStage === 'crown_mountain') {
+            if (player.y > -4.0 && player.y < CM_CFG.FENCE_HEIGHT) {
+              const cmMaxX = getCrownMountainHalfWidth(player.z) - PLAYER_CFG.RADIUS;
+              if (player.x > cmMaxX) {
+                player.x = cmMaxX;
+                if (player.vx > 0) player.vx = -player.vx * 0.25;
+              } else if (player.x < -cmMaxX) {
+                player.x = -cmMaxX;
+                if (player.vx < 0) player.vx = -player.vx * 0.25;
+              }
+              if (player.z > CM_CFG.START_Z - PLAYER_CFG.RADIUS) {
+                player.z = CM_CFG.START_Z - PLAYER_CFG.RADIUS;
+                if (player.vz > 0) player.vz = 0;
+              }
+              if (player.z < CM_CFG.CROWN_Z - 2.6) {
+                player.z = CM_CFG.CROWN_Z - 2.6;
+                if (player.vz < 0) player.vz = 0;
+              }
+            }
+          } else {
+            const maxOuter = gameState.currentStage === 'hex_a_gone'
+              ? HEX_CFG.OUTER_BOUND_R
+              : (gameState.currentStage === 'thin_ice'
+                  ? ICE_CFG.OUTER_BOUND_R
+                  : (gameState.currentStage === 'blast_ball'
+                      ? BB_CFG.OUTER_BOUND_R
+                      : (gameState.currentStage === 'hex_a_ring'
+                          ? HR_CFG.OUTER_BOUND_R
+                          : (gameState.currentStage === 'roll_off' ? 21.5 : (ARENA.FENCE_RADIUS - 1.0)))));
+            if (distCenter > maxOuter) {
+              const nx = player.x / distCenter;
+              const nz = player.z / distCenter;
+              player.x = nx * maxOuter;
+              player.z = nz * maxOuter;
+              const vn = player.vx * nx + player.vz * nz;
+              if (vn > 0) {
+                player.vx -= vn * nx * 1.4;
+                player.vz -= vn * nz * 1.4;
+              }
             }
           }
 
@@ -21119,42 +21047,78 @@
                   }
                 }
               }
-            }
- else if (stg === 'crown_mountain') {
-              // 1) Sloped mountain floors & central summit ramp
-              for (let ri = 0; ri < cmRampFloors.length; ri++) {
-                const rf = cmRampFloors[ri];
-                if (player.z > rf.zMax + pRad + 0.1 || player.z < rf.zMin - pRad - 0.1) continue;
-                const t = THREE.MathUtils.clamp((rf.zMax - player.z) / Math.max(0.1, rf.zMax - rf.zMin), 0, 1);
-                const hw = THREE.MathUtils.lerp(rf.halfW0, rf.halfW1, t);
-                if (Math.abs(player.x) > hw + pRad * 0.4) continue;
-                const surfY = rf.y0 + (rf.y1 - rf.y0) * t;
-                const distToPlane = (player.y - surfY) * rf.ny;
-                if (distToPlane <= 0.08 && distToPlane >= -1.65) {
-                  list.push({
-                    nx: rf.nx,
-                    ny: rf.ny,
-                    nz: rf.nz,
-                    pen: Math.max(0, -distToPlane),
-                    surfVx: 0,
-                    surfVy: 0,
-                    surfVz: 0
-                  });
+
+            } else if (stg === 'crown_mountain') {
+              // 1) Continuous uphill floor & 3-step stairs + central chevron crown ramp
+              const fl = getCrownMountainFloorInfo(player.x, player.z);
+              if (fl) {
+                const footY = player.y + pRad;
+                const pen = (fl.y + pRad) - footY;
+                if (pen > 0 && pen < 1.35) {
+                  list.push({ nx: fl.nx, ny: fl.ny, nz: fl.nz, pen });
                 }
               }
-              // 2) Static boxes (start deck, stairs, green blocks, arch pillars, diamond pillars, summit deck)
-              for (let bi = 0; bi < cmStaticBoxes.length; bi++) {
-                const box = cmStaticBoxes[bi];
-                if (Math.abs(player.z - box.cz) > box.hz + box.hx + pRad + 1.0) continue;
-                if (player.y > box.cy + box.hy + 1.4 || player.y + pCapH < box.cy - box.hy - 1.4) continue;
+              // Stair risers so players must step/jump cleanly up the 3-step stairs (orange/purple/blue)
+              const stairRisers = [
+                { z: CM_CFG.HILL_END_Z, yBot: 13.0, yTop: 14.1 },
+                { z: CM_CFG.STAIR1_Z,   yBot: 14.0, yTop: 15.0 },
+                { z: CM_CFG.STAIR2_Z,   yBot: 14.9, yTop: 15.9 }
+              ];
+              for (let ri = 0; ri < stairRisers.length; ri++) {
+                const sr = stairRisers[ri];
+                if (Math.abs(player.z - sr.z) > pRad + 0.35) continue;
+                if (player.y >= sr.yTop - 0.14 || player.y + pCapH <= sr.yBot) continue;
+                if (player.z > sr.z) {
+                  const pen = (sr.z + pRad) - player.z;
+                  if (pen > 0) list.push({ nx: 0, ny: 0, nz: 1, pen });
+                }
+              }
+              // 2) Static obstacles (arch bumper walls, green blocks, diamond blocks, purple summit wedges, wooden inner rails)
+              for (let si = 0; si < cmStaticBoxes.length; si++) {
+                const sb = cmStaticBoxes[si];
                 let bestC = null;
                 for (let k = 0; k < sampleOffsets.length; k++) {
-                  const c = contactSphereVsCmBox(player.x, player.y + sampleOffsets[k], player.z, pRad, box);
+                  const c = contactSphereVsYawBox(player.x, player.y + sampleOffsets[k], player.z, pRad, sb.cx, sb.cy, sb.cz, sb.hw, sb.hh, sb.hd, sb.yaw);
                   if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
                     bestC = c;
                   }
                 }
                 if (bestC) list.push(bestC);
+              }
+              // 3) Rotating Gates (pushable panels that spin around center vertical axis with inertia & energy loss!)
+              for (let gi = 0; gi < cmGates.length; gi++) {
+                const g = cmGates[gi];
+                let bestC = null;
+                for (let k = 0; k < sampleOffsets.length; k++) {
+                  const c = contactSphereVsYawBox(player.x, player.y + sampleOffsets[k], player.z, pRad, g.cx, g.baseY + g.height * 0.5, g.cz, g.halfW, g.height * 0.5, g.halfT, g.angle);
+                  if (c && (!bestC || c.pen > bestC.pen)) {
+                    bestC = c;
+                  }
+                }
+                if (bestC) {
+                  const rx = player.x - g.cx;
+                  const rz = player.z - g.cz;
+                  const gateVx = g.angVel * rz;
+                  const gateVz = -g.angVel * rx;
+                  bestC.surfVx = gateVx;
+                  bestC.surfVz = gateVz;
+                  bestC.onTouch = () => {
+                    if (Math.abs(bestC.ny) < 0.65) {
+                      const relVn = (player.vx - gateVx) * bestC.nx + (player.vz - gateVz) * bestC.nz;
+                      if (relVn < -0.15) {
+                        const imp = -relVn;
+                        const fx = -bestC.nx * imp;
+                        const fz = -bestC.nz * imp;
+                        const torqueY = rz * fx - rx * fz;
+                        g.angVel = THREE.MathUtils.clamp(g.angVel + torqueY * 0.16, -7.8, 7.8);
+                        // Player loses part of forward speed into rotational energy of the gate
+                        player.vx *= 0.86;
+                        player.vz *= 0.86;
+                      }
+                    }
+                  };
+                  list.push(bestC);
+                }
               }
             }
             return list;
@@ -21282,51 +21246,24 @@
             }
           }
 
-          // 8-CM) Crown Mountain: ultra-tall perimeter fences, rotating striped doors, Roll-Off-identical red bumpers
+
+          // 8-CM-OBS) Crown Mountain Red Bumpers (identical shape/hitbox to Roll Off bumpers) & Pink Spinning Hammers
           if (gameState.currentStage === 'crown_mountain') {
-            // Very tall fence collision so players stay inside the mountain walls
-            if (player.y > -2.0 && player.y < CM_CFG.FENCE_HEIGHT) {
-              for (let fi = 0; fi < cmFenceWalls.length; fi++) {
-                const fw = cmFenceWalls[fi];
-                const t = THREE.MathUtils.clamp(((player.x - fw.x0) * fw.dx + (player.z - fw.z0) * fw.dz) / fw.lenSq, 0, 1);
-                const cx = fw.x0 + fw.dx * t;
-                const cz = fw.z0 + fw.dz * t;
-                const dx = player.x - cx;
-                const dz = player.z - cz;
-                const signedDist = dx * fw.nx + dz * fw.nz;
-                const alongDist = Math.hypot(dx, dz);
-                if (alongDist < 3.5 && signedDist < pRad) {
-                  const push = pRad - signedDist;
-                  player.x += fw.nx * push;
-                  player.z += fw.nz * push;
-                  const vn = player.vx * fw.nx + player.vz * fw.nz;
-                  if (vn < 0) {
-                    player.vx -= vn * fw.nx * 1.15;
-                    player.vz -= vn * fw.nz * 1.15;
-                  }
-                }
-              }
-            }
-
-            // Rotating red-white striped doors (player transfers rotational energy & naturally decelerates)
-            resolveCmDoorInteraction(player, pRad, 1.0, pCapH, 0.14, true);
-
-            // Simple Red Bumpers: EXACT same capsule radius, height, & bounce physics as Roll Off
             for (let bi = 0; bi < cmBumpers.length; bi++) {
               const bp = cmBumpers[bi];
               const hMin = 0.42;
               const hMax = Math.max(2.68, bp.height - 0.42);
-              const bumperRad = bp.radius + 0.04;
+              const bRad = bp.radius + 0.04;
               let bestPen = 0;
               let bestNx = 0, bestNy = 0, bestNz = 0;
               for (let k = 0; k < sampleOffsets.length; k++) {
                 const sy = player.y + sampleOffsets[k];
-                const cy = THREE.MathUtils.clamp(sy, bp.y + hMin, bp.y + hMax);
+                const cy = THREE.MathUtils.clamp(sy, bp.baseY + hMin, bp.baseY + hMax);
                 const dx = player.x - bp.x;
                 const dy = sy - cy;
                 const dz = player.z - bp.z;
                 const dist = Math.hypot(dx, dy, dz);
-                const pen = (bumperRad + pRad) - dist;
+                const pen = (bRad + pRad) - dist;
                 if (pen > bestPen && dist > 1e-4) {
                   bestPen = pen;
                   bestNx = dx / dist;
@@ -21347,12 +21284,39 @@
                 sfx.playBarHit(8.5);
               }
             }
+            for (let hi = 0; hi < cmHammers.length; hi++) {
+              const h = cmHammers[hi];
+              // Three.js rotation.y: local (+armLen, 0, 0) maps to (+cos(a)*armLen, 0, -sin(a)*armLen)
+              const hx = h.x + Math.cos(h.angle) * h.armLen;
+              const hz = h.z - Math.sin(h.angle) * h.armLen;
+              if (player.y + pCapH < h.headY - 0.85 || player.y > h.headY + 0.85) continue;
+              const dx = player.x - hx;
+              const dz = player.z - hz;
+              const dist = Math.hypot(dx, dz);
+              const minD = h.headRad + pRad;
+              if (dist < minD && dist > 1e-4) {
+                const nx = dx / dist;
+                const nz = dz / dist;
+                const pen = minD - dist;
+                player.x += nx * (pen + 0.05);
+                player.z += nz * (pen + 0.05);
+                const tangX = -Math.sin(h.angle) * h.speed * h.armLen;
+                const tangZ = -Math.cos(h.angle) * h.speed * h.armLen;
+                const kb = gameState.knockbackMult || 1.0;
+                player.vx = (nx * 9.5 + tangX * 0.9) * kb;
+                player.vz = (nz * 9.5 + tangZ * 0.9) * kb;
+                player.vy = Math.max(player.vy, 5.2 * Math.min(2.0, kb));
+                player.grounded = false;
+                player.coyoteTimer = 0;
+                sfx.playBarHit(11.0);
+              }
+            }
           }
 
-          // 9) Slime elimination check (Crown Mountain respawns at start with Blast Ball respawn particles!)
+          // 9) Slime elimination / Crown Mountain fall-respawn check
           if (gameState.currentStage === 'crown_mountain') {
-            if (player.y <= CM_CFG.RESPAWN_Y) {
-              respawnPlayerOnCrownMountain();
+            if (player.y < -8.0 || (player.z < CM_CFG.TOP_END_Z - 0.8 && player.y < 10.5)) {
+              respawnCrownMountainPlayer();
               break;
             }
           } else {
@@ -21621,12 +21585,11 @@
           }
 
           if (gameState.currentStage === 'crown_mountain') {
-            gameState.menuOrbitAngle += dt * 0.22;
-            const camX = Math.sin(gameState.menuOrbitAngle) * 18.0;
-            const camZ = -48.0 + Math.cos(gameState.menuOrbitAngle * 0.7) * 42.0;
-            const camY = getCmFloorY(0, camZ) + 15.5;
-            camera.position.set(camX, camY, camZ);
-            camera.lookAt(0, 20.5, -86.0);
+            gameState.menuOrbitAngle += dt * 0.16;
+            const swayX = Math.sin(gameState.menuOrbitAngle) * 18.0;
+            const camZ = 42.0 + Math.cos(gameState.menuOrbitAngle) * 14.0;
+            camera.position.set(swayX, 24.0, camZ);
+            camera.lookAt(0, 14.0, -28.0);
             return;
           }
           gameState.menuOrbitAngle += dt * 0.22;
@@ -21902,30 +21865,37 @@
         svg.appendChild(hrGroup);
 
 
-        // 7) Crown Mountain race progress mini-radar group
+        // 7) Crown Mountain vertical race mini-radar group
         const cmGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         cmGroup.setAttribute('id', 'radar-cm-group');
         cmGroup.style.display = 'none';
-        const cmBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        cmBg.setAttribute('x', '-11');
-        cmBg.setAttribute('y', '-18');
-        cmBg.setAttribute('width', '22');
-        cmBg.setAttribute('height', '36');
-        cmBg.setAttribute('rx', '5');
-        cmBg.setAttribute('fill', 'rgba(15, 118, 224, 0.72)');
-        cmBg.setAttribute('stroke', '#ffd54f');
-        cmBg.setAttribute('stroke-width', '1.5');
-        cmGroup.appendChild(cmBg);
-        const cmCrownDot = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        cmCrownDot.setAttribute('points', '-5,-12 -3,-16 0,-13 3,-16 5,-12');
-        cmCrownDot.setAttribute('fill', '#ffca28');
+        const cmTrack = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        cmTrack.setAttribute('x', '-11');
+        cmTrack.setAttribute('y', '-18');
+        cmTrack.setAttribute('width', '22');
+        cmTrack.setAttribute('height', '36');
+        cmTrack.setAttribute('rx', '4');
+        cmTrack.setAttribute('fill', 'rgba(18, 149, 232, 0.78)');
+        cmTrack.setAttribute('stroke', '#ffca28');
+        cmTrack.setAttribute('stroke-width', '1.4');
+        cmGroup.appendChild(cmTrack);
+        const cmCrownDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        cmCrownDot.setAttribute('cx', '0');
+        cmCrownDot.setAttribute('cy', '-15.5');
+        cmCrownDot.setAttribute('r', '2.8');
+        cmCrownDot.setAttribute('fill', '#ffd52e');
+        cmCrownDot.setAttribute('stroke', '#ffffff');
+        cmCrownDot.setAttribute('stroke-width', '0.9');
         cmGroup.appendChild(cmCrownDot);
+        const cmBallsG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        cmBallsG.setAttribute('id', 'radar-cm-balls-group');
+        cmGroup.appendChild(cmBallsG);
         const cmPlayerDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         cmPlayerDot.setAttribute('id', 'radar-cm-player-dot');
-        cmPlayerDot.setAttribute('r', '2.8');
+        cmPlayerDot.setAttribute('r', '2.6');
         cmPlayerDot.setAttribute('fill', '#ffffff');
         cmPlayerDot.setAttribute('stroke', '#ff2e93');
-        cmPlayerDot.setAttribute('stroke-width', '1.3');
+        cmPlayerDot.setAttribute('stroke-width', '1.2');
         cmGroup.appendChild(cmPlayerDot);
         svg.appendChild(cmGroup);
       }
@@ -21953,13 +21923,23 @@
         if (cmGroup) cmGroup.style.display = isCm ? '' : 'none';
 
         if (isCm && cmGroup) {
-          const dot = document.getElementById('radar-cm-player-dot');
-          if (dot) {
-            const prog = THREE.MathUtils.clamp((CM_CFG.START_Z - player.z) / (CM_CFG.START_Z - CM_CFG.GOAL_Z), 0, 1);
-            const px = THREE.MathUtils.clamp((player.x / 13.0) * 8.0, -8.0, 8.0);
-            const py = THREE.MathUtils.lerp(14.5, -10.5, prog);
-            dot.setAttribute('cx', px.toFixed(1));
-            dot.setAttribute('cy', py.toFixed(1));
+          const ballsG = document.getElementById('radar-cm-balls-group');
+          if (ballsG) {
+            let bHtml = '';
+            for (let i = 0; i < cmBalls.length; i++) {
+              const b = cmBalls[i];
+              const bx = THREE.MathUtils.clamp((b.x / 13.5) * 9.2, -9.5, 9.5);
+              const by = THREE.MathUtils.clamp(((b.z - CM_CFG.CROWN_Z) / (CM_CFG.START_Z - CM_CFG.CROWN_Z)) * 31.0 - 15.5, -15.5, 16.0);
+              bHtml += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="1.45" fill="#ffd54f" />`;
+            }
+            ballsG.innerHTML = bHtml;
+          }
+          const cmDot = document.getElementById('radar-cm-player-dot');
+          if (cmDot) {
+            const px = THREE.MathUtils.clamp((player.x / 13.5) * 9.2, -9.5, 9.5);
+            const py = THREE.MathUtils.clamp(((player.z - CM_CFG.CROWN_Z) / (CM_CFG.START_Z - CM_CFG.CROWN_Z)) * 31.0 - 15.5, -15.5, 16.0);
+            cmDot.setAttribute('cx', px.toFixed(1));
+            cmDot.setAttribute('cy', py.toFixed(1));
           }
           return;
         }
@@ -22394,7 +22374,7 @@
             gameState.bestTimeRoSameDir,
             gameState.bestTimeRoLowGravSameDir
           ].filter((v) => v > 0).length;
-          settingsBest.textContent = `タイム ${countSaved}/6種・最高QMP 7種`;
+          settingsBest.textContent = `タイム ${countSaved}/6種・最高QMP 10種`;
         }
       }
 
@@ -22430,6 +22410,12 @@
         if (tab === 'qmp_total') {
           return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
         }
+        if (tab === 'qmp_race') {
+          return { field: 'qmpRace', isQmp: true, labelHtml: '🏃 最高 Race QMP', val: Math.max(gameState.maxQmpRace || 1000, gameState.qmpRace || 1000) };
+        }
+        if (tab === 'qmp_survival') {
+          return { field: 'qmpSurvival', isQmp: true, labelHtml: '🛡️ 最高 Survival QMP', val: Math.max(gameState.maxQmpSurvival || 1000, gameState.qmpSurvival || 1000) };
+        }
         if (tab === 'qmp_js') {
           return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 Jump QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
         }
@@ -22448,14 +22434,9 @@
         if (tab === 'qmp_hr') {
           return { field: 'qmpHr', isQmp: true, labelHtml: '💍 最高 Ring QMP', val: Math.max(gameState.maxQmpHr || 1000, gameState.qmpHr || 1000) };
         }
+
         if (tab === 'qmp_cm') {
           return { field: 'qmpCm', isQmp: true, labelHtml: '👑 最高 Crown QMP', val: Math.max(gameState.maxQmpCm || 1000, gameState.qmpCm || 1000) };
-        }
-        if (tab === 'qmp_race') {
-          return { field: 'qmpRace', isQmp: true, labelHtml: '🏁 最高 Race QMP', val: Math.max(gameState.maxQmpRace || 1000, gameState.qmpRace || 1000) };
-        }
-        if (tab === 'qmp_survival') {
-          return { field: 'qmpSurvival', isQmp: true, labelHtml: '🛡️ 最高 Survival QMP', val: Math.max(gameState.maxQmpSurvival || 1000, gameState.qmpSurvival || 1000) };
         }
         return { field: 'bestNormal', isQmp: false, labelHtml: '🔄 Jump 通常ベスト', val: gameState.bestTime || 0 };
       }
@@ -22498,7 +22479,7 @@
           const payload = {
             id: rankUid,
             name: getSanitizedName(),
-            tag: online.myTag || '',
+            tag: online.myTag,
             costume: gameState.selectedCostume,
             palette: getActivePaletteData(),
             [cfg.field]: cfg.isQmp ? Math.round(cfg.val) : Number(cfg.val.toFixed(2)),
@@ -22583,7 +22564,9 @@
               entries.push({
                 id: data.id || d.id,
                 name: data.name || 'ビーン',
-                tag: typeof data.tag === 'string' ? data.tag : '',
+                tag: (typeof data.tag === 'string' && /^\d{6}$/.test(data.tag))
+                  ? data.tag
+                  : ((data.id === myRankUid || d.id === myRankUid || data.id === online.myId) ? online.myTag : ''),
                 costume: data.costume || 'pink',
                 palette: data.palette || null,
                 score: val
@@ -22620,14 +22603,11 @@
             left.appendChild(pos);
             left.appendChild(dot);
             left.appendChild(nm);
-            const rTag = (typeof item.tag === 'string' && /^\d{6}$/.test(item.tag))
-              ? item.tag
-              : (isMe ? online.myTag : '');
-            if (rTag) {
-              const tagSpan = document.createElement('span');
-              tagSpan.className = 'lobby-player-tag';
-              tagSpan.textContent = `#${rTag}`;
-              left.appendChild(tagSpan);
+            if (item.tag) {
+              const tagEl = document.createElement('span');
+              tagEl.className = 'lobby-player-tag';
+              tagEl.textContent = `#${item.tag}`;
+              left.appendChild(tagEl);
             }
 
             const sc = document.createElement('span');
@@ -22701,12 +22681,12 @@
           updateRadarVisuals();
 
         } else if (gameState.currentStage === 'crown_mountain') {
-          const progPct = Math.round(THREE.MathUtils.clamp((CM_CFG.START_Z - player.z) / (CM_CFG.START_Z - CM_CFG.GOAL_Z), 0, 1) * 100);
+          const progPct = Math.round(THREE.MathUtils.clamp(((44.5 - player.z) / (44.5 - CM_CFG.CROWN_Z)) * 100, 0, 100));
           const textWrap = document.getElementById('hud-tiles-text-wrap');
           if (textWrap) textWrap.style.display = '';
-          document.getElementById('hud-tiles-label').textContent = 'クラウンまで';
+          document.getElementById('hud-tiles-label').textContent = '頂上までの進行度';
           document.getElementById('hud-tiles').textContent = `${progPct}%`;
-          document.getElementById('hud-tiles-total').textContent = '100%';
+          document.getElementById('hud-tiles-total').textContent = '👑';
           if (speedPill) speedPill.style.display = 'none';
           const radar = document.getElementById('tile-radar');
           if (radar) radar.style.display = '';
@@ -22839,10 +22819,21 @@
         if (blastBallArenaGroup) blastBallArenaGroup.visible = isBb;
         if (hexRingArenaGroup) hexRingArenaGroup.visible = isHr;
         if (crownMountainArenaGroup) crownMountainArenaGroup.visible = isCm;
-        if (isCm) {
-          resetCrownMountainStage();
-        } else {
-          clearCmBalls();
+        clearCmBalls();
+        cmBallFireTimer = 0.9;
+        cmCrownY = CM_CFG.CROWN_BASE_Y;
+        if (cmCrownGroup) {
+          cmCrownGroup.position.set(0, CM_CFG.CROWN_BASE_Y, CM_CFG.CROWN_Z);
+          cmCrownGroup.rotation.y = 0;
+        }
+        for (let i = 0; i < cmGates.length; i++) {
+          cmGates[i].angle = 0;
+          cmGates[i].angVel = 0;
+          cmGates[i].pivot.rotation.y = 0;
+        }
+        for (let i = 0; i < cmCannons.length; i++) {
+          cmCannons[i].recoil = 0;
+          cmCannons[i].barrelPivot.position.z = 0;
         }
         syncStageBackgrounds();
         if (isRo && rollOffDrums.length === 2) {
@@ -23133,7 +23124,7 @@
 
       function saveBestIfHigher() {
         // Hex-A-Gone, Thin Ice, Blast Ball & Hex-A-Ring do not save best time records
-        if (gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || gameState.currentStage === 'blast_ball' || gameState.currentStage === 'hex_a_ring') {
+        if (gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || gameState.currentStage === 'blast_ball' || gameState.currentStage === 'hex_a_ring' || gameState.currentStage === 'crown_mountain') {
           syncBestTimeDisplays();
           return false;
         }
@@ -23266,7 +23257,9 @@
           totalTilesRes = 0;
           for (let li = 0; li < actHrL; li++) totalTilesRes += (hrLayerTotals[li] || 0);
         }
-        document.getElementById('res-tiles').textContent = `${gameState.remainingTiles} / ${totalTilesRes}`;
+        document.getElementById('res-tiles').textContent = isCmRes
+          ? `${Math.round(THREE.MathUtils.clamp(((44.5 - player.z) / (44.5 - CM_CFG.CROWN_Z)) * 100, 0, 100))}%`
+          : `${gameState.remainingTiles} / ${totalTilesRes}`;
         document.getElementById('result-overlay').classList.remove('hidden');
       }
 
@@ -23336,7 +23329,7 @@
             `🧊 パキパキアイス <strong style="color:#00838f;">${w.ti}%</strong><br />` +
             `💣 ブラストボール <strong style="color:#e64a19;">${w.bb}%</strong><br />` +
             `💍 リングのノロイ <strong style="color:#0ea85a;">${w.hr}%</strong><br />` +
-            `👑 クラウンマウンテン <strong style="color:#d81b60;">${w.cm}%</strong> <span style="font-size:0.68rem; color:#6b5b8a;">(Race ${w.racePct}% / Survival ${w.survivalPct}%)</span>`;
+            `👑 クラウンマウンテン <strong style="color:#d81b60;">${w.cm}%</strong>`;
           ['quick-weight-label', 'lobby-quick-weight-label'].forEach((id) => {
             const el = document.getElementById(id);
             if (el) el.innerHTML = html;
@@ -23386,6 +23379,8 @@
           };
 
           const qmpVal = typeof gameState.qmp === 'number' ? gameState.qmp : 1000;
+          const qmpRaceVal = typeof gameState.qmpRace === 'number' ? gameState.qmpRace : 1000;
+          const qmpSurvVal = typeof gameState.qmpSurvival === 'number' ? gameState.qmpSurvival : 1000;
           const qmpJsVal = typeof gameState.qmpJs === 'number' ? gameState.qmpJs : 1000;
           const qmpHexVal = typeof gameState.qmpHex === 'number' ? gameState.qmpHex : 1000;
           const qmpRoVal = typeof gameState.qmpRo === 'number' ? gameState.qmpRo : 1000;
@@ -23393,14 +23388,12 @@
           const qmpBbVal = typeof gameState.qmpBb === 'number' ? gameState.qmpBb : 1000;
           const qmpHrVal = typeof gameState.qmpHr === 'number' ? gameState.qmpHr : 1000;
           const qmpCmVal = typeof gameState.qmpCm === 'number' ? gameState.qmpCm : 1000;
-          const qmpRaceVal = typeof gameState.qmpRace === 'number' ? gameState.qmpRace : 1000;
-          const qmpSurvVal = typeof gameState.qmpSurvival === 'number' ? gameState.qmpSurvival : 1000;
 
           const compactWins = formatWinsText(wins, false);
           const exactWins = formatWinsText(wins, true);
           const expandedHtml =
             `<div>⚡ Total QMP: ${qmpVal}</div>` +
-            `<div>🏁 Race QMP: ${qmpRaceVal}</div>` +
+            `<div>🏃 Race QMP: ${qmpRaceVal}</div>` +
             `<div>🛡️ Survival QMP: ${qmpSurvVal}</div>` +
             `<div>🔄 Jump QMP: ${qmpJsVal}</div>` +
             `<div>⬡ Gone QMP: ${qmpHexVal}</div>` +
@@ -24231,7 +24224,7 @@
 
         const MAX_QMP_RECORD_ITEMS = [
           { maxProp: 'maxQmp',         curProp: 'qmp',         storageKey: 'fg_js_max_qmp_total',    label: '⚡ 最高 Total QMP' },
-          { maxProp: 'maxQmpRace',     curProp: 'qmpRace',     storageKey: 'fg_js_max_qmp_race',     label: '🏁 最高 Race QMP' },
+          { maxProp: 'maxQmpRace',     curProp: 'qmpRace',     storageKey: 'fg_js_max_qmp_race',     label: '🏃 最高 Race QMP' },
           { maxProp: 'maxQmpSurvival', curProp: 'qmpSurvival', storageKey: 'fg_js_max_qmp_survival', label: '🛡️ 最高 Survival QMP' },
           { maxProp: 'maxQmpJs',       curProp: 'qmpJs',       storageKey: 'fg_js_max_qmp_js',       label: '🔄 最高 Jump QMP' },
           { maxProp: 'maxQmpHex',      curProp: 'qmpHex',      storageKey: 'fg_js_max_qmp_hex',      label: '⬡ 最高 Gone QMP' },
@@ -24798,10 +24791,10 @@
                         : (gameState.currentStage === 'crown_mountain'
                             ? 'qmp_cm'
                             : buildRankingBestTab(
-                            gameState.currentStage === 'roll_off' ? 'ro' : 'js',
-                            Boolean(gameState.lowGravity),
-                            Boolean(gameState.roSameDir)
-                          )))));
+                                gameState.currentStage === 'roll_off' ? 'ro' : 'js',
+                                Boolean(gameState.lowGravity),
+                                Boolean(gameState.roSameDir)
+                              )))));
           loadOnlineRanking(initTab);
         });
         document.getElementById('btn-close-ranking').addEventListener('click', () => {
@@ -24981,7 +24974,7 @@
           const crownOnlyOn = gameState.currentStage === 'crown_mountain';
           const blastBallOn = gameState.currentStage === 'blast_ball'
             ? (gameState.bbAmount !== 'off')
-            : ((gameState.blastBallCount || 0) > 0);
+            : (!crownOnlyOn && (gameState.blastBallCount || 0) > 0);
           const show = playerGrabOn || blastBallOn || crownOnlyOn;
           btnGrab.classList.toggle('visible', show);
           if (!show) {
@@ -25027,7 +25020,7 @@
                           : (isHr
                               ? '回転する巨大シリンダーの消える六角タイルを駆け抜け、最後まで生き残れ！'
                               : (isCm
-                                  ? '大砲ボールと回転扉をかいくぐり、頂上で上下するクラウンを掴み取れ！'
+                                  ? '大砲ボールや回転ゲートをかいくぐり、頂上で上下するクラウンを掴み取れ！'
                                   : 'バーの回転速度 × 当たる位置（内周・外周）で吹っ飛びが変わる物理演算モード')))));
           }
           if (jsArenaGroup) jsArenaGroup.visible = !isHex && !isRo && !isTi && !isBb && !isHr && !isCm;
@@ -25276,7 +25269,7 @@
           const kbDesc = document.getElementById('knockback-desc');
           if (kbDesc) {
             kbDesc.textContent = isCmOnly
-              ? '大砲ボールに当たったときの吹っ飛びの強さを変更します'
+              ? '大砲ボールやハンマーに当たったときの吹っ飛びの強さを変更します'
               : (isBallOnlyKbStage
                   ? 'ブラストボールがONのときのみ設定可能（爆風の吹っ飛びの強さを変更します）'
                   : 'バーやブラストボールの吹っ飛びの強さを変更します');
@@ -26468,8 +26461,6 @@
         updateFallingTiles(dt);
         updateGameplay(dt);
         updateBlastBalls(dt);
-
-        updateCrownMountainStage(dt);
         updateRemotePlayers(dt);
         updateOnlineSync(dt);
         updateParticles(dt);
