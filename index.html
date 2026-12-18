@@ -3075,6 +3075,226 @@
       margin-bottom: 4px;
     }
 
+    /* ================= PLAYER 6-DIGIT ID, RECORD MANAGER HEADERS & LOBBY SNAKE GAME ================= */
+    .online-status-pills {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .player-id-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #f5f0ff;
+      border: 2.5px solid #c9b8f5;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: 'Fredoka', monospace;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #5b2c86;
+      box-shadow: 0 3px 0 rgba(106, 44, 145, 0.16);
+      letter-spacing: 0.5px;
+    }
+
+    .lobby-player-tag {
+      font-family: 'Fredoka', monospace;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #6b5b8a;
+      background: #eef2ff;
+      border: 1.5px solid #d5dff7;
+      border-radius: 999px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+
+    .best-record-section-title {
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: var(--fg-purple);
+      background: #eef4ff;
+      border: 2px solid #c9d8fa;
+      border-radius: 12px;
+      padding: 5px 10px;
+      margin-top: 4px;
+      text-align: left;
+    }
+
+    .fg-snake-btn {
+      border: 4px solid #fff;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #4cd964 0%, #1faa48 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 900;
+      padding: 10px 14px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #137a32, 0 8px 16px rgba(31, 170, 72, 0.28);
+      transition: transform 0.1s, box-shadow 0.1s, filter 0.12s;
+    }
+
+    .fg-snake-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .fg-snake-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #137a32;
+    }
+
+    #snake-overlay {
+      z-index: 38;
+    }
+
+    .modal-banner.snake {
+      background: linear-gradient(135deg, #2ecc71 0%, #16a085 100%);
+      box-shadow: 0 6px 16px rgba(22, 160, 133, 0.32);
+    }
+
+    .snake-lobby-status {
+      background: #e8f7ff;
+      border: 2px solid #9edcff;
+      border-radius: 12px;
+      padding: 5px 10px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      font-weight: 900;
+      color: #01579b;
+    }
+
+    .snake-score-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f0f4ff;
+      border: 2.5px solid #dce6ff;
+      border-radius: 14px;
+      padding: 6px 14px;
+      margin-bottom: 10px;
+      font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--fg-purple);
+    }
+
+    .snake-canvas-wrap {
+      position: relative;
+      width: min(280px, 72vw);
+      height: min(280px, 72vw);
+      margin: 0 auto 10px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 4px solid #6a2c91;
+      background: #1a1030;
+      box-shadow: 0 8px 20px rgba(34, 20, 58, 0.28);
+      touch-action: none;
+    }
+
+    #snake-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    #snake-tap-mask {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(20, 10, 42, 0.62);
+      backdrop-filter: blur(2px);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: none;
+      padding: 14px;
+      text-align: center;
+    }
+
+    #snake-tap-mask.hidden {
+      display: none;
+    }
+
+    .snake-mask-title {
+      font-size: 1.18rem;
+      color: #ffe082;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    .snake-mask-sub {
+      background: linear-gradient(180deg, #ff4ca6 0%, #e6167b 100%);
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 0.88rem;
+      color: #fff;
+      box-shadow: 0 4px 0 #a10b54;
+    }
+
+    .snake-dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      justify-content: center;
+      margin: 0 auto 4px;
+    }
+
+    .snake-dpad-btn {
+      border: 3px solid #fff;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #01579b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .snake-dpad-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #01579b;
+    }
+
+    .snake-dpad-up { grid-column: 2; grid-row: 1; }
+    .snake-dpad-left { grid-column: 1; grid-row: 2; }
+    .snake-dpad-down { grid-column: 2; grid-row: 2; }
+    .snake-dpad-right { grid-column: 3; grid-row: 2; }
+
+    @media (max-height: 540px) {
+      .snake-canvas-wrap {
+        width: 176px;
+        height: 176px;
+        margin-bottom: 6px;
+      }
+      .snake-dpad {
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(2, 36px);
+        gap: 4px;
+      }
+      .snake-dpad-btn {
+        font-size: 0.92rem;
+        border-radius: 10px;
+      }
+    }
+
     @media (max-height: 540px) {
       .room-share-qr-box {
         width: 144px;
@@ -3570,10 +3790,10 @@
 
         <div class="option-group" style="margin-bottom:2px;">
           <div class="option-title" style="flex-wrap:wrap; gap:4px;">
-            <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録</span>
-            <span id="settings-best-display" style="font-size:0.72rem; color:#7c4700;">全6種類を個別管理</span>
+            <span id="settings-best-title"><img class="ui-icon" src="images/best record.PNG" alt="" />記録管理</span>
+            <span id="settings-best-display" style="font-size:0.72rem; color:#7c4700;">ベスト記録・最高QMP</span>
           </div>
-          <button class="fg-custom-btn" id="btn-manage-best" style="width:100%;">📊 ベスト記録を管理</button>
+          <button class="fg-custom-btn" id="btn-manage-best" style="width:100%;">📊 記録を管理</button>
         </div>
       </div>
 
@@ -3627,8 +3847,8 @@
   <div class="overlay hidden" id="best-records-overlay">
     <div class="fg-card" style="max-width:460px;">
       <div class="modal-banner settings">
-        <div class="modal-en">BEST RECORDS</div>
-        <div class="modal-jp">ベスト記録を管理（全6種）</div>
+        <div class="modal-en">RECORDS</div>
+        <div class="modal-jp">記録を管理（ベスト記録 / 最高QMP）</div>
       </div>
 
       <div class="fg-card-body after-banner">
@@ -3895,8 +4115,9 @@
       <!-- Entry View -->
       <div id="online-entry-view" class="online-view-flex">
         <div class="fg-card-body after-banner">
-          <div style="margin-bottom:10px;">
+          <div class="online-status-pills">
             <button class="title-wins-pill" id="btn-online-qmp" title="タップで個別QMPを表示">⚡ QMP: <span id="online-qmp">1000</span> / 勝利: <span id="online-quick-wins">0勝</span></button>
+            <span class="player-id-pill" title="あなた専用の6桁番号">🆔 <span id="online-my-tag">------</span></span>
           </div>
 
           <div class="option-group">
@@ -3942,8 +4163,9 @@
       <!-- Lobby View -->
       <div id="online-lobby-view" class="online-view-flex" style="display:none;">
         <div class="fg-card-body after-banner">
-          <div style="margin-bottom:10px;">
+          <div class="online-status-pills">
             <button class="title-wins-pill" id="btn-lobby-qmp" title="タップで個別QMPを表示">⚡ QMP: <span id="lobby-qmp">1000</span> / 勝利: <span id="lobby-quick-wins">0勝</span></button>
+            <span class="player-id-pill" title="あなた専用の6桁番号">🆔 <span id="lobby-my-tag">------</span></span>
           </div>
 
           <div class="room-code-bar">
@@ -3993,6 +4215,7 @@
           <div id="lobby-wait-msg" style="display:none; margin-bottom:8px; font-size:0.86rem; font-weight:900; color:#0277bd;">
             ホストが対戦を開始するのを待っています...
           </div>
+          <button class="fg-snake-btn" id="btn-open-snake" style="display:none; width:100%; margin-bottom:8px;">🐍 ヘビゲーム</button>
           <button class="fg-primary-btn" id="btn-lobby-start" style="font-size:1.1rem; padding:11px 16px;">対戦スタート！</button>
           <div class="title-sub-actions-3">
             <button class="fg-secondary-btn" id="btn-lobby-leave" style="width:100%;">退出</button>
@@ -4025,6 +4248,44 @@
 
       <div class="fg-card-footer">
         <button class="fg-primary-btn" id="btn-close-room-share" style="font-size:1.05rem; padding:11px 20px;">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOBBY SNAKE MINI-GAME OVERLAY ================= -->
+  <div class="overlay hidden" id="snake-overlay">
+    <div class="fg-card" style="max-width:410px;">
+      <div class="modal-banner snake">
+        <div class="modal-en">SNAKE GAME</div>
+        <div class="modal-jp">待ち時間ヘビゲーム</div>
+      </div>
+
+      <div class="fg-card-body after-banner">
+        <div class="snake-lobby-status" id="snake-lobby-status">マッチング待機中...</div>
+        <div class="snake-score-bar">
+          <span>🍎 スコア: <strong id="snake-score">0</strong></span>
+          <span>🏆 BEST: <strong id="snake-best">0</strong></span>
+        </div>
+        <div class="snake-canvas-wrap" id="snake-canvas-wrap">
+          <canvas id="snake-canvas" width="280" height="280"></canvas>
+          <div id="snake-tap-mask">
+            <div class="snake-mask-title" id="snake-mask-title">🐍 準備OK！</div>
+            <div class="snake-mask-sub" id="snake-mask-sub">タップしてスタート</div>
+          </div>
+        </div>
+        <div class="snake-dpad" id="snake-dpad">
+          <button type="button" class="snake-dpad-btn snake-dpad-up" data-dir="up">▲</button>
+          <button type="button" class="snake-dpad-btn snake-dpad-left" data-dir="left">◀</button>
+          <button type="button" class="snake-dpad-btn snake-dpad-down" data-dir="down">▼</button>
+          <button type="button" class="snake-dpad-btn snake-dpad-right" data-dir="right">▶</button>
+        </div>
+      </div>
+
+      <div class="fg-card-footer">
+        <div class="customize-footer-row">
+          <button class="fg-secondary-btn" id="btn-reset-snake" style="padding:10px 12px; font-size:0.84rem;">🔄 リセット</button>
+          <button class="fg-primary-btn" id="btn-close-snake" style="flex:1; font-size:1.02rem; padding:11px 14px;">ロビーへ戻る</button>
+        </div>
       </div>
     </div>
   </div>
@@ -9272,10 +9533,8 @@
         const cannonXs = [-2.4, 2.4, -7.0, 7.0];
         const cBodyMat = new THREE.MeshPhongMaterial({ color: 0x6a2c91, shininess: 55 });
         const cRimMat = new THREE.MeshPhongMaterial({ color: 0xffca28, shininess: 65 });
-        const hrBalloonTex = createCannonBalloonTexture();
-        const hrBalloonMat = new THREE.MeshPhongMaterial({ map: hrBalloonTex, shininess: 46 });
-        const hrBalloonNeckMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
-        const hrRopeMat = new THREE.MeshPhongMaterial({ color: 0xf5e6c8, shininess: 20 });
+        const cPedMat = new THREE.MeshPhongMaterial({ color: 0xff2e93, shininess: 48 });
+        const cBaseMat = new THREE.MeshPhongMaterial({ color: 0x1644c9, shininess: 44 });
 
         for (let ci = 0; ci < cannonXs.length; ci++) {
           const cx = cannonXs[ci];
@@ -9287,46 +9546,18 @@
           baseGroup.position.set(cx, cy, cz);
           baseGroup.rotation.y = baseYaw;
 
-          // Hot-air balloon floating above the cannon (unified with Thin Ice & Hex-A-Gone)
-          const balloonGroup = new THREE.Group();
-          const envelope = new THREE.Mesh(new THREE.SphereGeometry(2.15, 22, 16), hrBalloonMat);
-          envelope.scale.set(1.0, 1.18, 1.0);
-          envelope.position.y = 5.4;
-          balloonGroup.add(envelope);
+          const mountPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, 15.8, 12), cBaseMat);
+          mountPillar.position.y = -8.2;
+          baseGroup.add(mountPillar);
 
-          const lowerCone = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.56, 0.95, 18), hrBalloonNeckMat);
-          lowerCone.position.y = 3.15;
-          balloonGroup.add(lowerCone);
+          const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.28, 0.75, 16), cPedMat);
+          turretBase.position.y = -0.65;
+          baseGroup.add(turretBase);
 
-          const neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.11, 8, 20), cRimMat);
-          neckRing.rotation.x = Math.PI * 0.5;
-          neckRing.position.y = 2.66;
-          balloonGroup.add(neckRing);
-
-          const ropeOffsets = [
-            [-0.44, -0.44, -0.78, -0.65],
-            [0.44, -0.44, 0.78, -0.65],
-            [-0.44, 0.44, -0.78, 0.65],
-            [0.44, 0.44, 0.78, 0.65]
-          ];
-          ropeOffsets.forEach(([tx, tz, bx, bz]) => {
-            const topP = new THREE.Vector3(tx, 2.66, tz);
-            const botP = new THREE.Vector3(bx, 0.35, bz);
-            const midP = topP.clone().add(botP).multiplyScalar(0.5);
-            const dir = botP.clone().sub(topP);
-            const len = dir.length();
-            const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, len, 6), hrRopeMat);
-            rope.position.copy(midP);
-            rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-            balloonGroup.add(rope);
-          });
-
-          const harnessRing = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.10, 8, 20), cRimMat);
-          harnessRing.rotation.y = Math.PI * 0.5;
-          harnessRing.position.set(0, 0.02, 0.0);
-          balloonGroup.add(harnessRing);
-
-          baseGroup.add(balloonGroup);
+          const turretCollar = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.14, 8, 18), cRimMat);
+          turretCollar.rotation.x = Math.PI * 0.5;
+          turretCollar.position.y = -0.26;
+          baseGroup.add(turretCollar);
 
           const barrelPivot = new THREE.Group();
           barrelPivot.rotation.x = -0.24;
@@ -10992,6 +11223,7 @@
       function collectLocalSaveData() {
         return {
           name: online.myName || 'ビーン',
+          playerTag: online.myTag || '',
           costume: gameState.selectedCostume || 'palette',
           palette: getActivePaletteData(),
           camSensitivity: gameState.camSensitivity || 1.0,
@@ -11077,6 +11309,11 @@
             const nameEl = document.getElementById('online-name-input');
             if (nameEl) nameEl.value = online.myName;
             try { localStorage.setItem('fg_js_name', online.myName); } catch (_) {}
+          }
+          if (typeof data.playerTag === 'string' && /^\d{6}$/.test(data.playerTag)) {
+            online.myTag = data.playerTag;
+            try { localStorage.setItem('fg_js_player_tag', online.myTag); } catch (_) {}
+            if (window.syncPlayerTagUI) window.syncPlayerTagUI();
           }
           if (typeof data.quickWins === 'number' && data.quickWins >= 0) {
             gameState.quickWins = Math.floor(data.quickWins);
@@ -12588,6 +12825,8 @@
         ball.vx = player.vx * 0.65 + dirX * (7.2 * throwBoost);
         ball.vz = player.vz * 0.65 + dirZ * (7.2 * throwBoost);
         ball.vy = Math.max(player.vy * 0.4, 0) + 4.8 * throwBoost;
+        ball.bounceSurfVx = 0;
+        ball.bounceSurfVz = 0;
         if (online.active) sendMyOnlineState(true, false);
       }
 
@@ -12783,6 +13022,30 @@
         ball.mesh.bodyMat.emissiveIntensity = 0;
       }
 
+      function closestPointOnRoBumper(px, py, pz, d, obs) {
+        const R = RO_CFG.RADIUS;
+        const wAng = obs.localAng + d.angle;
+        const cosA = Math.cos(wAng);
+        const sinA = Math.sin(wAng);
+        const bx = d.x + obs.localX;
+        const hMin = 0.42;
+        const hMax = Math.max(2.68, (obs.height || 3.1) - 0.42);
+        const relY = py - RO_CFG.CENTER_Y;
+        const relZ = pz;
+        const proj = relY * cosA + relZ * sinA;
+        const rClamped = THREE.MathUtils.clamp(proj, R + hMin, R + hMax);
+        const cy = RO_CFG.CENTER_Y + cosA * rClamped;
+        const cz = sinA * rClamped;
+        const dx = px - bx;
+        const dy = py - cy;
+        const dz = pz - cz;
+        const dist = Math.hypot(dx, dy, dz);
+        return {
+          bx, cy, cz, dx, dy, dz, dist, cosA, sinA, rClamped,
+          bumperRad: (obs.radius || 0.78) + 0.04
+        };
+      }
+
       function resolveBallBarCollision(ball, barAngle, barOmega, barCenterY, barRadius, startR, endR) {
         // Strictly collide with the visible bar cylinder only (never the upper bar's invisible top extension)
         if (ball.y - BLAST_CFG.RADIUS > barCenterY + barRadius) return;
@@ -12813,9 +13076,11 @@
         if (relVn > 0.2) {
           const kbMult = gameState.knockbackMult || 1.0;
           const imp = relVn * 1.45 * kbMult;
-          ball.vx += nx * imp + (vBarX - ball.vx) * 0.35;
+          ball.vx += nx * imp + (vBarX - ball.vx) * 0.18;
           ball.vy += ny * imp + 1.8;
-          ball.vz += nz * imp + (vBarZ - ball.vz) * 0.35;
+          ball.vz += nz * imp + (vBarZ - ball.vz) * 0.18;
+          ball.bounceSurfVx = vBarX * 0.85;
+          ball.bounceSurfVz = vBarZ * 0.85;
         }
       }
 
@@ -13040,9 +13305,6 @@
         if (gameState.currentStage === 'hex_a_ring' && hrCannons.length > 0) {
           for (let ci = 0; ci < hrCannons.length; ci++) {
             const c = hrCannons[ci];
-            if (c.baseGroup.visible) {
-              c.baseGroup.position.y = c.y + Math.sin(gameState.envTime * 1.85 + c.idx * 1.55) * 0.42;
-            }
             if (c.recoil > 0) {
               c.recoil = Math.max(0, c.recoil - dt * 3.8);
               c.barrelPivot.position.z = -c.recoil * 0.72;
@@ -13134,6 +13396,8 @@
             ball.vx = 0;
             ball.vy = 0;
             ball.vz = 0;
+            ball.bounceSurfVx = 0;
+            ball.bounceSurfVz = 0;
             ball.mesh.root.position.set(ball.x, ball.y, ball.z);
             ball.mesh.root.rotation.set(pose.wAng, 0, 0);
             ball.mesh.shadow.visible = false;
@@ -13147,6 +13411,8 @@
             ball.vx = player.vx;
             ball.vy = player.vy;
             ball.vz = player.vz;
+            ball.bounceSurfVx = 0;
+            ball.bounceSurfVz = 0;
           } else if (ball.holderId && ball.holderId !== online.myId) {
             const rp = remotePlayers.get(ball.holderId);
             if (rp && rp.alive) {
@@ -13164,6 +13430,15 @@
           } else if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
             const gravMult = isInLowGravityZone(ball.x, ball.y, ball.z) ? 0.45 : 1.0;
             ball.vy += PLAYER_CFG.GRAVITY * gravMult * dt;
+            if (ball.bounceSurfVx || ball.bounceSurfVz) {
+              ball.x += (ball.bounceSurfVx || 0) * dt;
+              ball.z += (ball.bounceSurfVz || 0) * dt;
+              const bInertiaDecay = Math.exp(-2.6 * dt);
+              ball.bounceSurfVx = (ball.bounceSurfVx || 0) * bInertiaDecay;
+              ball.bounceSurfVz = (ball.bounceSurfVz || 0) * bInertiaDecay;
+              if (Math.abs(ball.bounceSurfVx) < 0.01) ball.bounceSurfVx = 0;
+              if (Math.abs(ball.bounceSurfVz) < 0.01) ball.bounceSurfVz = 0;
+            }
             ball.x += ball.vx * dt;
             ball.y += ball.vy * dt;
             ball.z += ball.vz * dt;
@@ -13190,21 +13465,29 @@
                   if (relVn < -2.2) {
                     const bounce = -relVn * 1.44;
                     ball.vx += c.nx * bounce;
-                    ball.vy += c.ny * bounce;
+                    ball.vy += c.ny * bounce + THREE.MathUtils.clamp(svy * 0.30, -1.2, 2.2);
                     ball.vz += c.nz * bounce;
+                    ball.bounceSurfVx = svx * 0.85;
+                    ball.bounceSurfVz = svz * 0.85;
                   } else if (relVn < 0) {
                     ball.vx -= relVn * c.nx;
                     ball.vy -= relVn * c.ny;
                     ball.vz -= relVn * c.nz;
                     ball.vx *= Math.max(0, 1 - 2.0 * dt);
                     ball.vz *= Math.max(0, 1 - 1.1 * dt);
+                    ball.bounceSurfVx = 0;
+                    ball.bounceSurfVz = 0;
                   }
                 } else {
                   const relVn = (ball.vx - svx) * c.nx + (ball.vy - svy) * c.ny + (ball.vz - svz) * c.nz;
                   if (relVn < 0) {
                     ball.vx -= relVn * c.nx * 1.42;
-                    ball.vy -= relVn * c.ny * 1.32;
+                    ball.vy -= relVn * c.ny * 1.32 + THREE.MathUtils.clamp(svy * 0.30, -1.2, 2.2);
                     ball.vz -= relVn * c.nz * 1.42;
+                    if (Math.abs(svx) > 0.05 || Math.abs(svz) > 0.05) {
+                      ball.bounceSurfVx = svx * 0.85;
+                      ball.bounceSurfVz = svz * 0.85;
+                    }
                   }
                 }
               };
@@ -13223,28 +13506,25 @@
                   for (let oi = 0; oi < obsList.length; oi++) {
                     const obs = obsList[oi];
                     if (obs.kind === 'bumper') {
-                      const wAng = obs.localAng + d.angle;
-                      const cosA = Math.cos(wAng);
-                      const sinA = Math.sin(wAng);
-                      const ox = d.x + obs.localX;
-                      const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
-                      const oz = sinA * (R + obs.height * 0.48);
-                      const dx = ball.x - ox;
-                      const dy = ball.y - oy;
-                      const dz = ball.z - oz;
-                      const dist = Math.hypot(dx, dy, dz);
-                      const minD = obs.radius + BLAST_CFG.RADIUS;
-                      if (dist < minD && dist > 1e-4) {
-                        const nx = dx / dist, ny = dy / dist, nz = dz / dist;
-                        ball.x += nx * (minD - dist + 0.01);
-                        ball.y += ny * (minD - dist + 0.01);
-                        ball.z += nz * (minD - dist + 0.01);
-                        const vn = ball.vx * nx + ball.vy * ny + ball.vz * nz;
+                      const bp = closestPointOnRoBumper(ball.x, ball.y, ball.z, d, obs);
+                      const minD = bp.bumperRad + BLAST_CFG.RADIUS;
+                      if (bp.dist < minD && bp.dist > 1e-4) {
+                        const nx = bp.dx / bp.dist, ny = bp.dy / bp.dist, nz = bp.dz / bp.dist;
+                        ball.x += nx * (minD - bp.dist + 0.01);
+                        ball.y += ny * (minD - bp.dist + 0.01);
+                        ball.z += nz * (minD - bp.dist + 0.01);
+                        const wVel = d.dir * gameState.roOmega;
+                        const bSvy = -wVel * bp.cz;
+                        const bSvz = wVel * (bp.cy - RO_CFG.CENTER_Y);
+                        const vn = ball.vx * nx + (ball.vy - bSvy) * ny + (ball.vz - bSvz) * nz;
                         if (vn < 0) {
                           ball.vx -= vn * nx * 1.5;
                           ball.vy -= vn * ny * 1.3;
                           ball.vz -= vn * nz * 1.5;
                         }
+                        ball.vy += THREE.MathUtils.clamp(bSvy * 0.30, -1.2, 2.2);
+                        ball.bounceSurfVx = 0;
+                        ball.bounceSurfVz = bSvz * 0.85;
                       }
                     } else {
                       const c = contactSphereVsRoWall(ball.x, ball.y, ball.z, BLAST_CFG.RADIUS, d, obs);
@@ -13317,11 +13597,15 @@
                   ball.y += hrInfo.surfVy * dt;
                 }
                 if (Math.abs(ball.vy) > 2.4) {
-                  ball.vy = -ball.vy * 0.48;
+                  ball.vy = -ball.vy * 0.48 + (hrInfo.isDrum ? THREE.MathUtils.clamp(hrInfo.surfVy * 0.30, -1.2, 2.2) : 0);
+                  ball.bounceSurfVx = 0;
+                  ball.bounceSurfVz = hrInfo.isDrum ? hrInfo.surfVz * 0.85 : 0;
                 } else {
                   ball.vy = hrInfo.isDrum ? Math.max(0, hrInfo.surfVy) : 0;
                   ball.vx *= Math.max(0, 1 - 1.8 * dt);
                   ball.vz = THREE.MathUtils.lerp(ball.vz, hrInfo.isDrum ? hrInfo.surfVz : 0, Math.min(1, 2.2 * dt));
+                  ball.bounceSurfVx = 0;
+                  ball.bounceSurfVz = 0;
                 }
               }
               if (ball.y <= ARENA.SLIME_Y + 0.25) {
@@ -13537,6 +13821,18 @@
             return localStorage.getItem('fg_js_name') || ('ビーン' + Math.floor(100 + Math.random() * 900));
           } catch (_) {
             return 'ビーン' + Math.floor(100 + Math.random() * 900);
+          }
+        })(),
+        myTag: (() => {
+          const genTag = () => String(100000 + Math.floor(Math.random() * 900000));
+          try {
+            const saved = localStorage.getItem('fg_js_player_tag');
+            if (saved && /^\d{6}$/.test(saved)) return saved;
+            const created = genTag();
+            localStorage.setItem('fg_js_player_tag', created);
+            return created;
+          } catch (_) {
+            return genTag();
           }
         })(),
         mySlot: 0,
@@ -13774,6 +14070,15 @@
         return list;
       }
 
+      function syncPlayerTagUI() {
+        const tagStr = online.myTag || '------';
+        const elEntry = document.getElementById('online-my-tag');
+        if (elEntry) elEntry.textContent = tagStr;
+        const elLobby = document.getElementById('lobby-my-tag');
+        if (elLobby) elLobby.textContent = tagStr;
+      }
+      window.syncPlayerTagUI = syncPlayerTagUI;
+
       function updateOnlineHud() {
         const pill = document.getElementById('hud-online-pill');
         if (!pill) return;
@@ -13819,6 +14124,7 @@
           shareLinkWrap.style.display = 'block';
         }
         document.getElementById('lobby-room-code').textContent = online.roomCode || '----';
+        syncPlayerTagUI();
 
         const list = getFreshPlayersList();
         document.getElementById('lobby-player-count').textContent = `${list.length} / ${MAX_ROOM_PLAYERS}`;
@@ -13840,6 +14146,15 @@
           nameSpan.textContent = p.name || 'ビーン';
           left.appendChild(dot);
           left.appendChild(nameSpan);
+          const pTag = (typeof p.tag === 'string' && /^\d{6}$/.test(p.tag))
+            ? p.tag
+            : (p.id === online.myId ? online.myTag : '');
+          if (pTag) {
+            const tagSpan = document.createElement('span');
+            tagSpan.className = 'lobby-player-tag';
+            tagSpan.textContent = `#${pTag}`;
+            left.appendChild(tagSpan);
+          }
 
           const right = document.createElement('div');
           right.style.display = 'flex';
@@ -14041,6 +14356,7 @@
 
         const btnStart = document.getElementById('btn-lobby-start');
         const waitMsg = document.getElementById('lobby-wait-msg');
+        const btnSnake = document.getElementById('btn-open-snake');
         if (isQuickRoom) {
           btnStart.style.display = 'none';
           waitMsg.style.display = 'block';
@@ -14052,16 +14368,20 @@
           } else {
             waitMsg.textContent = '⚡ まもなく15秒カウントダウンを開始します...';
           }
+          if (btnSnake) btnSnake.style.display = 'block';
         } else if (online.isHost) {
           btnStart.style.display = 'block';
           btnStart.disabled = online.busy;
           btnStart.textContent = list.length >= 2 ? `対戦スタート！（${list.length}人）` : '対戦スタート！（テスト開始可）';
           waitMsg.style.display = 'none';
+          if (btnSnake) btnSnake.style.display = 'none';
         } else {
           btnStart.style.display = 'none';
           waitMsg.style.display = 'block';
           waitMsg.textContent = 'ホストが対戦を開始するのを待っています...';
+          if (btnSnake) btnSnake.style.display = 'block';
         }
+        if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
       }
 
       async function createOnlineRoom(isPublic) {
@@ -14191,6 +14511,7 @@
             fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
               id: online.myId,
               name,
+              tag: online.myTag,
               costume: gameState.selectedCostume,
               palette: getActivePaletteData(),
               slot: myRandomSlot,
@@ -14282,6 +14603,7 @@
             fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
               id: online.myId,
               name,
+              tag: online.myTag,
               costume: gameState.selectedCostume,
               palette: getActivePaletteData(),
               slot,
@@ -15284,6 +15606,7 @@
         document.getElementById('spectator-banner').classList.remove('visible');
         const roomShareOvHide = document.getElementById('room-share-overlay');
         if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
+        if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
 
         seedMatchRng(roomData.seed);
         resetArenaAndPlayer();
@@ -15344,6 +15667,7 @@
         const payload = {
           id: online.myId,
           name: online.myName,
+          tag: online.myTag,
           costume: gameState.selectedCostume,
           palette: getActivePaletteData(),
           slot: online.mySlot,
@@ -15396,6 +15720,7 @@
           if (fresh.length >= 2 && online.roomData.quickStartAt) {
             const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - Date.now()) / 1000));
             if (waitMsg) waitMsg.textContent = `⚡ クイックマッチ開始まで あと ${remain} 秒！`;
+            if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
             if (online.isHost && Date.now() >= online.roomData.quickStartAt && !online.busy) {
               hostStartOnlineMatch();
             }
@@ -16167,6 +16492,7 @@
         document.getElementById('spectator-banner').classList.remove('visible');
         const roomShareOvLeave = document.getElementById('room-share-overlay');
         if (roomShareOvLeave) roomShareOvLeave.classList.add('hidden');
+        if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
         document.getElementById('hud-online-pill').style.display = 'none';
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
@@ -16503,6 +16829,23 @@
           const code = e.code;
           if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(code)) {
             e.preventDefault();
+          }
+          const snakeOvKey = document.getElementById('snake-overlay');
+          if (snakeOvKey && !snakeOvKey.classList.contains('hidden')) {
+            if (code === 'Escape') {
+              if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
+            } else if (code === 'Space' || code === 'Enter') {
+              if (window.tapStartOrResumeSnake) window.tapStartOrResumeSnake();
+            } else if (code === 'ArrowUp' || code === 'KeyW') {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(0, -1, true);
+            } else if (code === 'ArrowDown' || code === 'KeyS') {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(0, 1, true);
+            } else if (code === 'ArrowLeft' || code === 'KeyA') {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(-1, 0, true);
+            } else if (code === 'ArrowRight' || code === 'KeyD') {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(1, 0, true);
+            }
+            return;
           }
 
           if (!e.repeat && !keys[code]) {
@@ -19286,10 +19629,8 @@
             );
           }
 
-          // 8-RO-BUMP) Roll Off pink bouncy bumpers (full 360-degree 3D knockback)
+          // 8-RO-BUMP) Roll Off pink bouncy bumpers (full-height 3D capsule vs player capsule so upper dome matches visuals)
           if (gameState.currentStage === 'roll_off') {
-            const R = RO_CFG.RADIUS;
-            const pyMid = player.y + pCapH * 0.5;
             for (let di = 0; di < rollOffDrums.length; di++) {
               const d = rollOffDrums[di];
               for (let si = 0; si < d.slices.length; si++) {
@@ -19298,31 +19639,30 @@
                 for (let oi = 0; oi < obsList.length; oi++) {
                   const obs = obsList[oi];
                   if (obs.kind !== 'bumper') continue;
-                  const wAng = obs.localAng + d.angle;
-                  const cosA = Math.cos(wAng);
-                  const sinA = Math.sin(wAng);
-                  const ox = d.x + obs.localX;
-                  const oy = RO_CFG.CENTER_Y + cosA * (R + obs.height * 0.48);
-                  const oz = sinA * (R + obs.height * 0.48);
-
-                  const dx = player.x - ox;
-                  const dy = pyMid - oy;
-                  const dz = player.z - oz;
-                  const dist = Math.hypot(dx, dy, dz);
-                  const minD = obs.radius + PLAYER_CFG.RADIUS;
-                  if (dist > 1e-4 && dist < minD) {
-                    const nx = dx / dist;
-                    const ny = dy / dist;
-                    const nz = dz / dist;
-                    const pen = minD - dist;
-                    player.x += nx * (pen + 0.04);
-                    player.y += ny * (pen + 0.04);
-                    player.z += nz * (pen + 0.04);
+                  let bestBp = null;
+                  let bestPen = 0;
+                  for (let k = 0; k < sampleOffsets.length; k++) {
+                    const bp = closestPointOnRoBumper(player.x, player.y + sampleOffsets[k], player.z, d, obs);
+                    const minD = bp.bumperRad + pRad;
+                    const pen = minD - bp.dist;
+                    if (pen > bestPen && bp.dist > 1e-4) {
+                      bestPen = pen;
+                      bestBp = bp;
+                    }
+                  }
+                  if (bestBp && bestPen > 0) {
+                    const nx = bestBp.dx / bestBp.dist;
+                    const ny = bestBp.dy / bestBp.dist;
+                    const nz = bestBp.dz / bestBp.dist;
+                    player.x += nx * (bestPen + 0.04);
+                    player.y += ny * (bestPen + 0.04);
+                    player.z += nz * (bestPen + 0.04);
                     player.vx = nx * 9.8;
                     player.vz = nz * 9.8;
                     player.vy = Math.max(ny * 9.8, 4.8);
                     player.grounded = false;
                     player.coyoteTimer = 0;
+                    player.slopeJumpTimer = 0;
                     sfx.playBarHit(8.5);
                   }
                 }
@@ -20303,7 +20643,7 @@
         }
         const settingsBestTitle = document.getElementById('settings-best-title');
         if (settingsBestTitle) {
-          settingsBestTitle.innerHTML = '<img class="ui-icon" src="images/best record.PNG" alt="" />ベスト記録';
+          settingsBestTitle.innerHTML = '<img class="ui-icon" src="images/best record.PNG" alt="" />記録管理';
         }
         const settingsBest = document.getElementById('settings-best-display');
         if (settingsBest) {
@@ -20315,7 +20655,7 @@
             gameState.bestTimeRoSameDir,
             gameState.bestTimeRoLowGravSameDir
           ].filter((v) => v > 0).length;
-          settingsBest.textContent = `保存済み ${countSaved} / 6種`;
+          settingsBest.textContent = `タイム ${countSaved}/6種・最高QMP 7種`;
         }
       }
 
@@ -20977,6 +21317,7 @@
         document.getElementById('spectator-banner').classList.remove('visible');
         const roomShareOvHide = document.getElementById('room-share-overlay');
         if (roomShareOvHide) roomShareOvHide.classList.add('hidden');
+        if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
         document.getElementById('btn-retry').style.display = 'block';
@@ -22096,10 +22437,26 @@
           { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', label: '🎡 ロールオフ（🪶 低重力・同方向回転）', html: `🎡 ロールオフ（🪶${SAME_DIR_ICON_HTML}低重力・同方向回転）` }
         ];
 
+        const MAX_QMP_RECORD_ITEMS = [
+          { maxProp: 'maxQmp',    curProp: 'qmp',    storageKey: 'fg_js_max_qmp_total', label: '⚡ 最高 Total QMP' },
+          { maxProp: 'maxQmpJs',  curProp: 'qmpJs',  storageKey: 'fg_js_max_qmp_js',    label: '🔄 最高 Jump QMP' },
+          { maxProp: 'maxQmpHex', curProp: 'qmpHex', storageKey: 'fg_js_max_qmp_hex',   label: '⬡ 最高 Gone QMP' },
+          { maxProp: 'maxQmpRo',  curProp: 'qmpRo',  storageKey: 'fg_js_max_qmp_ro',    label: '🎡 最高 Roll QMP' },
+          { maxProp: 'maxQmpTi',  curProp: 'qmpTi',  storageKey: 'fg_js_max_qmp_ti',    label: '🧊 最高 Ice QMP' },
+          { maxProp: 'maxQmpBb',  curProp: 'qmpBb',  storageKey: 'fg_js_max_qmp_bb',    label: '💣 最高 Blast QMP' },
+          { maxProp: 'maxQmpHr',  curProp: 'qmpHr',  storageKey: 'fg_js_max_qmp_hr',    label: '💍 最高 Ring QMP' }
+        ];
+
         function renderBestRecordsManager() {
           const listEl = document.getElementById('best-record-list');
           if (!listEl) return;
           listEl.innerHTML = '';
+
+          const secTime = document.createElement('div');
+          secTime.className = 'best-record-section-title';
+          secTime.textContent = '⏱️ ベストタイム記録（全6種）';
+          listEl.appendChild(secTime);
+
           BEST_RECORD_ITEMS.forEach((item) => {
             const val = gameState[item.prop] || 0;
             const row = document.createElement('div');
@@ -22135,6 +22492,50 @@
             row.appendChild(delBtn);
             listEl.appendChild(row);
           });
+
+          const secQmp = document.createElement('div');
+          secQmp.className = 'best-record-section-title';
+          secQmp.style.marginTop = '10px';
+          secQmp.textContent = '⚡ 最高QMP記録（現在値にリセット）';
+          listEl.appendChild(secQmp);
+
+          MAX_QMP_RECORD_ITEMS.forEach((item) => {
+            const curVal = Math.max(1000, Math.round(gameState[item.curProp] || 1000));
+            const maxVal = Math.max(curVal, Math.round(gameState[item.maxProp] || 1000));
+            const row = document.createElement('div');
+            row.className = 'best-record-row';
+
+            const info = document.createElement('div');
+            info.className = 'best-record-info';
+            const nm = document.createElement('div');
+            nm.className = 'best-record-name';
+            nm.textContent = item.label;
+            const vl = document.createElement('div');
+            vl.className = 'best-record-val';
+            vl.textContent = `最高 ${maxVal}（現在 ${curVal}）`;
+            info.appendChild(nm);
+            info.appendChild(vl);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'best-record-del-btn';
+            delBtn.textContent = '🗑️ リセット';
+            delBtn.disabled = maxVal <= curVal;
+            delBtn.addEventListener('click', () => {
+              sfx.unlock();
+              if (!window.confirm(`${item.label} の最高記録（${maxVal}）を現在の値（${curVal}）にリセットしますか？`)) return;
+              gameState[item.maxProp] = curVal;
+              try { localStorage.setItem(item.storageKey, String(curVal)); } catch (_) {}
+              if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+              if (typeof syncPaletteUI === 'function') syncPaletteUI();
+              renderBestRecordsManager();
+              scheduleCloudUpload();
+            });
+
+            row.appendChild(info);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+          });
         }
 
         const btnManageBest = document.getElementById('btn-manage-best');
@@ -22154,6 +22555,388 @@
             document.getElementById('settings-overlay').classList.remove('hidden');
           });
         }
+
+        // ================= LOBBY WAITING SNAKE MINI-GAME =================
+        const SNAKE_GRID = 16;
+        const snakeState = {
+          initialized: false,
+          mode: 'ready', // 'ready' | 'running' | 'paused' | 'gameover'
+          body: [],
+          dir: { x: 1, y: 0 },
+          dirQueue: [],
+          food: { x: 11, y: 8 },
+          score: 0,
+          best: (() => {
+            try {
+              const v = parseInt(localStorage.getItem('fg_js_snake_best') || '0', 10);
+              return Number.isFinite(v) && v > 0 ? v : 0;
+            } catch (_) {
+              return 0;
+            }
+          })(),
+          stepAccum: 0
+        };
+
+        function spawnSnakeFood() {
+          const occupied = new Set(snakeState.body.map((seg) => `${seg.x}_${seg.y}`));
+          const free = [];
+          for (let y = 0; y < SNAKE_GRID; y++) {
+            for (let x = 0; x < SNAKE_GRID; x++) {
+              if (!occupied.has(`${x}_${y}`)) free.push({ x, y });
+            }
+          }
+          if (free.length === 0) {
+            snakeState.food = null;
+            return;
+          }
+          snakeState.food = free[Math.floor(Math.random() * free.length)];
+        }
+
+        function resetSnakeGame(nextMode = 'ready') {
+          snakeState.initialized = true;
+          snakeState.mode = nextMode;
+          snakeState.body = [
+            { x: 6, y: 8 },
+            { x: 5, y: 8 },
+            { x: 4, y: 8 }
+          ];
+          snakeState.dir = { x: 1, y: 0 };
+          snakeState.dirQueue = [];
+          snakeState.score = 0;
+          snakeState.stepAccum = 0;
+          spawnSnakeFood();
+          updateSnakeHUD();
+          renderSnakeCanvas();
+        }
+
+        function syncSnakeWaitStatus() {
+          const statusEl = document.getElementById('snake-lobby-status');
+          if (!statusEl) return;
+          const waitMsg = document.getElementById('lobby-wait-msg');
+          const countEl = document.getElementById('lobby-player-count');
+          const countTxt = countEl ? `（${countEl.textContent}）` : '';
+          if (waitMsg && waitMsg.textContent) {
+            statusEl.textContent = `${waitMsg.textContent} ${countTxt}`.trim();
+          } else {
+            statusEl.textContent = `ロビー待機中 ${countTxt}`.trim();
+          }
+        }
+        window.syncSnakeWaitStatus = syncSnakeWaitStatus;
+
+        function updateSnakeHUD() {
+          const scEl = document.getElementById('snake-score');
+          const bsEl = document.getElementById('snake-best');
+          if (scEl) scEl.textContent = String(snakeState.score);
+          if (bsEl) bsEl.textContent = String(snakeState.best);
+          const maskEl = document.getElementById('snake-tap-mask');
+          const titleEl = document.getElementById('snake-mask-title');
+          const subEl = document.getElementById('snake-mask-sub');
+          if (!maskEl || !titleEl || !subEl) return;
+          if (snakeState.mode === 'running') {
+            maskEl.classList.add('hidden');
+          } else {
+            maskEl.classList.remove('hidden');
+            if (snakeState.mode === 'paused') {
+              titleEl.textContent = `⏸️ 中断中（スコア: ${snakeState.score}）`;
+              subEl.textContent = 'タップして再開';
+            } else if (snakeState.mode === 'gameover') {
+              titleEl.textContent = `💥 GAME OVER（スコア: ${snakeState.score}）`;
+              subEl.textContent = 'タップでもう一度';
+            } else {
+              titleEl.textContent = '🐍 準備OK！';
+              subEl.textContent = 'タップしてスタート';
+            }
+          }
+        }
+
+        function renderSnakeCanvas() {
+          const canvas = document.getElementById('snake-canvas');
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+          const W = canvas.width;
+          const H = canvas.height;
+          const cell = W / SNAKE_GRID;
+
+          for (let y = 0; y < SNAKE_GRID; y++) {
+            for (let x = 0; x < SNAKE_GRID; x++) {
+              ctx.fillStyle = (x + y) % 2 === 0 ? '#23153f' : '#2b1a4d';
+              ctx.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
+            }
+          }
+
+          if (snakeState.food) {
+            const fx = (snakeState.food.x + 0.5) * cell;
+            const fy = (snakeState.food.y + 0.5) * cell;
+            ctx.fillStyle = '#ff2e93';
+            ctx.beginPath();
+            ctx.arc(fx, fy, cell * 0.38, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffca28';
+            ctx.beginPath();
+            ctx.arc(fx - cell * 0.12, fy - cell * 0.12, cell * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          for (let i = snakeState.body.length - 1; i >= 0; i--) {
+            const seg = snakeState.body[i];
+            const isHead = i === 0;
+            const pad = isHead ? 1.2 : 2.0;
+            const rx = seg.x * cell + pad;
+            const ry = seg.y * cell + pad;
+            const rw = cell - pad * 2;
+            const rh = cell - pad * 2;
+            const r = Math.min(6, rw * 0.35);
+
+            ctx.fillStyle = isHead ? '#5cf2ff' : (i % 2 === 0 ? '#4cd964' : '#32c451');
+            ctx.beginPath();
+            ctx.moveTo(rx + r, ry);
+            ctx.lineTo(rx + rw - r, ry);
+            ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + r);
+            ctx.lineTo(rx + rw, ry + rh - r);
+            ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - r, ry + rh);
+            ctx.lineTo(rx + r, ry + rh);
+            ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - r);
+            ctx.lineTo(rx, ry + r);
+            ctx.quadraticCurveTo(rx, ry, rx + r, ry);
+            ctx.closePath();
+            ctx.fill();
+
+            if (isHead) {
+              const cx = (seg.x + 0.5) * cell;
+              const cy = (seg.y + 0.5) * cell;
+              const dx = snakeState.dir.x;
+              const dy = snakeState.dir.y;
+              const perpX = -dy;
+              const perpY = dx;
+              const eyeDist = cell * 0.20;
+              const eyeFwd = cell * 0.18;
+              ctx.fillStyle = '#160f26';
+              [-1, 1].forEach((side) => {
+                ctx.beginPath();
+                ctx.arc(
+                  cx + dx * eyeFwd + perpX * eyeDist * side,
+                  cy + dy * eyeFwd + perpY * eyeDist * side,
+                  cell * 0.11,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fill();
+              });
+            }
+          }
+        }
+
+        function queueSnakeDirection(dx, dy, allowStart = true) {
+          if (!snakeState.initialized) resetSnakeGame('ready');
+          if (snakeState.mode === 'gameover') return;
+          const refDir = snakeState.dirQueue.length > 0
+            ? snakeState.dirQueue[snakeState.dirQueue.length - 1]
+            : snakeState.dir;
+          const isValidTurn = (dx !== 0 || dy !== 0) && (refDir.x + dx !== 0 || refDir.y + dy !== 0);
+          if (snakeState.mode === 'ready' || snakeState.mode === 'paused') {
+            if (!allowStart) return;
+            if (isValidTurn && (refDir.x !== dx || refDir.y !== dy)) {
+              snakeState.dirQueue = [{ x: dx, y: dy }];
+            }
+            snakeState.mode = 'running';
+            snakeState.stepAccum = 0;
+            updateSnakeHUD();
+            return;
+          }
+          if (isValidTurn && (refDir.x !== dx || refDir.y !== dy) && snakeState.dirQueue.length < 2) {
+            snakeState.dirQueue.push({ x: dx, y: dy });
+          }
+        }
+        window.queueSnakeDirection = queueSnakeDirection;
+
+        function tapStartOrResumeSnake() {
+          sfx.unlock();
+          if (!snakeState.initialized) {
+            resetSnakeGame('running');
+            return;
+          }
+          if (snakeState.mode === 'gameover') {
+            resetSnakeGame('running');
+            return;
+          }
+          if (snakeState.mode === 'ready' || snakeState.mode === 'paused') {
+            snakeState.mode = 'running';
+            snakeState.stepAccum = 0;
+            updateSnakeHUD();
+            renderSnakeCanvas();
+          }
+        }
+        window.tapStartOrResumeSnake = tapStartOrResumeSnake;
+
+        function openSnakeOverlay() {
+          sfx.unlock();
+          if (!snakeState.initialized) {
+            resetSnakeGame('ready');
+          } else if (snakeState.mode === 'running') {
+            snakeState.mode = 'paused';
+            snakeState.stepAccum = 0;
+          }
+          syncSnakeWaitStatus();
+          updateSnakeHUD();
+          renderSnakeCanvas();
+          document.getElementById('snake-overlay').classList.remove('hidden');
+        }
+
+        function pauseAndHideSnakeGame() {
+          if (snakeState.initialized && snakeState.mode === 'running') {
+            snakeState.mode = 'paused';
+            snakeState.stepAccum = 0;
+            updateSnakeHUD();
+          }
+          const ov = document.getElementById('snake-overlay');
+          if (ov) ov.classList.add('hidden');
+        }
+        window.pauseAndHideSnakeGame = pauseAndHideSnakeGame;
+
+        function updateSnakeGame(dt) {
+          const ov = document.getElementById('snake-overlay');
+          if (!ov || ov.classList.contains('hidden')) return;
+          if (!snakeState.initialized) resetSnakeGame('ready');
+          if (snakeState.mode !== 'running') return;
+
+          const stepInterval = Math.max(0.095, 0.148 - snakeState.score * 0.0014);
+          snakeState.stepAccum += dt;
+          let moved = false;
+          while (snakeState.stepAccum >= stepInterval) {
+            snakeState.stepAccum -= stepInterval;
+            if (snakeState.dirQueue.length > 0) {
+              const nextD = snakeState.dirQueue.shift();
+              if (nextD.x + snakeState.dir.x !== 0 || nextD.y + snakeState.dir.y !== 0) {
+                snakeState.dir = nextD;
+              }
+            }
+            const head = snakeState.body[0];
+            const nx = head.x + snakeState.dir.x;
+            const ny = head.y + snakeState.dir.y;
+            const willEat = Boolean(snakeState.food && nx === snakeState.food.x && ny === snakeState.food.y);
+
+            if (nx < 0 || nx >= SNAKE_GRID || ny < 0 || ny >= SNAKE_GRID) {
+              snakeState.mode = 'gameover';
+              sfx.playBarHit(6.5);
+              updateSnakeHUD();
+              renderSnakeCanvas();
+              return;
+            }
+            const checkLen = willEat ? snakeState.body.length : snakeState.body.length - 1;
+            let hitSelf = false;
+            for (let i = 0; i < checkLen; i++) {
+              if (snakeState.body[i].x === nx && snakeState.body[i].y === ny) {
+                hitSelf = true;
+                break;
+              }
+            }
+            if (hitSelf) {
+              snakeState.mode = 'gameover';
+              sfx.playBarHit(6.5);
+              updateSnakeHUD();
+              renderSnakeCanvas();
+              return;
+            }
+
+            snakeState.body.unshift({ x: nx, y: ny });
+            if (willEat) {
+              snakeState.score += 1;
+              if (snakeState.score > snakeState.best) {
+                snakeState.best = snakeState.score;
+                try { localStorage.setItem('fg_js_snake_best', String(snakeState.best)); } catch (_) {}
+              }
+              sfx.playHexStep();
+              spawnSnakeFood();
+              if (!snakeState.food) {
+                snakeState.mode = 'gameover';
+                sfx.playVictory();
+              }
+              updateSnakeHUD();
+            } else {
+              snakeState.body.pop();
+            }
+            moved = true;
+          }
+          if (moved) renderSnakeCanvas();
+        }
+        window.updateSnakeGame = updateSnakeGame;
+
+        const btnOpenSnake = document.getElementById('btn-open-snake');
+        if (btnOpenSnake) {
+          btnOpenSnake.addEventListener('click', openSnakeOverlay);
+        }
+        const btnCloseSnake = document.getElementById('btn-close-snake');
+        if (btnCloseSnake) {
+          btnCloseSnake.addEventListener('click', () => {
+            sfx.unlock();
+            pauseAndHideSnakeGame();
+          });
+        }
+        const btnResetSnake = document.getElementById('btn-reset-snake');
+        if (btnResetSnake) {
+          btnResetSnake.addEventListener('click', () => {
+            sfx.unlock();
+            resetSnakeGame('ready');
+          });
+        }
+
+        const snakeTapMask = document.getElementById('snake-tap-mask');
+        const snakeCanvasWrap = document.getElementById('snake-canvas-wrap');
+        if (snakeTapMask) {
+          snakeTapMask.addEventListener('click', (e) => {
+            e.preventDefault();
+            tapStartOrResumeSnake();
+          });
+        }
+
+        if (snakeCanvasWrap) {
+          let sTouchStartX = 0;
+          let sTouchStartY = 0;
+          let sSwiped = false;
+          snakeCanvasWrap.addEventListener('touchstart', (e) => {
+            if (!e.changedTouches || e.changedTouches.length === 0) return;
+            const t = e.changedTouches[0];
+            sTouchStartX = t.clientX;
+            sTouchStartY = t.clientY;
+            sSwiped = false;
+          }, { passive: true });
+          snakeCanvasWrap.addEventListener('touchmove', (e) => {
+            if (!e.changedTouches || e.changedTouches.length === 0) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - sTouchStartX;
+            const dy = t.clientY - sTouchStartY;
+            if (Math.hypot(dx, dy) >= 20) {
+              e.preventDefault();
+              sSwiped = true;
+              if (Math.abs(dx) > Math.abs(dy)) {
+                queueSnakeDirection(dx > 0 ? 1 : -1, 0, true);
+              } else {
+                queueSnakeDirection(0, dy > 0 ? 1 : -1, true);
+              }
+              sTouchStartX = t.clientX;
+              sTouchStartY = t.clientY;
+            }
+          }, { passive: false });
+          snakeCanvasWrap.addEventListener('touchend', (e) => {
+            if (!sSwiped && snakeState.mode !== 'running') {
+              e.preventDefault();
+              tapStartOrResumeSnake();
+            }
+          }, { passive: false });
+        }
+
+        document.querySelectorAll('#snake-dpad .snake-dpad-btn').forEach((btn) => {
+          const triggerDir = (e) => {
+            e.preventDefault();
+            sfx.unlock();
+            const d = btn.dataset.dir;
+            if (d === 'up') queueSnakeDirection(0, -1, true);
+            else if (d === 'down') queueSnakeDirection(0, 1, true);
+            else if (d === 'left') queueSnakeDirection(-1, 0, true);
+            else if (d === 'right') queueSnakeDirection(1, 0, true);
+          };
+          btn.addEventListener('pointerdown', triggerDir);
+        });
 
         // Tap BEST pill on title to toggle showing both Normal & Low Gravity bests
         const btnTitleBest = document.getElementById('btn-title-best');
@@ -23557,6 +24340,7 @@
       function getActiveOverlayElement() {
         const ids = [
           'touch-layout-overlay',
+          'snake-overlay',
           'palette-fullscreen-overlay',
           'controls-config-overlay',
           'best-records-overlay',
@@ -23674,6 +24458,24 @@
           // Rotate 3D preview with R-stick while Customize, All Skins, or Fullscreen Palette overlay is open
           if ((activeOverlay.id === 'settings-overlay' || activeOverlay.id === 'all-skins-overlay' || activeOverlay.id === 'palette-fullscreen-overlay') && Math.abs(rx) > 0.05) {
             gameState.previewYaw += rx * 2.6 * dt;
+          }
+
+          if (activeOverlay.id === 'snake-overlay') {
+            if (btnJustPressed(1)) {
+              if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
+            } else if (btnJustPressed(0)) {
+              if (window.tapStartOrResumeSnake) window.tapStartOrResumeSnake();
+            } else if (btnPressed(12) || ly < -0.55) {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(0, -1, true);
+            } else if (btnPressed(13) || ly > 0.55) {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(0, 1, true);
+            } else if (btnPressed(14) || lx < -0.55) {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(-1, 0, true);
+            } else if (btnPressed(15) || lx > 0.55) {
+              if (window.queueSnakeDirection) window.queueSnakeDirection(1, 0, true);
+            }
+            gamepadInput.prevButtons = gp.buttons.map((b) => Boolean(b && b.pressed));
+            return;
           }
 
           const items = getFocusableUIElements(activeOverlay);
@@ -23842,6 +24644,12 @@
           }
         }
 
+        if (gameState.phase !== 'menu' || !online.active) {
+          const snakeOvAuto = document.getElementById('snake-overlay');
+          if (snakeOvAuto && !snakeOvAuto.classList.contains('hidden') && window.pauseAndHideSnakeGame) {
+            window.pauseAndHideSnakeGame();
+          }
+        }
         updateCountdown(dt);
         updateFallingTiles(dt);
         updateGameplay(dt);
@@ -23852,6 +24660,7 @@
         updateEnvironment(gameState.envTime, dt);
         updateCamera(dt);
         updateHUD(dt);
+        if (window.updateSnakeGame) window.updateSnakeGame(dt);
 
         // Update mobile Jump button to Dive appearance while airborne when doubleJumpDive is ON
         if (touchInput.enabled) {
@@ -24075,6 +24884,7 @@
           applyCostume(gameState.selectedCostume);
           resetArenaAndPlayer();
           syncBestTimeDisplays();
+          syncPlayerTagUI();
           updatePauseButtonVisibility();
           window.addEventListener('resize', onWindowResize);
           requestAnimationFrame(animate);
