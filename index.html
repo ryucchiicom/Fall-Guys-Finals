@@ -16643,6 +16643,10 @@
         const entryView = document.getElementById('online-entry-view');
         const lobbyView = document.getElementById('online-lobby-view');
         const partyView = document.getElementById('online-party-view');
+        if (online.active) {
+          if (partyView) partyView.style.display = 'none';
+          return;
+        }
         if (!party.active) {
           if (partyView) partyView.style.display = 'none';
           renderLobbyUI();
@@ -16852,7 +16856,9 @@
           for (const id of Array.from(party.membersMap.keys())) {
             if (!seen.has(id)) party.membersMap.delete(id);
           }
-          renderPartyUI();
+          if (!online.active) {
+            renderPartyUI();
+          }
         });
       }
 
