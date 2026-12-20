@@ -17741,6 +17741,11 @@
         const fb = window.__JS_FIREBASE__;
         if (!fb) return;
         setOnlineButtonsDisabled(true);
+        await checkAppUpdateAfterMatch();
+        if (appUpdate.locked) {
+          setOnlineButtonsDisabled(false);
+          return;
+        }
         try {
           const fresh = getFreshPlayersList();
           const now = Date.now();
@@ -17860,6 +17865,8 @@
       }
 
       function startOnlineMatchLocal(roomData) {
+        checkAppUpdateAfterMatch();
+        if (appUpdate.locked) return;
         sfx.unlock();
         online.matchResultShown = false;
         online.finishingMatch = false;
