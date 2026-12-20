@@ -1361,12 +1361,14 @@
 
     .lobby-player-item {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 6px 8px;
       background: #fff;
       border: 2px solid #dce6ff;
       border-radius: 13px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 0.84rem;
       font-weight: 800;
       color: var(--fg-dark);
@@ -1374,9 +1376,26 @@
 
     .lobby-player-left {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px 8px;
       min-width: 0;
+      flex: 1 1 130px;
+    }
+
+    .lobby-player-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .lobby-player-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
     }
 
     .lobby-dot {
@@ -1946,9 +1965,10 @@
 
     .ranking-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 5px 8px;
       background: #fff;
       border: 2px solid #dce6ff;
       border-radius: 14px;
@@ -4166,7 +4186,7 @@
             </div>
           </div>
 
-          <div class="option-group" style="margin-bottom:2px;">
+          <div class="option-group">
             <div class="option-title">
               <span>プライベートマッチ</span>
               <span style="font-size:0.72rem; color:#8674a6;">作成 / コードで参加</span>
@@ -4175,6 +4195,18 @@
             <div class="join-row">
               <input type="text" id="online-code-input" class="online-input" maxlength="6" placeholder="ABCD" />
               <button class="fg-online-btn" id="btn-online-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
+            </div>
+          </div>
+
+          <div class="option-group" style="margin-bottom:2px;">
+            <div class="option-title">
+              <span>🎉 パーティー</span>
+              <span style="font-size:0.72rem; color:#8674a6;">最大8人・一緒に参加</span>
+            </div>
+            <button class="fg-custom-btn" id="btn-party-create" style="width:100%; margin-bottom:10px;">🎉 パーティーを作成</button>
+            <div class="join-row">
+              <input type="text" id="party-code-input" class="online-input" maxlength="4" placeholder="ABCD" />
+              <button class="fg-custom-btn" id="btn-party-join" style="padding:9px 18px; flex-shrink:0;">参加</button>
             </div>
           </div>
         </div>
@@ -4248,6 +4280,50 @@
             <button class="fg-custom-btn" id="btn-lobby-customize" style="width:100%;">⚙️ 設定</button>
             <button class="fg-settings-btn" id="btn-lobby-settings" style="width:100%;">🎨 カスタマイズ</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Party View -->
+      <div id="online-party-view" class="online-view-flex" style="display:none;">
+        <div class="fg-card-body after-banner">
+          <div class="room-code-bar">
+            <div style="text-align:left;">
+              <div style="font-size:0.7rem; font-weight:900; color:#7c4700;">PARTY CODE</div>
+              <div class="room-code-value" id="party-room-code">----</div>
+            </div>
+            <button class="fg-secondary-btn" id="btn-copy-party-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
+          </div>
+
+          <div class="option-group" id="party-leader-controls" style="display:none;">
+            <div class="option-title">
+              <span>👑 リーダー操作</span>
+              <span style="font-size:0.72rem; color:#8674a6;">全員で移動</span>
+            </div>
+            <button class="fg-primary-btn" id="btn-party-quick" style="font-size:1.02rem; padding:10px 14px; margin-bottom:10px;">⚡ 全員でクイックマッチへ</button>
+            <div id="party-join-room-wrap">
+              <div class="option-desc" id="party-join-room-desc">7人以下なら指定した部屋コードに全員で参加できます</div>
+              <div class="join-row">
+                <input type="text" id="party-target-room-input" class="online-input" maxlength="6" placeholder="ABCD" />
+                <button class="fg-online-btn" id="btn-party-join-room" style="padding:9px 14px; flex-shrink:0;">全員で参加</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="option-group" style="margin-bottom:4px;">
+            <div class="option-title">
+              <span>パーティーメンバー</span>
+              <span id="party-member-count" style="font-size:0.78rem; color:#0277bd;">1 / 8</span>
+            </div>
+            <div class="lobby-player-list" id="party-member-list"></div>
+          </div>
+        </div>
+
+        <div class="fg-card-footer">
+          <div id="party-wait-msg" style="display:none; margin-bottom:8px; font-size:0.84rem; font-weight:900; color:#0277bd;">
+            パーティーリーダーが移動先を選ぶのを待っています...
+          </div>
+          <button class="fg-snake-btn" id="btn-party-snake" style="display:none; width:100%; margin-bottom:8px;">🐍 ヘビゲーム</button>
+          <button class="fg-secondary-btn" id="btn-party-leave" style="width:100%;">パーティーを退出</button>
         </div>
       </div>
     </div>
@@ -15651,6 +15727,19 @@
         pendingQmpBet: null
       };
 
+      const party = {
+        active: false,
+        isLeader: false,
+        code: null,
+        data: null,
+        membersMap: new Map(),
+        unsubMeta: null,
+        unsubMembers: null,
+        heartbeatId: null,
+        lastTargetSeq: 0,
+        busy: false
+      };
+
       function seedMatchRng(seed) {
         online.rngState = (Number(seed) || 123456789) >>> 0;
         if (online.rngState === 0) online.rngState = 123456789;
@@ -15787,7 +15876,7 @@
 
       function setOnlineButtonsDisabled(disabled) {
         online.busy = disabled;
-        ['btn-online-quick', 'btn-online-create', 'btn-online-join', 'btn-lobby-start'].forEach((id) => {
+        ['btn-online-quick', 'btn-online-create', 'btn-online-join', 'btn-lobby-start', 'btn-party-create', 'btn-party-join', 'btn-party-quick', 'btn-party-join-room'].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.disabled = disabled;
         });
@@ -15902,13 +15991,22 @@
       function renderLobbyUI() {
         const entryView = document.getElementById('online-entry-view');
         const lobbyView = document.getElementById('online-lobby-view');
+        const partyView = document.getElementById('online-party-view');
         if (!online.active) {
+          if (party.active) {
+            entryView.style.display = 'none';
+            lobbyView.style.display = 'none';
+            if (partyView) partyView.style.display = 'flex';
+            return;
+          }
           entryView.style.display = 'flex';
           lobbyView.style.display = 'none';
+          if (partyView) partyView.style.display = 'none';
           return;
         }
         entryView.style.display = 'none';
         lobbyView.style.display = 'flex';
+        if (partyView) partyView.style.display = 'none';
 
         const isQuickRoomTop = Boolean(online.roomData && online.roomData.isPublic);
         const codeBar = document.querySelector('#online-lobby-view .room-code-bar');
@@ -15939,6 +16037,7 @@
           dot.style.background = getCostumeSwatchCss(p.costume, p.palette);
 
           const nameSpan = document.createElement('span');
+          nameSpan.className = 'lobby-player-name';
           nameSpan.textContent = p.name || 'ビーン';
           left.appendChild(dot);
           left.appendChild(nameSpan);
@@ -15953,9 +16052,7 @@
           }
 
           const right = document.createElement('div');
-          right.style.display = 'flex';
-          right.style.gap = '4px';
-          right.style.alignItems = 'center';
+          right.className = 'lobby-player-right';
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
           if (!isQuickRoom) {
             const winBadge = document.createElement('span');
@@ -16505,6 +16602,437 @@
         } catch (err) {
           console.error(err);
           showOnlineMessage(err.message || 'クイックマッチに失敗しました。');
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      // ================= PARTY SYSTEM (MAX 8, 4-CHAR CODE, LEADER GROUP JOIN & NON-LEADER SNAKE) =================
+      function detachPartyListeners() {
+        if (party.heartbeatId) {
+          clearInterval(party.heartbeatId);
+          party.heartbeatId = null;
+        }
+        if (party.unsubMeta) {
+          party.unsubMeta();
+          party.unsubMeta = null;
+        }
+        if (party.unsubMembers) {
+          party.unsubMembers();
+          party.unsubMembers = null;
+        }
+      }
+
+      function getFreshPartyMembers() {
+        const now = Date.now();
+        const list = [];
+        for (const m of party.membersMap.values()) {
+          if (m.id === online.myId || !m.lastSeen || now - m.lastSeen < 35000) {
+            list.push(m);
+          }
+        }
+        list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        return list;
+      }
+
+      function renderPartyUI() {
+        const entryView = document.getElementById('online-entry-view');
+        const lobbyView = document.getElementById('online-lobby-view');
+        const partyView = document.getElementById('online-party-view');
+        if (!party.active) {
+          if (partyView) partyView.style.display = 'none';
+          renderLobbyUI();
+          return;
+        }
+        entryView.style.display = 'none';
+        lobbyView.style.display = 'none';
+        if (partyView) partyView.style.display = 'flex';
+
+        const codeEl = document.getElementById('party-room-code');
+        if (codeEl) codeEl.textContent = party.code || '----';
+
+        const members = getFreshPartyMembers();
+        const countEl = document.getElementById('party-member-count');
+        if (countEl) countEl.textContent = `${members.length} / ${MAX_ROOM_PLAYERS}`;
+
+        const listEl = document.getElementById('party-member-list');
+        if (listEl) {
+          listEl.innerHTML = '';
+          members.forEach((m) => {
+            const row = document.createElement('div');
+            row.className = 'lobby-player-item';
+
+            const left = document.createElement('div');
+            left.className = 'lobby-player-left';
+
+            const dot = document.createElement('span');
+            dot.className = 'lobby-dot';
+            dot.style.background = getCostumeSwatchCss(m.costume, m.palette);
+
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'lobby-player-name';
+            nameSpan.textContent = m.name || 'ビーン';
+            left.appendChild(dot);
+            left.appendChild(nameSpan);
+
+            if (m.tag && /^\d{6}$/.test(m.tag)) {
+              const tagSpan = document.createElement('span');
+              tagSpan.className = 'lobby-player-tag';
+              tagSpan.textContent = `#${m.tag}`;
+              left.appendChild(tagSpan);
+            }
+
+            const right = document.createElement('div');
+            right.className = 'lobby-player-right';
+            if (party.data && party.data.leaderId === m.id) {
+              const leaderBadge = document.createElement('span');
+              leaderBadge.className = 'lobby-badge';
+              leaderBadge.textContent = '👑 リーダー';
+              right.appendChild(leaderBadge);
+            }
+            if (m.id === online.myId) {
+              const meBadge = document.createElement('span');
+              meBadge.className = 'lobby-badge me';
+              meBadge.textContent = 'あなた';
+              right.appendChild(meBadge);
+            }
+
+            row.appendChild(left);
+            row.appendChild(right);
+            listEl.appendChild(row);
+          });
+        }
+
+        const leaderControls = document.getElementById('party-leader-controls');
+        const joinRoomWrap = document.getElementById('party-join-room-wrap');
+        const joinRoomDesc = document.getElementById('party-join-room-desc');
+        const btnJoinRoom = document.getElementById('btn-party-join-room');
+        const waitMsg = document.getElementById('party-wait-msg');
+        const btnPartySnake = document.getElementById('btn-party-snake');
+
+        if (party.isLeader) {
+          if (leaderControls) leaderControls.style.display = 'block';
+          if (waitMsg) waitMsg.style.display = 'none';
+          if (btnPartySnake) btnPartySnake.style.display = 'none';
+          const canJoinSpecific = members.length <= 7;
+          if (joinRoomWrap) joinRoomWrap.style.opacity = canJoinSpecific ? '1' : '0.5';
+          if (btnJoinRoom) btnJoinRoom.disabled = !canJoinSpecific || online.busy;
+          if (joinRoomDesc) {
+            joinRoomDesc.textContent = canJoinSpecific
+              ? '7人以下なら指定した部屋コードに全員で参加できます'
+              : '8人パーティーのため指定部屋への参加はできません（クイックマッチのみ可）';
+          }
+        } else {
+          if (leaderControls) leaderControls.style.display = 'none';
+          if (waitMsg) waitMsg.style.display = 'block';
+          if (btnPartySnake) btnPartySnake.style.display = 'block';
+        }
+        if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
+      }
+
+      async function leaveParty(showMsg = false) {
+        const fb = window.__JS_FIREBASE__;
+        const oldCode = party.code;
+        const wasLeader = party.isLeader;
+        const others = getFreshPartyMembers().filter((m) => m.id !== online.myId);
+
+        detachPartyListeners();
+        party.active = false;
+        party.isLeader = false;
+        party.code = null;
+        party.data = null;
+        party.membersMap.clear();
+        party.lastTargetSeq = 0;
+
+        if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
+        renderPartyUI();
+        if (showMsg) showOnlineMessage('');
+
+        if (fb && oldCode) {
+          try {
+            await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
+            if (others.length === 0) {
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
+            } else if (wasLeader) {
+              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
+                leaderId: others[0].id,
+                hostId: others[0].id,
+                updatedAt: Date.now()
+              });
+            }
+          } catch (_) {}
+        }
+      }
+
+      function attachPartyListeners(fb, code) {
+        detachPartyListeners();
+        party.active = true;
+        party.code = code;
+        party.lastTargetSeq = 0;
+
+        party.heartbeatId = setInterval(() => {
+          if (!party.active || !party.code) return;
+          fb.setDoc(
+            fb.doc(fb.db, ROOM_COLLECTION, party.code, 'players', online.myId),
+            {
+              id: online.myId,
+              name: online.myName,
+              tag: online.myTag,
+              costume: gameState.selectedCostume,
+              palette: getActivePaletteData(),
+              lastSeen: Date.now()
+            },
+            { merge: true }
+          ).catch(() => {});
+        }, 2500);
+
+        const metaRef = fb.doc(fb.db, ROOM_COLLECTION, code);
+        const membersCol = fb.collection(fb.db, ROOM_COLLECTION, code, 'players');
+
+        party.unsubMeta = fb.onSnapshot(metaRef, (snap) => {
+          if (!party.active) return;
+          if (!snap.exists()) {
+            leaveParty(false);
+            showOnlineMessage('パーティーが解散されました。');
+            return;
+          }
+          const d = snap.data();
+          party.data = d;
+          party.isLeader = d.leaderId === online.myId;
+
+          if (d.targetRoomCode && d.targetSeq && d.targetSeq !== party.lastTargetSeq) {
+            party.lastTargetSeq = d.targetSeq;
+            const destCode = d.targetRoomCode;
+            if (!party.isLeader) {
+              leaveParty(false).then(() => {
+                joinOnlineRoomByCode(destCode);
+              });
+              return;
+            }
+          }
+          renderPartyUI();
+        });
+
+        party.unsubMembers = fb.onSnapshot(membersCol, (snap) => {
+          if (!party.active) return;
+          const seen = new Set();
+          snap.forEach((docSnap) => {
+            const m = docSnap.data();
+            seen.add(m.id);
+            party.membersMap.set(m.id, m);
+          });
+          for (const id of Array.from(party.membersMap.keys())) {
+            if (!seen.has(id)) party.membersMap.delete(id);
+          }
+          renderPartyUI();
+        });
+      }
+
+      async function createPartyRoom() {
+        if (online.busy) return;
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage('パーティーを作成中...', true);
+        try {
+          const fb = await waitForFirebase(8000);
+          const name = getSanitizedName();
+          let code = generateRoomCode();
+          for (let tries = 0; tries < 5; tries++) {
+            const existing = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)), 6000, 'タイムアウトしました');
+            if (!existing.exists()) break;
+            code = generateRoomCode();
+          }
+          const now = Date.now();
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code), {
+              code,
+              status: 'party',
+              isParty: true,
+              isPublic: false,
+              leaderId: online.myId,
+              hostId: online.myId,
+              targetRoomCode: null,
+              targetSeq: 0,
+              createdAt: now,
+              updatedAt: now
+            }),
+            7000,
+            'パーティー作成がタイムアウトしました。'
+          );
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+              id: online.myId,
+              name,
+              tag: online.myTag,
+              costume: gameState.selectedCostume,
+              palette: getActivePaletteData(),
+              joinedAt: now,
+              lastSeen: now
+            }),
+            7000,
+            'メンバー登録がタイムアウトしました。'
+          );
+          attachPartyListeners(fb, code);
+          showOnlineMessage('');
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'パーティー作成に失敗しました。');
+        } finally {
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      async function joinPartyByCode(rawCode) {
+        if (online.busy) return;
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (code.length < 3) {
+          showOnlineMessage('パーティーコードを入力してください。');
+          return;
+        }
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage(`パーティー ${code} に参加中...`, true);
+        try {
+          const fb = await waitForFirebase(8000);
+          const name = getSanitizedName();
+          const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, code)), 7000, '確認がタイムアウトしました。');
+          if (!snap.exists() || !snap.data() || snap.data().status !== 'party') {
+            throw new Error(`パーティー「${code}」が見つかりません。`);
+          }
+          const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, code, 'players')), 7000, '人数確認がタイムアウトしました。');
+          const now = Date.now();
+          let cnt = 0;
+          pSnap.forEach((d) => {
+            const m = d.data();
+            if (m.id !== online.myId && (!m.lastSeen || now - m.lastSeen < 30000)) cnt++;
+          });
+          if (cnt >= MAX_ROOM_PLAYERS) {
+            throw new Error('このパーティーは満員（8人）です。');
+          }
+          await withTimeout(
+            fb.setDoc(fb.doc(fb.db, ROOM_COLLECTION, code, 'players', online.myId), {
+              id: online.myId,
+              name,
+              tag: online.myTag,
+              costume: gameState.selectedCostume,
+              palette: getActivePaletteData(),
+              joinedAt: now,
+              lastSeen: now
+            }),
+            7000,
+            '参加登録がタイムアウトしました。'
+          );
+          attachPartyListeners(fb, code);
+          showOnlineMessage('');
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'パーティー参加に失敗しました。');
+        } finally {
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      async function partyLeaderJoinQuickMatch() {
+        if (!party.active || !party.isLeader || online.busy) return;
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage('パーティー全員で入れるクイックマッチを検索中...', true);
+        try {
+          const fb = await waitForFirebase(8000);
+          const partySize = Math.max(1, getFreshPartyMembers().length);
+          const q = fb.query(fb.collection(fb.db, ROOM_COLLECTION), fb.where('status', '==', 'lobby'));
+          const snap = await withTimeout(fb.getDocs(q), 7000, '検索がタイムアウトしました。');
+          const now = Date.now();
+          const cands = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            if (data.isPublic && now - (data.updatedAt || 0) < 180000) cands.push(data);
+          });
+          cands.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+          let destCode = null;
+          for (const cand of cands.slice(0, 5)) {
+            try {
+              const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')), 4000, 'timeout');
+              let activeCount = 0;
+              pSnap.forEach((pd) => {
+                const p = pd.data();
+                if (!p.lastSeen || now - p.lastSeen < 22000) activeCount++;
+              });
+              if (activeCount > 0 && activeCount + partySize <= MAX_ROOM_PLAYERS) {
+                destCode = cand.code;
+                break;
+              }
+            } catch (_) {}
+          }
+
+          const oldPartyCode = party.code;
+          setOnlineButtonsDisabled(false);
+          if (destCode) {
+            await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldPartyCode), {
+              targetRoomCode: destCode,
+              targetSeq: Date.now(),
+              updatedAt: Date.now()
+            }).catch(() => {});
+            await leaveParty(false);
+            await joinOnlineRoomByCode(destCode);
+          } else {
+            await createOnlineRoom(true);
+            if (online.active && online.roomCode) {
+              const newCode = online.roomCode;
+              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldPartyCode), {
+                targetRoomCode: newCode,
+                targetSeq: Date.now(),
+                updatedAt: Date.now()
+              }).catch(() => {});
+              await leaveParty(false);
+            }
+          }
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || 'クイックマッチへの移動に失敗しました。');
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+      async function partyLeaderJoinSpecificRoom(rawCode) {
+        if (!party.active || !party.isLeader || online.busy) return;
+        const members = getFreshPartyMembers();
+        if (members.length > 7) {
+          showOnlineMessage('指定部屋への全員参加は7人以下のパーティーのみ可能です。');
+          return;
+        }
+        const destCode = String(rawCode || '').trim().toUpperCase();
+        if (destCode.length < 3) {
+          showOnlineMessage('参加したい部屋コードを入力してください。');
+          return;
+        }
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage(`部屋 ${destCode} を確認中...`, true);
+        try {
+          const fb = await waitForFirebase(8000);
+          const snap = await withTimeout(fb.getDoc(fb.doc(fb.db, ROOM_COLLECTION, destCode)), 7000, '確認がタイムアウトしました。');
+          if (!snap.exists() || !snap.data() || snap.data().status !== 'lobby') {
+            throw new Error(`待機中の部屋「${destCode}」が見つかりません。`);
+          }
+          const pSnap = await withTimeout(fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, destCode, 'players')), 6000, '人数確認がタイムアウトしました。');
+          const now = Date.now();
+          let activeCount = 0;
+          pSnap.forEach((pd) => {
+            const p = pd.data();
+            if (!p.lastSeen || now - p.lastSeen < 22000) activeCount++;
+          });
+          if (activeCount + members.length > MAX_ROOM_PLAYERS) {
+            throw new Error(`部屋の空き枠が足りません（現在 ${activeCount}/${MAX_ROOM_PLAYERS}人）。`);
+          }
+          const oldPartyCode = party.code;
+          await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldPartyCode), {
+            targetRoomCode: destCode,
+            targetSeq: Date.now(),
+            updatedAt: Date.now()
+          }).catch(() => {});
+          setOnlineButtonsDisabled(false);
+          await leaveParty(false);
+          await joinOnlineRoomByCode(destCode);
+        } catch (err) {
+          console.error(err);
+          showOnlineMessage(err.message || '指定部屋への参加に失敗しました。');
           setOnlineButtonsDisabled(false);
         }
       }
@@ -25210,6 +25738,11 @@
         function syncSnakeWaitStatus() {
           const statusEl = document.getElementById('snake-lobby-status');
           if (!statusEl) return;
+          if (party.active && !online.active) {
+            const pCnt = document.getElementById('party-member-count');
+            statusEl.textContent = `🎉 パーティー待機中（${pCnt ? pCnt.textContent : '1 / 8'}）`;
+            return;
+          }
           const waitMsg = document.getElementById('lobby-wait-msg');
           const countEl = document.getElementById('lobby-player-count');
           const countTxt = countEl ? `（${countEl.textContent}）` : '';
@@ -26486,6 +27019,62 @@
           joinOnlineRoomByCode(document.getElementById('online-code-input').value);
         });
 
+        const btnPartyCreate = document.getElementById('btn-party-create');
+        if (btnPartyCreate) {
+          btnPartyCreate.addEventListener('click', () => {
+            sfx.unlock();
+            createPartyRoom();
+          });
+        }
+        const btnPartyJoin = document.getElementById('btn-party-join');
+        if (btnPartyJoin) {
+          btnPartyJoin.addEventListener('click', () => {
+            sfx.unlock();
+            joinPartyByCode(document.getElementById('party-code-input').value);
+          });
+        }
+        const partyCodeInput = document.getElementById('party-code-input');
+        if (partyCodeInput) {
+          partyCodeInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') joinPartyByCode(e.target.value);
+          });
+        }
+        const btnCopyPartyCode = document.getElementById('btn-copy-party-code');
+        if (btnCopyPartyCode) {
+          btnCopyPartyCode.addEventListener('click', () => {
+            if (!party.code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(party.code).then(() => {
+                showOnlineMessage(`パーティーコード「${party.code}」をコピーしました！`, true);
+              }).catch(() => {});
+            }
+          });
+        }
+        const btnPartyQuick = document.getElementById('btn-party-quick');
+        if (btnPartyQuick) {
+          btnPartyQuick.addEventListener('click', () => {
+            sfx.unlock();
+            partyLeaderJoinQuickMatch();
+          });
+        }
+        const btnPartyJoinRoom = document.getElementById('btn-party-join-room');
+        if (btnPartyJoinRoom) {
+          btnPartyJoinRoom.addEventListener('click', () => {
+            sfx.unlock();
+            partyLeaderJoinSpecificRoom(document.getElementById('party-target-room-input').value);
+          });
+        }
+        const btnPartySnake = document.getElementById('btn-party-snake');
+        if (btnPartySnake) {
+          btnPartySnake.addEventListener('click', openSnakeOverlay);
+        }
+        const btnPartyLeave = document.getElementById('btn-party-leave');
+        if (btnPartyLeave) {
+          btnPartyLeave.addEventListener('click', () => {
+            leaveParty(true);
+          });
+        }
+
         document.getElementById('online-code-input').addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             joinOnlineRoomByCode(e.target.value);
@@ -27269,7 +27858,7 @@
           }
         }
 
-        if (gameState.phase !== 'menu' || !online.active) {
+        if (gameState.phase !== 'menu' || (!online.active && !party.active)) {
           const snakeOvAuto = document.getElementById('snake-overlay');
           if (snakeOvAuto && !snakeOvAuto.classList.contains('hidden') && window.pauseAndHideSnakeGame) {
             window.pauseAndHideSnakeGame();
