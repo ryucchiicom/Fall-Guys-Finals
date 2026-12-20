@@ -4294,6 +4294,10 @@
             <button class="fg-secondary-btn" id="btn-copy-party-code" style="padding:7px 12px; font-size:0.82rem;">📋 コピー</button>
           </div>
 
+          <div id="party-share-link-wrap" style="margin-bottom:12px;">
+            <button class="fg-online-btn" id="btn-share-party-link" style="width:100%; font-size:0.88rem; padding:9px 12px;">🔗 リンクを共有</button>
+          </div>
+
           <div class="option-group" id="party-leader-controls" style="display:none;">
             <div class="option-title">
               <span>👑 リーダー操作</span>
@@ -16745,6 +16749,9 @@
 
         if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
         renderPartyUI();
+
+        const roomShareOvParty = document.getElementById('room-share-overlay');
+        if (roomShareOvParty) roomShareOvParty.classList.add('hidden');
         if (showMsg) showOnlineMessage('');
 
         if (fb && oldCode) {
@@ -27093,14 +27100,27 @@
         let roomShareQrReqId = 0;
         let roomShareCopyTimer = null;
 
+        function isPartyShareMode() {
+          return Boolean(party.active && !online.active && party.code);
+        }
+
         function isQuickMatchShareMode() {
-          return Boolean(online.roomData && online.roomData.isPublic);
+          return Boolean(online.active && online.roomData && online.roomData.isPublic);
+        }
+
+        function getActiveShareCode() {
+          if (isPartyShareMode()) return party.code;
+          return online.roomCode;
         }
 
         function getRoomShareUrl(code) {
           const url = new URL(window.location.href);
           url.search = '';
           url.hash = '';
+          if (isPartyShareMode()) {
+            url.searchParams.set('party', code);
+            return url.toString();
+          }
           if (isQuickMatchShareMode()) {
             return url.toString() + '?qm';
           }
@@ -27132,19 +27152,23 @@
         }
 
         function openRoomShareModal() {
-          if (!online.roomCode) return;
+          const activeCode = getActiveShareCode();
+          if (!activeCode) return;
           const overlay = document.getElementById('room-share-overlay');
           const qrImg = document.getElementById('room-share-qr-img');
           const qrLoading = document.getElementById('room-share-qr-loading');
           const copyBtn = document.getElementById('btn-room-share-copy');
           if (!overlay || !qrImg || !qrLoading) return;
 
+          const isPartyShare = isPartyShareMode();
           const isQuickShare = isQuickMatchShareMode();
           const shareSubEl = document.getElementById('room-share-subtitle');
           if (shareSubEl) {
-            shareSubEl.textContent = isQuickShare ? 'クイックマッチのリンクを共有' : '招待リンクを共有';
+            shareSubEl.textContent = isPartyShare
+              ? 'パーティーの招待リンクを共有'
+              : (isQuickShare ? 'クイックマッチのリンクを共有' : '招待リンクを共有');
           }
-          const shareUrl = getRoomShareUrl(online.roomCode);
+          const shareUrl = getRoomShareUrl(activeCode);
           const reqId = ++roomShareQrReqId;
 
           if (roomShareCopyTimer) {
@@ -27204,6 +27228,14 @@
           });
         }
 
+        const btnSharePartyLink = document.getElementById('btn-share-party-link');
+        if (btnSharePartyLink) {
+          btnSharePartyLink.addEventListener('click', () => {
+            sfx.unlock();
+            openRoomShareModal();
+          });
+        }
+
         const btnCloseRoomShare = document.getElementById('btn-close-room-share');
         if (btnCloseRoomShare) {
           btnCloseRoomShare.addEventListener('click', () => {
@@ -27223,9 +27255,10 @@
         const btnRoomShareCopy = document.getElementById('btn-room-share-copy');
         if (btnRoomShareCopy) {
           btnRoomShareCopy.addEventListener('click', () => {
-            if (!online.roomCode) return;
+            const activeCode = getActiveShareCode();
+            if (!activeCode) return;
             sfx.unlock();
-            const shareUrl = getRoomShareUrl(online.roomCode);
+            const shareUrl = getRoomShareUrl(activeCode);
             copyTextWithFallback(shareUrl).then(() => {
               btnRoomShareCopy.textContent = '✅ コピー完了';
               showSyncToast('🔗 招待リンクをコピーしました！');
@@ -27243,15 +27276,19 @@
         const btnRoomShareNative = document.getElementById('btn-room-share-native');
         if (btnRoomShareNative) {
           btnRoomShareNative.addEventListener('click', async () => {
-            if (!online.roomCode) return;
+            const activeCode = getActiveShareCode();
+            if (!activeCode) return;
             sfx.unlock();
-            const shareUrl = getRoomShareUrl(online.roomCode);
+            const shareUrl = getRoomShareUrl(activeCode);
             if (navigator.share) {
               try {
+                const isPartyShare = isPartyShareMode();
                 const isQuickShare = isQuickMatchShareMode();
                 await navigator.share({
                   title: 'フォールガイズファイナル',
-                  text: isQuickShare ? 'クイックマッチで対戦しよう！' : `ルーム「${online.roomCode}」で対戦しよう！`,
+                  text: isPartyShare
+                    ? `パーティー「${activeCode}」に参加しよう！`
+                    : (isQuickShare ? 'クイックマッチで対戦しよう！' : `ルーム「${activeCode}」で対戦しよう！`),
                   url: shareUrl
                 });
                 return;
@@ -27956,10 +27993,12 @@
       function handleUrlRoomParam() {
         let hasQm = false;
         let roomParam = null;
+        let partyParam = null;
         try {
           const params = new URLSearchParams(window.location.search);
           hasQm = params.has('qm');
           roomParam = params.get('room');
+          partyParam = params.get('party');
         } catch (_) {
           return;
         }
@@ -27970,16 +28009,17 @@
             cleanUrl.searchParams.delete('_upd');
             modified = true;
           }
-          if (hasQm || roomParam !== null) {
+          if (hasQm || roomParam !== null || partyParam !== null) {
             cleanUrl.searchParams.delete('qm');
             cleanUrl.searchParams.delete('room');
+            cleanUrl.searchParams.delete('party');
             modified = true;
           }
           if (modified) {
             window.history.replaceState({}, '', cleanUrl.toString());
           }
         } catch (_) {}
-        if (!hasQm && roomParam === null) return;
+        if (!hasQm && roomParam === null && partyParam === null) return;
 
         setOnlineButtonsDisabled(false);
         showOnlineMessage('');
@@ -27991,6 +28031,19 @@
 
         if (hasQm) {
           quickMatchOnline();
+          return;
+        }
+
+        if (partyParam !== null) {
+          const pCode = String(partyParam).trim().toUpperCase();
+          const pInput = document.getElementById('party-code-input');
+          if (pInput) pInput.value = pCode;
+          if (!pCode || pCode.length < 3) {
+            showOnlineMessage('現在そのパーティーはありません');
+            showSyncToast('現在そのパーティーはありません', true);
+            return;
+          }
+          joinPartyByCode(pCode);
           return;
         }
 
