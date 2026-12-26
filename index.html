@@ -30392,10 +30392,13 @@
         }
 
         const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
+        const isLocalRoom = Boolean(online.roomData && online.roomData.isLocalMatch);
         const ownerHint = document.getElementById('lobby-rule-owner-hint');
         ownerHint.textContent = isQuickRoom
           ? 'クイックマッチ固定ルール'
-          : (online.isHost ? 'ホスト操作中' : 'ホストのみ変更可（閲覧可）');
+          : (isLocalRoom
+              ? (online.isHost ? '📍 近くの対戦（ホスト操作中）' : '📍 近くの対戦（閲覧可）')
+              : (online.isHost ? 'ホスト操作中' : 'ホストのみ変更可（閲覧可）'));
 
         const btnLobbyCust = document.getElementById('btn-lobby-customize');
         if (btnLobbyCust) {
@@ -30432,10 +30435,64 @@
         if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
       }
 
-      async function createOnlineRoom(isPublic) {
+      const LOCAL_MATCH_MAX_KM = 15.0;
+
+      function calcDistanceKm(lat1, lng1, lat2, lng2) {
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371.0;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a =
+          Math.sin(dLat * 0.5) * Math.sin(dLat * 0.5) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng * 0.5) * Math.sin(dLng * 0.5);
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(Math.max(0, 1 - a)));
+      }
+
+      async function getApproxLocationForLocalMatch() {
+        if (navigator && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function') {
+          try {
+            const pos = await new Promise((resolve, reject) => {
+              navigator.geolocation.getCurrentPosition(resolve, reject, {
+                enableHighAccuracy: false,
+                timeout: 6000,
+                maximumAge: 60000
+              });
+            });
+            if (pos && pos.coords && Number.isFinite(pos.coords.latitude) && Number.isFinite(pos.coords.longitude)) {
+              return {
+                lat: Math.round(pos.coords.latitude * 1000) / 1000,
+                lng: Math.round(pos.coords.longitude * 1000) / 1000
+              };
+            }
+          } catch (_) {}
+        }
+        try {
+          const res = await withTimeout(
+            fetch('https://get.geojs.io/v1/ip/geo.json', { cache: 'no-store' }),
+            4500,
+            '位置情報の取得がタイムアウトしました。'
+          );
+          if (res && res.ok) {
+            const j = await res.json();
+            const lat = parseFloat(j.latitude);
+            const lng = parseFloat(j.longitude);
+            if (Number.isFinite(lat) && Number.isFinite(lng)) {
+              return {
+                lat: Math.round(lat * 1000) / 1000,
+                lng: Math.round(lng * 1000) / 1000
+              };
+            }
+          }
+        } catch (_) {}
+        throw new Error('位置情報を取得できませんでした。位置情報の許可または通信環境を確認してください。');
+      }
+
+      async function createOnlineRoom(isPublic, opts = null) {
         if (online.busy) return;
+        const isLocalMatch = Boolean(!isPublic && opts && opts.isLocalMatch);
         setOnlineButtonsDisabled(true);
-        showOnlineMessage('ルームを作成中...', true);
+        showOnlineMessage(isLocalMatch ? '近くの対戦ルームを作成中...' : 'ルームを作成中...', true);
         try {
           const fb = await waitForFirebase(8000);
           const name = getSanitizedName();
@@ -30452,10 +30509,10 @@
 
           const now = Date.now();
           const roomRef = fb.doc(fb.db, ROOM_COLLECTION, code);
-          const roomMinTiles = isPublic ? 2 : gameState.minRemainingTiles;
-          const roomEndless = isPublic ? false : gameState.endlessMode;
-          const roomCollision = isPublic ? true : gameState.playerCollision;
-          const roomGrab = isPublic ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
+          const roomMinTiles = (isPublic || isLocalMatch) ? 2 : gameState.minRemainingTiles;
+          const roomEndless = (isPublic || isLocalMatch) ? false : gameState.endlessMode;
+          const roomCollision = (isPublic || isLocalMatch) ? true : gameState.playerCollision;
+          const roomGrab = (isPublic || isLocalMatch) ? true : (gameState.playerCollision ? gameState.grabEnabled : false);
           // Background cleanup of stale rooms (>10 min old)
           if (window.__JS_CLEANUP_STALE_ROOMS__) {
             window.__JS_CLEANUP_STALE_ROOMS__(ROOM_COLLECTION);
@@ -30463,9 +30520,9 @@
 
           // Quick match: 30-min dynamic 3-stage probability (min 10% each)
           const stageWeight = getStageWeight();
-          const roomStageSetting = isPublic ? 'random' : gameState.stageSetting;
+          const roomStageSetting = (isPublic || isLocalMatch) ? 'random' : gameState.stageSetting;
           const pickedQuick = isPublic ? pickWeightedQuickStage(stageWeight) : null;
-          const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(gameState.stageSetting);
+          const roomStage = isPublic ? pickedQuick.stage : resolveStageChoice(roomStageSetting);
           const roomStageProb = isPublic ? pickedQuick.prob : (1 / 8);
           const roomCatProb = isPublic ? pickedQuick.catProb : (isRaceStage(roomStage) ? (2 / 8) : (6 / 8));
           // Quick match: 20% Low Gravity, 20% RO Same-Direction Rotation, 10% Blast Ball special
@@ -30519,6 +30576,9 @@
               code,
               hostId: online.myId,
               isPublic: Boolean(isPublic),
+              isLocalMatch: Boolean(isLocalMatch),
+              localLat: isLocalMatch && opts && typeof opts.localLat === 'number' ? opts.localLat : null,
+              localLng: isLocalMatch && opts && typeof opts.localLng === 'number' ? opts.localLng : null,
               status: 'lobby',
               stageSetting: roomStageSetting,
               stage: roomStage,
@@ -30593,6 +30653,8 @@
           showOnlineMessage('');
           if (isPublic) {
             scheduleQuickMatchMergeCheck(fb, code);
+          } else if (isLocalMatch) {
+            scheduleLocalMatchMergeCheck(fb, code);
           }
         } catch (err) {
           console.error(err);
@@ -30751,6 +30813,82 @@
         } catch (err) {
           console.error(err);
           showOnlineMessage(err.message || 'クイックマッチに失敗しました。');
+          setOnlineButtonsDisabled(false);
+        }
+      }
+
+
+      async function localMatchOnline() {
+        if (online.busy) return;
+        setOnlineButtonsDisabled(true);
+        showOnlineMessage('位置情報を確認して近くのルームを検索中...', true);
+        try {
+          const loc = await getApproxLocationForLocalMatch();
+          const fb = await waitForFirebase(8000);
+          const q = fb.query(
+            fb.collection(fb.db, ROOM_COLLECTION),
+            fb.where('status', '==', 'lobby')
+          );
+          const snap = await withTimeout(
+            fb.getDocs(q),
+            7000,
+            '近くのルームの検索がタイムアウトしました。もう一度お試しください。'
+          );
+          const now = Date.now();
+          const candidates = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            if (
+              data &&
+              data.isLocalMatch &&
+              !data.mergeToCode &&
+              typeof data.localLat === 'number' &&
+              typeof data.localLng === 'number' &&
+              now - (data.updatedAt || 0) < 180000
+            ) {
+              const distKm = calcDistanceKm(loc.lat, loc.lng, data.localLat, data.localLng);
+              if (distKm <= LOCAL_MATCH_MAX_KM) {
+                candidates.push({ data, distKm });
+              }
+            }
+          });
+          if (window.__JS_CLEANUP_STALE_ROOMS__) {
+            window.__JS_CLEANUP_STALE_ROOMS__(ROOM_COLLECTION);
+          }
+
+          candidates.sort((a, b) => (a.distKm - b.distKm) || ((b.data.updatedAt || 0) - (a.data.updatedAt || 0)));
+
+          for (const item of candidates.slice(0, 8)) {
+            const cand = item.data;
+            let pSnap;
+            try {
+              pSnap = await withTimeout(
+                fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
+                4000,
+                '近くのルームの確認がタイムアウトしました。'
+              );
+            } catch (_) {
+              continue;
+            }
+            let activeCount = 0;
+            pSnap.forEach((pd) => {
+              const p = pd.data();
+              if (!p.lastSeen || now - p.lastSeen < 22000) activeCount++;
+            });
+            if (activeCount > 0 && activeCount < MAX_ROOM_PLAYERS) {
+              setOnlineButtonsDisabled(false);
+              await joinOnlineRoomByCode(cand.code);
+              return;
+            }
+          }
+
+          setOnlineButtonsDisabled(false);
+          await createOnlineRoom(false, { isLocalMatch: true, localLat: loc.lat, localLng: loc.lng });
+        } catch (err) {
+          console.error(err);
+          const msg = err.message || '近くの対戦の検索に失敗しました。';
+          showOnlineMessage(msg);
+          showSyncToast(msg, true);
           setOnlineButtonsDisabled(false);
         }
       }
@@ -31279,6 +31417,99 @@
         }, 5000);
       }
 
+
+      function scheduleLocalMatchMergeCheck(fb, myCode) {
+        if (online.mergeCheckTimerId) {
+          clearTimeout(online.mergeCheckTimerId);
+          online.mergeCheckTimerId = null;
+        }
+        online.mergeCheckTimerId = setTimeout(async () => {
+          online.mergeCheckTimerId = null;
+          if (!online.active || !online.isHost || online.roomCode !== myCode) return;
+          if (!online.roomData || !online.roomData.isLocalMatch || online.roomData.status !== 'lobby') return;
+          if (online.roomData.mergeToCode || online.merging) return;
+
+          const myLat = online.roomData.localLat;
+          const myLng = online.roomData.localLng;
+          if (typeof myLat !== 'number' || typeof myLng !== 'number') return;
+
+          let merged = false;
+          try {
+            const myCount = Math.max(getFreshPlayersList().length, 1);
+            if (myCount < MAX_ROOM_PLAYERS) {
+              const q = fb.query(
+                fb.collection(fb.db, ROOM_COLLECTION),
+                fb.where('status', '==', 'lobby')
+              );
+              const snap = await withTimeout(fb.getDocs(q), 5000, 'local merge check timeout');
+              const now = Date.now();
+              const candidates = [];
+              snap.forEach((d) => {
+                const data = d.data();
+                if (
+                  data &&
+                  data.isLocalMatch &&
+                  data.code &&
+                  data.code !== myCode &&
+                  !data.mergeToCode &&
+                  data.code < myCode &&
+                  typeof data.localLat === 'number' &&
+                  typeof data.localLng === 'number' &&
+                  now - (data.updatedAt || 0) < 180000
+                ) {
+                  const distKm = calcDistanceKm(myLat, myLng, data.localLat, data.localLng);
+                  if (distKm <= LOCAL_MATCH_MAX_KM) {
+                    candidates.push(data);
+                  }
+                }
+              });
+              candidates.sort((a, b) => a.code.localeCompare(b.code));
+
+              for (const cand of candidates.slice(0, 8)) {
+                let pSnap;
+                try {
+                  pSnap = await withTimeout(
+                    fb.getDocs(fb.collection(fb.db, ROOM_COLLECTION, cand.code, 'players')),
+                    4000,
+                    'local merge players check timeout'
+                  );
+                } catch (_) {
+                  continue;
+                }
+                let otherCount = 0;
+                pSnap.forEach((pd) => {
+                  const p = pd.data();
+                  if (!p.lastSeen || now - p.lastSeen < 22000) otherCount++;
+                });
+                if (otherCount > 0 && myCount + otherCount <= MAX_ROOM_PLAYERS) {
+                  if (!online.active || !online.isHost || online.roomCode !== myCode || !online.roomData || online.roomData.status !== 'lobby') return;
+                  await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, myCode), {
+                    mergeToCode: cand.code,
+                    updatedAt: Date.now()
+                  });
+                  merged = true;
+                  return;
+                }
+              }
+            }
+          } catch (_) {}
+
+          if (
+            !merged &&
+            online.active &&
+            online.isHost &&
+            online.roomCode === myCode &&
+            online.roomData &&
+            online.roomData.isLocalMatch &&
+            online.roomData.status === 'lobby' &&
+            !online.roomData.mergeToCode &&
+            !online.merging
+          ) {
+            scheduleLocalMatchMergeCheck(fb, myCode);
+          }
+        }, 5000);
+      }
+
       function attachRoomListeners(fb, code) {
         detachRoomListeners();
         online.active = true;
@@ -31343,7 +31574,7 @@
           if (data.mergeToCode && data.mergeToCode !== online.roomCode && !online.merging) {
             const targetCode = data.mergeToCode;
             online.merging = true;
-            showOnlineMessage('他の公開ルームと合流中...', true);
+            showOnlineMessage(data.isLocalMatch ? '近くのルームと合流中...' : '他の公開ルームと合流中...', true);
             leaveOnlineRoom(false).then(() => {
               online.merging = false;
               joinOnlineRoomByCode(targetCode);
@@ -31538,6 +31769,9 @@
               gameState.phase = 'menu';
               updatePauseButtonVisibility();
               sfx.setBGMMood('menu');
+            }
+            if (data.isLocalMatch && online.isHost && !online.mergeCheckTimerId && !data.mergeToCode && !online.merging) {
+              scheduleLocalMatchMergeCheck(fb, code);
             }
             renderLobbyUI();
           } else if (data.status === 'countdown' || data.status === 'playing') {
@@ -42370,6 +42604,10 @@
           return Boolean(online.active && online.roomData && online.roomData.isPublic);
         }
 
+        function isLocalMatchShareMode() {
+          return Boolean(online.active && online.roomData && online.roomData.isLocalMatch);
+        }
+
         function getActiveShareCode() {
           if (isPartyShareMode()) return party.code;
           return online.roomCode;
@@ -42385,6 +42623,9 @@
           }
           if (isQuickMatchShareMode()) {
             return url.toString() + '?qm';
+          }
+          if (isLocalMatchShareMode()) {
+            return url.toString() + '?local-match';
           }
           url.searchParams.set('room', code);
           return url.toString();
@@ -42424,11 +42665,14 @@
 
           const isPartyShare = isPartyShareMode();
           const isQuickShare = isQuickMatchShareMode();
+          const isLocalShare = isLocalMatchShareMode();
           const shareSubEl = document.getElementById('room-share-subtitle');
           if (shareSubEl) {
             shareSubEl.textContent = isPartyShare
               ? 'パーティーの招待リンクを共有'
-              : (isQuickShare ? 'クイックマッチのリンクを共有' : '招待リンクを共有');
+              : (isQuickShare
+                  ? 'クイックマッチのリンクを共有'
+                  : (isLocalShare ? '近くの対戦のリンクを共有' : '招待リンクを共有'));
           }
           const shareUrl = getRoomShareUrl(activeCode);
           const reqId = ++roomShareQrReqId;
@@ -43479,6 +43723,7 @@
 
       function handleUrlRoomParam() {
         let hasQm = false;
+        let hasLocalMatch = false;
         let roomParam = null;
         let partyParam = null;
         let ltRoomParam = null;
@@ -43490,6 +43735,7 @@
         try {
           urlRawParams = new URLSearchParams(window.location.search);
           hasQm = urlRawParams.has('qm');
+          hasLocalMatch = urlRawParams.has('local-match');
           roomParam = urlRawParams.get('room');
           partyParam = urlRawParams.get('party');
           ltRoomParam = urlRawParams.get('ltroom');
@@ -43525,8 +43771,8 @@
             cleanUrl.searchParams.delete('_upd');
             modified = true;
           }
-          if (hasQm || roomParam !== null || partyParam !== null || ltRoomParam !== null || hasLtRooms || hasLtLg || hasAnyGameSettingParam) {
-            ['qm', 'room', 'party', 'ltroom', 'ltrooms', 'ltlg', ...gameSettingParamKeys].forEach((k) => {
+          if (hasQm || hasLocalMatch || roomParam !== null || partyParam !== null || ltRoomParam !== null || hasLtRooms || hasLtLg || hasAnyGameSettingParam) {
+            ['qm', 'local-match', 'room', 'party', 'ltroom', 'ltrooms', 'ltlg', ...gameSettingParamKeys].forEach((k) => {
               if (cleanUrl.searchParams.has(k)) {
                 cleanUrl.searchParams.delete(k);
                 modified = true;
@@ -43651,7 +43897,7 @@
           }
           return;
         }
-        if (!hasQm && roomParam === null && partyParam === null) return;
+        if (!hasQm && !hasLocalMatch && roomParam === null && partyParam === null) return;
 
         setOnlineButtonsDisabled(false);
         showOnlineMessage('');
@@ -43663,6 +43909,11 @@
 
         if (hasQm) {
           quickMatchOnline();
+          return;
+        }
+
+        if (hasLocalMatch) {
+          localMatchOnline();
           return;
         }
 
