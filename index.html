@@ -159,10 +159,6 @@
       font-weight: 800;
       opacity: 0.92;
       letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
     }
 
     .hud-stat-label {
@@ -2137,147 +2133,6 @@
       flex-shrink: 0;
     }
 
-    .stage-ui-icon {
-      width: 1.55em;
-      height: 1.55em;
-      vertical-align: -0.34em;
-      margin-right: 4px;
-      filter: drop-shadow(0 1px 2px rgba(34, 20, 58, 0.28));
-    }
-
-    .hud-timer .stage-ui-icon {
-      width: 1.9em;
-      height: 1.9em;
-      vertical-align: middle;
-      margin-right: 3px;
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.4));
-    }
-
-    .stage-rule-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 7px;
-      margin-top: 2px;
-    }
-
-    .stage-card-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border: 3px solid #d5dff7;
-      background: #ffffff;
-      border-radius: 15px;
-      padding: 6px 8px;
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 900;
-      color: #4b3a66;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.1s, border-color 0.14s, background 0.14s, box-shadow 0.14s;
-      min-height: 52px;
-    }
-
-    .stage-card-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      border-color: #b794f4;
-    }
-
-    .stage-card-btn.active {
-      border-color: var(--fg-pink);
-      background: #fff0f7;
-      color: #880e4f;
-      box-shadow: 0 3px 0 rgba(255, 46, 147, 0.25);
-    }
-
-    .stage-card-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .stage-card-thumb {
-      width: 38px;
-      height: 38px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 3px rgba(34, 20, 58, 0.2));
-    }
-
-    .stage-card-emoji {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: #eef4ff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
-    }
-
-    .stage-card-name {
-      line-height: 1.2;
-      word-break: keep-all;
-    }
-
-    #low-gravity-picker .mode-btn.has-stage-img {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      padding: 8px 6px;
-    }
-
-    .lg-choice-img {
-      width: 54px;
-      height: 54px;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 4px rgba(34, 20, 58, 0.22));
-    }
-
-    .lg-choice-label {
-      font-size: 0.78rem;
-      font-weight: 900;
-      line-height: 1.15;
-    }
-
-    .best-record-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .best-record-thumb {
-      width: 40px;
-      height: 40px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 3px rgba(34, 20, 58, 0.22));
-    }
-
-    .best-record-emoji {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: #eef4ff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.22rem;
-      flex-shrink: 0;
-    }
-
-    #ranking-best-grav-picker .mode-btn.has-stage-img,
-    #ranking-best-ro-picker .mode-btn.has-stage-img {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-
     button.title-best-pill {
       font-family: inherit;
       cursor: pointer;
@@ -2753,6 +2608,192 @@
     .fg-select:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    /* ================= STAGE IMAGE ICONS & STYLISH STAGE PICKER POPOVER ================= */
+    .stage-ui-icon {
+      width: 1.65em;
+      height: 1.65em;
+      vertical-align: -0.38em;
+      margin-right: 4px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 2px rgba(34, 20, 58, 0.22));
+    }
+
+    .hud-best-icon {
+      width: 1.55em;
+      height: 1.55em;
+      vertical-align: -0.36em;
+      margin-right: 4px;
+      object-fit: contain;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.35));
+    }
+
+    .stage-picker-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .stage-picker-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border: 3px solid #9c6ade;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7f2ff 100%);
+      color: var(--fg-dark);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 rgba(106, 44, 145, 0.18);
+      transition: transform 0.1s, border-color 0.15s, box-shadow 0.15s;
+      text-align: left;
+    }
+
+    .stage-picker-trigger:hover:not(:disabled) {
+      border-color: var(--fg-pink);
+      transform: translateY(-1px);
+    }
+
+    .stage-picker-trigger:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 rgba(106, 44, 145, 0.18);
+    }
+
+    .stage-picker-trigger:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .stage-picker-trigger-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .stage-picker-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(106, 44, 145, 0.08);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      font-size: 1.35rem;
+    }
+
+    .stage-picker-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 2px;
+      filter: drop-shadow(0 2px 3px rgba(34, 20, 58, 0.18));
+    }
+
+    .stage-picker-arrow {
+      font-size: 0.9rem;
+      color: #6a2c91;
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .stage-picker-wrap.open .stage-picker-arrow {
+      transform: rotate(180deg);
+    }
+
+    .stage-picker-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.98);
+      border: 3px solid #9c6ade;
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 14px 34px rgba(34, 20, 58, 0.28), 0 4px 0 rgba(106, 44, 145, 0.16);
+      max-height: 290px;
+      overflow-y: auto;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      animation: stagePopoverIn 0.15s cubic-bezier(0.2, 1.25, 0.4, 1);
+      backdrop-filter: blur(8px);
+    }
+
+    .stage-picker-wrap.open .stage-picker-popover {
+      display: flex;
+    }
+
+    @keyframes stagePopoverIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .stage-picker-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border: 2.5px solid #e4ecff;
+      border-radius: 14px;
+      background: #f8faff;
+      color: var(--fg-dark);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.12s, background 0.12s;
+      text-align: left;
+    }
+
+    .stage-picker-option:hover {
+      background: #eef4ff;
+      border-color: #9c6ade;
+      transform: translateX(2px);
+    }
+
+    .stage-picker-option.active {
+      background: linear-gradient(135deg, #fff0f7 0%, #f3e8ff 100%);
+      border-color: var(--fg-pink);
+      color: #7a1252;
+      box-shadow: 0 3px 0 rgba(255, 46, 147, 0.2);
+    }
+
+    .stage-picker-option-check {
+      font-size: 0.9rem;
+      color: var(--fg-pink);
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .stage-picker-option.active .stage-picker-option-check {
+      opacity: 1;
+    }
+
+    #low-gravity-picker .mode-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 8px;
+    }
+
+    .lowgrav-btn-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 3px rgba(34, 20, 58, 0.2));
     }
 
     /* Popup Color Palette Overlay (matches standard modal popup style) */
@@ -4224,8 +4265,7 @@
             <span style="font-size:0.7rem; color:#6d28d9; background:#fff; padding:2px 8px; border-radius:999px; border:1.5px solid #c4b5fd;">下の設定が連動</span>
           </div>
           <div class="option-desc">選んだファイナルに合わせて下のルール項目が切り替わります</div>
-          <div class="stage-rule-grid" id="stage-rule-grid"></div>
-          <select id="stage-rule-select" class="fg-select" style="display:none;">
+          <select id="stage-rule-select" class="fg-select" style="display:none;" aria-hidden="true">
             <option value="jump_showdown">🔄 ジャンプ・ショーダウン</option>
             <option value="hex_a_gone">⬡ 止まるなキケン</option>
             <option value="roll_off">🎡 ロールオフ</option>
@@ -4237,6 +4277,16 @@
             <option value="lost_temple">🏛️ ロストテンプル</option>
             <option value="random" id="stage-opt-random">🎲 ランダム</option>
           </select>
+          <div class="stage-picker-wrap" id="stage-picker-wrap">
+            <button type="button" class="stage-picker-trigger" id="stage-picker-trigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="stage-picker-trigger-left">
+                <span class="stage-picker-thumb" id="stage-picker-trigger-thumb"><img src="images/Jump%20Showdown.png" alt="" /></span>
+                <span id="stage-picker-trigger-label">ジャンプ・ショーダウン</span>
+              </span>
+              <span class="stage-picker-arrow">▾</span>
+            </button>
+            <div class="stage-picker-popover" id="stage-picker-popover" role="listbox"></div>
+          </div>
         </div>
 
         <div class="option-group" id="opt-group-endless">
@@ -4724,30 +4774,30 @@
         </div>
         <div id="ranking-best-subpickers" style="margin-bottom:8px;">
           <div class="toggle-row" id="ranking-best-stage-picker" style="margin-bottom:6px;">
-            <button class="mode-btn active" data-bstage="js">🔄 ジャンプ・ショーダウン</button>
-            <button class="mode-btn" data-bstage="ro">🎡 ロールオフ</button>
+            <button class="mode-btn active" data-bstage="js"><img class="ui-icon stage-ui-icon" src="images/Jump%20Showdown.png" alt="" />ジャンプ・ショーダウン</button>
+            <button class="mode-btn" data-bstage="ro"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off.png" alt="" />ロールオフ</button>
             <button class="mode-btn" data-bstage="cm">👑 クラウンマウンテン</button>
           </div>
           <div class="toggle-row" id="ranking-best-grav-picker">
-            <button class="mode-btn active" data-bgrav="normal">通常</button>
-            <button class="mode-btn" data-bgrav="lowgrav">🪶 低重力</button>
+            <button class="mode-btn active" data-bgrav="normal"><img class="ui-icon stage-ui-icon" src="images/Jump%20Showdown.png" alt="" />通常</button>
+            <button class="mode-btn" data-bgrav="lowgrav"><img class="ui-icon stage-ui-icon" src="images/Jump%20Showdown_low%20gravity.png" alt="" />低重力</button>
           </div>
           <div id="ranking-best-ro-picker" style="display:none;">
-            <button class="mode-btn active" data-rotab="ro_normal">通常</button>
-            <button class="mode-btn" data-rotab="ro_lowgrav">🪶 低重力</button>
-            <button class="mode-btn" data-rotab="ro_same"><img class="ui-icon" src="images/same direction.png" alt="" />同方向回転</button>
-            <button class="mode-btn" data-rotab="ro_lowgrav_same">🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転</button>
+            <button class="mode-btn active" data-rotab="ro_normal"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off.png" alt="" />通常</button>
+            <button class="mode-btn" data-rotab="ro_lowgrav"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off_low%20gravity.png" alt="" />低重力</button>
+            <button class="mode-btn" data-rotab="ro_same"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off.png" alt="" /><img class="ui-icon" src="images/same direction.png" alt="" />同方向回転</button>
+            <button class="mode-btn" data-rotab="ro_lowgrav_same"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off_low%20gravity.png" alt="" /><img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転</button>
           </div>
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
           <button class="mode-btn" data-tab="qmp_total" data-cat="qmp">⚡ Total</button>
           <button class="mode-btn" data-tab="qmp_race" data-cat="qmp">🏃 Race</button>
           <button class="mode-btn" data-tab="qmp_survival" data-cat="qmp">🛡️ Survival</button>
-          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp">🔄 Jump</button>
-          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp">⬡ Gone</button>
-          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp">🎡 Roll</button>
-          <button class="mode-btn" data-tab="qmp_ti" data-cat="qmp">🧊 Ice</button>
-          <button class="mode-btn" data-tab="qmp_bb" data-cat="qmp">💣 Blast</button>
+          <button class="mode-btn" data-tab="qmp_js" data-cat="qmp"><img class="ui-icon stage-ui-icon" src="images/Jump%20Showdown.png" alt="" />Jump</button>
+          <button class="mode-btn" data-tab="qmp_hex" data-cat="qmp"><img class="ui-icon stage-ui-icon" src="images/Hex-A-Gone.png" alt="" />Gone</button>
+          <button class="mode-btn" data-tab="qmp_ro" data-cat="qmp"><img class="ui-icon stage-ui-icon" src="images/Roll%20Off.png" alt="" />Roll</button>
+          <button class="mode-btn" data-tab="qmp_ti" data-cat="qmp"><img class="ui-icon stage-ui-icon" src="images/Thin%20Ice.png" alt="" />Ice</button>
+          <button class="mode-btn" data-tab="qmp_bb" data-cat="qmp"><img class="ui-icon stage-ui-icon" src="images/Blast%20Ball.png" alt="" />Blast</button>
           <button class="mode-btn" data-tab="qmp_hr" data-cat="qmp">💍 Ring</button>
           <button class="mode-btn" data-tab="qmp_cm" data-cat="qmp">👑 Mountain</button>
           <button class="mode-btn" data-tab="qmp_lt" data-cat="qmp">🏛️ Temple</button>
@@ -38209,57 +38259,41 @@
         blast_ball: 'Blast Ball'
       };
 
-      const STAGE_FALLBACK_ICONS = {
-        jump_showdown: '🔄',
-        hex_a_gone: '⬡',
-        roll_off: '🎡',
-        thin_ice: '🧊',
-        blast_ball: '💣',
-        hex_a_ring: '💍',
-        crown_mountain: '👑',
-        lost_temple: '🏛️',
-        random: '🎲'
-      };
-
-      function getStageImageSrc(stageKey, isLowGrav = false) {
+      function getStageImageUrl(stageKey, isLowGrav = false) {
         const base = STAGE_IMAGE_FILES[stageKey];
         if (!base) return '';
-        return isLowGrav ? `images/${base}_low gravity.png` : `images/${base}.png`;
+        return encodeURI(`images/${base}${isLowGrav ? '_low gravity' : ''}.png`);
       }
 
-      function getStageIconHtml(stageKey, isLowGrav = false, extraClass = '') {
-        const src = getStageImageSrc(stageKey, isLowGrav);
-        if (src) {
-          const cls = extraClass ? `ui-icon stage-ui-icon ${extraClass}` : 'ui-icon stage-ui-icon';
-          return `<img class="${cls}" src="${src}" alt="" />`;
+      function getStageIconHtml(stageKey, isLowGrav = false, fallbackEmoji = '', className = 'ui-icon stage-ui-icon') {
+        const url = getStageImageUrl(stageKey, isLowGrav);
+        if (url) {
+          return `<img class="${className}" src="${url}" alt="" />`;
         }
-        const fb = STAGE_FALLBACK_ICONS[stageKey] || '';
-        return isLowGrav ? (fb ? `${fb}🪶` : '🪶') : fb;
+        return fallbackEmoji;
       }
 
       function getActiveBestPrefix() {
-        const stg = gameState.currentStage || 'jump_showdown';
-        const isLg = Boolean(gameState.lowGravity);
-        const imgSrc = getStageImageSrc(stg, isLg);
-        const imgHtml = imgSrc ? `<img class="ui-icon stage-ui-icon" src="${imgSrc}" alt="" />` : '';
-        if (stg === 'roll_off') {
-          if (imgHtml) {
-            return gameState.roSameDir ? `${imgHtml}${SAME_DIR_ICON_HTML}` : imgHtml;
+        const stageIcon = getStageIconHtml(gameState.currentStage, Boolean(gameState.lowGravity), '', 'ui-icon hud-best-icon');
+        if (stageIcon) {
+          if (gameState.currentStage === 'roll_off' && gameState.roSameDir) {
+            return `${stageIcon}${SAME_DIR_ICON_HTML}`;
           }
-          if (isLg && gameState.roSameDir) return `🪶${SAME_DIR_ICON_HTML}`;
+          return stageIcon;
+        }
+        if (gameState.currentStage === 'roll_off') {
+          if (gameState.lowGravity && gameState.roSameDir) return `🪶${SAME_DIR_ICON_HTML}`;
           if (gameState.roSameDir) return SAME_DIR_ICON_HTML;
-          if (isLg) return '🪶';
+          if (gameState.lowGravity) return '🪶';
           return '';
         }
-        if (imgHtml) return imgHtml;
-        return isLg ? '🪶' : '';
+        return gameState.lowGravity ? '🪶' : '';
       }
 
       function syncBestTimeDisplays() {
         const isQuickLobby = Boolean(online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby');
-        const stg = gameState.currentStage || 'jump_showdown';
-        const isRo = stg === 'roll_off';
-        const isCm = stg === 'crown_mountain';
+        const isRo = gameState.currentStage === 'roll_off';
+        const isCm = gameState.currentStage === 'crown_mountain';
         const activeBest = getActiveBestTime();
         const activeStr = activeBest > 0 ? formatTime(activeBest) : '--:--.-';
         const prefix = getActiveBestPrefix();
@@ -38273,13 +38307,12 @@
         const lgsdStr = lgsdVal > 0 ? formatTime(lgsdVal) : '--:--.-';
         document.getElementById('hud-best').innerHTML = isQuickLobby ? '--:--.-' : `${prefix}${activeStr}`;
         if (gameState.showBothBests) {
-          const nSrc = getStageImageSrc(stg, false);
-          const lgSrc = getStageImageSrc(stg, true);
-          const nTag = nSrc ? `<img class="ui-icon stage-ui-icon" src="${nSrc}" alt="通常" />` : '通常 ';
-          const lgTag = lgSrc ? `<img class="ui-icon stage-ui-icon" src="${lgSrc}" alt="低重力" />` : '🪶';
+          const stKey = isRo ? 'roll_off' : (isCm ? 'crown_mountain' : 'jump_showdown');
+          const normIcon = getStageIconHtml(stKey, false, '通常 ', 'ui-icon stage-ui-icon');
+          const lgIcon = getStageIconHtml(stKey, true, '🪶 ', 'ui-icon stage-ui-icon');
           document.getElementById('title-best').innerHTML = isRo
-            ? `${nTag}${normalStr} / ${lgTag}${lgStr} / ${nTag}${SAME_DIR_ICON_HTML}${sdStr} / ${lgTag}${SAME_DIR_ICON_HTML}${lgsdStr}`
-            : `${nTag}${normalStr} / ${lgTag}${lgStr}`;
+            ? `${normIcon}${normalStr} / ${lgIcon}${lgStr} / ${normIcon}${SAME_DIR_ICON_HTML}${sdStr} / ${lgIcon}${SAME_DIR_ICON_HTML}${lgsdStr}`
+            : `${normIcon}${normalStr} / ${lgIcon}${lgStr}`;
         } else {
           document.getElementById('title-best').innerHTML = prefix ? `${prefix}${activeStr}` : activeStr;
         }
@@ -38318,26 +38351,26 @@
 
       function getRankingTabConfig(tab) {
         if (tab === 'lowgrav') {
-          return { field: 'bestLowGrav', isQmp: false, labelHtml: `${getStageIconHtml('jump_showdown', true)} Jump 低重力ベスト`, val: gameState.bestTimeLowGrav || 0 };
+          return { field: 'bestLowGrav', isQmp: false, labelHtml: '🔄 Jump 低重力ベスト', val: gameState.bestTimeLowGrav || 0 };
         }
 
         if (tab === 'cm_normal') {
-          return { field: 'bestCmNormal', isQmp: false, isFastest: true, labelHtml: `${getStageIconHtml('crown_mountain', false)} Mountain 通常最速タイム`, val: gameState.bestTimeCm || 0 };
+          return { field: 'bestCmNormal', isQmp: false, isFastest: true, labelHtml: '👑 Mountain 通常最速タイム', val: gameState.bestTimeCm || 0 };
         }
         if (tab === 'cm_lowgrav') {
-          return { field: 'bestCmLowGrav', isQmp: false, isFastest: true, labelHtml: `${getStageIconHtml('crown_mountain', true)} Mountain 低重力最速タイム`, val: gameState.bestTimeCmLowGrav || 0 };
+          return { field: 'bestCmLowGrav', isQmp: false, isFastest: true, labelHtml: '👑 Mountain 🪶低重力最速タイム', val: gameState.bestTimeCmLowGrav || 0 };
         }
         if (tab === 'ro_normal') {
-          return { field: 'bestRoNormal', isQmp: false, labelHtml: `${getStageIconHtml('roll_off', false)} Roll 通常ベスト`, val: gameState.bestTimeRo || 0 };
+          return { field: 'bestRoNormal', isQmp: false, labelHtml: '🎡 Roll 通常ベスト', val: gameState.bestTimeRo || 0 };
         }
         if (tab === 'ro_lowgrav') {
-          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: `${getStageIconHtml('roll_off', true)} Roll 低重力ベスト`, val: gameState.bestTimeRoLowGrav || 0 };
+          return { field: 'bestRoLowGrav', isQmp: false, labelHtml: '🎡 Roll 低重力ベスト', val: gameState.bestTimeRoLowGrav || 0 };
         }
         if (tab === 'ro_same') {
-          return { field: 'bestRoSameDir', isQmp: false, labelHtml: `${getStageIconHtml('roll_off', false)} Roll ${SAME_DIR_ICON_HTML}同方向回転ベスト`, val: gameState.bestTimeRoSameDir || 0 };
+          return { field: 'bestRoSameDir', isQmp: false, labelHtml: '🎡 Roll <img class="ui-icon" src="images/same direction.png" alt="" />同方向回転ベスト', val: gameState.bestTimeRoSameDir || 0 };
         }
         if (tab === 'ro_lowgrav_same') {
-          return { field: 'bestRoLowGravSameDir', isQmp: false, labelHtml: `${getStageIconHtml('roll_off', true)} Roll ${SAME_DIR_ICON_HTML}低重力同方向回転ベスト`, val: gameState.bestTimeRoLowGravSameDir || 0 };
+          return { field: 'bestRoLowGravSameDir', isQmp: false, labelHtml: '🎡 Roll 🪶<img class="ui-icon" src="images/same direction.png" alt="" />低重力同方向回転ベスト', val: gameState.bestTimeRoLowGravSameDir || 0 };
         }
         if (tab === 'qmp_total') {
           return { field: 'qmpTotal', isQmp: true, labelHtml: '⚡ 最高 Total QMP', val: Math.max(gameState.maxQmp || 1000, gameState.qmp || 1000) };
@@ -38350,31 +38383,31 @@
           return { field: 'qmpSurvival', isQmp: true, labelHtml: '🛡️ 最高 Survival QMP', val: Math.max(gameState.maxQmpSurvival || 1000, gameState.qmpSurvival || 1000) };
         }
         if (tab === 'qmp_js') {
-          return { field: 'qmpJs', isQmp: true, labelHtml: `${getStageIconHtml('jump_showdown', false)} 最高 Jump QMP`, val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
+          return { field: 'qmpJs', isQmp: true, labelHtml: '🔄 最高 Jump QMP', val: Math.max(gameState.maxQmpJs || 1000, gameState.qmpJs || 1000) };
         }
         if (tab === 'qmp_hex') {
-          return { field: 'qmpHex', isQmp: true, labelHtml: `${getStageIconHtml('hex_a_gone', false)} 最高 Gone QMP`, val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
+          return { field: 'qmpHex', isQmp: true, labelHtml: '⬡ 最高 Gone QMP', val: Math.max(gameState.maxQmpHex || 1000, gameState.qmpHex || 1000) };
         }
         if (tab === 'qmp_ro') {
-          return { field: 'qmpRo', isQmp: true, labelHtml: `${getStageIconHtml('roll_off', false)} 最高 Roll QMP`, val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
+          return { field: 'qmpRo', isQmp: true, labelHtml: '🎡 最高 Roll QMP', val: Math.max(gameState.maxQmpRo || 1000, gameState.qmpRo || 1000) };
         }
         if (tab === 'qmp_ti') {
-          return { field: 'qmpTi', isQmp: true, labelHtml: `${getStageIconHtml('thin_ice', false)} 最高 Ice QMP`, val: Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi || 1000) };
+          return { field: 'qmpTi', isQmp: true, labelHtml: '🧊 最高 Ice QMP', val: Math.max(gameState.maxQmpTi || 1000, gameState.qmpTi || 1000) };
         }
         if (tab === 'qmp_bb') {
-          return { field: 'qmpBb', isQmp: true, labelHtml: `${getStageIconHtml('blast_ball', false)} 最高 Blast QMP`, val: Math.max(gameState.maxQmpBb || 1000, gameState.qmpBb || 1000) };
+          return { field: 'qmpBb', isQmp: true, labelHtml: '💣 最高 Blast QMP', val: Math.max(gameState.maxQmpBb || 1000, gameState.qmpBb || 1000) };
         }
         if (tab === 'qmp_hr') {
-          return { field: 'qmpHr', isQmp: true, labelHtml: `${getStageIconHtml('hex_a_ring', false)} 最高 Ring QMP`, val: Math.max(gameState.maxQmpHr || 1000, gameState.qmpHr || 1000) };
+          return { field: 'qmpHr', isQmp: true, labelHtml: '💍 最高 Ring QMP', val: Math.max(gameState.maxQmpHr || 1000, gameState.qmpHr || 1000) };
         }
 
         if (tab === 'qmp_cm') {
-          return { field: 'qmpCm', isQmp: true, labelHtml: `${getStageIconHtml('crown_mountain', false)} 最高 Mountain QMP`, val: Math.max(gameState.maxQmpCm || 1000, gameState.qmpCm || 1000) };
+          return { field: 'qmpCm', isQmp: true, labelHtml: '👑 最高 Mountain QMP', val: Math.max(gameState.maxQmpCm || 1000, gameState.qmpCm || 1000) };
         }
         if (tab === 'qmp_lt') {
-          return { field: 'qmpLt', isQmp: true, labelHtml: `${getStageIconHtml('lost_temple', false)} 最高 Temple QMP`, val: Math.max(gameState.maxQmpLt || 1000, gameState.qmpLt || 1000) };
+          return { field: 'qmpLt', isQmp: true, labelHtml: '🏛️ 最高 Temple QMP', val: Math.max(gameState.maxQmpLt || 1000, gameState.qmpLt || 1000) };
         }
-        return { field: 'bestNormal', isQmp: false, labelHtml: `${getStageIconHtml('jump_showdown', false)} Jump 通常ベスト`, val: gameState.bestTime || 0 };
+        return { field: 'bestNormal', isQmp: false, labelHtml: '🔄 Jump 通常ベスト', val: gameState.bestTime || 0 };
       }
 
       function syncUploadRankingButton() {
@@ -38458,61 +38491,26 @@
             ? 'ro'
             : (gameState.rankingTab.startsWith('cm_') ? 'cm' : 'js');
           const curBGrav = (gameState.rankingTab === 'lowgrav' || gameState.rankingTab === 'cm_lowgrav') ? 'lowgrav' : 'normal';
-          const stageMap = {
-            js: { key: 'jump_showdown', label: 'ジャンプ・ショーダウン' },
-            ro: { key: 'roll_off', label: 'ロールオフ' },
-            cm: { key: 'crown_mountain', label: 'クラウンマウンテン' }
-          };
           document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.bstage === curBStage);
-            const info = stageMap[b.dataset.bstage];
-            if (info) b.innerHTML = `${getStageIconHtml(info.key, false)}${info.label}`;
           });
           const gravPicker = document.getElementById('ranking-best-grav-picker');
           const roPicker = document.getElementById('ranking-best-ro-picker');
           if (gravPicker) gravPicker.style.display = curBStage === 'ro' ? 'none' : 'flex';
           if (roPicker) roPicker.style.display = curBStage === 'ro' ? 'grid' : 'none';
-          const curStageKey = curBStage === 'cm' ? 'crown_mountain' : 'jump_showdown';
           document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((b) => {
-            const isLgBtn = b.dataset.bgrav === 'lowgrav';
             b.classList.toggle('active', b.dataset.bgrav === curBGrav);
-            const src = getStageImageSrc(curStageKey, isLgBtn);
-            b.classList.toggle('has-stage-img', Boolean(src));
-            if (src) {
-              b.innerHTML = `<img class="ui-icon stage-ui-icon" src="${src}" alt="" /><span>${isLgBtn ? '低重力' : '通常'}</span>`;
-            } else {
-              b.innerHTML = isLgBtn ? '🪶 低重力' : '通常';
-            }
+            const rStageKey = curBStage === 'cm' ? 'crown_mountain' : 'jump_showdown';
+            const isLgBtn = b.dataset.bgrav === 'lowgrav';
+            const rIcon = getStageIconHtml(rStageKey, isLgBtn, isLgBtn ? '🪶 ' : '', 'ui-icon stage-ui-icon');
+            b.innerHTML = `${rIcon}${isLgBtn ? '低重力' : '通常'}`;
           });
-          const roNormalSrc = getStageImageSrc('roll_off', false);
-          const roLowSrc = getStageImageSrc('roll_off', true);
           document.querySelectorAll('#ranking-best-ro-picker .mode-btn').forEach((b) => {
-            const rt = b.dataset.rotab;
-            b.classList.toggle('active', rt === gameState.rankingTab);
-            const isLgTab = rt === 'ro_lowgrav' || rt === 'ro_lowgrav_same';
-            const isSameTab = rt === 'ro_same' || rt === 'ro_lowgrav_same';
-            const rSrc = isLgTab ? roLowSrc : roNormalSrc;
-            b.classList.toggle('has-stage-img', Boolean(rSrc));
-            const stgIcon = rSrc ? `<img class="ui-icon stage-ui-icon" src="${rSrc}" alt="" />` : (isLgTab ? '🪶' : '');
-            const dirIcon = isSameTab ? SAME_DIR_ICON_HTML : '';
-            const lbl = rt === 'ro_normal' ? '通常' : (rt === 'ro_lowgrav' ? '低重力' : (rt === 'ro_same' ? '同方向回転' : '低重力同方向回転'));
-            b.innerHTML = `${stgIcon}${dirIcon}<span>${lbl}</span>`;
+            b.classList.toggle('active', b.dataset.rotab === gameState.rankingTab);
           });
         } else {
-          const qmpTabIcons = {
-            qmp_js: { key: 'jump_showdown', label: 'Jump' },
-            qmp_hex: { key: 'hex_a_gone', label: 'Gone' },
-            qmp_ro: { key: 'roll_off', label: 'Roll' },
-            qmp_ti: { key: 'thin_ice', label: 'Ice' },
-            qmp_bb: { key: 'blast_ball', label: 'Blast' },
-            qmp_hr: { key: 'hex_a_ring', label: 'Ring' },
-            qmp_cm: { key: 'crown_mountain', label: 'Mountain' },
-            qmp_lt: { key: 'lost_temple', label: 'Temple' }
-          };
           document.querySelectorAll('#ranking-tab-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.tab === gameState.rankingTab);
-            const qInfo = qmpTabIcons[b.dataset.tab];
-            if (qInfo) b.innerHTML = `${getStageIconHtml(qInfo.key, false)} ${qInfo.label}`;
           });
         }
         syncUploadRankingButton();
@@ -40246,44 +40244,29 @@
         });
 
         const BEST_RECORD_ITEMS = [
-          { prop: 'bestTime', storageKey: 'fg_js_best_time', stageKey: 'jump_showdown', isLowGrav: false, label: 'ジャンプ・ショーダウン（通常）', html: 'ジャンプ・ショーダウン（通常）' },
-          { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', stageKey: 'jump_showdown', isLowGrav: true, label: 'ジャンプ・ショーダウン（低重力）', html: 'ジャンプ・ショーダウン（🪶 低重力）' },
-          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', stageKey: 'roll_off', isLowGrav: false, label: 'ロールオフ（通常）', html: 'ロールオフ（通常）' },
-          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', stageKey: 'roll_off', isLowGrav: true, label: 'ロールオフ（低重力）', html: 'ロールオフ（🪶 低重力）' },
-          { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', stageKey: 'roll_off', isLowGrav: false, label: 'ロールオフ（同方向回転）', html: `ロールオフ（${SAME_DIR_ICON_HTML}同方向回転）` },
-          { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', stageKey: 'roll_off', isLowGrav: true, label: 'ロールオフ（低重力・同方向回転）', html: `ロールオフ（🪶${SAME_DIR_ICON_HTML}低重力・同方向回転）` },
-          { prop: 'bestTimeCm', storageKey: 'fg_cm_best_time', stageKey: 'crown_mountain', isLowGrav: false, label: 'クラウンマウンテン（通常最速）', html: 'クラウンマウンテン（通常最速）' },
-          { prop: 'bestTimeCmLowGrav', storageKey: 'fg_cm_best_time_lowgrav', stageKey: 'crown_mountain', isLowGrav: true, label: 'クラウンマウンテン（低重力最速）', html: 'クラウンマウンテン（🪶 低重力最速）' }
+          { prop: 'bestTime', storageKey: 'fg_js_best_time', label: 'ジャンプ・ショーダウン（通常）', html: `${getStageIconHtml('jump_showdown', false, '🔄 ')}ジャンプ・ショーダウン（通常）` },
+          { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', label: 'ジャンプ・ショーダウン（低重力）', html: `${getStageIconHtml('jump_showdown', true, '🔄 🪶 ')}ジャンプ・ショーダウン（低重力）` },
+          { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', label: 'ロールオフ（通常）', html: `${getStageIconHtml('roll_off', false, '🎡 ')}ロールオフ（通常）` },
+          { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', label: 'ロールオフ（低重力）', html: `${getStageIconHtml('roll_off', true, '🎡 🪶 ')}ロールオフ（低重力）` },
+          { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', label: 'ロールオフ（同方向回転）', html: `${getStageIconHtml('roll_off', false, '🎡 ')}ロールオフ（${SAME_DIR_ICON_HTML}同方向回転）` },
+          { prop: 'bestTimeRoLowGravSameDir', storageKey: 'fg_ro_best_time_lowgrav_samedir', label: 'ロールオフ（低重力・同方向回転）', html: `${getStageIconHtml('roll_off', true, '🎡 🪶 ')}ロールオフ（${SAME_DIR_ICON_HTML}低重力・同方向回転）` },
+          { prop: 'bestTimeCm', storageKey: 'fg_cm_best_time', label: '👑 クラウンマウンテン（通常最速）', html: '👑 クラウンマウンテン（通常最速）' },
+          { prop: 'bestTimeCmLowGrav', storageKey: 'fg_cm_best_time_lowgrav', label: '👑 クラウンマウンテン（🪶 低重力最速）', html: '👑 クラウンマウンテン（🪶 低重力最速）' }
         ];
 
         const MAX_QMP_RECORD_ITEMS = [
-          { maxProp: 'maxQmp',         curProp: 'qmp',         storageKey: 'fg_js_max_qmp_total',    stageKey: null,            emoji: '⚡', label: '最高 Total QMP' },
-          { maxProp: 'maxQmpRace',     curProp: 'qmpRace',     storageKey: 'fg_js_max_qmp_race',     stageKey: null,            emoji: '🏃', label: '最高 Race QMP' },
-          { maxProp: 'maxQmpSurvival', curProp: 'qmpSurvival', storageKey: 'fg_js_max_qmp_survival', stageKey: null,            emoji: '🛡️', label: '最高 Survival QMP' },
-          { maxProp: 'maxQmpJs',       curProp: 'qmpJs',       storageKey: 'fg_js_max_qmp_js',       stageKey: 'jump_showdown', emoji: '🔄', label: '最高 Jump QMP' },
-          { maxProp: 'maxQmpHex',      curProp: 'qmpHex',      storageKey: 'fg_js_max_qmp_hex',      stageKey: 'hex_a_gone',    emoji: '⬡',  label: '最高 Gone QMP' },
-          { maxProp: 'maxQmpRo',       curProp: 'qmpRo',       storageKey: 'fg_js_max_qmp_ro',       stageKey: 'roll_off',      emoji: '🎡', label: '最高 Roll QMP' },
-          { maxProp: 'maxQmpTi',       curProp: 'qmpTi',       storageKey: 'fg_js_max_qmp_ti',       stageKey: 'thin_ice',      emoji: '🧊', label: '最高 Ice QMP' },
-          { maxProp: 'maxQmpBb',       curProp: 'qmpBb',       storageKey: 'fg_js_max_qmp_bb',       stageKey: 'blast_ball',    emoji: '💣', label: '最高 Blast QMP' },
-          { maxProp: 'maxQmpHr',       curProp: 'qmpHr',       storageKey: 'fg_js_max_qmp_hr',       stageKey: 'hex_a_ring',    emoji: '💍', label: '最高 Ring QMP' },
-          { maxProp: 'maxQmpCm',       curProp: 'qmpCm',       storageKey: 'fg_js_max_qmp_cm',       stageKey: 'crown_mountain',emoji: '👑', label: '最高 Mountain QMP' },
-          { maxProp: 'maxQmpLt',       curProp: 'qmpLt',       storageKey: 'fg_js_max_qmp_lt',       stageKey: 'lost_temple',   emoji: '🏛️', label: '最高 Temple QMP' }
+          { maxProp: 'maxQmp',         curProp: 'qmp',         storageKey: 'fg_js_max_qmp_total',    label: '⚡ 最高 Total QMP' },
+          { maxProp: 'maxQmpRace',     curProp: 'qmpRace',     storageKey: 'fg_js_max_qmp_race',     label: '🏃 最高 Race QMP' },
+          { maxProp: 'maxQmpSurvival', curProp: 'qmpSurvival', storageKey: 'fg_js_max_qmp_survival', label: '🛡️ 最高 Survival QMP' },
+          { maxProp: 'maxQmpJs',       curProp: 'qmpJs',       storageKey: 'fg_js_max_qmp_js',       label: '最高 Jump QMP', html: `${getStageIconHtml('jump_showdown', false, '🔄 ')}最高 Jump QMP` },
+          { maxProp: 'maxQmpHex',      curProp: 'qmpHex',      storageKey: 'fg_js_max_qmp_hex',      label: '最高 Gone QMP', html: `${getStageIconHtml('hex_a_gone', false, '⬡ ')}最高 Gone QMP` },
+          { maxProp: 'maxQmpRo',       curProp: 'qmpRo',       storageKey: 'fg_js_max_qmp_ro',       label: '最高 Roll QMP', html: `${getStageIconHtml('roll_off', false, '🎡 ')}最高 Roll QMP` },
+          { maxProp: 'maxQmpTi',       curProp: 'qmpTi',       storageKey: 'fg_js_max_qmp_ti',       label: '最高 Ice QMP', html: `${getStageIconHtml('thin_ice', false, '🧊 ')}最高 Ice QMP` },
+          { maxProp: 'maxQmpBb',       curProp: 'qmpBb',       storageKey: 'fg_js_max_qmp_bb',       label: '最高 Blast QMP', html: `${getStageIconHtml('blast_ball', false, '💣 ')}最高 Blast QMP` },
+          { maxProp: 'maxQmpHr',       curProp: 'qmpHr',       storageKey: 'fg_js_max_qmp_hr',       label: '💍 最高 Ring QMP' },
+          { maxProp: 'maxQmpCm',       curProp: 'qmpCm',       storageKey: 'fg_js_max_qmp_cm',       label: '👑 最高 Mountain QMP' },
+          { maxProp: 'maxQmpLt',       curProp: 'qmpLt',       storageKey: 'fg_js_max_qmp_lt',       label: '🏛️ 最高 Temple QMP' }
         ];
-
-        function createRecordThumbElement(stageKey, isLowGrav, fallbackEmoji) {
-          const src = stageKey ? getStageImageSrc(stageKey, isLowGrav) : '';
-          if (src) {
-            const img = document.createElement('img');
-            img.className = 'best-record-thumb';
-            img.src = src;
-            img.alt = '';
-            return img;
-          }
-          const sp = document.createElement('span');
-          sp.className = 'best-record-emoji';
-          sp.textContent = fallbackEmoji || (stageKey ? (STAGE_FALLBACK_ICONS[stageKey] || '🏆') : '🏆');
-          return sp;
-        }
 
         function renderBestRecordsManager() {
           const listEl = document.getElementById('best-record-list');
@@ -40292,17 +40275,13 @@
 
           const secTime = document.createElement('div');
           secTime.className = 'best-record-section-title';
-          secTime.textContent = `⏱️ ベストタイム記録（全${BEST_RECORD_ITEMS.length}種）`;
+          secTime.textContent = '⏱️ ベストタイム記録（全6種）';
           listEl.appendChild(secTime);
 
           BEST_RECORD_ITEMS.forEach((item) => {
             const val = gameState[item.prop] || 0;
             const row = document.createElement('div');
             row.className = 'best-record-row';
-
-            const leftWrap = document.createElement('div');
-            leftWrap.className = 'best-record-left';
-            leftWrap.appendChild(createRecordThumbElement(item.stageKey, item.isLowGrav, STAGE_FALLBACK_ICONS[item.stageKey]));
 
             const info = document.createElement('div');
             info.className = 'best-record-info';
@@ -40314,7 +40293,6 @@
             vl.textContent = val > 0 ? formatTime(val) : '--:--.-';
             info.appendChild(nm);
             info.appendChild(vl);
-            leftWrap.appendChild(info);
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
@@ -40331,7 +40309,7 @@
               scheduleCloudUpload();
             });
 
-            row.appendChild(leftWrap);
+            row.appendChild(info);
             row.appendChild(delBtn);
             listEl.appendChild(row);
           });
@@ -40348,21 +40326,16 @@
             const row = document.createElement('div');
             row.className = 'best-record-row';
 
-            const leftWrap = document.createElement('div');
-            leftWrap.className = 'best-record-left';
-            leftWrap.appendChild(createRecordThumbElement(item.stageKey, false, item.emoji));
-
             const info = document.createElement('div');
             info.className = 'best-record-info';
             const nm = document.createElement('div');
             nm.className = 'best-record-name';
-            nm.textContent = item.label;
+            nm.innerHTML = item.html || item.label;
             const vl = document.createElement('div');
             vl.className = 'best-record-val';
             vl.textContent = `最高 ${maxVal}（現在 ${curVal}）`;
             info.appendChild(nm);
             info.appendChild(vl);
-            leftWrap.appendChild(info);
 
             const delBtn = document.createElement('button');
             delBtn.type = 'button';
@@ -40380,7 +40353,7 @@
               scheduleCloudUpload();
             });
 
-            row.appendChild(leftWrap);
+            row.appendChild(info);
             row.appendChild(delBtn);
             listEl.appendChild(row);
           });
@@ -41364,19 +41337,15 @@
                   : 'バーやブラストボールの吹っ飛びの強さを変更します');
           }
 
-          const lgNormalSrc = getStageImageSrc(activeStageSet, false);
-          const lgLowSrc = getStageImageSrc(activeStageSet, true);
+          const lgStageKey = (gameState.stageSetting && gameState.stageSetting !== 'random')
+            ? gameState.stageSetting
+            : gameState.currentStage;
           document.querySelectorAll('#low-gravity-picker .mode-btn').forEach((b) => {
             const isOnBtn = b.dataset.val === 'on';
             b.classList.toggle('active', isOnBtn === gameState.lowGravity);
             b.disabled = readOnly;
-            const imgSrc = isOnBtn ? lgLowSrc : lgNormalSrc;
-            b.classList.toggle('has-stage-img', Boolean(imgSrc));
-            if (imgSrc) {
-              b.innerHTML = `<img class="lg-choice-img" src="${imgSrc}" alt="${isOnBtn ? '低重力' : '通常'}" /><span class="lg-choice-label">${isOnBtn ? '🪶 ON（低重力）' : '⚖️ OFF（通常）'}</span>`;
-            } else {
-              b.innerHTML = isOnBtn ? '🪶 ON' : '⚖️ OFF（通常）';
-            }
+            const iconHtml = getStageIconHtml(lgStageKey, isOnBtn, isOnBtn ? '🪶' : '⚖️', 'lowgrav-btn-icon');
+            b.innerHTML = `${iconHtml}<span>${isOnBtn ? 'ON' : 'OFF（通常）'}</span>`;
           });
           document.querySelectorAll('#ro-samedir-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.roSameDir));
@@ -41445,15 +41414,8 @@
             stageSelectEl.value = gameState.stageSetting || 'jump_showdown';
             stageSelectEl.disabled = readOnly;
           }
-          const stageGridEl = document.getElementById('stage-rule-grid');
-          if (stageGridEl) {
-            const curVal = gameState.stageSetting || 'jump_showdown';
-            stageGridEl.querySelectorAll('.stage-card-btn').forEach((btn) => {
-              const isRandBtn = btn.dataset.stage === 'random';
-              btn.style.display = (isRandBtn && !isLobbySettings) ? 'none' : '';
-              btn.classList.toggle('active', btn.dataset.stage === curVal);
-              btn.disabled = readOnly;
-            });
+          if (typeof syncStagePickerPopoverUI === 'function') {
+            syncStagePickerPopoverUI(readOnly, isLobbySettings);
           }
           const optStage = document.getElementById('opt-group-stage');
           if (optStage) {
@@ -41487,45 +41449,91 @@
           }
         }
 
-        const STAGE_SELECTOR_ITEMS = [
-          { value: 'jump_showdown', name: 'ジャンプ・ショーダウン' },
-          { value: 'hex_a_gone', name: '止まるなキケン' },
-          { value: 'roll_off', name: 'ロールオフ' },
-          { value: 'thin_ice', name: 'パキパキアイス' },
-          { value: 'blast_ball', name: 'ブラストボール' },
-          { value: 'hex_a_ring', name: 'リングのノロイ' },
-          { value: 'crown_mountain', name: 'クラウンマウンテン' },
-          { value: 'lost_temple', name: 'ロストテンプル' },
-          { value: 'random', name: 'ランダム' }
+        const STAGE_PICKER_ITEMS = [
+          { value: 'jump_showdown', label: 'ジャンプ・ショーダウン', emoji: '🔄' },
+          { value: 'hex_a_gone',    label: '止まるなキケン',         emoji: '⬡' },
+          { value: 'roll_off',      label: 'ロールオフ',             emoji: '🎡' },
+          { value: 'thin_ice',      label: 'パキパキアイス',         emoji: '🧊' },
+          { value: 'blast_ball',    label: 'ブラストボール',         emoji: '💣' },
+          { value: 'hex_a_ring',    label: 'リングのノロイ',         emoji: '💍' },
+          { value: 'crown_mountain',label: 'クラウンマウンテン',     emoji: '👑' },
+          { value: 'lost_temple',   label: 'ロストテンプル',         emoji: '🏛️' },
+          { value: 'random',        label: 'ランダム',               emoji: '🎲' }
         ];
 
-        const stageSelectEl = document.getElementById('stage-rule-select');
-        const stageGridEl = document.getElementById('stage-rule-grid');
-        if (stageGridEl) {
-          stageGridEl.innerHTML = '';
-          STAGE_SELECTOR_ITEMS.forEach((item) => {
+        function closeStagePickerPopover() {
+          const wrap = document.getElementById('stage-picker-wrap');
+          const trig = document.getElementById('stage-picker-trigger');
+          if (wrap) wrap.classList.remove('open');
+          if (trig) trig.setAttribute('aria-expanded', 'false');
+        }
+
+        function syncStagePickerPopoverUI(readOnly, isLobbySettings) {
+          const wrap = document.getElementById('stage-picker-wrap');
+          const trig = document.getElementById('stage-picker-trigger');
+          const thumbEl = document.getElementById('stage-picker-trigger-thumb');
+          const labelEl = document.getElementById('stage-picker-trigger-label');
+          const pop = document.getElementById('stage-picker-popover');
+          if (!wrap || !trig || !thumbEl || !labelEl || !pop) return;
+
+          const curVal = gameState.stageSetting || 'jump_showdown';
+          const curItem = STAGE_PICKER_ITEMS.find((it) => it.value === curVal) || STAGE_PICKER_ITEMS[0];
+          const curUrl = getStageImageUrl(curItem.value, false);
+          thumbEl.innerHTML = curUrl ? `<img src="${curUrl}" alt="" />` : curItem.emoji;
+          labelEl.textContent = curItem.label;
+          trig.disabled = Boolean(readOnly);
+          if (readOnly) closeStagePickerPopover();
+
+          pop.innerHTML = '';
+          STAGE_PICKER_ITEMS.forEach((item) => {
+            if (item.value === 'random' && !isLobbySettings) return;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'stage-card-btn';
-            btn.dataset.stage = item.value;
-            const imgSrc = getStageImageSrc(item.value, false);
-            if (imgSrc) {
-              btn.innerHTML = `<img class="stage-card-thumb" src="${imgSrc}" alt="${item.name}" /><span class="stage-card-name">${item.name}</span>`;
-            } else {
-              const fb = STAGE_FALLBACK_ICONS[item.value] || '🏁';
-              btn.innerHTML = `<span class="stage-card-emoji">${fb}</span><span class="stage-card-name">${item.name}</span>`;
-            }
-            btn.addEventListener('click', () => {
-              if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            btn.className = 'stage-picker-option' + (item.value === curVal ? ' active' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('aria-selected', item.value === curVal ? 'true' : 'false');
+            const imgUrl = getStageImageUrl(item.value, false);
+            const thumbHtml = imgUrl ? `<img src="${imgUrl}" alt="" />` : item.emoji;
+            btn.innerHTML = `
+              <span class="stage-picker-trigger-left">
+                <span class="stage-picker-thumb">${thumbHtml}</span>
+                <span>${item.label}</span>
+              </span>
+              <span class="stage-picker-option-check">✔</span>
+            `;
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              closeStagePickerPopover();
               if (stageSelectEl) {
                 stageSelectEl.value = item.value;
                 stageSelectEl.dispatchEvent(new Event('change'));
               }
             });
-            stageGridEl.appendChild(btn);
+            pop.appendChild(btn);
           });
-          syncCustomizeUI();
         }
+
+        const stagePickerTrigger = document.getElementById('stage-picker-trigger');
+        if (stagePickerTrigger) {
+          stagePickerTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (stagePickerTrigger.disabled) return;
+            const wrap = document.getElementById('stage-picker-wrap');
+            if (!wrap) return;
+            const willOpen = !wrap.classList.contains('open');
+            wrap.classList.toggle('open', willOpen);
+            stagePickerTrigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+        }
+
+        document.addEventListener('click', (e) => {
+          const wrap = document.getElementById('stage-picker-wrap');
+          if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
+            closeStagePickerPopover();
+          }
+        });
+
+        const stageSelectEl = document.getElementById('stage-rule-select');
         if (stageSelectEl) {
           stageSelectEl.addEventListener('change', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
