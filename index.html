@@ -33907,26 +33907,6 @@
 
       let impactToastTimer = 0;
 
-      function showImpactToast(impactSpeed, radiusDist, isUpper) {
-        const el = document.getElementById('impact-toast');
-        let label = '';
-        let bg = '';
-        if (impactSpeed < 5.8) {
-          label = `軽く押し出された！ ${impactSpeed.toFixed(1)} m/s`;
-          bg = 'linear-gradient(135deg, #29b6f6, #0288d1)';
-        } else if (impactSpeed < 12.5) {
-          label = `${isUpper ? '上バー接触！' : '勢いで弾かれた！'} ${impactSpeed.toFixed(1)} m/s`;
-          bg = 'linear-gradient(135deg, #ffa726, #f57c00)';
-        } else {
-          label = `大吹っ飛び!! ${impactSpeed.toFixed(1)} m/s (外周 r=${radiusDist.toFixed(1)}m)`;
-          bg = 'linear-gradient(135deg, #ff2e93, #d50055)';
-        }
-        el.textContent = label;
-        el.style.background = bg;
-        el.classList.add('show');
-        impactToastTimer = 1.15;
-      }
-
       /**
        * Velocity & momentum-driven bar collision against the extended-top bar volume:
        *  - Horizontal footprint at barCenterY (widest point) is a 2D stadium of radius barRadius
@@ -33988,8 +33968,8 @@
             barCenterY + _normal.y * barRadius,
             cz + _normal.z * barRadius
           );
-        } else if (y0 > barTopY) {
-          // CASE 2: Entire player capsule is above barTopY -> distance to flat full-width top edge
+        } else if (!isUpper && y0 > barTopY) {
+          // CASE 2: Entire player capsule is above barTopY -> distance to flat full-width top edge (lower bar only)
           const horizOut = Math.max(0, dh - barRadius);
           const dy = y0 - barTopY; // positive
           const dist = Math.hypot(horizOut, dy);
@@ -34004,13 +33984,15 @@
           const hitR = Math.min(dh, barRadius);
           _hitPos.set(cx + hnx * hitR, barTopY, cz + hnz * hitR);
         } else {
-          // CASE 3: Player capsule overlaps [barCenterY, barTopY] -> straight full-width hitbox!
+          // CASE 3: Player capsule overlaps [barCenterY, barTopY] (or any height >= barCenterY for upper bar)
           const minHoriz = barRadius + rP;
           if (dh >= minHoriz) return;
 
           const overlapYMin = Math.max(y0, barCenterY);
           const overlapYMax = Math.min(y1, barTopY);
-          const hitY = 0.5 * (overlapYMin + overlapYMax);
+          const hitY = overlapYMin <= overlapYMax
+            ? 0.5 * (overlapYMin + overlapYMax)
+            : THREE.MathUtils.clamp(0.5 * (y0 + y1), barCenterY, barTopY);
 
           if (dh >= barRadius) {
             // Outside bar wall horizontally, colliding with straight full-width vertical side
@@ -34040,7 +34022,6 @@
         player.z += _normal.z * (penetration + 0.015);
 
         // 2) Exact tangential velocity of rotating bar at contact point
-        const radialDist = Math.hypot(_hitPos.x, _hitPos.z);
         const vBarX = barOmega * _hitPos.z;
         const vBarZ = -barOmega * _hitPos.x;
 
@@ -34109,7 +34090,9 @@
             if (_normal.y < -0.15) {
               player.vy = Math.min(player.vy, (-2.5 - impactSpeed * 0.25) * kbMult);
             } else {
-              player.vy += Math.min(impactSpeed * 0.15, 2.8) * kbMult;
+              // Upper bar never lifts the player upward; cancel rise & gently knock downward so you naturally drop off it
+              const downPush = Math.min(0.8 + impactSpeed * 0.12, 3.2);
+              player.vy = Math.min(player.vy, 0) - downPush;
             }
           } else {
             const lift = THREE.MathUtils.clamp((impactSpeed - 3.5) * 0.32, 0.6, 8.2) * kbMult;
@@ -34125,7 +34108,7 @@
             player.tumbleLanded = false;
             player.tumbleSpinX = (Math.random() > 0.5 ? 1 : -1) * (5 + impactSpeed * 0.45 * kbMult);
             player.tumbleSpinZ = (Math.random() > 0.5 ? 1 : -1) * (4 + impactSpeed * 0.38 * kbMult);
-          } else if (impactSpeed * kbMult >= 3.2) {
+          } else if (!isUpper && impactSpeed * kbMult >= 3.2) {
             player.vy = Math.max(player.vy, 2.2 * kbMult);
           }
 
@@ -34134,7 +34117,6 @@
           const sparkCount = Math.min(20, Math.floor(4 + impactSpeed * 0.7));
           const sparkColor = impactSpeed > 12 ? [0xff2e93, 0xffca28, 0xffffff] : [0xffffff, 0xffd54f];
           spawnBurst(_hitPos, sparkCount, sparkColor, 2.0, 3.0 + impactSpeed * 0.32, 2.5);
-          showImpactToast(impactSpeed, radialDist, isUpper);
         }
       }
 
