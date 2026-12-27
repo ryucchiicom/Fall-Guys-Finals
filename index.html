@@ -3880,49 +3880,120 @@
 
     #snake-overlay {
       z-index: 38;
+      padding: 0 !important;
+      background: linear-gradient(180deg, #f8fbff 0%, #eaf2ff 100%);
+      overflow: hidden;
     }
 
-    .modal-banner.snake {
+    #snake-overlay .fg-card {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none !important;
+      max-height: none !important;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: linear-gradient(180deg, #ffffff 0%, #edf4ff 100%);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    #snake-overlay .modal-banner.snake {
       background: linear-gradient(135deg, #2ecc71 0%, #16a085 100%);
-      box-shadow: 0 6px 16px rgba(22, 160, 133, 0.32);
+      box-shadow: 0 4px 14px rgba(22, 160, 133, 0.28);
+      margin: 0;
+      transform: none;
+      padding: clamp(8px, 1.8vh, 16px) 16px clamp(7px, 1.4vh, 13px);
+      border-bottom-width: 4px;
+      flex-shrink: 0;
+    }
+
+    #snake-overlay .modal-en {
+      font-size: clamp(1.35rem, 4.2vw, 2.1rem);
+    }
+
+    #snake-overlay .modal-jp {
+      font-size: clamp(0.76rem, 2.2vw, 0.95rem);
+      margin-top: 2px;
+    }
+
+    #snake-overlay .fg-card-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: clamp(8px, 1.6vh, 16px) clamp(12px, 3vw, 24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.4vh, 14px);
+      touch-action: none;
+    }
+
+    .snake-play-layout {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 1.5vh, 14px);
+    }
+
+    .snake-side-panel {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(6px, 1.2vh, 10px);
+      flex-shrink: 0;
     }
 
     .snake-lobby-status {
+      width: 100%;
       background: #e8f7ff;
       border: 2px solid #9edcff;
       border-radius: 12px;
-      padding: 5px 10px;
-      margin-bottom: 8px;
-      font-size: 0.76rem;
+      padding: 6px 12px;
+      font-size: clamp(0.74rem, 2.1vw, 0.88rem);
       font-weight: 900;
       color: #01579b;
     }
 
     .snake-score-bar {
+      width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: #f0f4ff;
       border: 2.5px solid #dce6ff;
       border-radius: 14px;
-      padding: 6px 14px;
-      margin-bottom: 10px;
+      padding: 6px 16px;
       font-family: 'Fredoka', 'M PLUS Rounded 1c', sans-serif;
-      font-size: 0.92rem;
+      font-size: clamp(0.9rem, 2.6vw, 1.15rem);
       font-weight: 800;
       color: var(--fg-purple);
     }
 
     .snake-canvas-wrap {
       position: relative;
-      width: min(280px, 72vw);
-      height: min(280px, 72vw);
-      margin: 0 auto 10px;
+      width: min(88vw, 48dvh, 460px);
+      height: min(88vw, 48dvh, 460px);
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
       border-radius: 18px;
       overflow: hidden;
       border: 4px solid #6a2c91;
       background: #1a1030;
-      box-shadow: 0 8px 20px rgba(34, 20, 58, 0.28);
+      box-shadow: 0 8px 24px rgba(34, 20, 58, 0.28);
       touch-action: none;
     }
 
@@ -3941,14 +4012,14 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       background: rgba(20, 10, 42, 0.62);
       backdrop-filter: blur(2px);
       color: #fff;
       font-weight: 900;
       cursor: pointer;
       touch-action: none;
-      padding: 14px;
+      padding: 16px;
       text-align: center;
     }
 
@@ -3957,7 +4028,7 @@
     }
 
     .snake-mask-title {
-      font-size: 1.18rem;
+      font-size: clamp(1.1rem, 3.2vw, 1.45rem);
       color: #ffe082;
       text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
     }
@@ -3966,28 +4037,28 @@
       background: linear-gradient(180deg, #ff4ca6 0%, #e6167b 100%);
       border: 3px solid #fff;
       border-radius: 999px;
-      padding: 6px 18px;
-      font-size: 0.88rem;
+      padding: 7px 20px;
+      font-size: clamp(0.84rem, 2.4vw, 1.02rem);
       color: #fff;
       box-shadow: 0 4px 0 #a10b54;
     }
 
     .snake-dpad {
       display: grid;
-      grid-template-columns: repeat(3, 52px);
-      grid-template-rows: repeat(2, 46px);
-      gap: 6px;
+      grid-template-columns: repeat(3, clamp(54px, 14vw, 72px));
+      grid-template-rows: repeat(2, clamp(46px, 6.8dvh, 62px));
+      gap: 8px;
       justify-content: center;
-      margin: 0 auto 4px;
+      margin: 0 auto;
     }
 
     .snake-dpad-btn {
       border: 3px solid #fff;
-      border-radius: 14px;
+      border-radius: 15px;
       background: linear-gradient(180deg, #29b6f6 0%, #0288d1 100%);
       color: #fff;
       font-family: inherit;
-      font-size: 1.1rem;
+      font-size: clamp(1.05rem, 3vw, 1.35rem);
       font-weight: 900;
       cursor: pointer;
       box-shadow: 0 4px 0 #01579b;
@@ -4007,20 +4078,52 @@
     .snake-dpad-down { grid-column: 2; grid-row: 2; }
     .snake-dpad-right { grid-column: 3; grid-row: 2; }
 
-    @media (max-height: 540px) {
+    #snake-overlay .fg-card-footer {
+      width: 100%;
+      flex-shrink: 0;
+      padding: clamp(8px, 1.5vh, 14px) clamp(14px, 3vw, 24px) clamp(10px, 2vh, 18px);
+    }
+
+    #snake-overlay .customize-footer-row {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) {
+      #snake-overlay .modal-banner.snake {
+        padding: 6px 16px 5px;
+        border-bottom-width: 3px;
+      }
+      #snake-overlay .modal-en {
+        font-size: 1.25rem;
+      }
+      #snake-overlay .modal-jp {
+        font-size: 0.72rem;
+      }
+      #snake-overlay .fg-card-body {
+        padding: 8px 18px;
+      }
+      .snake-play-layout {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(14px, 3vw, 28px);
+      }
       .snake-canvas-wrap {
-        width: 176px;
-        height: 176px;
-        margin-bottom: 6px;
+        width: min(68dvh, 48vw, 480px);
+        height: min(68dvh, 48vw, 480px);
+      }
+      .snake-side-panel {
+        width: min(36vw, 290px);
+        max-width: 290px;
       }
       .snake-dpad {
-        grid-template-columns: repeat(3, 44px);
-        grid-template-rows: repeat(2, 36px);
-        gap: 4px;
+        grid-template-columns: repeat(3, clamp(48px, 6.8vw, 66px));
+        grid-template-rows: repeat(2, clamp(42px, 11dvh, 58px));
+        gap: 6px;
       }
-      .snake-dpad-btn {
-        font-size: 0.92rem;
-        border-radius: 10px;
+      #snake-overlay .fg-card-footer {
+        padding: 7px 18px 9px;
       }
     }
 
@@ -5145,30 +5248,34 @@
 
   <!-- ================= LOBBY SNAKE MINI-GAME OVERLAY ================= -->
   <div class="overlay hidden" id="snake-overlay">
-    <div class="fg-card" style="max-width:410px;">
+    <div class="fg-card">
       <div class="modal-banner snake">
         <div class="modal-en">SNAKE GAME</div>
         <div class="modal-jp">待ち時間ヘビゲーム</div>
       </div>
 
       <div class="fg-card-body after-banner">
-        <div class="snake-lobby-status" id="snake-lobby-status">マッチング待機中...</div>
-        <div class="snake-score-bar">
-          <span>🍎 スコア: <strong id="snake-score">0</strong></span>
-          <span>🏆 BEST: <strong id="snake-best">0</strong></span>
-        </div>
-        <div class="snake-canvas-wrap" id="snake-canvas-wrap">
-          <canvas id="snake-canvas" width="280" height="280"></canvas>
-          <div id="snake-tap-mask">
-            <div class="snake-mask-title" id="snake-mask-title">🐍 準備OK！</div>
-            <div class="snake-mask-sub" id="snake-mask-sub">タップしてスタート</div>
+        <div class="snake-play-layout" id="snake-play-layout">
+          <div class="snake-canvas-wrap" id="snake-canvas-wrap">
+            <canvas id="snake-canvas" width="480" height="480"></canvas>
+            <div id="snake-tap-mask">
+              <div class="snake-mask-title" id="snake-mask-title">🐍 準備OK！</div>
+              <div class="snake-mask-sub" id="snake-mask-sub">タップしてスタート</div>
+            </div>
           </div>
-        </div>
-        <div class="snake-dpad" id="snake-dpad">
-          <button type="button" class="snake-dpad-btn snake-dpad-up" data-dir="up">▲</button>
-          <button type="button" class="snake-dpad-btn snake-dpad-left" data-dir="left">◀</button>
-          <button type="button" class="snake-dpad-btn snake-dpad-down" data-dir="down">▼</button>
-          <button type="button" class="snake-dpad-btn snake-dpad-right" data-dir="right">▶</button>
+          <div class="snake-side-panel">
+            <div class="snake-lobby-status" id="snake-lobby-status">マッチング待機中...</div>
+            <div class="snake-score-bar">
+              <span>🍎 スコア: <strong id="snake-score">0</strong></span>
+              <span>🏆 BEST: <strong id="snake-best">0</strong></span>
+            </div>
+            <div class="snake-dpad" id="snake-dpad">
+              <button type="button" class="snake-dpad-btn snake-dpad-up" data-dir="up">▲</button>
+              <button type="button" class="snake-dpad-btn snake-dpad-left" data-dir="left">◀</button>
+              <button type="button" class="snake-dpad-btn snake-dpad-down" data-dir="down">▼</button>
+              <button type="button" class="snake-dpad-btn snake-dpad-right" data-dir="right">▶</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -5689,6 +5796,14 @@
         console.warn('[RTDB cleanup]', e && e.code, e && e.message);
       }
     };
+
+    window.__JS_SERVER_TIME_OFFSET__ = 0;
+    try {
+      rtdbOnValue(rtdbRef(rtdb, '.info/serverTimeOffset'), (snap) => {
+        const off = Number(snap.val());
+        if (Number.isFinite(off)) window.__JS_SERVER_TIME_OFFSET__ = off;
+      });
+    } catch (_) {}
 
     window.__JS_FIREBASE__ = {
       app,
@@ -7755,7 +7870,7 @@
         MOUND_HEIGHT: 3.80,
         CROWN_BASE_Y: 11.75,
         CROWN_AMP_Y: 1.85,
-        CROWN_SPEED: 1.65,
+        CROWN_SPEED: 2.20,
         FALL_RESPAWN_Y: -12.5,
         PLATE_TIERS: [
           { rIn: 10.0, rOut: 13.4, topOff: 1.45, thick: 1.25, count: 2, halfAng: 0.20, omega: 0.58 },
@@ -11860,10 +11975,12 @@
             crownMountainArenaGroup.add(bMesh);
             cmBumpers.push({
               x: bs.startX,
+              initX: bs.startX,
               minX: bs.minX,
               maxX: bs.maxX,
               linearSpeed: bs.speed,
               moveDir: bs.dir,
+              initDir: bs.dir,
               y: fy,
               z: bz,
               radius: 0.78,
@@ -12070,6 +12187,7 @@
             radialVel: 0,
             hitCooldown: 0,
             phase: idx * 1.68, // Alternate left/right timing (half of 3.36s cycle)
+            initPhase: idx * 1.68,
             mesh
           });
         });
@@ -12321,8 +12439,17 @@
           h.angle = h.initAngle;
           h.pivot.rotation.y = h.angle;
         }
+        for (let i = 0; i < cmBumpers.length; i++) {
+          const bp = cmBumpers[i];
+          if (bp.linearSpeed) {
+            bp.x = bp.initX;
+            bp.moveDir = bp.initDir;
+            bp.mesh.position.x = bp.x;
+          }
+        }
         for (let i = 0; i < cmExpanders.length; i++) {
           const ex = cmExpanders[i];
+          ex.phase = typeof ex.initPhase === 'number' ? ex.initPhase : (i * 1.68);
           ex.radius = ex.minR;
           ex.prevRadius = ex.minR;
           ex.radialVel = 0;
@@ -25264,15 +25391,21 @@
         if (gameState.currentStage !== 'lost_temple') return;
         const simActive = gameState.phase === 'playing' || gameState.phase === 'spectating' || gameState.phase === 'menu';
 
-        // Constant-speed left-right crown motion (clean turnaround at both ends!)
+        // Constant-speed left-right crown motion (exact server-time deterministic sync online!)
         if (simActive) {
-          ltCrownX += ltCrownDir * LT_CFG.CROWN_SPEED * dt;
-          if (ltCrownX >= LT_CFG.CROWN_AMP_X) {
-            ltCrownX = LT_CFG.CROWN_AMP_X;
-            ltCrownDir = -1;
-          } else if (ltCrownX <= -LT_CFG.CROWN_AMP_X) {
-            ltCrownX = -LT_CFG.CROWN_AMP_X;
-            ltCrownDir = 1;
+          if (online.active && (gameState.phase === 'playing' || gameState.phase === 'spectating')) {
+            const st = evalDeterministicPingPong(0, -LT_CFG.CROWN_AMP_X, LT_CFG.CROWN_AMP_X, LT_CFG.CROWN_SPEED, 1, gameState.elapsed);
+            ltCrownX = st.val;
+            ltCrownDir = st.dir;
+          } else {
+            ltCrownX += ltCrownDir * LT_CFG.CROWN_SPEED * dt;
+            if (ltCrownX >= LT_CFG.CROWN_AMP_X) {
+              ltCrownX = LT_CFG.CROWN_AMP_X;
+              ltCrownDir = -1;
+            } else if (ltCrownX <= -LT_CFG.CROWN_AMP_X) {
+              ltCrownX = -LT_CFG.CROWN_AMP_X;
+              ltCrownDir = 1;
+            }
           }
         }
         if (ltCrownGroup) {
@@ -26451,23 +26584,31 @@
         if (ttOnCorrectTileTimer > 0) ttOnCorrectTileTimer = Math.max(0, ttOnCorrectTileTimer - dt);
 
         if (simActive) {
-          ttCrownY += ttCrownDir * TT_CFG.CROWN_SPEED * dt;
+          const onlineSyncedT = online.active && (gameState.phase === 'playing' || gameState.phase === 'spectating');
           const minY = TT_CFG.CROWN_BASE_Y - TT_CFG.CROWN_AMP_Y;
           const maxY = TT_CFG.CROWN_BASE_Y + TT_CFG.CROWN_AMP_Y;
-          if (ttCrownY >= maxY) { ttCrownY = maxY; ttCrownDir = -1; }
-          else if (ttCrownY <= minY) { ttCrownY = minY; ttCrownDir = 1; }
+          if (onlineSyncedT) {
+            const cSt = evalDeterministicPingPong(TT_CFG.CROWN_BASE_Y, minY, maxY, TT_CFG.CROWN_SPEED, 1, gameState.elapsed);
+            ttCrownY = cSt.val;
+            ttCrownDir = cSt.dir;
+          } else {
+            ttCrownY += ttCrownDir * TT_CFG.CROWN_SPEED * dt;
+            if (ttCrownY >= maxY) { ttCrownY = maxY; ttCrownDir = -1; }
+            else if (ttCrownY <= minY) { ttCrownY = minY; ttCrownDir = 1; }
+          }
           if (ttCrownGroup) {
             ttCrownGroup.position.set(0, ttCrownY, 0);
-            ttCrownGroup.rotation.y += dt * 1.1;
+            ttCrownGroup.rotation.y = onlineSyncedT ? (gameState.elapsed * 1.1) : (ttCrownGroup.rotation.y + dt * 1.1);
           }
           if (ttDroneMesh) {
-            ttDroneMesh.position.y = TT_CFG.CROWN_BASE_Y + 1.8 + Math.sin(gameState.envTime * 2.1) * 0.55;
+            const dClock = onlineSyncedT ? gameState.elapsed : gameState.envTime;
+            ttDroneMesh.position.y = TT_CFG.CROWN_BASE_Y + 1.8 + Math.sin(dClock * 2.1) * 0.55;
             ttDroneMesh.lookAt(0, ttCrownY, 0);
           }
 
           for (let pi = 0; pi < ttBluePlates.length; pi++) {
             const p = ttBluePlates[pi];
-            p.angle += p.omega * dt;
+            p.angle = onlineSyncedT ? (p.omega * gameState.elapsed) : (p.angle + p.omega * dt);
             p.group.rotation.y = p.angle;
           }
 
@@ -26485,7 +26626,12 @@
             for (let arm = 0; arm < ttLifts.length; arm++) {
               const lf = ttLifts[arm];
               const prevX = lf.localX;
-              if (lf.pauseTimer > 0) {
+              if (onlineSyncedT) {
+                const lSt = evalDeterministicLiftX(lf.maxLocalX, TT_CFG.LIFT_SPEED, TT_CFG.LIFT_END_PAUSE, gameState.elapsed);
+                lf.localX = lSt.x;
+                lf.dir = lSt.dir;
+                lf.pauseTimer = lSt.pauseTimer;
+              } else if (lf.pauseTimer > 0) {
                 lf.pauseTimer = Math.max(0, lf.pauseTimer - dt);
               } else {
                 lf.localX += lf.dir * TT_CFG.LIFT_SPEED * dt;
@@ -26570,22 +26716,29 @@
         if (gameState.currentStage !== 'crown_mountain') return;
         const simActive = gameState.phase === 'playing' || gameState.phase === 'spectating' || gameState.phase === 'menu';
 
-        // 1) Constant-speed vertically oscillating golden crown (clean turnaround at top & bottom!)
+        const onlineSyncedCm = online.active && (gameState.phase === 'playing' || gameState.phase === 'spectating');
+        // 1) Constant-speed vertically oscillating golden crown (exact server-time deterministic sync online!)
         if (simActive) {
-          cmCrownY += cmCrownDir * CM_CFG.CROWN_SPEED * dt;
           const minY = CM_CFG.CROWN_BASE_Y - CM_CFG.CROWN_AMP_Y;
           const maxY = CM_CFG.CROWN_BASE_Y + CM_CFG.CROWN_AMP_Y;
-          if (cmCrownY >= maxY) {
-            cmCrownY = maxY;
-            cmCrownDir = -1;
-          } else if (cmCrownY <= minY) {
-            cmCrownY = minY;
-            cmCrownDir = 1;
+          if (onlineSyncedCm) {
+            const cSt = evalDeterministicPingPong(CM_CFG.CROWN_BASE_Y, minY, maxY, CM_CFG.CROWN_SPEED, 1, gameState.elapsed);
+            cmCrownY = cSt.val;
+            cmCrownDir = cSt.dir;
+          } else {
+            cmCrownY += cmCrownDir * CM_CFG.CROWN_SPEED * dt;
+            if (cmCrownY >= maxY) {
+              cmCrownY = maxY;
+              cmCrownDir = -1;
+            } else if (cmCrownY <= minY) {
+              cmCrownY = minY;
+              cmCrownDir = 1;
+            }
           }
         }
         if (cmCrownGroup) {
           cmCrownGroup.position.set(0, cmCrownY, CM_CFG.CROWN_Z);
-          cmCrownGroup.rotation.y += dt * 0.9;
+          cmCrownGroup.rotation.y = onlineSyncedCm ? (gameState.elapsed * 0.9) : (cmCrownGroup.rotation.y + dt * 0.9);
         }
 
         // 2) Conveyor texture scroll (+Z visual motion)
@@ -26607,7 +26760,7 @@
         if (simActive) {
           for (let i = 0; i < cmHammers.length; i++) {
             const h = cmHammers[i];
-            h.angle += h.omega * dt;
+            h.angle = onlineSyncedCm ? (h.initAngle + h.omega * gameState.elapsed) : (h.angle + h.omega * dt);
             h.pivot.rotation.y = h.angle;
           }
         }
@@ -26617,13 +26770,19 @@
           for (let i = 0; i < cmBumpers.length; i++) {
             const bp = cmBumpers[i];
             if (bp.linearSpeed) {
-              bp.x += bp.moveDir * bp.linearSpeed * dt;
-              if (bp.x >= bp.maxX) {
-                bp.x = bp.maxX;
-                bp.moveDir = -1;
-              } else if (bp.x <= bp.minX) {
-                bp.x = bp.minX;
-                bp.moveDir = 1;
+              if (onlineSyncedCm) {
+                const bSt = evalDeterministicPingPong(bp.initX, bp.minX, bp.maxX, bp.linearSpeed, bp.initDir, gameState.elapsed);
+                bp.x = bSt.val;
+                bp.moveDir = bSt.dir;
+              } else {
+                bp.x += bp.moveDir * bp.linearSpeed * dt;
+                if (bp.x >= bp.maxX) {
+                  bp.x = bp.maxX;
+                  bp.moveDir = -1;
+                } else if (bp.x <= bp.minX) {
+                  bp.x = bp.minX;
+                  bp.moveDir = 1;
+                }
               }
               bp.mesh.position.x = bp.x;
             }
@@ -26636,7 +26795,9 @@
           if (ex.hitCooldown > 0) ex.hitCooldown = Math.max(0, ex.hitCooldown - dt);
           ex.prevRadius = ex.radius;
           if (simActive) {
-            ex.phase = (ex.phase + dt) % 3.36;
+            ex.phase = onlineSyncedCm
+              ? (((typeof ex.initPhase === 'number' ? ex.initPhase : (i * 1.68)) + gameState.elapsed) % 3.36)
+              : ((ex.phase + dt) % 3.36);
             let k = 0;
             if (ex.phase < 1.60) {
               k = 0;
@@ -28503,7 +28664,7 @@
         return 'normal';
       }
 
-      // QMP formula: initial 0, reference (EV=0) = 10000, sub-stepped recalculation to prevent single-match overshoot/crash
+      // QMP formula: initial 0, reference (EV=0) = 10000, unclamped continuous recalculation (exact integral of dQ/dt = ±2^(-(Q-10000)/1500))
       function calcNextQmp(oldQmp, playerCount, isVictory, weightMult = 1.0) {
         const startQmp = Number.isFinite(oldQmp) && oldQmp >= 0 ? oldQmp : 0;
         const n = Math.max(2, playerCount);
@@ -28511,20 +28672,14 @@
         const baseWin = baseLose * (n - 1);
         const mult = Number.isFinite(weightMult) && weightMult > 0 ? weightMult : 1.0;
         const totalBase = (isVictory ? baseWin : baseLose) * mult;
-        const steps = THREE.MathUtils.clamp(Math.ceil(totalBase / 10), 16, 2000);
-        const stepBase = totalBase / steps;
-        let cur = startQmp;
-        for (let i = 0; i < steps; i++) {
-          const d = (cur - 10000) / 1500; // Equilibrium reference at 10000
-          const factor = THREE.MathUtils.clamp(Math.pow(2, -d), 0.25, 3.0);
-          if (isVictory) {
-            cur += stepBase * factor;
-          } else {
-            cur = Math.max(0, cur - stepBase / factor);
-            if (cur <= 0) break;
-          }
-        }
-        let nextQmp = Math.max(0, Math.round(cur));
+        const REF = 10000;
+        const SCALE = 1500;
+        const inc = (totalBase * Math.LN2) / SCALE;
+        const d0 = (startQmp - REF) / SCALE;
+        const rawNext = isVictory
+          ? (REF + SCALE * Math.log2(Math.pow(2, d0) + inc))
+          : (REF - SCALE * Math.log2(Math.pow(2, -d0) + inc));
+        let nextQmp = Number.isFinite(rawNext) ? Math.max(0, Math.round(rawNext)) : startQmp;
         if (isVictory && nextQmp <= startQmp) {
           nextQmp = startQmp + 1;
         } else if (!isVictory && startQmp > 0 && nextQmp >= startQmp) {
@@ -31496,8 +31651,52 @@
         syncDeltaElapsed: 0,
         syncDeltaLower: 0,
         syncDeltaUpper: 0,
+        matchStartAt: 0,
         pendingQmpBet: null
       };
+
+      function getServerNow() {
+        return Date.now() + (Number(window.__JS_SERVER_TIME_OFFSET__) || 0);
+      }
+
+      function evalDeterministicPingPong(startVal, minVal, maxVal, speed, dir0, tSec) {
+        const span = maxVal - minVal;
+        if (span <= 1e-6 || speed <= 0 || tSec <= 0) {
+          return { val: startVal, dir: dir0 >= 0 ? 1 : -1 };
+        }
+        const clamped = THREE.MathUtils.clamp(startVal, minVal, maxVal);
+        const p0 = dir0 >= 0 ? (clamped - minVal) : (2.0 * span - (clamped - minVal));
+        const period = 2.0 * span;
+        const u = ((p0 + speed * tSec) % period + period) % period;
+        if (u <= span) {
+          return { val: minVal + u, dir: 1 };
+        }
+        return { val: maxVal - (u - span), dir: -1 };
+      }
+
+      function evalDeterministicLiftX(maxX, speed, pauseDur, tSec) {
+        if (maxX <= 1e-6 || speed <= 0 || tSec <= 0) {
+          return { x: 0, dir: 1, pauseTimer: 0 };
+        }
+        const tFirst = maxX / speed;
+        if (tSec <= tFirst) {
+          return { x: speed * tSec, dir: 1, pauseTimer: 0 };
+        }
+        const tLeg = (2.0 * maxX) / speed;
+        const halfC = pauseDur + tLeg;
+        const fullC = 2.0 * halfC;
+        const u = ((tSec - tFirst) % fullC + fullC) % fullC;
+        if (u < pauseDur) {
+          return { x: maxX, dir: -1, pauseTimer: pauseDur - u };
+        }
+        if (u < halfC) {
+          return { x: maxX - (u - pauseDur) * speed, dir: -1, pauseTimer: 0 };
+        }
+        if (u < halfC + pauseDur) {
+          return { x: -maxX, dir: 1, pauseTimer: (halfC + pauseDur) - u };
+        }
+        return { x: -maxX + (u - halfC - pauseDur) * speed, dir: 1, pauseTimer: 0 };
+      }
 
       const party = {
         active: false,
@@ -32122,10 +32321,12 @@
           if (list.length < 2) {
             waitMsg.textContent = '他のプレイヤーを待っています...（2人以上で15秒後に自動開始）';
           } else if (online.roomData && online.roomData.quickStartAt) {
-            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - Date.now()) / 1000));
-            waitMsg.textContent = `⚡ クイックマッチ開始まで あと ${remain} 秒！`;
+            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - getServerNow()) / 1000));
+            waitMsg.textContent = remain > 0
+              ? `⚡ クイックマッチ開始まで あと ${remain} 秒！`
+              : '⚡ まもなく開始します…';
           } else {
-            waitMsg.textContent = '⚡ まもなく15秒カウントダウンを開始します...';
+            waitMsg.textContent = '⚡ まもなく開始します…';
           }
           if (btnSnake) btnSnake.style.display = 'block';
         } else if (online.isHost) {
@@ -33962,6 +34163,7 @@
                 ? online.roomData.stageCatProb
                 : getCategoryProbFromWeight(curWeight, chosenStage))
             : (isRaceStage(chosenStage) ? (3 / 9) : (6 / 9));
+          const matchStartAt = getServerNow() + 3400;
           const startPayload = {
             status: 'countdown',
             stage: chosenStage,
@@ -33969,6 +34171,7 @@
             stageCatProb: chosenCatProb,
             round: nextRound,
             seed,
+            matchStartAt,
             matchPlayerCount: matchCnt,
             winnerId: null,
             winnerIds: null,
@@ -34283,9 +34486,21 @@
 
         sendMyOnlineState(true, true);
 
-        gameState.phase = 'countdown';
-        gameState.countdownTimer = 2.7;
-        gameState.lastCountdownInt = 4;
+        online.matchStartAt = (typeof roomData.matchStartAt === 'number' && roomData.matchStartAt > 0)
+          ? roomData.matchStartAt
+          : (getServerNow() + 2700);
+        const initRemainSec = (online.matchStartAt - getServerNow()) / 1000;
+        if (initRemainSec <= 0) {
+          gameState.phase = 'playing';
+          gameState.elapsed = Math.max(0, -initRemainSec);
+          gameState.countdownTimer = 0;
+          gameState.lastCountdownInt = 0;
+          showCountdownPop('GO!');
+        } else {
+          gameState.phase = 'countdown';
+          gameState.countdownTimer = initRemainSec;
+          gameState.lastCountdownInt = Math.max(1, Math.min(4, Math.ceil(initRemainSec) + 1));
+        }
         updatePauseButtonVisibility();
         updateOnlineHud();
         sfx.resetAudio('playing');
@@ -34359,16 +34574,21 @@
           const fresh = getFreshPlayersList();
           const waitMsg = document.getElementById('lobby-wait-msg');
           if (fresh.length >= 2 && online.roomData.quickStartAt) {
-            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - Date.now()) / 1000));
-            if (waitMsg) waitMsg.textContent = `⚡ クイックマッチ開始まで あと ${remain} 秒！`;
+            const srvNow = getServerNow();
+            const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - srvNow) / 1000));
+            if (waitMsg) {
+              waitMsg.textContent = remain > 0
+                ? `⚡ クイックマッチ開始まで あと ${remain} 秒！`
+                : '⚡ まもなく開始します…';
+            }
             if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
-            if (online.isHost && Date.now() >= online.roomData.quickStartAt && !online.busy) {
+            if (online.isHost && srvNow >= online.roomData.quickStartAt && !online.busy) {
               hostStartOnlineMatch();
             }
           } else if (online.isHost) {
             if (fresh.length >= 2 && !online.roomData.quickStartAt) {
               fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-                quickStartAt: Date.now() + 15000,
+                quickStartAt: getServerNow() + 15000,
                 updatedAt: Date.now()
               }).catch(() => {});
             } else if (fresh.length < 2 && online.roomData.quickStartAt) {
@@ -35200,6 +35420,7 @@
 
         online.active = false;
         online.isHost = false;
+        online.matchStartAt = 0;
         online.isLocalMode = false;
         online.roomCode = null;
         online.roomData = null;
@@ -37369,7 +37590,18 @@
         if (isActionHeld('camRight')) gameState.camYaw -= 2.1 * camSens * dt;
 
         if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
-          gameState.elapsed += dt;
+          if (online.active && online.matchStartAt > 0) {
+            const targetElapsed = Math.max(0, (getServerNow() - online.matchStartAt) / 1000);
+            const errE = targetElapsed - gameState.elapsed;
+            if (Math.abs(errE) > 0.35) {
+              gameState.elapsed = targetElapsed;
+            } else {
+              gameState.elapsed += dt + errE * Math.min(1, dt * 8.0);
+              if (gameState.elapsed < 0) gameState.elapsed = 0;
+            }
+          } else {
+            gameState.elapsed += dt;
+          }
         }
         if (gameState.currentStage === 'jump_showdown') {
           if (gameState.phase === 'playing' || gameState.phase === 'spectating') {
@@ -37485,21 +37717,39 @@
           }
         }
 
+        const onlineAnalyticCycle = online.active && online.matchStartAt > 0 && (gameState.phase === 'playing' || gameState.phase === 'spectating');
+        const elapsedBaseSub = Math.max(0, gameState.elapsed - dt);
         for (let s = 0; s < SUBSTEPS; s++) {
-          // 1) Advance rotating bars (Jump Showdown only)
+          const tSub = elapsedBaseSub + (s + 1) * subDt;
+          // 1) Advance rotating bars (Jump Showdown only — analytic integral online for zero drift!)
           if (gameState.currentStage === 'jump_showdown') {
-            gameState.lowerAngle -= gameState.lowerOmega * subDt;
-            gameState.upperAngle -= gameState.upperOmega * subDt;
+            if (onlineAnalyticCycle) {
+              const lSpan = BAR_CFG.LOWER_OMEGA_MAX - BAR_CFG.LOWER_OMEGA_MIN;
+              const uSpan = BAR_CFG.UPPER_OMEGA_MAX - BAR_CFG.UPPER_OMEGA_MIN;
+              gameState.lowerAngle = -(BAR_CFG.LOWER_OMEGA_MAX * tSub - lSpan * 115.0 * (1 - Math.exp(-tSub / 115.0)));
+              gameState.upperAngle = Math.PI * 0.22 - (BAR_CFG.UPPER_OMEGA_MAX * tSub - uSpan * 160.0 * (1 - Math.exp(-tSub / 160.0)));
+            } else {
+              gameState.lowerAngle -= gameState.lowerOmega * subDt;
+              gameState.upperAngle -= gameState.upperOmega * subDt;
+            }
           }
           if (gameState.currentStage === 'roll_off') {
             for (let di = 0; di < rollOffDrums.length; di++) {
               const d = rollOffDrums[di];
-              d.angle += d.dir * gameState.roOmega * subDt;
+              if (onlineAnalyticCycle) {
+                d.angle = d.dir * (RO_CFG.OMEGA_MIN * tSub + 0.5 * RO_CFG.OMEGA_ACCEL * tSub * tSub);
+              } else {
+                d.angle += d.dir * gameState.roOmega * subDt;
+              }
               d.pivot.rotation.x = d.angle;
             }
           }
           if (gameState.currentStage === 'hex_a_ring' && hrDrumPivot) {
-            gameState.hrAngle = normalizeAngle2Pi(gameState.hrAngle + HR_CFG.DIR * gameState.hrOmega * subDt);
+            if (onlineAnalyticCycle) {
+              gameState.hrAngle = normalizeAngle2Pi(HR_CFG.DIR * gameState.hrOmega * tSub);
+            } else {
+              gameState.hrAngle = normalizeAngle2Pi(gameState.hrAngle + HR_CFG.DIR * gameState.hrOmega * subDt);
+            }
             hrDrumPivot.rotation.x = gameState.hrAngle;
             if (hrMidDrumPivot) {
               hrMidDrumPivot.rotation.x = getHrLayerAngle(1);
@@ -42149,9 +42399,13 @@
 
       function updateCountdown(dt) {
         if (gameState.phase !== 'countdown') return;
-        gameState.countdownTimer -= dt;
+        if (online.active && online.matchStartAt > 0) {
+          gameState.countdownTimer = (online.matchStartAt - getServerNow()) / 1000;
+        } else {
+          gameState.countdownTimer -= dt;
+        }
         const currentInt = Math.ceil(gameState.countdownTimer);
-        if (currentInt < gameState.lastCountdownInt && currentInt >= 1) {
+        if (currentInt <= 3 && currentInt >= 1 && currentInt < gameState.lastCountdownInt) {
           gameState.lastCountdownInt = currentInt;
           showCountdownPop(String(currentInt));
           sfx.resumeAll();
@@ -42159,6 +42413,9 @@
         }
         if (gameState.countdownTimer <= 0) {
           gameState.phase = 'playing';
+          if (online.active && online.matchStartAt > 0) {
+            gameState.elapsed = Math.max(0, (getServerNow() - online.matchStartAt) / 1000);
+          }
           showCountdownPop('GO!');
           sfx.unlock();
           sfx.resumeAll();
@@ -43807,17 +44064,9 @@
               }
             }
             const head = snakeState.body[0];
-            const nx = head.x + snakeState.dir.x;
-            const ny = head.y + snakeState.dir.y;
+            const nx = (head.x + snakeState.dir.x + SNAKE_GRID) % SNAKE_GRID;
+            const ny = (head.y + snakeState.dir.y + SNAKE_GRID) % SNAKE_GRID;
             const willEat = Boolean(snakeState.food && nx === snakeState.food.x && ny === snakeState.food.y);
-
-            if (nx < 0 || nx >= SNAKE_GRID || ny < 0 || ny >= SNAKE_GRID) {
-              snakeState.mode = 'gameover';
-              sfx.playBarHit(6.5);
-              updateSnakeHUD();
-              renderSnakeCanvas();
-              return;
-            }
             const checkLen = willEat ? snakeState.body.length : snakeState.body.length - 1;
             let hitSelf = false;
             for (let i = 0; i < checkLen; i++) {
