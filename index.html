@@ -7728,6 +7728,8 @@
       let ttHeadClearGrace = 0;
       let ttOnCorrectTileTimer = 0;
       let ttDroneMesh = null;
+      let ttLowGravGroup = null;
+      let ttLowGravZones = [];
       let ttMyCorrectTiles = new Set();
       let ttDeathCount = 0;
 
@@ -7751,8 +7753,8 @@
         MOUND_BASE_R: 12.2,
         MOUND_TOP_R: 5.4,
         MOUND_HEIGHT: 3.80,
-        CROWN_BASE_Y: 10.55,
-        CROWN_AMP_Y: 1.55,
+        CROWN_BASE_Y: 11.75,
+        CROWN_AMP_Y: 1.85,
         CROWN_SPEED: 1.65,
         FALL_RESPAWN_Y: -12.5,
         PLATE_TIERS: [
@@ -8700,12 +8702,118 @@
         ltLowGravGroup.visible = true;
       }
 
+      function rebuildTipToeLowGravZones() {
+        if (!ttLowGravGroup) {
+          ttLowGravGroup = new THREE.Group();
+          scene.add(ttLowGravGroup);
+        }
+        while (ttLowGravGroup.children.length > 0) {
+          const ch = ttLowGravGroup.children[0];
+          ttLowGravGroup.remove(ch);
+        }
+        ttLowGravZones = [];
+
+        if (gameState.currentStage !== 'tip_toe_finale' || !gameState.lowGravity) {
+          ttLowGravGroup.visible = false;
+          return;
+        }
+
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const boxMat = new THREE.MeshBasicMaterial({
+          color: 0x006eff,
+          transparent: true,
+          opacity: 0.22,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+        const edgeMat = new THREE.LineBasicMaterial({
+          color: 0x33bbff,
+          transparent: true,
+          opacity: 0.78
+        });
+
+        const addZone = (xMin, xMax, zMin, zMax, yMin = -10.0, yMax = 30.0) => {
+          const xa = Math.min(xMin, xMax);
+          const xb = Math.max(xMin, xMax);
+          const za = Math.min(zMin, zMax);
+          const zb = Math.max(zMin, zMax);
+          if (xb - xa < 0.05 || zb - za < 0.05) return;
+          ttLowGravZones.push({ xMin: xa, xMax: xb, zMin: za, zMax: zb, yMin, yMax });
+          const g = new THREE.Group();
+          const m = new THREE.Mesh(boxGeo, boxMat);
+          m.renderOrder = 2;
+          g.add(m);
+          g.add(new THREE.LineSegments(edgeGeo, edgeMat));
+          g.scale.set(xb - xa, yMax - yMin, zb - za);
+          g.position.set((xa + xb) * 0.5, (yMin + yMax) * 0.5, (za + zb) * 0.5);
+          ttLowGravGroup.add(g);
+        };
+
+        const addArmZone = (arm, lxA, lxB, lzA, lzB, yMin = -10.0, yMax = 28.0) => {
+          const p1 = ttArmLocalToWorld(arm, lxA, lzA);
+          const p2 = ttArmLocalToWorld(arm, lxB, lzB);
+          addZone(p1.x, p2.x, p1.z, p2.z, yMin, yMax);
+        };
+
+        const hasLift = Boolean(gameState.ttLiftEnabled);
+        const ch = TT_CFG.CENTER_HALF;
+        const rampLen = TT_CFG.RAMP_LEN;
+        const halfBridgeW = (TT_CFG.COLS * TT_CFG.TILE_STEP) * 0.5;
+        const halfTile = TT_CFG.TILE_SIZE * 0.5;
+        const splitRow = TT_CFG.LIFT_SPLIT_ROW;
+
+        // 1) Central Goal Area (ALWAYS low gravity: center square + all 4 entrance ramps)
+        addZone(-ch, ch, -ch, ch, -6.0, 36.0);
+        for (let arm = 0; arm < 4; arm++) {
+          addArmZone(arm, -halfBridgeW, halfBridgeW, ch, ch + rampLen, -6.0, 28.0);
+        }
+
+        // 2) First half: randomly Right (+1) or Left (-1) only; Second half: opposite side only; Lift area: ALWAYS full width
+        const rand = () => (online.active ? nextMatchRand() : Math.random());
+        const firstHalfSide = rand() < 0.5 ? 1 : -1;
+        const secondHalfSide = -firstHalfSide;
+
+        const lzFirstMax = getTtRowLocalZ(0, hasLift) + halfTile;
+        const lzFirstMin = getTtRowLocalZ(splitRow - 1, hasLift) - halfTile;
+        const lzSecondMax = getTtRowLocalZ(splitRow, hasLift) + halfTile;
+        const lzSecondMin = getTtRowLocalZ(TT_CFG.ROWS - 1, hasLift) - halfTile;
+
+        for (let arm = 0; arm < 4; arm++) {
+          // First half (rows 0 .. splitRow - 1): right OR left side only
+          const fLxA = firstHalfSide > 0 ? 0 : -halfBridgeW;
+          const fLxB = firstHalfSide > 0 ? halfBridgeW : 0;
+          addArmZone(arm, fLxA, fLxB, lzFirstMin, lzFirstMax, -10.0, 28.0);
+
+          // Second half (rows splitRow .. ROWS - 1): opposite side of first half only
+          const sLxA = secondHalfSide > 0 ? 0 : -halfBridgeW;
+          const sLxB = secondHalfSide > 0 ? halfBridgeW : 0;
+          addArmZone(arm, sLxA, sLxB, lzSecondMin, lzSecondMax, -10.0, 28.0);
+
+          // Lift area (when lift is enabled): ALWAYS full width
+          if (hasLift && lzFirstMin > lzSecondMax + 0.1) {
+            addArmZone(arm, -halfBridgeW, halfBridgeW, lzSecondMax, lzFirstMin, -10.0, 28.0);
+          }
+        }
+
+        ttLowGravGroup.visible = true;
+      }
+
       function isInLowGravityZone(x, y, z) {
         if (!gameState.lowGravity) return false;
         if (gameState.currentStage === 'lost_temple') {
           for (let i = 0; i < ltLowGravZones.length; i++) {
             const lz = ltLowGravZones[i];
             if (x >= lz.xMin && x <= lz.xMax && z >= lz.zMin && z <= lz.zMax && y >= lz.yMin && y <= lz.yMax) {
+              return true;
+            }
+          }
+          return false;
+        }
+        if (gameState.currentStage === 'tip_toe_finale') {
+          for (let i = 0; i < ttLowGravZones.length; i++) {
+            const tz = ttLowGravZones[i];
+            if (x >= tz.xMin && x <= tz.xMax && z >= tz.zMin && z <= tz.zMax && y >= tz.yMin && y <= tz.yMax) {
               return true;
             }
           }
@@ -25861,13 +25969,6 @@
           orb.position.set(Math.cos(ang) * 1.24, 1.48, Math.sin(ang) * 1.24);
           ttCrownGroup.add(orb);
         }
-        // Warm glowing crown aura sphere
-        const auraMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(2.65, 20, 16),
-          new THREE.MeshBasicMaterial({ color: 0xffc436, transparent: true, opacity: 0.22, depthWrite: false })
-        );
-        auraMesh.position.y = 0.25;
-        ttCrownGroup.add(auraMesh);
         ttCrownGroup.position.set(0, TT_CFG.CROWN_BASE_Y, 0);
         tipToeArenaGroup.add(ttCrownGroup);
 
@@ -26257,6 +26358,7 @@
           t.mesh.position.set(wp.x, -TT_CFG.TILE_THICKNESS * 0.5, wp.z);
           t.mesh.rotation.set(0, 0, 0);
         }
+        rebuildTipToeLowGravZones();
       }
 
       function respawnPlayerOnTipToe() {
@@ -29318,6 +29420,7 @@
         slideSurfaceType: 'water',
         waterSlideSoundTimer: 0,
         warpCooldown: 0,
+        crownUnderAssistTimer: 0,
         tumbleTimer: 0,
         tumbleLanded: false,
         tumbleSpinX: 0,
@@ -37343,6 +37446,7 @@
         if (player.lowerHitCooldown > 0) player.lowerHitCooldown -= dt;
         if (player.upperHitCooldown > 0) player.upperHitCooldown -= dt;
         if (player.warpCooldown > 0) player.warpCooldown = Math.max(0, player.warpCooldown - dt);
+        if (player.crownUnderAssistTimer > 0) player.crownUnderAssistTimer = Math.max(0, player.crownUnderAssistTimer - dt);
         if (player.jumpBuffer > 0) player.jumpBuffer -= dt;
         if (player.coyoteTimer > 0) player.coyoteTimer -= dt;
         if (player.slopeJumpTimer > 0) player.slopeJumpTimer = Math.max(0, player.slopeJumpTimer - dt);
@@ -37580,7 +37684,8 @@
                   const toCd = Math.hypot(toCx, toCz);
                   const facingDot = toCd > 1e-4 ? ((toCx / toCd) * dFwdX + (toCz / toCd) * dFwdZ) : 1.0;
                   const handToCrownXZ = Math.hypot(dHandX - cX, dHandZ - cZ);
-                  if (facingDot >= 0.30 && handToCrownXZ <= 1.65 + 0.55) {
+                  const underOk = player.crownUnderAssistTimer > 0 && toCd <= 1.48 + PLAYER_CFG.RADIUS + 0.45;
+                  if ((facingDot >= 0.30 && handToCrownXZ <= 1.65 + 0.55) || underOk) {
                     if (isTtCrown) triggerTipToeWin();
                     else if (isLtCrown) triggerLostTempleWin();
                     else triggerCrownMountainWin();
@@ -37751,7 +37856,8 @@
                     const toCd = Math.hypot(toCx, toCz);
                     const facingDot = toCd > 1e-4 ? ((toCx / toCd) * fwdX + (toCz / toCd) * fwdZ) : 1.0;
                     const handToCrownXZ = Math.hypot(handX - cX, handZ - cZ);
-                    if (facingDot >= 0.35 && handToCrownXZ <= 1.60 + 0.45) {
+                    const underOk = player.crownUnderAssistTimer > 0 && toCd <= 1.48 + PLAYER_CFG.RADIUS + 0.40;
+                    if ((facingDot >= 0.35 && handToCrownXZ <= 1.60 + 0.45) || underOk) {
                       if (isTtC) triggerTipToeWin();
                       else if (isLtC) triggerLostTempleWin();
                       else triggerCrownMountainWin();
@@ -38245,6 +38351,52 @@
           player.x += player.vx * subDt;
           player.y += player.vy * subDt;
           player.z += player.vz * subDt;
+
+          // Crown underneath jump-grab assist: if holding Grab while rising directly beneath the Crown,
+          // slide smoothly sideways out from under it and face toward the Crown so you grab cleanly instead of head-bonking!
+          const crownGrabHeldSub = !online.spectating && Boolean(isActionHeld('grab') || player.touchGrabHeld || gamepadInput.grabHeld);
+          if (
+            crownGrabHeldSub &&
+            (gameState.currentStage === 'crown_mountain' || gameState.currentStage === 'lost_temple' || gameState.currentStage === 'tip_toe_finale')
+          ) {
+            const isTtCA = gameState.currentStage === 'tip_toe_finale';
+            const isLtCA = gameState.currentStage === 'lost_temple';
+            const cX = isTtCA ? 0 : (isLtCA ? ltCrownX : 0);
+            const cY = isTtCA ? ttCrownY : (isLtCA ? LT_CFG.CROWN_Y : cmCrownY);
+            const cZ = isTtCA ? 0 : (isLtCA ? LT_CFG.CROWN_Z : CM_CFG.CROWN_Z);
+            const cRad = isLtCA ? 1.45 : 1.48;
+            const cBot = cY - 0.85;
+            const capHNow = (player.diveActive || player.waterSlideActive) ? PLAYER_CFG.HEIGHT_DIVE : PLAYER_CFG.HEIGHT_STAND;
+            const dxC = player.x - cX;
+            const dzC = player.z - cZ;
+            const distC = Math.hypot(dxC, dzC);
+            if (player.vy > -2.5 && player.y + capHNow >= cBot - 0.55 && player.y < cBot + 0.55 && distC < cRad + PLAYER_CFG.RADIUS) {
+              player.crownUnderAssistTimer = 0.28;
+              let sx, sz;
+              if (distC > 0.35) {
+                sx = dxC / distC;
+                sz = dzC / distC;
+              } else {
+                sx = -Math.sin(player.facing);
+                sz = -Math.cos(player.facing);
+              }
+              const need = (cRad + PLAYER_CFG.RADIUS + 0.03) - distC;
+              const slideStep = Math.min(need, 12.0 * subDt);
+              player.x += sx * slideStep;
+              player.z += sz * slideStep;
+            }
+            if (player.crownUnderAssistTimer > 0) {
+              const toCx = cX - player.x;
+              const toCz = cZ - player.z;
+              if (Math.hypot(toCx, toCz) > 1e-4) {
+                const targetF = Math.atan2(toCx, toCz);
+                let diffF = targetF - player.facing;
+                while (diffF > Math.PI) diffF -= Math.PI * 2;
+                while (diffF < -Math.PI) diffF += Math.PI * 2;
+                player.facing += THREE.MathUtils.clamp(diffF, -22.0 * subDt, 22.0 * subDt);
+              }
+            }
+          }
 
           const distCenter = Math.hypot(player.x, player.z);
           if (gameState.currentStage === 'jump_showdown') {
@@ -38895,7 +39047,7 @@
                 collideSphereExpander(player, pRad, pCapH, ex.x, cy, ex.z, ex.radius, 0, 0, list);
               }
 
-              // 5) Solid Golden Crown body collision (extended super tall upward so players cannot stand on / vault over it!)
+              // 5) Solid Golden Crown body collision (extended super tall upward; slides sideways if holding Grab from underneath!)
               if (cmCrownGroup) {
                 const cBot = cmCrownY - 0.85;
                 const cTop = cmCrownY + 24.0;
@@ -38907,7 +39059,19 @@
                     bestCrownC = c;
                   }
                 }
-                if (bestCrownC) list.push(bestCrownC);
+                if (bestCrownC) {
+                  if (crownGrabHeldSub && bestCrownC.ny < -0.25) {
+                    player.crownUnderAssistTimer = 0.28;
+                    const dx = player.x;
+                    const dz = player.z - CM_CFG.CROWN_Z;
+                    const dd = Math.hypot(dx, dz);
+                    const sx = dd > 0.35 ? (dx / dd) : -Math.sin(player.facing);
+                    const sz = dd > 0.35 ? (dz / dd) : -Math.cos(player.facing);
+                    list.push({ nx: sx, ny: 0, nz: sz, pen: Math.max(bestCrownC.pen, 0.08) });
+                  } else {
+                    list.push(bestCrownC);
+                  }
+                }
               }
             } else if (stg === 'lost_temple') {
               // 1) All flat floors (Start deck, 5x5 rooms, Conveyor belts, Submerged Water Floor)
@@ -39028,7 +39192,7 @@
                 }
               }
 
-              // 5) Solid Golden Crown body collision (extended super tall upward)
+              // 5) Solid Golden Crown body collision (extended super tall upward; slides sideways if holding Grab from underneath!)
               if (ltCrownGroup) {
                 const cBot = LT_CFG.CROWN_Y - 0.85;
                 const cTop = LT_CFG.CROWN_Y + 24.0;
@@ -39040,7 +39204,19 @@
                     bestCrownC = c;
                   }
                 }
-                if (bestCrownC) list.push(bestCrownC);
+                if (bestCrownC) {
+                  if (crownGrabHeldSub && bestCrownC.ny < -0.25) {
+                    player.crownUnderAssistTimer = 0.28;
+                    const dx = player.x - ltCrownX;
+                    const dz = player.z - LT_CFG.CROWN_Z;
+                    const dd = Math.hypot(dx, dz);
+                    const sx = dd > 0.35 ? (dx / dd) : -Math.sin(player.facing);
+                    const sz = dd > 0.35 ? (dz / dd) : -Math.cos(player.facing);
+                    list.push({ nx: sx, ny: 0, nz: sz, pen: Math.max(bestCrownC.pen, 0.08) });
+                  } else {
+                    list.push(bestCrownC);
+                  }
+                }
               }
 
               // 5B) Static curved room corners (corridor & conveyor rooms)
@@ -39288,17 +39464,27 @@
                 }
               }
 
-              // 6) Solid Golden Crown body collider
+              // 6) Solid Golden Crown body collider (same cylinder dimensions as CM/LT; slides sideways if holding Grab from underneath!)
               if (ttCrownGroup) {
-                const cBot = ttCrownY - 0.95;
+                const cBot = ttCrownY - 0.85;
                 const cTop = ttCrownY + 24.0;
-                const cRad = 1.65;
+                const cRad = 1.48;
                 let bestCrownC = null;
                 for (let k = 0; k < sampleOffsets.length; k++) {
                   const c = contactSphereVsCylinder(player.x, player.y + sampleOffsets[k], player.z, pRad, 0, 0, cBot, cTop, cRad);
                   if (c && (!bestCrownC || c.pen > bestCrownC.pen)) bestCrownC = c;
                 }
-                if (bestCrownC) list.push(bestCrownC);
+                if (bestCrownC) {
+                  if (crownGrabHeldSub && bestCrownC.ny < -0.25) {
+                    player.crownUnderAssistTimer = 0.28;
+                    const dd = Math.hypot(player.x, player.z);
+                    const sx = dd > 0.35 ? (player.x / dd) : -Math.sin(player.facing);
+                    const sz = dd > 0.35 ? (player.z / dd) : -Math.cos(player.facing);
+                    list.push({ nx: sx, ny: 0, nz: sz, pen: Math.max(bestCrownC.pen, 0.08) });
+                  } else {
+                    list.push(bestCrownC);
+                  }
+                }
               }
             }
 
@@ -44643,6 +44829,10 @@
             sfx.unlock();
             gameState.lowGravity = btn.dataset.val === 'on';
             applySettingChange();
+            if (gameState.phase === 'menu' && !online.active) {
+              if (gameState.currentStage === 'tip_toe_finale') rebuildTipToeLowGravZones();
+              else if (gameState.currentStage === 'lost_temple') rebuildLostTempleLowGravZones();
+            }
           });
         });
 
@@ -45962,10 +46152,13 @@
 
         const hideQuickBg = online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby';
         if (lowGravZoneMesh) {
-          lowGravZoneMesh.visible = Boolean(gameState.lowGravity) && !hideQuickBg && gameState.currentStage !== 'lost_temple';
+          lowGravZoneMesh.visible = Boolean(gameState.lowGravity) && !hideQuickBg && gameState.currentStage !== 'lost_temple' && gameState.currentStage !== 'tip_toe_finale';
         }
         if (ltLowGravGroup) {
           ltLowGravGroup.visible = Boolean(gameState.lowGravity) && !hideQuickBg && gameState.currentStage === 'lost_temple';
+        }
+        if (ttLowGravGroup) {
+          ttLowGravGroup.visible = Boolean(gameState.lowGravity) && !hideQuickBg && gameState.currentStage === 'tip_toe_finale';
         }
 
         // Low-gravity zone active effects: slow BGM tempo & blue screen tint
