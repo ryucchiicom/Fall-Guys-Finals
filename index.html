@@ -3825,10 +3825,10 @@
     /* ================= PLAYER 6-DIGIT ID, RECORD MANAGER HEADERS & LOBBY SNAKE GAME ================= */
     .online-status-pills {
       display: flex;
+      flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 10px;
     }
 
@@ -16735,41 +16735,84 @@
             const lx = p.x - inst.roomX;
             const lz = p.z - inst.roomZ;
             const r = Math.hypot(lx, lz);
-            if (r > inst.bladeOutR + pRad + 0.3) return;
-            if (p.y > inst.fanTopY + 0.16 || p.y + pCapH < inst.fanTopY - inst.bladeThick - 0.15) return;
+            if (r > inst.bladeOutR + pRad + 0.35) return;
+            if (p.y > inst.fanTopY + 0.35 || p.y + pCapH < LT_CFG.WATER_FLOOR_Y - 0.15) return;
 
             // Tangential velocity of rotating fan at player's (lx, lz): omegaVec(0, w, 0) x (lx, 0, lz) = (w*lz, 0, -w*lx)
             const surfVx = inst.omega * lz;
             const surfVz = -inst.omega * lx;
+            const fanBotY = inst.fanTopY - inst.bladeThick;
+            const sOffs = pCapH > pRad * 2.15
+              ? [pRad, pCapH * 0.5, pCapH - pRad]
+              : [pRad, Math.max(pRad, pCapH - pRad)];
 
-            let onFan = false;
-            if (r <= inst.hubR + pRad * 0.5) {
-              onFan = true;
-            } else if (r >= inst.ringInR - pRad * 0.45 && r <= inst.ringOutR + pRad * 0.45) {
-              onFan = true;
-            } else if (r >= inst.ringOutR - 0.15 && r <= inst.bladeOutR + pRad * 0.55) {
-              // Check angular distance to nearest of the 4 blades (local angle = atan2(-lz, lx) - fanAngle)
-              const worldAng = Math.atan2(-lz, lx);
-              let rel = worldAng - inst.fanAngle;
-              // Fold modulo PI/2 into [-PI/4, +PI/4]
-              const quarter = Math.PI * 0.5;
-              rel = ((rel % quarter) + quarter * 1.5) % quarter - quarter * 0.5;
-              const angPad = Math.asin(Math.min(0.9, (pRad * 0.55) / Math.max(1.0, r)));
-              if (Math.abs(rel) <= inst.bladeHalfAng + angPad) {
-                onFan = true;
+            const pickBest = (curBest, c) => {
+              if (!c) return curBest;
+              if (!curBest || c.ny > curBest.ny + 0.05 || (Math.abs(c.ny - curBest.ny) <= 0.05 && c.pen > curBest.pen)) {
+                return c;
+              }
+              return curBest;
+            };
+
+            // 1) Central Hub Cylinder (full side + top collision)
+            if (r <= inst.hubR + pRad + 0.25) {
+              let bestHub = null;
+              for (let k = 0; k < sOffs.length; k++) {
+                bestHub = pickBest(
+                  bestHub,
+                  contactSphereVsCylinder(p.x, p.y + sOffs[k], p.z, pRad, inst.roomX, inst.roomZ, LT_CFG.WATER_FLOOR_Y, inst.fanTopY + 0.16, inst.hubR)
+                );
+              }
+              if (bestHub) {
+                bestHub.surfVx = surfVx;
+                bestHub.surfVy = 0;
+                bestHub.surfVz = surfVz;
+                contacts.push(bestHub);
               }
             }
 
-            if (onFan && p.y <= inst.fanTopY + 0.10 && p.y >= inst.fanTopY - 0.36 && p.vy <= 2.2) {
-              contacts.push({
-                nx: 0,
-                ny: 1,
-                nz: 0,
-                pen: Math.max(0, inst.fanTopY - p.y),
-                surfVx,
-                surfVy: 0,
-                surfVz
-              });
+            // 2) Inner Rotating Ring (full 3D top, inner/outer sides, underside)
+            if (r >= inst.ringInR - pRad - 0.2 && r <= inst.ringOutR + pRad + 0.2) {
+              let bestRing = null;
+              for (let k = 0; k < sOffs.length; k++) {
+                bestRing = pickBest(
+                  bestRing,
+                  contactSphereVsArcSlab(lx, p.y + sOffs[k], lz, pRad, inst.ringInR, inst.ringOutR, 0, Math.PI * 2, 0, true, fanBotY, inst.fanTopY, 0, 0, 0, 0, 0)
+                );
+              }
+              if (bestRing) {
+                bestRing.surfVx = surfVx;
+                bestRing.surfVy = 0;
+                bestRing.surfVz = surfVz;
+                contacts.push(bestRing);
+              }
+            }
+
+            // 3) 4 Rotating Wedge Blades (full 3D top, leading/trailing sides, outer edge, underside)
+            if (r >= inst.ringOutR - pRad - 0.3 && r <= inst.bladeOutR + pRad + 0.25) {
+              const bladeInR = inst.ringOutR - 0.12;
+              for (let b = 0; b < 4; b++) {
+                const midAng = inst.fanAngle + b * Math.PI * 0.5;
+                let bestBlade = null;
+                for (let k = 0; k < sOffs.length; k++) {
+                  bestBlade = pickBest(
+                    bestBlade,
+                    contactSphereVsArcSlab(
+                      lx, p.y + sOffs[k], lz, pRad,
+                      bladeInR, inst.bladeOutR,
+                      midAng - inst.bladeHalfAng, midAng + inst.bladeHalfAng, midAng, false,
+                      fanBotY, inst.fanTopY,
+                      0, 0, 0, 0, 0
+                    )
+                  );
+                }
+                if (bestBlade) {
+                  bestBlade.surfVx = surfVx;
+                  bestBlade.surfVy = 0;
+                  bestBlade.surfVz = surfVz;
+                  contacts.push(bestBlade);
+                }
+              }
             }
           },
           interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
@@ -33244,8 +33287,16 @@
         }
         pill.style.display = 'flex';
         const list = getFreshPlayersList();
-        const total = Math.max(list.length, 1);
-        const alive = list.filter((p) => p.alive !== false).length;
+        const isInMatch = Boolean(
+          (online.roomData && online.roomData.status && online.roomData.status !== 'lobby') ||
+          gameState.phase !== 'menu'
+        );
+        const initialMatchTotal = (online.roomData && typeof online.roomData.matchPlayerCount === 'number' && online.roomData.matchPlayerCount > 0)
+          ? online.roomData.matchPlayerCount
+          : (online.matchPlayerCount > 0 ? online.matchPlayerCount : list.length);
+        const total = isInMatch ? Math.max(initialMatchTotal, 1) : Math.max(list.length, 1);
+        const aliveRaw = list.filter((p) => p.alive !== false && !p.lateJoin).length;
+        const alive = isInMatch ? Math.min(aliveRaw, total) : aliveRaw;
         document.getElementById('hud-online-alive').textContent = alive;
         document.getElementById('hud-online-total').textContent = total;
         const isQuick = Boolean(online.roomData && online.roomData.isPublic);
@@ -34335,15 +34386,23 @@
             party.lastTargetSeq = d.targetSeq;
             const destCode = d.targetRoomCode;
             if (!party.isLeader && (!online.active || online.roomCode !== destCode)) {
-              // Keep party alive while joining the leader's room/quick match!
-              joinOnlineRoomByCode(destCode);
+              // Keep party and Snake alive while joining the leader's room/quick match!
+              online.merging = true;
+              if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
+              const joinChain = online.active
+                ? leaveOnlineRoom(false, null, { keepParty: true, keepSnake: true }).then(() => joinOnlineRoomByCode(destCode))
+                : Promise.resolve(joinOnlineRoomByCode(destCode));
+              joinChain.catch(() => {}).finally(() => {
+                online.merging = false;
+                if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
+              });
               return;
             }
           }
           if (d.returnSeq && d.returnSeq !== party.lastReturnSeq) {
             party.lastReturnSeq = d.returnSeq;
             if (!party.isLeader && online.active) {
-              leaveOnlineRoom(false, null, { keepParty: true }).then(() => {
+              leaveOnlineRoom(false, null, { keepParty: true, keepSnake: gameState.phase === 'menu' }).then(() => {
                 document.getElementById('result-overlay').classList.add('hidden');
                 document.getElementById('pause-overlay').classList.add('hidden');
                 document.getElementById('start-overlay').classList.add('hidden');
@@ -34782,7 +34841,7 @@
               detachRoomListeners();
               return;
             }
-            leaveOnlineRoom(false, null, { keepParty: true });
+            leaveOnlineRoom(false, null, { keepParty: true, keepSnake: Boolean(online.merging || party.active) });
             if (!online.merging) {
               document.getElementById('settings-overlay').classList.add('hidden');
               document.getElementById('customize-overlay').classList.add('hidden');
@@ -34816,15 +34875,16 @@
             const mergeWasLocal = Boolean(data.isLocalMatch);
             online.merging = true;
             showOnlineMessage(mergeWasLocal ? '📍 近くのローカル部屋と合流中...' : '他の公開ルームと合流中...', true);
-            leaveOnlineRoom(false, null, { keepParty: party.active }).then(() => {
-              online.merging = false;
+            if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
+            leaveOnlineRoom(false, null, { keepParty: party.active, keepSnake: true }).then(() => {
               if (mergeWasLocal) {
                 online.isLocalMode = true;
                 syncOnlineOverlayBanner(true);
               }
-              joinOnlineRoomByCode(targetCode, { allowLocal: mergeWasLocal });
-            }).catch(() => {
+              return joinOnlineRoomByCode(targetCode, { allowLocal: mergeWasLocal });
+            }).catch(() => {}).finally(() => {
               online.merging = false;
+              if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
             });
             return;
           }
@@ -36947,6 +37007,7 @@
         const wasQuickMatch = Boolean(online.roomData && online.roomData.isPublic);
         const wasResultShown = Boolean(online.matchResultShown);
         const keepParty = Boolean(opts && opts.keepParty);
+        const keepSnake = Boolean(opts && opts.keepSnake);
         const remainingOthers = getFreshPlayersList().filter((p) => p.id !== online.myId);
 
         detachRoomListeners();
@@ -36971,7 +37032,7 @@
         document.getElementById('spectator-banner').classList.remove('visible');
         const roomShareOvLeave = document.getElementById('room-share-overlay');
         if (roomShareOvLeave) roomShareOvLeave.classList.add('hidden');
-        if (window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
+        if (!keepSnake && window.pauseAndHideSnakeGame) window.pauseAndHideSnakeGame();
         document.getElementById('hud-online-pill').style.display = 'none';
         document.getElementById('online-ranking-box').style.display = 'none';
         document.getElementById('btn-to-lobby').style.display = 'none';
@@ -45928,6 +45989,10 @@
         function syncSnakeWaitStatus() {
           const statusEl = document.getElementById('snake-lobby-status');
           if (!statusEl) return;
+          if (online.merging) {
+            statusEl.textContent = '🔄 ルーム合流中...';
+            return;
+          }
           if (party.active && !online.active) {
             const pCnt = document.getElementById('party-member-count');
             statusEl.textContent = `🎉 パーティー待機中（${pCnt ? pCnt.textContent : '1 / 8'}）`;
@@ -48612,7 +48677,7 @@
           }
         }
 
-        if (gameState.phase !== 'menu' || (!online.active && !party.active)) {
+        if (gameState.phase !== 'menu' || (!online.active && !party.active && !online.merging)) {
           const snakeOvAuto = document.getElementById('snake-overlay');
           if (snakeOvAuto && !snakeOvAuto.classList.contains('hidden') && window.pauseAndHideSnakeGame) {
             window.pauseAndHideSnakeGame();
