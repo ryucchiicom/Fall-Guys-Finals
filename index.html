@@ -31230,11 +31230,11 @@
             0,
             1
           );
-          // Start strong -> land around orange tiles (r~26.5); end weak -> land around yellow tiles (r~2.0)
-          const targetR = THREE.MathUtils.lerp(26.5, 2.0, wallProg);
-          const desiredTravel = Math.max(3.0, muzzleDist - targetR);
+          // Overall softer launch: starts landing around orange/outer-blue (r~25.5) -> ends near yellow (r~5.2) without bouncing far past
+          const targetR = THREE.MathUtils.lerp(25.5, 5.2, wallProg);
+          const desiredTravel = Math.max(2.5, muzzleDist - targetR);
           const isLg = Boolean(gameState.lowGravity);
-          baseUp = THREE.MathUtils.lerp(13.5, 8.2, wallProg) * (isLg ? 0.68 : 1.0);
+          baseUp = THREE.MathUtils.lerp(10.4, 5.4, wallProg) * (isLg ? 0.68 : 1.0);
           let gEff = Math.abs(PLAYER_CFG.GRAVITY) * (isLg ? 0.45 : 1.0);
           if (isLg && muzzleDist > 42.0) {
             const fracOut = Math.min(0.55, (muzzleDist - 42.0) / Math.max(1.0, desiredTravel));
@@ -31242,7 +31242,7 @@
           }
           const flightT = (baseUp + Math.sqrt(baseUp * baseUp + 2.0 * gEff * Math.max(0.2, muzzleY - BLAST_CFG.RADIUS))) / gEff;
           const dragK = 0.85;
-          baseHoriz = desiredTravel * dragK / Math.max(0.15, 1.0 - Math.exp(-dragK * flightT));
+          baseHoriz = (desiredTravel * dragK / Math.max(0.15, 1.0 - Math.exp(-dragK * flightT))) * 0.94;
         }
         const horizSpeed = baseHoriz * powerMult;
         const upSpeed = baseUp * pitchMult;
@@ -32639,10 +32639,14 @@
               if (supY !== null && ball.y - BLAST_CFG.RADIUS <= supY + 0.05 && ball.y - BLAST_CFG.RADIUS >= supY - 0.85 && ball.vy <= 0) {
                 ball.y = supY + BLAST_CFG.RADIUS;
                 if (Math.abs(ball.vy) > 2.2) {
-                  ball.vy = -ball.vy * 0.46;
+                  ball.vy = -ball.vy * (isHtStage ? 0.36 : 0.46);
+                  if (isHtStage) {
+                    ball.vx *= 0.54;
+                    ball.vz *= 0.54;
+                  }
                 } else {
                   ball.vy = 0;
-                  const groundDrag = isIceStage ? 1.35 : 2.6;
+                  const groundDrag = isIceStage ? 1.35 : (isHtStage ? 3.6 : 2.6);
                   ball.vx *= Math.max(0, 1 - groundDrag * dt);
                   ball.vz *= Math.max(0, 1 - groundDrag * dt);
                 }
@@ -33363,13 +33367,14 @@
           const right = document.createElement('div');
           right.className = 'lobby-player-right';
           const isQuickRoom = Boolean(online.roomData && online.roomData.isPublic);
-          if (!isQuickRoom) {
+          const isLocalRoomItem = Boolean((online.roomData && online.roomData.isLocalMatch) || online.isLocalMode);
+          if (!isQuickRoom && !isLocalRoomItem) {
             const winBadge = document.createElement('span');
             winBadge.className = 'lobby-win-badge';
             winBadge.textContent = `🏆 ${p.wins || 0}勝`;
             right.appendChild(winBadge);
           }
-          if (!isQuickRoom && online.roomData && online.roomData.hostId === p.id) {
+          if (!isQuickRoom && !isLocalRoomItem && online.roomData && online.roomData.hostId === p.id) {
             const hostBadge = document.createElement('span');
             hostBadge.className = 'lobby-badge';
             hostBadge.textContent = '👑 ホスト';
@@ -33605,18 +33610,20 @@
         const btnStart = document.getElementById('btn-lobby-start');
         const waitMsg = document.getElementById('lobby-wait-msg');
         const btnSnake = document.getElementById('btn-open-snake');
-        if (isQuickRoom) {
+        if (isQuickRoom || isLocalRoom) {
           btnStart.style.display = 'none';
           waitMsg.style.display = 'block';
+          const autoPrefix = isLocalRoom ? '📍 ローカル対戦' : '⚡ クイックマッチ';
+          const autoIcon = isLocalRoom ? '📍' : '⚡';
           if (list.length < 2) {
             waitMsg.textContent = '他のプレイヤーを待っています...（2人以上で15秒後に自動開始）';
           } else if (online.roomData && online.roomData.quickStartAt) {
             const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - getServerNow()) / 1000));
             waitMsg.textContent = remain > 0
-              ? `⚡ クイックマッチ開始まで あと ${remain} 秒！`
-              : '⚡ まもなく開始します…';
+              ? `${autoPrefix}開始まで あと ${remain} 秒！`
+              : `${autoIcon} まもなく開始します…`;
           } else {
-            waitMsg.textContent = '⚡ まもなく開始します…';
+            waitMsg.textContent = `${autoIcon} まもなく開始します…`;
           }
           if (btnSnake) btnSnake.style.display = 'block';
         } else if (online.isHost) {
@@ -34906,8 +34913,8 @@
               }
             }
           }
-          const isQuickLobbySecret = Boolean(data.isPublic && data.status === 'lobby');
-          gameState.endlessMode = data.isPublic
+          const isQuickLobbySecret = Boolean((data.isPublic || data.isLocalMatch) && data.status === 'lobby');
+          gameState.endlessMode = (data.isPublic || data.isLocalMatch)
             ? Boolean(loadSavedSettings().endlessMode)
             : Boolean(data.endlessMode);
           gameState.playerCollision = data.playerCollision !== false;
@@ -36025,8 +36032,9 @@
 
         sendMyOnlineState(false, false);
 
-        // Quick match: auto-countdown 15s once 2+ players are in lobby
-        if (online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby') {
+        // Quick match & Local match: auto-countdown 15s once 2+ players are in lobby (no manual/test start)
+        if (online.roomData && (online.roomData.isPublic || online.roomData.isLocalMatch) && online.roomData.status === 'lobby') {
+          const isLocalAuto = Boolean(online.roomData.isLocalMatch && !online.roomData.isPublic);
           const fresh = getFreshPlayersList();
           const waitMsg = document.getElementById('lobby-wait-msg');
           if (fresh.length >= 2 && online.roomData.quickStartAt) {
@@ -36034,8 +36042,8 @@
             const remain = Math.max(0, Math.ceil((online.roomData.quickStartAt - srvNow) / 1000));
             if (waitMsg) {
               waitMsg.textContent = remain > 0
-                ? `⚡ クイックマッチ開始まで あと ${remain} 秒！`
-                : '⚡ まもなく開始します…';
+                ? (isLocalAuto ? `📍 ローカル対戦開始まで あと ${remain} 秒！` : `⚡ クイックマッチ開始まで あと ${remain} 秒！`)
+                : (isLocalAuto ? '📍 まもなく開始します…' : '⚡ まもなく開始します…');
             }
             if (window.syncSnakeWaitStatus) window.syncSnakeWaitStatus();
             if (online.isHost && srvNow >= online.roomData.quickStartAt && !online.busy) {
@@ -36412,10 +36420,10 @@
 
         const fresh = getFreshPlayersList();
         const aliveList = fresh.filter((p) => p.alive !== false);
-        const isQuick = Boolean(online.roomData.isPublic);
+        const isQuick = Boolean(online.roomData.isPublic || online.roomData.isLocalMatch);
         const isEndless = Boolean(online.roomData.endlessMode);
 
-        // Quick match: if 1 survivor remains and that survivor's personal endlessMode is ON, keep playing;
+        // Quick match & Local match: if 1 survivor remains and that survivor's personal endlessMode is ON, keep playing;
         // when they eventually fall, they still win!
         if (isQuick && online.matchPlayerCount >= 2) {
           if (aliveList.length === 1) {
@@ -36442,7 +36450,7 @@
           }
           if (aliveList.length === 0) {
             online.finishingMatch = true;
-            const ranked = [...fresh].sort((a, b) => (b.eliminatedAt || 0) - (a.eliminatedAt || 0));
+            const ranked = fresh.filter((p) => !p.lateJoin).sort((a, b) => (b.eliminatedAt || 0) - (a.eliminatedAt || 0));
             const top = ranked[0] || null;
             if (top) {
               const nextWins = (top.wins || 0) + 1;
@@ -36976,7 +36984,7 @@
         // Restore saved local settings
         const saved = loadSavedSettings();
         gameState.stageSetting = saved.stageSetting;
-        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off' || saved.stageSetting === 'thin_ice' || saved.stageSetting === 'blast_ball' || saved.stageSetting === 'hex_a_ring' || saved.stageSetting === 'crown_mountain' || saved.stageSetting === 'lost_temple' || saved.stageSetting === 'tip_toe_finale')
+        gameState.currentStage = (saved.stageSetting === 'hex_a_gone' || saved.stageSetting === 'roll_off' || saved.stageSetting === 'thin_ice' || saved.stageSetting === 'blast_ball' || saved.stageSetting === 'hex_a_ring' || saved.stageSetting === 'hex_a_terrestrial' || saved.stageSetting === 'crown_mountain' || saved.stageSetting === 'lost_temple' || saved.stageSetting === 'tip_toe_finale')
           ? saved.stageSetting
           : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
@@ -43404,7 +43412,7 @@
       }
 
       function syncBestTimeDisplays() {
-        const isQuickLobby = Boolean(online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby');
+        const isQuickLobby = Boolean(online.active && online.roomData && (online.roomData.isPublic || online.roomData.isLocalMatch) && online.roomData.status === 'lobby');
         const stg = gameState.currentStage || 'jump_showdown';
         const isRo = stg === 'roll_off';
         const isCm = stg === 'crown_mountain';
@@ -43800,7 +43808,7 @@
 
       function updateHUD(dt) {
         document.getElementById('hud-timer').textContent = formatTime(gameState.elapsed);
-        const isQuickLobby = Boolean(online.active && online.roomData && online.roomData.isPublic && online.roomData.status === 'lobby');
+        const isQuickLobby = Boolean(online.active && online.roomData && (online.roomData.isPublic || online.roomData.isLocalMatch) && online.roomData.status === 'lobby');
         const speedPill = document.getElementById('hud-speed-pill');
         const bestRow = document.getElementById('hud-best-row');
         const noBestStage = isQuickLobby || gameState.currentStage === 'hex_a_gone' || gameState.currentStage === 'thin_ice' || gameState.currentStage === 'blast_ball' || gameState.currentStage === 'hex_a_ring' || gameState.currentStage === 'hex_a_terrestrial' || gameState.currentStage === 'lost_temple';
@@ -46750,7 +46758,7 @@
             minTilesVal.textContent = mt >= 8 ? '8枚(なし)' : `${mt}枚`;
             minTilesSlider.disabled = readOnly;
           }
-          const endlessReadOnly = gameState.customizeSource === 'lobby' && online.active && !isQuickLobby && !online.isHost;
+          const endlessReadOnly = gameState.customizeSource === 'lobby' && online.active && !isQuickLobby && !isLocalLobby && !online.isHost;
           document.querySelectorAll('#endless-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === gameState.endlessMode);
             b.disabled = endlessReadOnly;
