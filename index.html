@@ -6014,24 +6014,25 @@
       };
 
       const PLAYER_CFG = {
-        RADIUS: 0.50,
-        HEIGHT_STAND: 1.68,
-        HEIGHT_DIVE: 0.88,
-        MOVE_SPEED: 7.8,
-        ACCEL_GROUND: 62.0,
-        DECEL_GROUND: 34.0,
-        ACCEL_AIR: 26.0,
+        VISUAL_SCALE: 0.85,
+        RADIUS: 0.425,
+        HEIGHT_STAND: 1.43,
+        HEIGHT_DIVE: 0.75,
+        MOVE_SPEED: 6.1,
+        ACCEL_GROUND: 49.0,
+        DECEL_GROUND: 27.0,
+        ACCEL_AIR: 20.5,
         GRAVITY: -29.5,
-        JUMP_VEL: 11.4,
-        DIVE_FWD_VEL: 10.6,
-        DIVE_INERTIA_KEEP: 0.86,     // Carry over horizontal inertia strongly into dive
-        DIVE_BASE_IMPULSE: 3.1,      // Unconditional forward dive impulse in facing direction (moves slightly even on neutral stick)
-        DIVE_STICK_IMPULSE: 3.9,     // Additional dive impulse in stick tilt direction
-        DIVE_IMPULSE: 7.0,
-        DIVE_MAX_HORIZ_VEL: 10.6,    // Normal unboosted dive speed cap
+        JUMP_VEL: 10.5,
+        DIVE_FWD_VEL: 8.4,
+        DIVE_INERTIA_KEEP: 0.94,     // #1 Strongest dive component: existing horizontal inertia
+        DIVE_BASE_IMPULSE: 3.15,     // #2 Second component: bean facing direction
+        DIVE_STICK_IMPULSE: 1.45,    // #3 Weakest component: stick tilt direction
+        DIVE_IMPULSE: 4.6,
+        DIVE_MAX_HORIZ_VEL: 8.4,     // Normal unboosted dive speed cap
         DIVE_AIR_DRAG: 1.25,         // Stronger mid-air dive deceleration rate
-        DIVE_UP_VEL: 5.2,            // Lowered slightly further for a tighter, lower dive arc
-        DIVE_MAX_UP_VEL: 8.0,        // Lowered mid-air dive vertical cap
+        DIVE_UP_VEL: 4.8,            // Lowered proportionally with bean size & jump arc
+        DIVE_MAX_UP_VEL: 7.4,        // Lowered proportionally with bean size
         DIVE_UP_CARRYOVER: 0.28,     // Slightly lower upward velocity carryover when diving mid-air
         DIVE_RECOVER_DURATION: 0.25, // Exact 1/4-second post-dive ground landing recovery freeze
         COYOTE_TIME: 0.11,
@@ -7926,7 +7927,7 @@
       let htCannons = [];
       let htWallGroup = null;
       let htWallParts = null;
-      let htWallCurrentR = 56.8;
+      let htWallCurrentR = 43.2;
       let htTriggeredMats = null;
       let htTriggeredFadeMats = null;
       let hrTriggeredFadeMats = null;
@@ -8029,8 +8030,8 @@
         MOUND_BASE_R: 12.2,
         MOUND_TOP_R: 5.4,
         MOUND_HEIGHT: 3.80,
-        CROWN_BASE_Y: 11.75,
-        CROWN_AMP_Y: 1.85,
+        CROWN_BASE_Y: 10.25,
+        CROWN_AMP_Y: 1.65,
         CROWN_SPEED: 2.20,
         FALL_RESPAWN_Y: -12.5,
         PLATE_TIERS: [
@@ -8047,6 +8048,7 @@
       let hexArenaGroup = null;
       let hexTiles = [];
       let hexTileMap = new Map();
+      let hexSpawnTiles = [];
       let hexLayerTotals = [];
       let hexCannons = [];
       let rollOffArenaGroup = null;
@@ -8060,7 +8062,7 @@
         OFFSET_X_NORMAL: 4.85,
         OFFSET_X_LOWGRAV: 8.8,
         SEGMENTS: 12,
-        MAX_STAND_SLOPE_RAD: (48 * Math.PI) / 180, // Steeper than 48 deg -> slide down & no jump
+        MAX_STAND_SLOPE_RAD: (54 * Math.PI) / 180, // Steeper than 54 deg -> slide down & no jump
         OMEGA_MIN: 0.22,
         OMEGA_ACCEL: 0.0036, // Unbounded angular acceleration (rad/s^2)
         SLIME_RISE_MAX: 9.4, // Rises from -6.5 up to +2.9
@@ -8104,8 +8106,8 @@
       };
 
       const HEX_CFG = {
-        RADIUS: 2.16,
-        THICKNESS: 0.56,
+        RADIUS: (2 * Math.PI * 14.50 / 32) / Math.sqrt(3),
+        THICKNESS: 0.48,
         LAYER_STEP_Y: 11.0,
         BASE_Y: 0.0,
         TRIGGER_DURATION: 0.65,
@@ -8118,7 +8120,7 @@
           { name: '5段目(黄)', rings: 6, color: 0xf5b81d, edgeColor: 0xc97b06 },
           { name: '6段目(青)', rings: 8, color: 0x1e88e5, edgeColor: 0x0d4f94 }
         ],
-        OUTER_BOUND_R: 34.5
+        OUTER_BOUND_R: 26.5
       };
 
       const tileTextureBlue = createTileTexture(true);
@@ -8138,9 +8140,9 @@
         COOLDOWN: HEX_CFG.TRIGGER_DURATION,
         SHAKE_DURATION: HEX_CFG.TRIGGER_DURATION,
         CANNON_FIRE_DELAY: 1.0,
-        CANNON_RADIUS: 16.4,
+        CANNON_RADIUS: 12.6,
         CANNON_Y: 5.8,
-        OUTER_BOUND_R: 17.5
+        OUTER_BOUND_R: 13.5
       };
 
       let blastBallArenaGroup = null;
@@ -8207,24 +8209,24 @@
         DROP_DIST: 2.2,
         FADE_DUR: 0.08,
         SPAWN_ELEV: 5.0,
-        WALL_THICKNESS: 2.6,
-        WALL_START_APOTHEM: 56.8,
-        WALL_FINAL_APOTHEM: 19.2,
-        WALL_FINAL_APOTHEM_LOWGRAV: 9.3,
-        WALL_SHRINK_SPEED: 0.56,
+        WALL_THICKNESS: 2.0,
+        WALL_START_APOTHEM: 43.2,
+        WALL_FINAL_APOTHEM: 14.6,
+        WALL_FINAL_APOTHEM_LOWGRAV: 7.1,
+        WALL_SHRINK_SPEED: 0.43,
         WALL_VISUAL_BOT_Y: -1.8,
         WALL_VISUAL_TOP_Y: 3.4,
         WALL_COLLIDE_TOP_Y: 120.0,
         CANNON_MAX: 8,
         CANNON_FIRE_DELAY: 1.0,
-        OUTER_BOUND_R: 62.0
+        OUTER_BOUND_R: 47.5
       };
 
 
       const CM_CFG = {
         START_Z: 72.0,
         CROWN_Z: -68.0,
-        CROWN_BASE_Y: 26.5,
+        CROWN_BASE_Y: 25.4,
         CROWN_AMP_Y: 1.45,
         CROWN_OMEGA: 1.75,
         CROWN_SPEED: 2.15,
@@ -8271,8 +8273,8 @@
         PIT_WALL_BOTTOM_Y: -18.0,
         CONVEYOR_MAIN_SPEED: 7.8,
         CONVEYOR_SIDE_SPEED: 6.4,
-        WATER_SLIDE_MIN_SPEED: 2.6,
-        WATER_SLIDE_ENTRY_MIN_SPEED: 9.2
+        WATER_SLIDE_MIN_SPEED: 2.0,
+        WATER_SLIDE_ENTRY_MIN_SPEED: 7.3
       };
 
       // Extensible registry for green gimmick rooms (No.1 ~ No.3 registered below; future rooms plug right in!)
@@ -8971,8 +8973,8 @@
 
         if (gameState.currentStage === 'hex_a_terrestrial') {
           return {
-            HALF_W: 42.0,
-            HALF_D: 42.0,
+            HALF_W: 32.0,
+            HALF_D: 32.0,
             MIN_Y: ARENA.SLIME_Y,
             MAX_Y: 56.0
           };
@@ -10309,6 +10311,7 @@
       function buildHexArena() {
         hexTiles = [];
         hexTileMap.clear();
+        hexSpawnTiles = [];
         hexLayerTotals = [];
 
         const hexR = HEX_CFG.RADIUS;
@@ -10403,6 +10406,7 @@
           };
           hexTiles.push(tileObj);
           hexTileMap.set(id, tileObj);
+          return tileObj;
         }
 
         // 8 main layers (index 0 = top layer 1 ... index 7 = bottom layer 8)
@@ -10425,14 +10429,25 @@
           hexLayerTotals.push(countInLayer);
         }
 
-        // 8 scattered starting hex tiles floating above Layer 1 (Purple)
+        // 8 starting hex tiles floating above Layer 1 in 3-2-3 staggered layout (Purple)
         const spawnLayerY = HEX_CFG.BASE_Y + layerCount * HEX_CFG.LAYER_STEP_Y;
-        const spawnDist = 10.8;
+        const spawnColGap = hexR * 2.55;
+        const spawnRowGap = hexR * 2.45;
+        const hexSpawnCoords = [
+          [-spawnColGap, -spawnRowGap],
+          [0, -spawnRowGap],
+          [spawnColGap, -spawnRowGap],
+          [-spawnColGap * 0.5, 0],
+          [spawnColGap * 0.5, 0],
+          [-spawnColGap, spawnRowGap],
+          [0, spawnRowGap],
+          [spawnColGap, spawnRowGap]
+        ];
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
-          const ang = (s / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const wx = Math.cos(ang) * spawnDist;
-          const wz = Math.sin(ang) * spawnDist;
-          addSingleHexTile(`S_${s}`, -1, wx, spawnLayerY, wz, 0x9930ba, 0x62157d, true);
+          const wx = hexSpawnCoords[s][0];
+          const wz = hexSpawnCoords[s][1];
+          const st = addSingleHexTile(`S_${s}`, -1, wx, spawnLayerY, wz, 0x9930ba, 0x62157d, true);
+          hexSpawnTiles.push(st);
         }
 
         // 6 orbiting floating hot-air-balloon Blast Ball cannons (1 per Hex-A-Gone layer)
@@ -12144,8 +12159,8 @@
         const spawnTopMat = new THREE.MeshPhongMaterial({ color: 0xff6b47, shininess: 40 });
         const spawnSideMat = new THREE.MeshPhongMaterial({ color: 0xd94524, shininess: 32 });
         const htSpawnCoords = [
-          [-9.6, -9.6], [9.6, -9.6], [9.6, 9.6], [-9.6, 9.6],
-          [-9.6, -24.8], [9.6, 24.8], [24.8, -9.6], [-24.8, 9.6]
+          [-7.3, -7.3], [7.3, -7.3], [7.3, 7.3], [-7.3, 7.3],
+          [-7.3, -18.9], [7.3, 18.9], [18.9, -7.3], [-18.9, 7.3]
         ];
         for (let s = 0; s < MAX_ROOM_PLAYERS; s++) {
           const sx = htSpawnCoords[s][0];
@@ -29008,6 +29023,7 @@
 
       function buildPlayerBean() {
         const root = new THREE.Group();
+        root.scale.setScalar(PLAYER_CFG.VISUAL_SCALE);
         const tiltPivot = new THREE.Group();
         root.add(tiltPivot);
 
@@ -29119,7 +29135,8 @@
 
         scene.add(root);
 
-        const shadowGeo = new THREE.PlaneGeometry(1.5, 1.5);
+        const shadowSize = 1.5 * PLAYER_CFG.VISUAL_SCALE;
+        const shadowGeo = new THREE.PlaneGeometry(shadowSize, shadowSize);
         shadowGeo.rotateX(-Math.PI / 2);
         const shadowMat = new THREE.MeshBasicMaterial({
           map: createShadowDiscTexture(),
@@ -29361,6 +29378,7 @@
       function createRemoteBeanVisual(costumeKey, playerName, paletteObj) {
         const cfg = COSTUMES[costumeKey] || COSTUMES.palette;
         const root = new THREE.Group();
+        root.scale.setScalar(PLAYER_CFG.VISUAL_SCALE);
         const tiltPivot = new THREE.Group();
         root.add(tiltPivot);
 
@@ -29491,7 +29509,8 @@
 
         scene.add(root);
 
-        const shadowGeo = new THREE.PlaneGeometry(1.5, 1.5);
+        const shadowSize = 1.5 * PLAYER_CFG.VISUAL_SCALE;
+        const shadowGeo = new THREE.PlaneGeometry(shadowSize, shadowSize);
         shadowGeo.rotateX(-Math.PI / 2);
         const shadowMat = new THREE.MeshBasicMaterial({
           map: sharedShadowTex,
@@ -31414,11 +31433,11 @@
         const muzzleX = cannon.x + dirX * 2.15;
         const muzzleY = cannon.baseGroup.position.y + 0.72;
         const muzzleZ = cannon.z + dirZ * 2.15;
-        let baseHoriz = 11.4;
-        let baseUp = 7.4;
+        let baseHoriz = 9.4;
+        let baseUp = 7.2;
         if (ball.isHexCannon) {
-          baseHoriz = 14.2 + Math.max(0, (cannon.orbitR || 20.4) - 20.0) * 0.52;
-          baseUp = 7.5;
+          baseHoriz = 11.5 + Math.max(0, (cannon.orbitR || 16.0) - 15.5) * 0.52;
+          baseUp = 7.2;
         } else if (ball.isBbCannon) {
           baseHoriz = 15.6;
           baseUp = 8.4;
@@ -31434,14 +31453,14 @@
             0,
             1
           );
-          // Overall softer launch: starts landing around orange/outer-blue (r~25.5) -> ends near yellow (r~5.2) without bouncing far past
-          const targetR = THREE.MathUtils.lerp(25.5, 5.2, wallProg);
-          const desiredTravel = Math.max(2.5, muzzleDist - targetR);
+          // Overall softer launch scaled to HR-matched hex size: starts around orange/outer-blue (r~19.4) -> ends near yellow (r~4.0)
+          const targetR = THREE.MathUtils.lerp(19.4, 4.0, wallProg);
+          const desiredTravel = Math.max(2.2, muzzleDist - targetR);
           const isLg = Boolean(gameState.lowGravity);
-          baseUp = THREE.MathUtils.lerp(10.4, 5.4, wallProg) * (isLg ? 0.68 : 1.0);
+          baseUp = THREE.MathUtils.lerp(9.6, 5.2, wallProg) * (isLg ? 0.68 : 1.0);
           let gEff = Math.abs(PLAYER_CFG.GRAVITY) * (isLg ? 0.45 : 1.0);
-          if (isLg && muzzleDist > 42.0) {
-            const fracOut = Math.min(0.55, (muzzleDist - 42.0) / Math.max(1.0, desiredTravel));
+          if (isLg && muzzleDist > 32.0) {
+            const fracOut = Math.min(0.55, (muzzleDist - 32.0) / Math.max(1.0, desiredTravel));
             gEff = Math.abs(PLAYER_CFG.GRAVITY) * (fracOut * 1.0 + (1.0 - fracOut) * 0.45);
           }
           const flightT = (baseUp + Math.sqrt(baseUp * baseUp + 2.0 * gEff * Math.max(0.2, muzzleY - BLAST_CFG.RADIUS))) / gEff;
@@ -32037,7 +32056,7 @@
         // Knockback local player if within blast radius (constant launch speed in true 3D hit direction)
         if (gameState.phase === 'playing' && !online.spectating) {
           const dx = player.x - ball.x;
-          const dy = (player.y + 0.85) - ball.y;
+          const dy = (player.y + 0.85 * PLAYER_CFG.VISUAL_SCALE) - ball.y;
           const dz = player.z - ball.z;
           const dist = Math.hypot(dx, dy, dz);
           if (dist < BLAST_CFG.EXPLODE_RADIUS) {
@@ -32639,9 +32658,9 @@
           } else if (ball.holderId === online.myId && player.heldBallId === ball.id) {
             const dirX = Math.sin(player.facing);
             const dirZ = Math.cos(player.facing);
-            ball.x = player.x + dirX * 0.88;
-            ball.y = player.y + 1.08;
-            ball.z = player.z + dirZ * 0.88;
+            ball.x = player.x + dirX * (0.88 * PLAYER_CFG.VISUAL_SCALE);
+            ball.y = player.y + 1.08 * PLAYER_CFG.VISUAL_SCALE;
+            ball.z = player.z + dirZ * (0.88 * PLAYER_CFG.VISUAL_SCALE);
             ball.vx = player.vx;
             ball.vy = player.vy;
             ball.vz = player.vz;
@@ -32652,9 +32671,9 @@
             if (rp && rp.alive) {
               const dirX = Math.sin(rp.facing);
               const dirZ = Math.cos(rp.facing);
-              ball.x = rp.x + dirX * 0.88;
-              ball.y = rp.y + 1.08;
-              ball.z = rp.z + dirZ * 0.88;
+              ball.x = rp.x + dirX * (0.88 * PLAYER_CFG.VISUAL_SCALE);
+              ball.y = rp.y + 1.08 * PLAYER_CFG.VISUAL_SCALE;
+              ball.z = rp.z + dirZ * (0.88 * PLAYER_CFG.VISUAL_SCALE);
               ball.vx = rp.targetVx;
               ball.vy = rp.targetVy;
               ball.vz = rp.targetVz;
@@ -33219,9 +33238,9 @@
       function getSpawnForSlot(slot, playerId = null) {
         const idx = ((slot % ARENA.TILE_COUNT) + ARENA.TILE_COUNT) % ARENA.TILE_COUNT;
         if (gameState.currentStage === 'hex_a_gone') {
-          const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 10.8;
-          const z = Math.sin(ang) * 10.8;
+          const st = hexSpawnTiles[idx % Math.max(1, hexSpawnTiles.length)];
+          const x = st ? st.x : 0;
+          const z = st ? st.z : 0;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -33235,8 +33254,8 @@
         }
         if (gameState.currentStage === 'thin_ice') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2;
-          const x = Math.cos(ang) * 7.0;
-          const z = Math.sin(ang) * 7.0;
+          const x = Math.cos(ang) * 5.3;
+          const z = Math.sin(ang) * 5.3;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -38192,13 +38211,13 @@
         // Preserve horizontal inertia cleanly (both normal run speed and high-speed boosts)
         const preSpeed = Math.hypot(player.vx, player.vz);
         const keepFactor = preSpeed > PLAYER_CFG.MOVE_SPEED
-          ? (PLAYER_CFG.MOVE_SPEED * PLAYER_CFG.DIVE_INERTIA_KEEP + (preSpeed - PLAYER_CFG.MOVE_SPEED) * 0.96) / preSpeed
+          ? (PLAYER_CFG.MOVE_SPEED * PLAYER_CFG.DIVE_INERTIA_KEEP + (preSpeed - PLAYER_CFG.MOVE_SPEED) * 0.97) / preSpeed
           : PLAYER_CFG.DIVE_INERTIA_KEEP;
         let nextVx = player.vx * keepFactor + addVx;
         let nextVz = player.vz * keepFactor + addVz;
         const nextHoriz = Math.hypot(nextVx, nextVz);
         const diveCap = preSpeed > PLAYER_CFG.MOVE_SPEED
-          ? Math.min(24.0, preSpeed + appliedImpulse * 0.35)
+          ? Math.min(19.5, preSpeed + appliedImpulse * 0.35)
           : PLAYER_CFG.DIVE_MAX_HORIZ_VEL;
         if (nextHoriz > diveCap) {
           const scale = diveCap / nextHoriz;
@@ -40123,7 +40142,7 @@
               while (diff < -Math.PI) diff += Math.PI * 2;
               const bodyTurnRate = Math.min(
                 9.8,
-                1.55 + Math.max(0, preDiveSpd - 7.8) * 0.58 + Math.max(0, preDiveSpd - 13.5) * 0.28
+                1.55 + Math.max(0, preDiveSpd - PLAYER_CFG.MOVE_SPEED) * 0.58 + Math.max(0, preDiveSpd - 10.8) * 0.28
               );
               const maxBodyTurn = bodyTurnRate * subDt;
               const turnDelta = THREE.MathUtils.clamp(diff, -maxBodyTurn, maxBodyTurn);
@@ -40177,10 +40196,10 @@
               }
 
               if (spinCharge > 0.01 && actualTurnRate > 0.30) {
-                const speedU = THREE.MathUtils.clamp((preDiveSpd - 8.4) / 7.2, 0, 1);
+                const speedU = THREE.MathUtils.clamp((preDiveSpd - (PLAYER_CFG.MOVE_SPEED + 0.4)) / 5.8, 0, 1);
                 const speedCurve = speedU * speedU * (3 - 2 * speedU);
                 const turnEff = THREE.MathUtils.clamp((actualTurnRate - 0.30) / 5.0, 0.15, 1.35);
-                const softCapFade = THREE.MathUtils.clamp((25.5 - preDiveSpd) / 6.5, 0, 1);
+                const softCapFade = THREE.MathUtils.clamp((20.0 - preDiveSpd) / 5.2, 0, 1);
                 const spinAccel = spinCharge * turnEff * (0.65 + speedCurve * 9.2) * softCapFade;
                 const sNow = Math.hypot(rvx, rvz);
                 const sNext = Math.min(25.5, sNow + spinAccel * subDt);
@@ -40245,7 +40264,7 @@
               while (diff < -Math.PI) diff += Math.PI * 2;
               const bodyTurnRate = Math.min(
                 9.8,
-                2.1 + Math.max(0, preSlideSpd - 7.8) * 0.58 + Math.max(0, preSlideSpd - 13.5) * 0.28
+                2.1 + Math.max(0, preSlideSpd - PLAYER_CFG.MOVE_SPEED) * 0.58 + Math.max(0, preSlideSpd - 10.8) * 0.28
               );
               const maxBodyTurn = bodyTurnRate * subDt;
               const turnDelta = THREE.MathUtils.clamp(diff, -maxBodyTurn, maxBodyTurn);
@@ -40296,10 +40315,10 @@
               }
 
               if (spinCharge > 0.01 && actualTurnRate > 0.30) {
-                const speedU = THREE.MathUtils.clamp((preSlideSpd - 8.4) / 7.2, 0, 1);
+                const speedU = THREE.MathUtils.clamp((preSlideSpd - (PLAYER_CFG.MOVE_SPEED + 0.4)) / 5.8, 0, 1);
                 const speedCurve = speedU * speedU * (3 - 2 * speedU);
                 const turnEff = THREE.MathUtils.clamp((actualTurnRate - 0.30) / 5.0, 0.15, 1.35);
-                const softCapFade = THREE.MathUtils.clamp((25.5 - preSlideSpd) / 6.5, 0, 1);
+                const softCapFade = THREE.MathUtils.clamp((20.0 - preSlideSpd) / 5.2, 0, 1);
                 const spinAccel = spinCharge * turnEff * (0.65 + speedCurve * 8.2) * softCapFade;
                 const sNow = Math.hypot(rvx, rvz);
                 const sNext = Math.min(25.5, sNow + spinAccel * subDt);
@@ -41227,14 +41246,14 @@
                   sfx.playLandFuta(0.75);
                 }
               }
-              // Steep upward-leaning slope (>48 deg): slide naturally down the slope tangent (only when not jumping away)
-              if (ny > 0.12 && relVn <= 1.0) {
-                player.roSlideTimer = Math.max(player.roSlideTimer, 0.12);
+              // Steep upward-leaning slope (>54 deg): slide naturally down the slope tangent (never false-trigger while already grounded on a standable tile)
+              if (ny > 0.12 && relVn <= 1.0 && !substepGrounded) {
+                player.roSlideTimer = Math.max(player.roSlideTimer, 0.10);
                 const downLen = Math.hypot(nx, nz);
                 if (downLen > 1e-4) {
                   const snx = nx / downLen;
                   const snz = nz / downLen;
-                  const slideMag = 32.0 * subDt;
+                  const slideMag = 25.0 * subDt;
                   player.vx += snx * slideMag;
                   player.vz += snz * slideMag;
                   // Jumpable sliding slope: between slip angle (48°) and average of slip angle & 90° (69°)
@@ -41986,31 +42005,32 @@
               const visualPitch = (playerMesh && playerMesh.tiltPivot)
                 ? THREE.MathUtils.clamp(playerMesh.tiltPivot.rotation.x, 0, 1.56)
                 : (player.diveActive ? 1.48 : 0);
-              const visualPivY = (playerMesh && playerMesh.tiltPivot)
+              const vSc = PLAYER_CFG.VISUAL_SCALE;
+              const visualPivY = ((playerMesh && playerMesh.tiltPivot)
                 ? playerMesh.tiltPivot.position.y
-                : (player.diveActive ? 0.46 : 0);
+                : (player.diveActive ? 0.46 : 0)) * vSc;
               const sinP = Math.sin(visualPitch);
               const cosP = Math.cos(visualPitch);
 
               // Exact rendered bean body spheres (hips, torso, head) — used identically for correct & fake tiles!
               const ttBodySpheres = [
                 {
-                  x: player.x + fwdX * (0.48 * sinP),
-                  y: player.y + visualPivY + 0.48 * cosP,
-                  z: player.z + fwdZ * (0.48 * sinP),
-                  r: 0.50
+                  x: player.x + fwdX * (0.48 * vSc * sinP),
+                  y: player.y + visualPivY + 0.48 * vSc * cosP,
+                  z: player.z + fwdZ * (0.48 * vSc * sinP),
+                  r: 0.50 * vSc
                 },
                 {
-                  x: player.x + fwdX * (0.86 * sinP),
-                  y: player.y + visualPivY + 0.86 * cosP,
-                  z: player.z + fwdZ * (0.86 * sinP),
-                  r: 0.48
+                  x: player.x + fwdX * (0.86 * vSc * sinP),
+                  y: player.y + visualPivY + 0.86 * vSc * cosP,
+                  z: player.z + fwdZ * (0.86 * vSc * sinP),
+                  r: 0.48 * vSc
                 },
                 {
-                  x: player.x + fwdX * (1.22 * sinP),
-                  y: player.y + visualPivY + 1.22 * cosP,
-                  z: player.z + fwdZ * (1.22 * sinP),
-                  r: 0.48
+                  x: player.x + fwdX * (1.22 * vSc * sinP),
+                  y: player.y + visualPivY + 1.22 * vSc * cosP,
+                  z: player.z + fwdZ * (1.22 * vSc * sinP),
+                  r: 0.48 * vSc
                 }
               ];
 
@@ -42747,7 +42767,7 @@
           if (markRp && markRp.alive && gameState.phase === 'playing' && !online.spectating) {
             grabMarkAnimTime += dt;
             const mx = (player.x + markRp.x) * 0.5;
-            const my = (player.y + markRp.y) * 0.5 + 1.05;
+            const my = (player.y + markRp.y) * 0.5 + 1.05 * PLAYER_CFG.VISUAL_SCALE;
             const mz = (player.z + markRp.z) * 0.5;
             grabMarkSprite.visible = true;
             grabMarkSprite.position.set(mx, my, mz);
@@ -42891,7 +42911,7 @@
               ? (TT_CFG.FALL_RESPAWN_Y + 1.0)
               : (gameState.currentStage === 'crown_mountain' ? (CM_CFG.FALL_RESPAWN_Y + 1.0) : ARENA.SLIME_Y));
         const targetX = focusX;
-        const targetY = Math.max(camMinFloorY + 1.5, focusY + 1.35);
+        const targetY = Math.max(camMinFloorY + 1.5, focusY + 1.35 * PLAYER_CFG.VISUAL_SCALE);
         const targetZ = focusZ;
 
         const desiredX = targetX + Math.sin(yaw) * Math.cos(pitch) * dist;
@@ -43311,7 +43331,7 @@
         htBgPoly.setAttribute('stroke-width', '0.7');
         htGroup.appendChild(htBgPoly);
 
-        const htRadarScale = 17.6 / 34.4;
+        const htRadarScale = 17.6 / 26.2;
         const htTileBandColors = { yellow: '#ffd845', blue: '#5ab4f8', orange: '#e88a54' };
         for (let i = 0; i < htColumns.length; i++) {
           const col = htColumns[i];
@@ -43402,7 +43422,7 @@
             }
           }
           const wallPoly = document.getElementById('radar-ht-wall');
-          const htRadarScale = 17.6 / 34.4;
+          const htRadarScale = 17.6 / 26.2;
           if (wallPoly) {
             const wallCircumSvg = (htWallCurrentR / (Math.sqrt(3) * 0.5)) * htRadarScale;
             const rSvg = THREE.MathUtils.clamp(wallCircumSvg, 4.5, 20.5);
