@@ -5083,15 +5083,29 @@
         </div>
 
 
+        <div class="option-group" id="opt-group-lt-space" style="display:none;">
+          <div class="option-title">
+            <span>🪐 スペースタイル部屋</span>
+            <span style="font-size:0.7rem; color:#0277bd;">ONでS1〜S5確定（ワープ併用でWSも出現・クイック20%）</span>
+          </div>
+          <div class="option-desc">スペースタイル専用部屋(S1〜S5)が迷宮内に1部屋ずつ必ず出現します（ワープ部屋もONならWSも出現）</div>
+          <div class="toggle-row" id="lt-space-picker">
+            <button class="mode-btn" data-val="on">🪐 ON（出現）</button>
+            <button class="mode-btn active" data-val="off">🚫 OFF（通常）</button>
+          </div>
+        </div>
+
+
         <div class="option-group" id="opt-group-tt-lift" style="display:none;">
           <div class="option-title">
-            <span>🛸 移動リフト</span>
-            <span style="font-size:0.7rem; color:#0277bd;">リフトありベストとして別保存（クイック50%）</span>
+            <span>📍 中間地点</span>
+            <span style="font-size:0.7rem; color:#0277bd;">なし / リフト / スペース（クイック各25%）</span>
           </div>
-          <div class="option-desc">道の途中に左右へ動くリフトを配置します（リフト越しの正解マスは横位置が繋がります）</div>
+          <div class="option-desc">道の途中に左右へ動くリフトまたは3列のスペースタイルを配置します</div>
           <div class="toggle-row" id="tt-lift-picker">
-            <button class="mode-btn" data-val="on">🛸 ON（リフトあり）</button>
-            <button class="mode-btn active" data-val="off">🚫 OFF（通常）</button>
+            <button class="mode-btn active" data-val="off">🚫 なし</button>
+            <button class="mode-btn" data-val="lift">🛸 移動リフト</button>
+            <button class="mode-btn" data-val="space">🪐 スペースタイル</button>
           </div>
         </div>
 
@@ -5580,7 +5594,7 @@
     <div class="fg-card" style="max-width:480px;">
       <div class="modal-banner" style="background:linear-gradient(135deg,#26c6da 0%,#00897b 100%);">
         <div class="modal-en">TEMPLE ROOMS</div>
-        <div class="modal-jp">ロストテンプル テスト部屋一覧</div>
+        <div class="modal-jp" id="ltrooms-modal-subtitle">ロストテンプル テスト部屋一覧（全50部屋）</div>
         <button type="button" class="ltrooms-lg-toggle" id="btn-ltrooms-lowgrav">🪶 低重力: OFF</button>
       </div>
 
@@ -6018,18 +6032,18 @@
         RADIUS: 0.425,
         HEIGHT_STAND: 1.43,
         HEIGHT_DIVE: 0.75,
-        MOVE_SPEED: 6.1,
-        ACCEL_GROUND: 49.0,
-        DECEL_GROUND: 27.0,
-        ACCEL_AIR: 20.5,
+        MOVE_SPEED: 6.5,
+        ACCEL_GROUND: 52.0,
+        DECEL_GROUND: 29.0,
+        ACCEL_AIR: 22.0,
         GRAVITY: -29.5,
         JUMP_VEL: 10.5,
-        DIVE_FWD_VEL: 8.4,
+        DIVE_FWD_VEL: 8.9,
         DIVE_INERTIA_KEEP: 0.94,     // #1 Strongest dive component: existing horizontal inertia
-        DIVE_BASE_IMPULSE: 3.15,     // #2 Second component: bean facing direction
-        DIVE_STICK_IMPULSE: 1.45,    // #3 Weakest component: stick tilt direction
-        DIVE_IMPULSE: 4.6,
-        DIVE_MAX_HORIZ_VEL: 8.4,     // Normal unboosted dive speed cap
+        DIVE_BASE_IMPULSE: 3.30,     // #2 Second component: bean facing direction
+        DIVE_STICK_IMPULSE: 1.50,    // #3 Weakest component: stick tilt direction
+        DIVE_IMPULSE: 4.8,
+        DIVE_MAX_HORIZ_VEL: 8.9,     // Normal unboosted dive speed cap
         DIVE_AIR_DRAG: 1.25,         // Stronger mid-air dive deceleration rate
         DIVE_UP_VEL: 4.8,            // Lowered proportionally with bean size & jump arc
         DIVE_MAX_UP_VEL: 7.4,        // Lowered proportionally with bean size
@@ -7930,6 +7944,7 @@
       let htWallCurrentR = 43.2;
       let htTriggeredMats = null;
       let htTriggeredFadeMats = null;
+      let htBandMatPool = null;
       let hrTriggeredFadeMats = null;
       let htDashLineGeo = null;
       let htDashLineMat = null;
@@ -7968,6 +7983,8 @@
       let ltRoomGrid = [];
       let ltDoors = [];
       let ltDoorMap = new Map();
+
+      let ltSpaceTileMap = new Map();
       let ltFlyingPieces = [];
       let ltSolidBoxes = [];
       let ltFloors = [];
@@ -7994,6 +8011,8 @@
       let ttTiles = [];
       let ttTileMap = new Map();
       let ttLifts = [];
+      let ttSpaceTiles = [];
+      let ttSpaceTileMap = new Map();
       let ttStartPlatforms = [];
       let ttBluePlates = [];
       let ttRamps = [];
@@ -8151,18 +8170,18 @@
       let bbCannons = [];
 
       const BB_CFG = {
-        HOLE_R: 2.55,
-        INNER_R2: 5.70,
-        ORANGE_R2: 9.05,
-        OUTER_RING_RADII: [9.05, 13.05, 17.05, 21.05],
+        HOLE_R: 2.22,
+        INNER_R2: 4.95,
+        ORANGE_R2: 7.85,
+        OUTER_RING_RADII: [7.85, 11.30, 14.75, 18.20],
         INNER_COUNT: 8,
         OUTER_SECTORS: 16,
         CROSS_SECTORS: [0, 4, 8, 12],
-        TILE_THICKNESS: 1.18,
-        FENCE_RADIUS: 25.0,
-        OUTER_BOUND_R: 23.8,
+        TILE_THICKNESS: 1.15,
+        FENCE_RADIUS: 21.7,
+        OUTER_BOUND_R: 20.6,
         CANNON_COUNT: 8,
-        CANNON_RADIUS: 23.2,
+        CANNON_RADIUS: 20.2,
         CANNON_Y: 4.0,
         CANNON_FIRE_DELAY: 1.0,
         PHASE1_START: 30.0,
@@ -8273,8 +8292,8 @@
         PIT_WALL_BOTTOM_Y: -18.0,
         CONVEYOR_MAIN_SPEED: 7.8,
         CONVEYOR_SIDE_SPEED: 6.4,
-        WATER_SLIDE_MIN_SPEED: 2.0,
-        WATER_SLIDE_ENTRY_MIN_SPEED: 7.3
+        WATER_SLIDE_MIN_SPEED: 2.1,
+        WATER_SLIDE_ENTRY_MIN_SPEED: 7.7
       };
 
       // Extensible registry for green gimmick rooms (No.1 ~ No.3 registered below; future rooms plug right in!)
@@ -9170,7 +9189,7 @@
           addZone(p1.x, p2.x, p1.z, p2.z, yMin, yMax);
         };
 
-        const hasLift = Boolean(gameState.ttLiftEnabled);
+        const hasLift = getTtMidpointMode() !== 'off';
         const ch = TT_CFG.CENTER_HALF;
         const rampLen = TT_CFG.RAMP_LEN;
         const halfBridgeW = (TT_CFG.COLS * TT_CFG.TILE_STEP) * 0.5;
@@ -11572,10 +11591,12 @@
         });
         const hrDashLineGeo = createHtDashedHexOutlineGeo(hexR);
         hrDashLineGeo.rotateY(Math.PI * 0.5);
-        const hrDashLineMat = new THREE.LineBasicMaterial({
+        const hrDashLineMat = new THREE.MeshBasicMaterial({
           color: 0xd8f3ff,
           transparent: true,
-          opacity: 0.72
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false
         });
 
         const rimBlueMat = new THREE.MeshPhongMaterial({ color: 0x106ae8, shininess: 52 });
@@ -11624,7 +11645,7 @@
               mesh.receiveShadow = true;
               holder.add(mesh);
 
-              const dashOutline = new THREE.LineSegments(hrDashLineGeo, hrDashLineMat);
+              const dashOutline = new THREE.Mesh(hrDashLineGeo, hrDashLineMat);
               dashOutline.position.set(tx, rTop, 0);
               dashOutline.visible = false;
               holder.add(dashOutline);
@@ -11781,6 +11802,11 @@
           g.addColorStop(0.44, '#36b2ff');
           g.addColorStop(0.76, '#4c7dff');
           g.addColorStop(1.00, '#7c52f2');
+        } else if (band === 'green') {
+          g.addColorStop(0.00, '#a8ffd8');
+          g.addColorStop(0.42, '#2ee896');
+          g.addColorStop(0.76, '#14bf7a');
+          g.addColorStop(1.00, '#0a8f63');
         } else {
           g.addColorStop(0.00, '#ffbe80');
           g.addColorStop(0.45, '#f59763');
@@ -11885,6 +11911,8 @@
 
       function createHtDashedHexOutlineGeo(hexR) {
         const r = hexR * 0.90;
+        const halfW = 0.052;
+        const yOff = 0.035;
         const verts = [];
         for (let k = 0; k < 6; k++) {
           const a = (k * Math.PI) / 3;
@@ -11895,12 +11923,25 @@
         for (let k = 0; k < 6; k++) {
           const a = verts[k];
           const b = verts[(k + 1) % 6];
+          const ex = b[0] - a[0];
+          const ez = b[1] - a[1];
+          const elen = Math.hypot(ex, ez) || 1;
+          const nx = (-ez / elen) * halfW;
+          const nz = (ex / elen) * halfW;
           for (let d = 0; d < dashesPerSide; d++) {
             const t0 = (d + 0.14) / dashesPerSide;
             const t1 = (d + 0.78) / dashesPerSide;
+            const x0 = a[0] + ex * t0;
+            const z0 = a[1] + ez * t0;
+            const x1 = a[0] + ex * t1;
+            const z1 = a[1] + ez * t1;
             pts.push(
-              a[0] + (b[0] - a[0]) * t0, 0.03, a[1] + (b[1] - a[1]) * t0,
-              a[0] + (b[0] - a[0]) * t1, 0.03, a[1] + (b[1] - a[1]) * t1
+              x0 - nx, yOff, z0 - nz,
+              x0 + nx, yOff, z0 + nz,
+              x1 + nx, yOff, z1 + nz,
+              x0 - nx, yOff, z0 - nz,
+              x1 + nx, yOff, z1 + nz,
+              x1 - nx, yOff, z1 - nz
             );
           }
         }
@@ -12008,15 +12049,18 @@
         const topGeo = new THREE.CylinderGeometry(hexR * 0.85, hexR * 0.89, 0.06, 6);
 
         htDashLineGeo = createHtDashedHexOutlineGeo(hexR);
-        htDashLineMat = new THREE.LineBasicMaterial({
+        htDashLineMat = new THREE.MeshBasicMaterial({
           color: 0xd8f3ff,
           transparent: true,
-          opacity: 0.72
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false
         });
 
         const texYellow = createHtTileTopTexture('yellow');
         const texBlue = createHtTileTopTexture('blue');
         const texOrange = createHtTileTopTexture('orange');
+        const texGreen = createHtTileTopTexture('green');
 
         const bandStyles = {
           yellow: {
@@ -12030,6 +12074,10 @@
           orange: {
             tex: texOrange,
             sideColor: 0xd18a28
+          },
+          green: {
+            tex: texGreen,
+            sideColor: 0x108a5c
           }
         };
 
@@ -12062,10 +12110,11 @@
           htTriggeredFadeMats.push({ top: fTop, side: fSide });
         }
 
-        // Shared per-band materials (clean gradient, zero specular glare)
+        // Shared per-band materials (clean gradient, zero specular glare; reusable across stages including 'green')
         const bandCycle = ['yellow', 'blue', 'orange'];
+        const allSpaceBands = ['yellow', 'blue', 'orange', 'green'];
         const bandMatPool = {};
-        bandCycle.forEach((bKey) => {
+        allSpaceBands.forEach((bKey) => {
           const st = bandStyles[bKey];
           bandMatPool[bKey] = {
             sideMat: new THREE.MeshPhongMaterial({
@@ -12081,6 +12130,7 @@
             })
           };
         });
+        htBandMatPool = bandMatPool;
 
         // 1~3 stacked hexagonal layers (additional layers expand downward with zero gap, like Thin Ice)
         // Center: yellow -> blue -> orange | Middle: blue -> orange -> yellow | Outer: orange -> yellow -> blue
@@ -12116,7 +12166,7 @@
 
               hexTerrArenaGroup.add(group);
 
-              const dashOutline = new THREE.LineSegments(htDashLineGeo, htDashLineMat.clone());
+              const dashOutline = new THREE.Mesh(htDashLineGeo, htDashLineMat.clone());
               dashOutline.position.set(wx, wy, wz);
               dashOutline.visible = false;
               hexTerrArenaGroup.add(dashOutline);
@@ -14145,6 +14195,12 @@
         { num: 'W3', key: 'room_W3_sloped_warps',     title: 'W3 交互坂＆移動ワープホール3連',    desc: '部屋26の交互坂を両面緑ワープが往復し、別向きの坂の裏側へワープする部屋', isWarp: true },
         { num: 'W4', key: 'room_W4_deep_warps',       title: 'W4 深穴4色ワープ＆上部射出',        desc: '深い穴底の4色ワープに入ると、時計回り45°上部の出口から飛び出す部屋', isWarp: true },
         { num: 'W5', key: 'room_W5_conveyor_warps',   title: 'W5 内向きベルト＆赤青柱ワープ水場', desc: '内向きベルトと四隅の水場＆ぷに棒、中央柱の赤裏＝赤・青裏＝青ワープ部屋', isWarp: true },
+        { num: 'S1', key: 'room_S1_punch_space',      title: 'S1 中央パンチ＆扉前8スペース',     desc: '部屋7の深い穴中央にパンチ、4方向の扉前に2枚ずつ計8枚のスペースタイル（5秒復活）', isSpace: true },
+        { num: 'S2', key: 'room_S2_space_cross_pit',  title: 'S2 2列スペース十字路＆深水場リリー', desc: '部屋19の交差竹を2列のスペースタイル十字路にした深水場リリー部屋（5秒復活）', isSpace: true },
+        { num: 'S3', key: 'room_S3_flipper_space',    title: 'S3 傾きフリッパー＆4色スペース水場', desc: '部屋20の扇風機をなくし、四隅に1枚ずつ4色のスペースタイルを配置（5秒復活）', isSpace: true },
+        { num: 'S4', key: 'room_S4_seven_space',      title: 'S4 水上7連スペースタイル',          desc: '部屋21の7つの丸足場をすべてスペースタイルにした浅瀬水場部屋（5秒復活）', isSpace: true },
+        { num: 'S5', key: 'room_S5_deep_gate_space',  title: 'S5 深穴回転ゲート＆4隅スペース',    desc: '部屋4の深さ・巨大リリー・丸角に底まで伸びる部屋32回転板と丸角内側スペースタイル', isSpace: true },
+        { num: 'WS', key: 'room_WS_bamboo_warp_space', title: 'WS 中央竹＆高台スペースワープ',    desc: 'W2を90°回転した中央竹の左右に高台スペースタイルを配置（ワープ＆スペース両方ONで出現）', isWarp: true, isSpace: true },
         { num: 'X',  key: 'room_X_all_doors',         title: 'X 激レア！全方向2連ブレイク扉',     desc: '全方向に2枚ずつ必ず開く扉が並ぶ1%限定激レア部屋（四隅は四角柱）', isRare: true }
       ];
 
@@ -14352,11 +14408,229 @@
         return grp;
       }
 
+      function markBounceDiveCancel(p) {
+        if (p && p.diveActive) {
+          p.diveCancelTimer = 0.5;
+        }
+      }
+
+      const LT_SPACE_RESPAWN_SEC = 5.0;
+
+      function createLtSpaceTileSet(roomGroup, roomDef, specs, idPrefix) {
+        const hexR = HEX_CFG.RADIUS;
+        const hexH = HEX_CFG.THICKNESS;
+        const baseGeo = new THREE.CylinderGeometry(hexR * 0.94, hexR * 0.96, hexH, 6);
+        const topGeo = new THREE.CylinderGeometry(hexR * 0.85, hexR * 0.89, 0.06, 6);
+        const dashGeo = htDashLineGeo || createHtDashedHexOutlineGeo(hexR);
+        const baseDashMat = htDashLineMat || new THREE.MeshBasicMaterial({ color: 0xd8f3ff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false });
+        const pool = htBandMatPool || {};
+        const tiles = [];
+
+        specs.forEach((sp, idx) => {
+          const band = sp.band || 'blue';
+          const bm = pool[band] || pool.blue || pool.yellow;
+          const solidTopMat = bm ? bm.topMat : new THREE.MeshPhongMaterial({ color: 0x36b2ff, shininess: 0 });
+          const solidSideMat = bm ? bm.sideMat : new THREE.MeshPhongMaterial({ color: 0x4578cc, shininess: 0 });
+          const wy = typeof sp.ly === 'number' ? sp.ly : 0.0;
+          const id = `${idPrefix}_${roomDef.row}_${roomDef.col}_${idx}`;
+
+          const grp = new THREE.Group();
+          grp.position.set(sp.lx, wy, sp.lz);
+
+          const bodyMesh = new THREE.Mesh(baseGeo, solidSideMat);
+          bodyMesh.position.y = -hexH * 0.5;
+          bodyMesh.receiveShadow = true;
+          grp.add(bodyMesh);
+
+          const capMesh = new THREE.Mesh(topGeo, solidTopMat);
+          capMesh.position.y = 0.01;
+          capMesh.receiveShadow = true;
+          grp.add(capMesh);
+
+          roomGroup.add(grp);
+
+          const dashOutline = new THREE.Mesh(dashGeo, baseDashMat.clone());
+          dashOutline.position.set(sp.lx, wy, sp.lz);
+          dashOutline.visible = false;
+          roomGroup.add(dashOutline);
+
+          const tObj = {
+            id,
+            lx: sp.lx,
+            ly: wy,
+            lz: sp.lz,
+            wx: roomDef.x + sp.lx,
+            wz: roomDef.z + sp.lz,
+            y: wy,
+            baseY: wy,
+            group: grp,
+            bodyMesh,
+            capMesh,
+            solidTopMat,
+            solidSideMat,
+            dashOutline,
+            state: 'solid',
+            timer: 0,
+            respawnTimer: 0,
+            reviveTimer: 0,
+            lastRemoteTs: 0
+          };
+          tiles.push(tObj);
+          ltSpaceTileMap.set(id, tObj);
+        });
+        return tiles;
+      }
+
+      function triggerLtSpaceTile(st, syncOnline = true) {
+        if (!st || st.state !== 'solid') return;
+        st.state = 'triggered';
+        st.timer = HEX_CFG.TRIGGER_DURATION;
+        st.reviveTimer = 0;
+        if (htTriggeredMats) {
+          st.capMesh.material = htTriggeredMats.top;
+          st.bodyMesh.material = htTriggeredMats.side;
+        }
+        if (syncOnline || Math.hypot(st.wx - player.x, st.y - player.y, st.wz - player.z) < 20.0) {
+          sfx.playHexStep();
+        }
+        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
+          const fb = window.__JS_FIREBASE__;
+          const tsNow = Date.now();
+          st.lastRemoteTs = tsNow;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            [`ltSpaceTiles/${st.id}`]: tsNow
+          }).catch(() => {});
+        }
+      }
+
+      function updateLtSpaceTiles(dt, tiles) {
+        if (!tiles || tiles.length === 0) return;
+        const isPlaying = (gameState.phase === 'playing' || gameState.phase === 'spectating');
+        const fadeDur = HT_CFG.FADE_DUR;
+        const dropDur = HT_CFG.DROP_DUR;
+        const dropDist = HT_CFG.DROP_DIST;
+        for (let i = 0; i < tiles.length; i++) {
+          const st = tiles[i];
+          if (st.state === 'solid') {
+            if (st.reviveTimer > 0) {
+              st.reviveTimer = Math.max(0, st.reviveTimer - dt);
+              const u = st.reviveTimer / dropDur;
+              st.group.position.y = st.baseY - u * u * dropDist;
+              const elapsedRev = dropDur - st.reviveTimer;
+              if (elapsedRev < fadeDur && htTriggeredFadeMats) {
+                const fIdx = Math.min(11, Math.max(0, Math.floor((elapsedRev / fadeDur) * 12)));
+                st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+                st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+              } else if (htTriggeredMats) {
+                st.capMesh.material = htTriggeredMats.top;
+                st.bodyMesh.material = htTriggeredMats.side;
+              }
+              if (st.reviveTimer <= 0) {
+                st.group.position.y = st.baseY;
+                st.capMesh.material = st.solidTopMat;
+                st.bodyMesh.material = st.solidSideMat;
+              }
+            }
+            continue;
+          }
+          if (st.state === 'triggered') {
+            st.timer -= dt;
+            if (st.timer <= dropDur) {
+              const dropU = 1 - Math.max(0, st.timer) / dropDur;
+              st.group.position.y = st.baseY - dropU * dropU * dropDist;
+            } else {
+              st.group.position.y = st.baseY;
+            }
+            if (st.timer > 0 && st.timer < fadeDur && htTriggeredFadeMats) {
+              const fIdx = Math.min(11, Math.max(0, Math.floor((st.timer / fadeDur) * 12)));
+              st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+              st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+            }
+            if (st.timer <= 0) {
+              st.state = 'gone';
+              st.group.visible = false;
+              st.group.position.y = st.baseY;
+              st.dashOutline.visible = true;
+              st.dashOutline.material.opacity = 0.68;
+              st.respawnTimer = LT_SPACE_RESPAWN_SEC;
+            }
+            continue;
+          }
+          if (st.state === 'gone' && isPlaying) {
+            st.respawnTimer -= dt;
+            if (st.respawnTimer <= 0.65 && st.respawnTimer > 0) {
+              st.dashOutline.material.opacity = 0.45 + 0.50 * Math.abs(Math.sin(st.respawnTimer * 16.0));
+            }
+            if (st.respawnTimer <= 0) {
+              st.state = 'solid';
+              st.timer = 0;
+              st.respawnTimer = 0;
+              st.reviveTimer = dropDur;
+              st.group.position.y = st.baseY - dropDist;
+              if (htTriggeredFadeMats) {
+                st.capMesh.material = htTriggeredFadeMats[0].top;
+                st.bodyMesh.material = htTriggeredFadeMats[0].side;
+              } else if (htTriggeredMats) {
+                st.capMesh.material = htTriggeredMats.top;
+                st.bodyMesh.material = htTriggeredMats.side;
+              }
+              st.group.visible = true;
+              st.dashOutline.visible = false;
+            }
+          }
+        }
+      }
+
+      function collideLtSpaceTiles(p, tiles, contacts, pRad, pCapH) {
+        if (!tiles || tiles.length === 0) return;
+        const hexRad = HEX_CFG.RADIUS * 0.96;
+        const hexH = HEX_CFG.THICKNESS;
+        const sampleY = pCapH > pRad * 2.15 ? [pRad, pCapH * 0.5, pCapH - pRad] : [pRad, Math.max(pRad, pCapH - pRad)];
+        for (let i = 0; i < tiles.length; i++) {
+          const st = tiles[i];
+          if (st.state === 'gone') continue;
+          const topY = st.baseY;
+          const botY = topY - hexH;
+          if (p.y > topY + 0.14 || p.y + pCapH < botY - 0.14) continue;
+          if (Math.abs(p.x - st.wx) > hexRad + pRad + 0.12 || Math.abs(p.z - st.wz) > hexRad + pRad + 0.12) continue;
+          let bestC = null;
+          for (let k = 0; k < sampleY.length; k++) {
+            const c = contactSphereVsCylinder(p.x, p.y + sampleY[k], p.z, pRad, st.wx, st.wz, botY, topY, hexRad);
+            if (c && (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen))) {
+              bestC = c;
+            }
+          }
+          if (bestC) {
+            bestC.onTouch = () => { if (st.state === 'solid') triggerLtSpaceTile(st, true); };
+            contacts.push(bestC);
+          }
+        }
+      }
+
+      function resetLtSpaceTiles(tiles) {
+        if (!tiles) return;
+        for (let i = 0; i < tiles.length; i++) {
+          const st = tiles[i];
+          st.state = 'solid';
+          st.timer = 0;
+          st.respawnTimer = 0;
+          st.reviveTimer = 0;
+          st.lastRemoteTs = 0;
+          st.group.position.y = st.baseY;
+          st.group.visible = true;
+          st.capMesh.material = st.solidTopMat;
+          st.bodyMesh.material = st.solidSideMat;
+          st.dashOutline.visible = false;
+        }
+      }
+
       function triggerLtWarpTeleport(p, entryPos, exitPos, exitNx, exitNy, exitNz, colorKey, opts = {}) {
         const pal = LT_WARP_PALETTE[colorKey] || LT_WARP_PALETTE.blue;
         spawnBurst(entryPos.clone(), 16, pal.burst, 1.8, 5.2, 2.2);
 
         const keepDive = Boolean(p.diveActive);
+        const entryHoriz = Math.hypot(p.vx, p.vz);
+        const entryTotal = Math.hypot(p.vx, p.vy, p.vz);
         const pushOut = typeof opts.offset === 'number' ? opts.offset : 0.85;
         const outSpeed = typeof opts.outSpeed === 'number' ? opts.outSpeed : 9.2;
         const upVy = typeof opts.upVy === 'number' ? opts.upVy : 7.4;
@@ -14365,14 +14639,21 @@
         p.z = exitPos.z + exitNz * pushOut;
         if (exitNy > 0.7) {
           p.y = exitPos.y + 0.38;
-          p.vx = (opts.extraVx || 0);
-          p.vz = (opts.extraVz || 0);
-          p.vy = upVy;
+          const exVx = opts.extraVx || 0;
+          const exVz = opts.extraVz || 0;
+          const exMag = Math.hypot(exVx, exVz);
+          if (exMag > 0.1) {
+            const carryH = Math.max(exMag, entryHoriz);
+            p.vx = (exVx / exMag) * carryH;
+            p.vz = (exVz / exMag) * carryH;
+          }
+          p.vy = Math.max(upVy, entryTotal * 0.92);
         } else {
           p.y = Math.max(typeof opts.minExitY === 'number' ? opts.minExitY : -100, exitPos.y - 0.32);
-          p.vx = exitNx * outSpeed;
-          p.vz = exitNz * outSpeed;
-          p.vy = upVy;
+          const carryOut = Math.max(outSpeed, entryHoriz, entryTotal * 0.92);
+          p.vx = exitNx * carryOut;
+          p.vz = exitNz * carryOut;
+          p.vy = Math.max(upVy, p.vy > 0 ? p.vy : upVy);
         }
 
         if (Math.hypot(p.vx, p.vz) > 0.5) {
@@ -15122,8 +15403,7 @@
                   p.grounded = false;
                   p.coyoteTimer = 0;
                   p.slopeJumpTimer = 0;
-                  p.diveActive = false;
-                  p.diveRecoveryTimer = 0;
+                  markBounceDiveCancel(p);
                   sfx.playBarHit(8.5);
                   spawnBurst(new THREE.Vector3(p.x, p.y + 0.5, p.z), 8, [0xff4da6, 0x76ff03, 0xffffff], 1.5, 4.2, 1.4);
                 }
@@ -15295,6 +15575,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -16975,6 +17256,7 @@
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
                 p.waterSlideActive = false;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -17208,6 +17490,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -17422,8 +17705,7 @@
                   }
                   p.grounded = false;
                   p.coyoteTimer = 0;
-                  p.diveActive = false;
-                  p.diveRecoveryTimer = 0;
+                  markBounceDiveCancel(p);
                   sfx.playBarHit(8.5);
                   spawnBurst(new THREE.Vector3(p.x, p.y + 0.5, p.z), 8, [0xff4da6, 0x76ff03, 0xffffff], 1.5, 4.2, 1.4);
                 }
@@ -17857,8 +18139,7 @@
                   }
                   p.grounded = false;
                   p.coyoteTimer = 0;
-                  p.diveActive = false;
-                  p.diveRecoveryTimer = 0;
+                  markBounceDiveCancel(p);
                   sfx.playBarHit(8.5);
                   spawnBurst(new THREE.Vector3(p.x, p.y + 0.5, p.z), 8, [0xff4da6, 0x76ff03, 0xffffff], 1.5, 4.2, 1.4);
                 }
@@ -17896,6 +18177,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -18612,6 +18894,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -19746,7 +20029,7 @@
             const rampW = 4.65;
             const rampLen = 4.75;
             const rampThick = 0.48;
-            const maxTilt = 0.78; // ~44.7 deg max downward angle
+            const maxTilt = 1.36; // ~78 deg max downward angle (past 72 deg slope-jump cutoff so players slide & cannot jump!)
             const cycleDur = 8.0; // 2.0s per quarter phase
             const hingeBarMat = new THREE.MeshPhongMaterial({ color: 0xffc824, shininess: 48 });
             const pinMat = new THREE.MeshPhongMaterial({ color: 0xdce8f5, shininess: 72 });
@@ -21642,6 +21925,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -22233,6 +22517,7 @@
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
                 p.waterSlideActive = false;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -22690,8 +22975,7 @@
                   }
                   p.grounded = false;
                   p.coyoteTimer = 0;
-                  p.diveActive = false;
-                  p.diveRecoveryTimer = 0;
+                  markBounceDiveCancel(p);
                   sfx.playBarHit(8.5);
                   spawnBurst(new THREE.Vector3(p.x, p.y + 0.5, p.z), 8, [0xff4da6, 0x76ff03, 0xffffff], 1.5, 4.2, 1.4);
                 }
@@ -22728,6 +23012,7 @@
                 p.grounded = false;
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
@@ -23478,8 +23763,7 @@
                 }
                 p.grounded = false;
                 p.coyoteTimer = 0;
-                p.diveActive = false;
-                p.diveRecoveryTimer = 0;
+                markBounceDiveCancel(p);
                 p.waterSlideActive = false;
                 sfx.playBarHit(8.5);
                 spawnBurst(new THREE.Vector3(p.x, p.y + 0.5, p.z), 8, [0xff4da6, 0x76ff03, 0xffffff], 1.5, 4.2, 1.4);
@@ -24628,12 +24912,1219 @@
                 p.coyoteTimer = 0;
                 p.slopeJumpTimer = 0;
                 p.waterSlideActive = false;
+                markBounceDiveCancel(p);
                 sfx.playBarHit(8.5);
               }
             }
           },
           reset(inst) {}
         };
+
+        // ---- SPACE ROOM S1: Room 7 Deep Pit + Single Central Punch + 8 Doorway Space Tiles (2 per door) ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_S1_punch_space = {
+          label: 'S1 中央パンチ＆扉前8スペース',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+            const pitFloorY = -7.2;
+
+            ctx.setupRecessedPit(pitFloorY, { pitWallBottomY: -12.8 });
+
+            const pitBase = new THREE.Mesh(
+              new THREE.BoxGeometry(LT_CFG.ROOM_SIZE, 0.8, LT_CFG.ROOM_SIZE),
+              ctx.assets.wallOrangeMat
+            );
+            pitBase.position.y = pitFloorY - 0.4;
+            pitBase.receiveShadow = true;
+            roomGroup.add(pitBase);
+
+            const pitGridFloor = new THREE.Mesh(
+              new THREE.BoxGeometry(14.4, 0.12, 14.4),
+              new THREE.MeshPhongMaterial({ color: 0x8be624, shininess: 34 })
+            );
+            pitGridFloor.position.y = pitFloorY + 0.02;
+            pitGridFloor.receiveShadow = true;
+            roomGroup.add(pitGridFloor);
+
+            ctx.addRoomFloor(roomDef.x - innerE, roomDef.x + innerE, roomDef.z - innerE, roomDef.z + innerE, pitFloorY);
+
+            // Single central Room-7 punching glove at (0, 0)
+            const socketMat = new THREE.MeshPhongMaterial({ color: 0xff3b93, shininess: 46 });
+            const ledMat = new THREE.MeshBasicMaterial({ color: 0x80f5ff });
+            const gloveSideMat = new THREE.MeshPhongMaterial({ color: 0xff4596, specular: 0xffcce6, shininess: 56 });
+            const pistonMat = new THREE.MeshPhongMaterial({ color: 0xf77825, shininess: 45 });
+            const gloveMats = [gloveSideMat, gloveSideMat, ctx.assets.punchTopMat, gloveSideMat, gloveSideMat, gloveSideMat];
+
+            const headHalfW = 2.15;
+            const headH = 1.65;
+            const strokeH = 5.40;
+            const cycleDur = 2.8;
+
+            const sock = new THREE.Mesh(new THREE.BoxGeometry(4.75, 0.14, 4.75), socketMat);
+            sock.position.set(0, pitFloorY + 0.07, 0);
+            roomGroup.add(sock);
+            [-2.28, 2.28].forEach((oz) => {
+              const led = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.16, 0.14), ledMat);
+              led.position.set(0, pitFloorY + 0.08, oz);
+              roomGroup.add(led);
+            });
+
+            const grp = new THREE.Group();
+            const headMesh = new THREE.Mesh(new THREE.BoxGeometry(headHalfW * 2, headH, headHalfW * 2), gloveMats);
+            headMesh.position.y = -headH * 0.5;
+            headMesh.castShadow = true;
+            headMesh.receiveShadow = true;
+            grp.add(headMesh);
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(1.48, 1.62, strokeH + 0.6, 16), pistonMat);
+            stem.position.y = -headH - (strokeH + 0.6) * 0.5 + 0.15;
+            grp.add(stem);
+
+            const baseTopY = pitFloorY + 0.18;
+            const maxTopY = baseTopY + strokeH;
+            grp.position.set(0, baseTopY, 0);
+            roomGroup.add(grp);
+
+            const puncher = {
+              wx: roomDef.x,
+              wz: roomDef.z,
+              halfW: headHalfW,
+              headH,
+              baseTopY,
+              maxTopY,
+              strokeH,
+              ext: 0,
+              prevExt: 0,
+              curTopY: baseTopY,
+              prevTopY: baseTopY,
+              isPunching: false,
+              punchJustFinished: false,
+              playerRiding: false,
+              touchStartY: null,
+              launchedThisCycle: false,
+              cycleDur,
+              grp
+            };
+
+            // 8 Space Tiles at doorway height (2 in front of each of the 4 doorways)
+            const dOff = 6.45;
+            const sOff = 1.48;
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, [
+              { lx: -sOff, ly: 0.0, lz: -dOff, band: 'blue' },
+              { lx:  sOff, ly: 0.0, lz: -dOff, band: 'yellow' },
+              { lx: -sOff, ly: 0.0, lz:  dOff, band: 'yellow' },
+              { lx:  sOff, ly: 0.0, lz:  dOff, band: 'blue' },
+              { lx: -dOff, ly: 0.0, lz: -sOff, band: 'orange' },
+              { lx: -dOff, ly: 0.0, lz:  sOff, band: 'green' },
+              { lx:  dOff, ly: 0.0, lz: -sOff, band: 'green' },
+              { lx:  dOff, ly: 0.0, lz:  sOff, band: 'orange' }
+            ], 'LTS1');
+
+            return {
+              type: 'room_S1_punch_space',
+              pitFloorY,
+              puncher,
+              spaceTiles,
+              timer: 0
+            };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+            const pn = inst.puncher;
+            inst.timer = (inst.timer + dt) % pn.cycleDur;
+            pn.prevTopY = pn.curTopY;
+            pn.prevExt = pn.ext;
+            pn.punchJustFinished = false;
+
+            const ph = inst.timer;
+            let ext = 0;
+            let isPunching = false;
+            if (ph < 0.18) {
+              ext = ph / 0.18;
+              isPunching = true;
+            } else if (ph < 0.68) {
+              ext = 1.0;
+            } else if (ph < 2.08) {
+              ext = 1.0 - (ph - 0.68) / 1.40;
+            } else {
+              ext = 0.0;
+            }
+            pn.ext = ext;
+            pn.isPunching = isPunching;
+            pn.curTopY = pn.baseTopY + ext * pn.strokeH;
+            pn.grp.position.y = pn.curTopY;
+            if (pn.prevExt < 0.999 && pn.ext >= 0.999) pn.punchJustFinished = true;
+            if (pn.ext <= 0.001) {
+              pn.playerRiding = false;
+              pn.touchStartY = null;
+              pn.launchedThisCycle = false;
+            }
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+            const pn = inst.puncher;
+            const dx = p.x - pn.wx;
+            const dz = p.z - pn.wz;
+            const overTop = Math.abs(dx) <= pn.halfW + pRad * 0.68 && Math.abs(dz) <= pn.halfW + pRad * 0.68;
+            if (!overTop) {
+              pn.playerRiding = false;
+              if (pn.isPunching) pn.touchStartY = null;
+            }
+            if (Math.abs(dx) > pn.halfW + pRad + 0.2 || Math.abs(dz) > pn.halfW + pRad + 0.2) return;
+            const activeUp = (pn.isPunching || pn.punchJustFinished) && !pn.launchedThisCycle;
+            const sweepMinY = Math.min(pn.prevTopY, pn.curTopY) - 0.55;
+            const onOrSweptByTop = overTop && (
+              (activeUp && (pn.playerRiding || (p.y >= sweepMinY && p.y <= pn.curTopY + 0.18))) ||
+              (!activeUp && p.y >= pn.curTopY - 0.45 && p.y <= Math.max(pn.prevTopY, pn.curTopY) + 0.14 && p.vy <= 2.2)
+            );
+            if (onOrSweptByTop) {
+              if (activeUp) {
+                if (pn.touchStartY === null) {
+                  pn.touchStartY = THREE.MathUtils.clamp(Math.max(p.y, pn.prevTopY), pn.baseTopY, pn.curTopY);
+                }
+                pn.playerRiding = true;
+              }
+              contacts.push({ nx: 0, ny: 1, nz: 0, pen: Math.max(0, pn.curTopY - p.y), surfVx: 0, surfVy: 0, surfVz: 0 });
+            } else if (p.y < pn.curTopY - 0.32) {
+              const qx = THREE.MathUtils.clamp(dx, -pn.halfW, pn.halfW);
+              const qz = THREE.MathUtils.clamp(dz, -pn.halfW, pn.halfW);
+              const rx = dx - qx, rz = dz - qz;
+              const d = Math.hypot(rx, rz);
+              if (d < pRad) {
+                let nx, nz, pen;
+                if (d > 1e-4) { nx = rx / d; nz = rz / d; pen = pRad - d; }
+                else {
+                  const px = pn.halfW - Math.abs(dx), pz = pn.halfW - Math.abs(dz);
+                  if (px <= pz) { nx = dx >= 0 ? 1 : -1; nz = 0; pen = px + pRad; }
+                  else { nx = 0; nz = dz >= 0 ? 1 : -1; pen = pz + pRad; }
+                }
+                contacts.push({ nx, ny: 0, nz, pen });
+              }
+            }
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
+            const pn = inst.puncher;
+            if (!pn.punchJustFinished || pn.launchedThisCycle || pn.touchStartY === null) return;
+            const dx = p.x - pn.wx;
+            const dz = p.z - pn.wz;
+            const overTop = Math.abs(dx) <= pn.halfW + pRad * 0.72 && Math.abs(dz) <= pn.halfW + pRad * 0.72;
+            if (pn.playerRiding || overTop) {
+              const riseDist = Math.max(0, pn.maxTopY - pn.touchStartY);
+              if (riseDist > 0.08) {
+                const gravMag = Math.abs(PLAYER_CFG.GRAVITY);
+                const launchVy = Math.sqrt(2.0 * gravMag * riseDist);
+                p.y = Math.max(p.y, pn.maxTopY + 0.06);
+                p.vy = launchVy;
+                p.grounded = false;
+                p.coyoteTimer = 0;
+                p.diveActive = false;
+                p.diveRecoveryTimer = 0;
+                p.waterSlideActive = false;
+                sfx.playBarHit(THREE.MathUtils.clamp(launchVy * 0.55, 4.5, 13.0));
+                spawnBurst(new THREE.Vector3(p.x, pn.maxTopY + 0.2, p.z), 12, [0xff4da3, 0xffd829, 0xffffff], 1.8, 4.8, 2.0);
+              }
+              pn.launchedThisCycle = true;
+              pn.playerRiding = false;
+              pn.touchStartY = null;
+            }
+          },
+          reset(inst) {
+            inst.timer = 0;
+            const pn = inst.puncher;
+            pn.ext = 0; pn.prevExt = 0; pn.curTopY = pn.baseTopY; pn.prevTopY = pn.baseTopY;
+            pn.isPunching = false; pn.punchJustFinished = false; pn.playerRiding = false;
+            pn.touchStartY = null; pn.launchedThisCycle = false; pn.grp.position.y = pn.baseTopY;
+            resetLtSpaceTiles(inst.spaceTiles);
+          }
+        };
+
+        // ---- SPACE ROOM S2: Room 19 Deep Water Pit + 4 Lilies + 2-Row Space Tile Cross Bridge ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_S2_space_cross_pit = {
+          label: 'S2 2列スペース十字路＆深水場リリー',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+            const pitFloorY = -11.4;
+            const waterSurfY = -10.65;
+
+            ctx.setupRecessedPit(pitFloorY, { pitWallBottomY: -15.6 });
+
+            const wallSpan = innerE * 2 - 0.08;
+            const wallH = -pitFloorY;
+            [
+              { x: 0, z: -innerE + 0.05, ry: 0 },
+              { x: 0, z:  innerE - 0.05, ry: Math.PI },
+              { x: -innerE + 0.05, z: 0, ry: Math.PI * 0.5 },
+              { x:  innerE - 0.05, z: 0, ry: -Math.PI * 0.5 }
+            ].forEach((lp) => {
+              const lm = new THREE.Mesh(new THREE.PlaneGeometry(wallSpan, wallH), ctx.assets.junglePitWallMat);
+              lm.position.set(lp.x, pitFloorY + wallH * 0.5, lp.z);
+              lm.rotation.y = lp.ry;
+              lm.receiveShadow = true;
+              roomGroup.add(lm);
+            });
+
+            const poolSlab = new THREE.Mesh(new THREE.BoxGeometry(LT_CFG.ROOM_SIZE, 1.0, LT_CFG.ROOM_SIZE), ctx.assets.spottedPoolFloorMat);
+            poolSlab.position.y = pitFloorY - 0.5;
+            poolSlab.receiveShadow = true;
+            roomGroup.add(poolSlab);
+
+            const wGeo = new THREE.PlaneGeometry(LT_CFG.ROOM_SIZE - 1.0, LT_CFG.ROOM_SIZE - 1.0, 10, 10);
+            wGeo.rotateX(-Math.PI * 0.5);
+            const wSurf = new THREE.Mesh(wGeo, ctx.assets.waterSurfMat);
+            wSurf.position.y = waterSurfY;
+            wSurf.renderOrder = 3;
+            roomGroup.add(wSurf);
+            ctx.addWaterSurface(wSurf);
+
+            ctx.addRoomFloor(roomDef.x - innerE, roomDef.x + innerE, roomDef.z - innerE, roomDef.z + innerE, pitFloorY, { isWaterFloor: true });
+            ctx.addWaterZone({
+              xMin: roomDef.x - innerE,
+              xMax: roomDef.x + innerE,
+              zMin: roomDef.z - innerE,
+              zMax: roomDef.z + innerE,
+              yMin: pitFloorY - 0.65,
+              yMax: waterSurfY + 0.35,
+              surfY: waterSurfY
+            });
+
+            // 2-wide Honeycomb Space Tile Cross (+) at y = 0.0 replacing Room 19's bamboo cross!
+            const sp = HEX_CFG.RADIUS * 1.02;
+            const sqrt3 = Math.sqrt(3);
+            const stepZ = sp * 1.5;
+            const crossSpecs = [];
+            for (let r = -3; r <= 2; r++) {
+              const lz = (r + 0.5) * stepZ;
+              for (let q = -5; q <= 5; q++) {
+                const lx = sp * sqrt3 * (q + (r & 1) * 0.5 - 0.25);
+                const inNS = Math.abs(lx) <= 2.30 && Math.abs(lz) <= 7.80;
+                const inEW = Math.abs(lz) <= 2.20 && Math.abs(lx) <= 7.80;
+                if (!inNS && !inEW) continue;
+                const dist = Math.hypot(lx, lz);
+                const band = dist < 2.6 ? 'yellow' : (dist < 5.4 ? 'blue' : 'orange');
+                crossSpecs.push({ lx, ly: 0.0, lz, band });
+              }
+            }
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, crossSpecs, 'LTS2');
+
+            // 4 High-Bounce Angular V-Notch Lily Pads down in the 4 deep water quadrants (same as Room 19!)
+            const padRad = 2.42;
+            const padTopY = -10.52;
+            const padH = padTopY - pitFloorY;
+            const greenMat = new THREE.MeshPhongMaterial({ color: 0x8be624, shininess: 48 });
+            const pinkMat = new THREE.MeshPhongMaterial({ color: 0xff529a, shininess: 54 });
+            const cyanRingMat = new THREE.MeshPhongMaterial({ color: 0x7ce8ff, shininess: 54 });
+            const greenGeo = new THREE.ExtrudeGeometry(createLtLilyPadShape(padRad, 0.30, 0.38), { depth: 0.36, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1, curveSegments: 24 });
+            greenGeo.rotateX(-Math.PI * 0.5);
+            const pinkGeo = new THREE.ExtrudeGeometry(createLtLilyPadShape(padRad * 0.72, 0.36, 0.24), { depth: 0.10, bevelEnabled: false, curveSegments: 20 });
+            pinkGeo.rotateX(-Math.PI * 0.5);
+
+            const pads = [];
+            const qOff = 4.95;
+            [
+              { lx: -qOff, lz: -qOff, yaw:  0.8 },
+              { lx:  qOff, lz: -qOff, yaw: -0.8 },
+              { lx: -qOff, lz:  qOff, yaw:  2.3 },
+              { lx:  qOff, lz:  qOff, yaw: -2.3 }
+            ].forEach((qp) => {
+              const grp = new THREE.Group();
+              const ring = new THREE.Mesh(new THREE.CylinderGeometry(padRad * 0.96, padRad * 0.98, Math.max(0.28, padH - 0.30), 22), cyanRingMat);
+              ring.position.y = (padH - 0.30) * 0.5;
+              grp.add(ring);
+              const cap = new THREE.Mesh(greenGeo, greenMat);
+              cap.position.y = padH - 0.36;
+              cap.castShadow = true;
+              cap.receiveShadow = true;
+              grp.add(cap);
+              const pTop = new THREE.Mesh(pinkGeo, pinkMat);
+              pTop.position.y = padH - 0.01;
+              grp.add(pTop);
+              grp.rotation.y = qp.yaw;
+              grp.position.set(qp.lx, pitFloorY, qp.lz);
+              roomGroup.add(grp);
+
+              pads.push({
+                wx: roomDef.x + qp.lx,
+                wz: roomDef.z + qp.lz,
+                radius: padRad,
+                topY: padTopY,
+                baseY: pitFloorY,
+                bounceVy: 29.0,
+                cooldown: 0,
+                animTimer: 0,
+                mesh: grp
+              });
+            });
+
+            return { type: 'room_S2_space_cross_pit', pitFloorY, spaceTiles, pads };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+            for (let i = 0; i < inst.pads.length; i++) {
+              const pd = inst.pads[i];
+              if (pd.cooldown > 0) pd.cooldown = Math.max(0, pd.cooldown - dt);
+              if (pd.animTimer > 0) {
+                pd.animTimer = Math.max(0, pd.animTimer - dt);
+                const u = 1.0 - pd.animTimer / 0.26;
+                const w = Math.sin(u * Math.PI * 2.2) * (1.0 - u) * 0.24;
+                pd.mesh.scale.set(1 + w, Math.max(0.68, 1 - w * 1.1), 1 + w);
+              } else {
+                pd.mesh.scale.set(1, 1, 1);
+              }
+            }
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+            for (let i = 0; i < inst.pads.length; i++) {
+              const pd = inst.pads[i];
+              if (Math.abs(p.x - pd.wx) > pd.radius + pRad + 0.5 || Math.abs(p.z - pd.wz) > pd.radius + pRad + 0.5) continue;
+              const c = contactSphereVsCylinder(p.x, p.y + pRad, p.z, pRad, pd.wx, pd.wz, pd.baseY, pd.topY, pd.radius);
+              if (c && c.ny < 0.55) contacts.push(c);
+            }
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
+            for (let i = 0; i < inst.pads.length; i++) {
+              const pd = inst.pads[i];
+              if (pd.cooldown > 0) continue;
+              const dh = Math.hypot(p.x - pd.wx, p.z - pd.wz);
+              if (dh <= pd.radius + pRad * 0.60 && p.y <= pd.topY + 0.34 && p.y >= pd.topY - 0.85 && p.vy <= 2.5) {
+                pd.cooldown = 0.20;
+                pd.animTimer = 0.26;
+                p.y = pd.topY + 0.08;
+                p.vy = pd.bounceVy;
+                p.grounded = false;
+                p.coyoteTimer = 0;
+                p.diveActive = false;
+                p.diveRecoveryTimer = 0;
+                p.waterSlideActive = false;
+                sfx.playLeafBounce(true);
+                spawnBurst(new THREE.Vector3(pd.wx, pd.topY + 0.20, pd.wz), 14, [0x9eff3d, 0xff529a, 0xffffff], 1.8, 5.4, 1.8);
+              }
+            }
+          },
+          reset(inst) {
+            resetLtSpaceTiles(inst.spaceTiles);
+            for (let i = 0; i < inst.pads.length; i++) {
+              inst.pads[i].cooldown = 0;
+              inst.pads[i].animTimer = 0;
+              inst.pads[i].mesh.scale.set(1, 1, 1);
+            }
+          }
+        };
+
+        // ---- SPACE ROOM S3: Room 20 Without Fans + Mid-Height Green Space Tiles in Corners ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_S3_flipper_space = {
+          label: 'S3 傾きフリッパー＆緑スペース水場',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+            const pitFloorY = -2.35;
+            const waterSurfY = -1.75;
+
+            ctx.setupRecessedPit(pitFloorY, { pitWallBottomY: -9.5 });
+
+            const wallSpan = innerE * 2 - 0.08;
+            const wallH = -pitFloorY;
+            [
+              { x: 0, z: -innerE + 0.05, ry: 0 },
+              { x: 0, z:  innerE - 0.05, ry: Math.PI },
+              { x: -innerE + 0.05, z: 0, ry: Math.PI * 0.5 },
+              { x:  innerE - 0.05, z: 0, ry: -Math.PI * 0.5 }
+            ].forEach((lp) => {
+              const lm = new THREE.Mesh(new THREE.PlaneGeometry(wallSpan, wallH), ctx.assets.junglePitWallMat);
+              lm.position.set(lp.x, pitFloorY + wallH * 0.5, lp.z);
+              lm.rotation.y = lp.ry;
+              lm.receiveShadow = true;
+              roomGroup.add(lm);
+            });
+
+            const floorSlab = new THREE.Mesh(
+              new THREE.BoxGeometry(LT_CFG.ROOM_SIZE, 1.0, LT_CFG.ROOM_SIZE),
+              ctx.assets.waterFloorMat
+            );
+            floorSlab.position.y = pitFloorY - 0.5;
+            floorSlab.receiveShadow = true;
+            roomGroup.add(floorSlab);
+
+            const purpDiamond = new THREE.Mesh(
+              new THREE.BoxGeometry(3.8, 0.08, 3.8),
+              new THREE.MeshPhongMaterial({ color: 0x9b6be8, shininess: 38 })
+            );
+            purpDiamond.rotation.y = Math.PI * 0.25;
+            purpDiamond.position.y = pitFloorY + 0.02;
+            roomGroup.add(purpDiamond);
+
+            const wGeo = new THREE.PlaneGeometry(LT_CFG.ROOM_SIZE - 1.0, LT_CFG.ROOM_SIZE - 1.0, 10, 10);
+            wGeo.rotateX(-Math.PI * 0.5);
+            const wSurf = new THREE.Mesh(wGeo, ctx.assets.waterSurfMat);
+            wSurf.position.y = waterSurfY;
+            wSurf.renderOrder = 3;
+            roomGroup.add(wSurf);
+            ctx.addWaterSurface(wSurf);
+
+            ctx.addRoomFloor(roomDef.x - innerE, roomDef.x + innerE, roomDef.z - innerE, roomDef.z + innerE, pitFloorY, { isWaterFloor: true });
+            ctx.addWaterZone({
+              xMin: roomDef.x - innerE,
+              xMax: roomDef.x + innerE,
+              zMin: roomDef.z - innerE,
+              zMax: roomDef.z + innerE,
+              yMin: pitFloorY - 0.65,
+              yMax: waterSurfY + 0.35,
+              surfY: waterSurfY
+            });
+
+            const cellSize = (innerE * 2) / 3;
+            const padHalf = cellSize * 0.5;
+            const gridOff = cellSize;
+
+            // 4 Tilted Flipper Platforms facing inward from the 4 doorways (same as Room 20!)
+            const pinkFrameMat = new THREE.MeshPhongMaterial({ color: 0xff4596, shininess: 52 });
+            const glowBarMat = new THREE.MeshBasicMaterial({ color: 0xb8f7ff });
+            const tiltAng = 0.22;
+            const centerY = -0.95;
+            const flippers = [];
+            [
+              { lx:  0,       lz: -gridOff, inX:  0, inZ:  1, yaw: 0 },
+              { lx:  0,       lz:  gridOff, inX:  0, inZ: -1, yaw: Math.PI },
+              { lx: -gridOff, lz:  0,       inX:  1, inZ:  0, yaw: Math.PI * 0.5 },
+              { lx:  gridOff, lz:  0,       inX: -1, inZ:  0, yaw: -Math.PI * 0.5 }
+            ].forEach((fs) => {
+              const holder = new THREE.Group();
+              holder.position.set(fs.lx, centerY, fs.lz);
+              holder.rotation.y = fs.yaw;
+
+              const pedH = Math.max(0.6, (centerY - pitFloorY) - 0.15);
+              const ped = new THREE.Mesh(new THREE.BoxGeometry(cellSize - 0.04, pedH, cellSize - 0.04), ctx.assets.bambooMat);
+              ped.position.y = -(centerY - pitFloorY) + pedH * 0.5;
+              holder.add(ped);
+
+              const tiltGrp = new THREE.Group();
+              tiltGrp.rotation.x = tiltAng;
+
+              const deckDepth = cellSize / Math.cos(tiltAng);
+              const deck = new THREE.Mesh(new THREE.BoxGeometry(cellSize, 0.38, deckDepth), ctx.assets.bambooMat);
+              deck.position.y = -0.19;
+              deck.castShadow = true;
+              deck.receiveShadow = true;
+              tiltGrp.add(deck);
+
+              const frame = new THREE.Mesh(new THREE.BoxGeometry(4.96, 0.14, 4.96), pinkFrameMat);
+              frame.position.y = 0.05;
+              tiltGrp.add(frame);
+
+              const glowBar = new THREE.Mesh(new THREE.BoxGeometry(3.05, 0.16, 0.20), glowBarMat);
+              glowBar.position.set(0, 0.07, 2.34);
+              tiltGrp.add(glowBar);
+
+              const hingePivot = new THREE.Group();
+              hingePivot.position.set(0, 0.10, 2.10);
+              const plate = new THREE.Mesh(new THREE.BoxGeometry(4.28, 0.14, 4.20), ctx.assets.flipperPadMat);
+              plate.position.set(0, 0.04, -2.10);
+              plate.castShadow = true;
+              plate.receiveShadow = true;
+              hingePivot.add(plate);
+              tiltGrp.add(hingePivot);
+
+              holder.add(tiltGrp);
+              roomGroup.add(holder);
+
+              flippers.push({
+                wx: roomDef.x + fs.lx,
+                wz: roomDef.z + fs.lz,
+                inX: fs.inX,
+                inZ: fs.inZ,
+                padHalf,
+                centerY,
+                tiltAng,
+                tanT: Math.tan(tiltAng),
+                sinT: Math.sin(tiltAng),
+                cosT: Math.cos(tiltAng),
+                cooldown: 0,
+                animTimer: 0,
+                hingePivot
+              });
+            });
+
+            // 1 Space Tile per corner (4 total, all different colors) at mid-height between water and doorway floor (y = -0.95)
+            const midTileY = -0.95;
+            const cornerSpaceSpecs = [
+              { lx: -gridOff, ly: midTileY, lz: -gridOff, band: 'yellow' },
+              { lx:  gridOff, ly: midTileY, lz: -gridOff, band: 'blue' },
+              { lx:  gridOff, ly: midTileY, lz:  gridOff, band: 'orange' },
+              { lx: -gridOff, ly: midTileY, lz:  gridOff, band: 'green' }
+            ];
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, cornerSpaceSpecs, 'LTS3');
+
+            return { type: 'room_S3_flipper_space', pitFloorY, flippers, spaceTiles };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+            for (let i = 0; i < inst.flippers.length; i++) {
+              const fl = inst.flippers[i];
+              if (fl.cooldown > 0) fl.cooldown = Math.max(0, fl.cooldown - dt);
+              if (fl.animTimer > 0) {
+                fl.animTimer = Math.max(0, fl.animTimer - dt);
+                const u = 1.0 - fl.animTimer / 0.36;
+                const ang = u < 0.28 ? (u / 0.28) * 0.62 : (1.0 - (u - 0.28) / 0.72) * 0.62;
+                fl.hingePivot.rotation.x = ang;
+              } else {
+                fl.hingePivot.rotation.x = 0;
+              }
+            }
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+            for (let i = 0; i < inst.flippers.length; i++) {
+              const fl = inst.flippers[i];
+              const dx = p.x - fl.wx;
+              const dz = p.z - fl.wz;
+              if (Math.abs(dx) > fl.padHalf + pRad + 0.2 || Math.abs(dz) > fl.padHalf + pRad + 0.2) continue;
+              const sIn = dx * fl.inX + dz * fl.inZ;
+              const sSide = dx * (-fl.inZ) + dz * fl.inX;
+              const surfY = fl.centerY - sIn * fl.tanT;
+              if (Math.abs(sIn) <= fl.padHalf + pRad * 0.55 && Math.abs(sSide) <= fl.padHalf + pRad * 0.55 && p.y <= surfY + 0.16 && p.y >= surfY - 0.45 && p.vy <= 2.2) {
+                contacts.push({
+                  nx: fl.inX * fl.sinT,
+                  ny: fl.cosT,
+                  nz: fl.inZ * fl.sinT,
+                  pen: Math.max(0, surfY - p.y) * fl.cosT
+                });
+              } else if (p.y < surfY - 0.30) {
+                const qx = THREE.MathUtils.clamp(dx, -fl.padHalf, fl.padHalf);
+                const qz = THREE.MathUtils.clamp(dz, -fl.padHalf, fl.padHalf);
+                const rx = dx - qx, rz = dz - qz;
+                const d = Math.hypot(rx, rz);
+                if (d < pRad) {
+                  let nx, nz, pen;
+                  if (d > 1e-4) { nx = rx / d; nz = rz / d; pen = pRad - d; }
+                  else {
+                    const px = fl.padHalf - Math.abs(dx), pz = fl.padHalf - Math.abs(dz);
+                    if (px <= pz) { nx = dx >= 0 ? 1 : -1; nz = 0; pen = px + pRad; }
+                    else { nx = 0; nz = dz >= 0 ? 1 : -1; pen = pz + pRad; }
+                  }
+                  contacts.push({ nx, ny: 0, nz, pen });
+                }
+              }
+            }
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
+            for (let i = 0; i < inst.flippers.length; i++) {
+              const fl = inst.flippers[i];
+              if (fl.cooldown > 0) continue;
+              const dx = p.x - fl.wx;
+              const dz = p.z - fl.wz;
+              const sIn = dx * fl.inX + dz * fl.inZ;
+              const sSide = dx * (-fl.inZ) + dz * fl.inX;
+              if (Math.abs(sIn) <= 2.38 && Math.abs(sSide) <= 2.38) {
+                const surfY = fl.centerY - sIn * fl.tanT;
+                if (p.y <= surfY + 0.36 && p.y >= surfY - 0.50) {
+                  fl.cooldown = 0.55;
+                  fl.animTimer = 0.36;
+                  p.y = Math.max(p.y, surfY + 0.14);
+                  p.vx = fl.inX * 14.2;
+                  p.vz = fl.inZ * 14.2;
+                  p.vy = 11.4;
+                  p.tumbleTimer = 0.65;
+                  p.tumbleLanded = false;
+                  p.tumbleSpinX = fl.inZ * 9.5;
+                  p.tumbleSpinZ = -fl.inX * 9.5;
+                  p.grounded = false;
+                  p.coyoteTimer = 0;
+                  p.diveActive = false;
+                  p.diveRecoveryTimer = 0;
+                  p.waterSlideActive = false;
+                  sfx.playBarHit(10.0);
+                  spawnBurst(new THREE.Vector3(p.x, surfY + 0.25, p.z), 14, [0x36c2de, 0xff4596, 0xffffff], 1.8, 5.2, 2.0);
+                }
+              }
+            }
+          },
+          reset(inst) {
+            resetLtSpaceTiles(inst.spaceTiles);
+            for (let i = 0; i < inst.flippers.length; i++) {
+              inst.flippers[i].cooldown = 0;
+              inst.flippers[i].animTimer = 0;
+              inst.flippers[i].hingePivot.rotation.x = 0;
+            }
+          }
+        };
+
+        // ---- SPACE ROOM S4: Room 21 with All 7 Circular Platforms Replaced by Space Tiles ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_S4_seven_space = {
+          label: 'S4 水上7連スペースタイル',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+
+            ctx.setupRecessedPit(LT_CFG.WATER_FLOOR_Y);
+
+            const poolSlab = new THREE.Mesh(new THREE.BoxGeometry(LT_CFG.ROOM_SIZE, 1.0, LT_CFG.ROOM_SIZE), ctx.assets.waterFloorMat);
+            poolSlab.position.y = LT_CFG.WATER_FLOOR_Y - 0.5;
+            poolSlab.receiveShadow = true;
+            roomGroup.add(poolSlab);
+
+            const poolDisc = new THREE.Mesh(
+              new THREE.CylinderGeometry(7.2, 7.2, 0.06, 36),
+              new THREE.MeshPhongMaterial({ color: 0x3ec8f2, shininess: 42 })
+            );
+            poolDisc.position.y = LT_CFG.WATER_FLOOR_Y + 0.01;
+            poolDisc.receiveShadow = true;
+            roomGroup.add(poolDisc);
+
+            const purpDiamond = new THREE.Mesh(
+              new THREE.BoxGeometry(2.6, 0.07, 2.6),
+              new THREE.MeshPhongMaterial({ color: 0x9b6be8, shininess: 38 })
+            );
+            purpDiamond.rotation.y = Math.PI * 0.25;
+            purpDiamond.position.y = LT_CFG.WATER_FLOOR_Y + 0.02;
+            roomGroup.add(purpDiamond);
+
+            const wGeo = new THREE.PlaneGeometry(LT_CFG.ROOM_SIZE - 1.0, LT_CFG.ROOM_SIZE - 1.0, 10, 10);
+            wGeo.rotateX(-Math.PI * 0.5);
+            const wSurf = new THREE.Mesh(wGeo, ctx.assets.waterSurfMat);
+            wSurf.position.y = LT_CFG.WATER_SURFACE_Y;
+            wSurf.renderOrder = 3;
+            roomGroup.add(wSurf);
+            ctx.addWaterSurface(wSurf);
+
+            ctx.addRoomFloor(roomDef.x - innerE, roomDef.x + innerE, roomDef.z - innerE, roomDef.z + innerE, LT_CFG.WATER_FLOOR_Y, { isWaterFloor: true });
+            ctx.addWaterZone({
+              xMin: roomDef.x - innerE,
+              xMax: roomDef.x + innerE,
+              zMin: roomDef.z - innerE,
+              zMax: roomDef.z + innerE
+            });
+
+            const ringR = 4.75;
+            const specs = [{ lx: 0, ly: 0.02, lz: 0, band: 'green' }];
+            for (let k = 0; k < 6; k++) {
+              const a = (k / 6) * Math.PI * 2;
+              specs.push({ lx: Math.cos(a) * ringR, ly: 0.02, lz: Math.sin(a) * ringR, band: 'green' });
+            }
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, specs, 'LTS4');
+
+            return { type: 'room_S4_seven_space', spaceTiles };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {},
+          reset(inst) {
+            resetLtSpaceTiles(inst.spaceTiles);
+          }
+        };
+
+        // ---- SPACE ROOM S5: Room 4 Pit + Giant Lily + Curved Corners + Deep Room 32 Gate + 4 Corner Space Tiles ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_S5_deep_gate_space = {
+          label: 'S5 深穴回転ゲート＆4隅スペース',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+
+            const lilyTopY = -5.45;
+            const lilyBaseY = -11.2;
+            ctx.setupRecessedPit(lilyTopY, { pitWallBottomY: -11.4 });
+
+            // Room 4's 4 Curved Corner Walls descending deep into the pit
+            const halfW = 2.65;
+            const arcR = 7.75;
+            const tip = Math.sqrt(arcR * arcR - halfW * halfW);
+            const cc = {
+              cx: roomDef.x,
+              cz: roomDef.z,
+              outerEdge: innerE,
+              halfW,
+              arcR,
+              tip,
+              angMin: Math.atan2(halfW, tip),
+              angMax: Math.atan2(tip, halfW),
+              yBot: -11.4,
+              yTop: 10.0,
+              quads: null
+            };
+            const cornerVis = createLtConcaveCornerGroup(innerE, halfW, arcR, 14.95, ctx.assets.wallOrangeMat, ctx.assets.stripePinkWhiteMat, null);
+            cornerVis.position.y = -11.4;
+            roomGroup.add(cornerVis);
+
+            // Room 4's Giant Bounce Lily Pad at the bottom
+            const lilyRadius = 8.45;
+            const lilyH = lilyTopY - lilyBaseY;
+            const lilyGrp = new THREE.Group();
+            lilyGrp.position.set(0, lilyBaseY, 0);
+
+            const greenMat = new THREE.MeshPhongMaterial({ color: 0x8be624, shininess: 48 });
+            const pinkMat = new THREE.MeshPhongMaterial({ color: 0xff529a, shininess: 54 });
+            const drumBrownMat = new THREE.MeshPhongMaterial({ color: 0x9c4e1a, shininess: 35 });
+
+            const deepDrum = new THREE.Mesh(new THREE.CylinderGeometry(lilyRadius * 0.96, lilyRadius * 0.98, lilyH - 0.4, 36), drumBrownMat);
+            deepDrum.position.y = (lilyH - 0.4) * 0.5;
+            lilyGrp.add(deepDrum);
+
+            const greenCapGeo = new THREE.ExtrudeGeometry(createLtLilyPadShape(lilyRadius, 0.30, 0.42), { depth: 0.56, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 1, curveSegments: 32 });
+            greenCapGeo.rotateX(-Math.PI * 0.5);
+            const greenCap = new THREE.Mesh(greenCapGeo, greenMat);
+            greenCap.position.y = lilyH - 0.56;
+            greenCap.receiveShadow = true;
+            lilyGrp.add(greenCap);
+
+            const notchGeo = new THREE.ExtrudeGeometry(createLtLilyPadShape(6.25, 0.38, 0.24), { depth: 0.14, bevelEnabled: false, curveSegments: 28 });
+            notchGeo.rotateX(-Math.PI * 0.5);
+            const heartMesh = new THREE.Mesh(notchGeo, pinkMat);
+            heartMesh.position.y = lilyH - 0.01;
+            heartMesh.receiveShadow = true;
+            lilyGrp.add(heartMesh);
+            roomGroup.add(lilyGrp);
+
+            // Room 32's Auto-Rotating Perforated Gate extended ALL THE WAY DOWN to lilyTopY (-5.45)!
+            const gatePivot = new THREE.Group();
+            const gateBotY = lilyTopY;
+            const gateTopY = 4.35;
+            const gateFullH = gateTopY - gateBotY;
+            const gateMidY = (gateTopY + gateBotY) * 0.5;
+            const gateHalfLen = 7.55;
+            const gateThick = 0.48;
+            const holeIn = 1.55;
+            const holeOut = 5.35;
+            const holeBotY = 0.56;
+            const holeTopY = 3.55;
+
+            const gateGreenMat = new THREE.MeshPhongMaterial({ color: 0x9ce626, shininess: 44 });
+            const frameDarkMat = new THREE.MeshPhongMaterial({ color: 0x4f9614, shininess: 46 });
+            const poleGoldMat = new THREE.MeshPhongMaterial({ color: 0xf5b31a, specular: 0xfff0a6, shininess: 68 });
+
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, gateFullH + 0.35, 20), poleGoldMat);
+            pole.position.y = gateMidY + 0.175;
+            pole.castShadow = true;
+            gatePivot.add(pole);
+
+            const midPanel = new THREE.Mesh(new THREE.BoxGeometry(holeIn * 2, gateFullH, gateThick), gateGreenMat);
+            midPanel.position.y = gateMidY;
+            midPanel.castShadow = true;
+            midPanel.receiveShadow = true;
+            gatePivot.add(midPanel);
+
+            [-1, 1].forEach((side) => {
+              const holeCenterX = side * (holeIn + holeOut) * 0.5;
+              const holeW = holeOut - holeIn;
+
+              // Bottom sill extending all the way down to lilyTopY!
+              const sillH = holeBotY - gateBotY;
+              const sill = new THREE.Mesh(new THREE.BoxGeometry(holeW + 0.04, sillH, gateThick), gateGreenMat);
+              sill.position.set(holeCenterX, gateBotY + sillH * 0.5, 0);
+              sill.castShadow = true;
+              sill.receiveShadow = true;
+              gatePivot.add(sill);
+
+              const topH = gateTopY - holeTopY;
+              const lintel = new THREE.Mesh(new THREE.BoxGeometry(holeW + 0.04, topH, gateThick), gateGreenMat);
+              lintel.position.set(holeCenterX, holeTopY + topH * 0.5, 0);
+              lintel.castShadow = true;
+              gatePivot.add(lintel);
+
+              const outerW = gateHalfLen - holeOut;
+              const greenOuterW = outerW * 0.38;
+              const stripeOuterW = outerW - greenOuterW;
+
+              const gOuter = new THREE.Mesh(new THREE.BoxGeometry(greenOuterW + 0.02, gateFullH, gateThick), gateGreenMat);
+              gOuter.position.set(side * (holeOut + greenOuterW * 0.5), gateMidY, 0);
+              gOuter.castShadow = true;
+              gatePivot.add(gOuter);
+
+              const sOuter = new THREE.Mesh(new THREE.BoxGeometry(stripeOuterW, gateFullH, gateThick), ctx.assets.flipperSideMat);
+              sOuter.position.set(side * (holeOut + greenOuterW + stripeOuterW * 0.5), gateMidY, 0);
+              sOuter.castShadow = true;
+              gatePivot.add(sOuter);
+
+              const ft = 0.22;
+              const fd = gateThick + 0.14;
+              const fBot = new THREE.Mesh(new THREE.BoxGeometry(holeW + ft * 2, ft, fd), frameDarkMat);
+              fBot.position.set(holeCenterX, holeBotY, 0);
+              gatePivot.add(fBot);
+              const fTop = new THREE.Mesh(new THREE.BoxGeometry(holeW + ft * 2, ft, fd), frameDarkMat);
+              fTop.position.set(holeCenterX, holeTopY, 0);
+              gatePivot.add(fTop);
+              const fIn = new THREE.Mesh(new THREE.BoxGeometry(ft, holeTopY - holeBotY, fd), frameDarkMat);
+              fIn.position.set(side * holeIn, (holeBotY + holeTopY) * 0.5, 0);
+              gatePivot.add(fIn);
+              const fOut = new THREE.Mesh(new THREE.BoxGeometry(ft, holeTopY - holeBotY, fd), frameDarkMat);
+              fOut.position.set(side * holeOut, (holeBotY + holeTopY) * 0.5, 0);
+              gatePivot.add(fOut);
+            });
+            roomGroup.add(gatePivot);
+
+            const halfT = gateThick * 0.5 + 0.03;
+            const localBoxes = [
+              { xMin: -holeIn,      xMax:  holeIn,      yMin: gateBotY, yMax: 14.0,     zHalf: halfT + 0.14 },
+              { xMin: -gateHalfLen, xMax: -holeOut,     yMin: gateBotY, yMax: 14.0,     zHalf: halfT },
+              { xMin:  holeOut,     xMax:  gateHalfLen, yMin: gateBotY, yMax: 14.0,     zHalf: halfT },
+              { xMin: -holeOut,     xMax: -holeIn,      yMin: gateBotY, yMax: holeBotY, zHalf: halfT },
+              { xMin:  holeIn,      xMax:  holeOut,     yMin: gateBotY, yMax: holeBotY, zHalf: halfT },
+              { xMin: -holeOut,     xMax: -holeIn,      yMin: holeTopY, yMax: 14.0,     zHalf: halfT },
+              { xMin:  holeIn,      xMax:  holeOut,     yMin: holeTopY, yMax: 14.0,     zHalf: halfT }
+            ];
+
+            // 4 Space Tiles placed well inward over the gate opening at doorway floor height (y = 0.0)
+            const cPos = 2.95;
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, [
+              { lx: -cPos, ly: 0.0, lz: -cPos, band: 'blue' },
+              { lx:  cPos, ly: 0.0, lz: -cPos, band: 'yellow' },
+              { lx:  cPos, ly: 0.0, lz:  cPos, band: 'orange' },
+              { lx: -cPos, ly: 0.0, lz:  cPos, band: 'green' }
+            ], 'LTS5');
+
+            return {
+              type: 'room_S5_deep_gate_space',
+              roomX: roomDef.x,
+              roomZ: roomDef.z,
+              curvedCorner: cc,
+              lilyGrp,
+              lilyRadius,
+              lilyTopY,
+              lilyBounceVy: 23.6,
+              lilyCooldown: 0,
+              lilyAnimTimer: 0,
+              gatePivot,
+              gateHalfLen,
+              localBoxes,
+              angle: 0.35,
+              initAngle: 0.35,
+              omega: -1.05,
+              spaceTiles
+            };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+            inst.angle += inst.omega * dt;
+            inst.gatePivot.rotation.y = inst.angle;
+            if (inst.lilyCooldown > 0) inst.lilyCooldown = Math.max(0, inst.lilyCooldown - dt);
+            if (inst.lilyAnimTimer > 0) {
+              inst.lilyAnimTimer = Math.max(0, inst.lilyAnimTimer - dt);
+              const u = 1.0 - inst.lilyAnimTimer / 0.28;
+              const wave = Math.sin(u * Math.PI * 2.2) * (1.0 - u) * 0.08;
+              inst.lilyGrp.scale.set(1.0 + wave * 0.4, Math.max(0.85, 1.0 - wave), 1.0 + wave * 0.4);
+            } else {
+              inst.lilyGrp.scale.set(1, 1, 1);
+            }
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+            if (inst.curvedCorner) {
+              collideLtConcaveCorners(p.x, p.y, p.z, pRad, pCapH, inst.curvedCorner, contacts);
+            }
+            const dh = Math.hypot(p.x - inst.roomX, p.z - inst.roomZ);
+            if (dh <= inst.lilyRadius + pRad * 0.5 && p.y <= inst.lilyTopY + 0.08 && p.y >= inst.lilyTopY - 1.6 && p.vy <= 1.2) {
+              contacts.push({ nx: 0, ny: 1, nz: 0, pen: inst.lilyTopY - p.y });
+            }
+            const dx = p.x - inst.roomX;
+            const dz = p.z - inst.roomZ;
+            if (Math.hypot(dx, dz) > inst.gateHalfLen + pRad + 0.6) return;
+            const cosA = Math.cos(inst.angle);
+            const sinA = Math.sin(inst.angle);
+            const lx = dx * cosA - dz * sinA;
+            const lz = dx * sinA + dz * cosA;
+            if (Math.abs(lz) > 0.75 + pRad) return;
+            const sampleY = pCapH > pRad * 2.15 ? [pRad, pCapH * 0.5, pCapH - pRad] : [pRad, Math.max(pRad, pCapH - pRad)];
+            for (let bi = 0; bi < inst.localBoxes.length; bi++) {
+              const b = inst.localBoxes[bi];
+              if (lx < b.xMin - pRad || lx > b.xMax + pRad) continue;
+              if (p.y > b.yMax + pRad || p.y + pCapH < b.yMin - pRad) continue;
+              const cx = (b.xMin + b.xMax) * 0.5;
+              const hx = (b.xMax - b.xMin) * 0.5;
+              const cy = (b.yMin + b.yMax) * 0.5;
+              const hy = (b.yMax - b.yMin) * 0.5;
+              const hz = b.zHalf;
+              let bestC = null;
+              for (let k = 0; k < sampleY.length; k++) {
+                const sy = p.y + sampleY[k];
+                const bx = lx - cx, by = sy - cy, bz = lz;
+                const qx = THREE.MathUtils.clamp(bx, -hx, hx);
+                const qy = THREE.MathUtils.clamp(by, -hy, hy);
+                const qz = THREE.MathUtils.clamp(bz, -hz, hz);
+                const rx = bx - qx, ry = by - qy, rz = bz - qz;
+                const dist = Math.hypot(rx, ry, rz);
+                if (dist < pRad) {
+                  let nlx, nly, nlz, pen;
+                  if (dist > 1e-4) { nlx = rx / dist; nly = ry / dist; nlz = rz / dist; pen = pRad - dist; }
+                  else {
+                    const px = hx - Math.abs(bx), py = hy - Math.abs(by), pz = hz - Math.abs(bz);
+                    if (pz <= px && pz <= py) { nlx = 0; nly = 0; nlz = bz >= 0 ? 1 : -1; pen = pz + pRad; }
+                    else if (py <= px) { nlx = 0; nly = by >= 0 ? 1 : -1; nlz = 0; pen = py + pRad; }
+                    else { nlx = bx >= 0 ? 1 : -1; nly = 0; nlz = 0; pen = px + pRad; }
+                  }
+                  const wnx = nlx * cosA + nlz * sinA;
+                  const wnz = -nlx * sinA + nlz * cosA;
+                  const surfVx = inst.omega * dz;
+                  const surfVz = -inst.omega * dx;
+                  const c = { nx: wnx, ny: nly, nz: wnz, pen, surfVx, surfVy: 0, surfVz };
+                  if (!bestC || c.ny > bestC.ny + 0.05 || (Math.abs(c.ny - bestC.ny) <= 0.05 && c.pen > bestC.pen)) {
+                    bestC = c;
+                  }
+                }
+              }
+              if (bestC) contacts.push(bestC);
+            }
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
+            if (inst.lilyCooldown <= 0) {
+              const dh = Math.hypot(p.x - inst.roomX, p.z - inst.roomZ);
+              if (dh <= inst.lilyRadius && p.y <= inst.lilyTopY + 0.34 && p.y >= inst.lilyTopY - 0.95 && p.vy <= 2.5) {
+                inst.lilyCooldown = 0.18;
+                inst.lilyAnimTimer = 0.28;
+                p.y = inst.lilyTopY + 0.08;
+                p.vy = inst.lilyBounceVy;
+                p.grounded = false;
+                p.coyoteTimer = 0;
+                p.diveActive = false;
+                p.diveRecoveryTimer = 0;
+                p.waterSlideActive = false;
+                sfx.playLeafBounce(true);
+                spawnBurst(new THREE.Vector3(p.x, inst.lilyTopY + 0.2, p.z), 14, [0x9eff3d, 0xff529a, 0xffffff], 1.8, 5.4, 1.8);
+              }
+            }
+          },
+          reset(inst) {
+            inst.angle = inst.initAngle;
+            inst.gatePivot.rotation.y = inst.angle;
+            inst.lilyCooldown = 0;
+            inst.lilyAnimTimer = 0;
+            inst.lilyGrp.scale.set(1, 1, 1);
+            resetLtSpaceTiles(inst.spaceTiles);
+          }
+        };
+
+        // ---- WARP + SPACE ROOM WS (Only when BOTH Warp & Space are ON): 90deg Center Bamboo + Elevated Side Space Tiles + W2 Portals ----
+        LOST_TEMPLE_GIMMICK_REGISTRY.room_WS_bamboo_warp_space = {
+          label: 'WS 中央竹＆高台スペースワープ',
+          build(roomGroup, roomDef, ctx) {
+            const halfS = LT_CFG.ROOM_SIZE * 0.5;
+            const innerE = halfS - LT_CFG.WALL_THICK * 0.5;
+
+            const blueBase = new THREE.Mesh(new THREE.BoxGeometry(LT_CFG.ROOM_SIZE - 0.8, 0.10, LT_CFG.ROOM_SIZE - 0.8), ctx.assets.wallBlueMat);
+            blueBase.position.y = -0.02;
+            blueBase.receiveShadow = true;
+            roomGroup.add(blueBase);
+
+            const greenDisc = new THREE.Mesh(new THREE.CylinderGeometry(7.35, 7.35, 0.10, 40), ctx.assets.greenDiscMat);
+            greenDisc.position.y = 0.01;
+            greenDisc.receiveShadow = true;
+            roomGroup.add(greenDisc);
+
+            ctx.addRoomFloor(roomDef.x - halfS, roomDef.x + halfS, roomDef.z - halfS, roomDef.z + halfS, 0.0);
+
+            // 4 Large Orange Square Corner Pillars (same as W2)
+            const aisleHalf = 2.65;
+            const blkSize = innerE - aisleHalf + 0.10;
+            const blkOff = aisleHalf + blkSize * 0.5;
+            const blkH = 3.65;
+            const cornerBlocks = [];
+            [[-blkOff, -blkOff], [blkOff, -blkOff], [-blkOff, blkOff], [blkOff, blkOff]].forEach(([bx, bz]) => {
+              const bm = new THREE.Mesh(new THREE.BoxGeometry(blkSize, blkH, blkSize), ctx.assets.wallOrangeMat);
+              bm.position.set(bx, blkH * 0.5, bz);
+              bm.castShadow = true;
+              bm.receiveShadow = true;
+              roomGroup.add(bm);
+              cornerBlocks.push({
+                cx: roomDef.x + bx,
+                cz: roomDef.z + bz,
+                hx: blkSize * 0.5,
+                hz: blkSize * 0.5,
+                colH: 14.0
+              });
+            });
+
+            // Keep W2's original 2 Z-aligned bamboo fences at x = ±aisleHalf PLUS the 90°-rotated center bamboo fence at z = 0
+            const bamMainMat = new THREE.MeshPhongMaterial({ color: 0x8be624, specular: 0xe6ff99, shininess: 50 });
+            const bamRingMat = new THREE.MeshPhongMaterial({ color: 0x5ea614, shininess: 46 });
+            const fenceH = 3.05;
+            const poleCount = 6;
+            const fences = [];
+
+            // Original W2 side bamboo fences (West & East)
+            [-aisleHalf, aisleHalf].forEach((fx) => {
+              for (let k = 0; k < poleCount; k++) {
+                const pz = -aisleHalf + 0.42 + (k / (poleCount - 1)) * (aisleHalf * 2 - 0.84);
+                const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, fenceH, 12), bamMainMat);
+                pole.position.set(fx, fenceH * 0.5, pz);
+                pole.castShadow = true;
+                pole.receiveShadow = true;
+                roomGroup.add(pole);
+                [0.95, 1.95, 2.95].forEach((ry) => {
+                  const jr = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 6, 12), bamRingMat);
+                  jr.rotation.x = Math.PI * 0.5;
+                  jr.position.set(fx, ry, pz);
+                  roomGroup.add(jr);
+                });
+              }
+              fences.push({
+                cx: roomDef.x + fx,
+                cz: roomDef.z,
+                hx: 0.36,
+                hz: aisleHalf + 0.05,
+                topY: fenceH
+              });
+            });
+
+            // Central 90°-rotated bamboo fence at z = 0
+            for (let k = 0; k < poleCount; k++) {
+              const px = -aisleHalf + 0.42 + (k / (poleCount - 1)) * (aisleHalf * 2 - 0.84);
+              const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.34, fenceH, 12), bamMainMat);
+              pole.position.set(px, fenceH * 0.5, 0);
+              pole.castShadow = true;
+              pole.receiveShadow = true;
+              roomGroup.add(pole);
+              [0.95, 1.95, 2.95].forEach((ry) => {
+                const jr = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.05, 6, 12), bamRingMat);
+                jr.rotation.x = Math.PI * 0.5;
+                jr.position.set(px, ry, 0);
+                roomGroup.add(jr);
+              });
+            }
+            fences.push({
+              cx: roomDef.x,
+              cz: roomDef.z,
+              hx: aisleHalf + 0.05,
+              hz: 0.36,
+              topY: fenceH
+            });
+
+            // 1 elevated Space Tile on each side of the central bamboo fence
+            const spaceTiles = createLtSpaceTileSet(roomGroup, roomDef, [
+              { lx: 0, ly: 1.35, lz: -2.10, band: 'blue' },
+              { lx: 0, ly: 1.35, lz:  2.10, band: 'green' }
+            ], 'LTWS');
+
+            // W2's 4 Wormholes (2 Pairs: RED & BLUE)
+            const portals = [];
+            const pSpecs = [
+              { id: 'R_FLR', color: 'red',  isFloor: true,  lx: -5.35,             ly: 0.06, lz:  0.0,  nx:  0, ny: 1, nz: 0, rx: -Math.PI * 0.5, ry: 0,              extraVx: -3.2 },
+              { id: 'R_WLL', color: 'red',  isFloor: false, lx: -aisleHalf + 0.06, ly: 1.50, lz:  5.25, nx:  1, ny: 0, nz: 0, rx: 0,              ry: Math.PI * 0.5,  extraVx: 0 },
+              { id: 'B_FLR', color: 'blue', isFloor: true,  lx:  5.35,             ly: 0.06, lz:  0.0,  nx:  0, ny: 1, nz: 0, rx: -Math.PI * 0.5, ry: 0,              extraVx:  3.2 },
+              { id: 'B_WLL', color: 'blue', isFloor: false, lx:  aisleHalf - 0.06, ly: 1.50, lz: -5.25, nx: -1, ny: 0, nz: 0, rx: 0,              ry: -Math.PI * 0.5, extraVx: 0 }
+            ];
+            pSpecs.forEach((sp) => {
+              const pm = createLtWarpPortalMesh(sp.color, sp.isFloor ? 1.36 : 1.24);
+              pm.position.set(sp.lx, sp.ly, sp.lz);
+              pm.rotation.set(sp.rx, sp.ry, 0);
+              roomGroup.add(pm);
+              portals.push({
+                id: sp.id,
+                color: sp.color,
+                isFloor: sp.isFloor,
+                wx: roomDef.x + sp.lx,
+                wy: sp.ly,
+                wz: roomDef.z + sp.lz,
+                nx: sp.nx,
+                ny: sp.ny,
+                nz: sp.nz,
+                extraVx: sp.extraVx,
+                mesh: pm
+              });
+            });
+
+            return { type: 'room_WS_bamboo_warp_space', cornerBlocks, fences, portals, spaceTiles };
+          },
+          update(dt, inst) {
+            updateLtSpaceTiles(dt, inst.spaceTiles);
+            const pulse = 1.0 + Math.sin(gameState.envTime * 4.5) * 0.04;
+            for (let i = 0; i < inst.portals.length; i++) {
+              inst.portals[i].mesh.scale.setScalar(pulse);
+            }
+          },
+          collide(p, subDt, inst, contacts, pRad, pCapH) {
+            collideLtSpaceTiles(p, inst.spaceTiles, contacts, pRad, pCapH);
+            for (let i = 0; i < inst.cornerBlocks.length; i++) {
+              const b = inst.cornerBlocks[i];
+              if (p.y > b.colH) continue;
+              const dx = p.x - b.cx, dz = p.z - b.cz;
+              if (Math.abs(dx) > b.hx + pRad + 0.2 || Math.abs(dz) > b.hz + pRad + 0.2) continue;
+              const qx = THREE.MathUtils.clamp(dx, -b.hx, b.hx);
+              const qz = THREE.MathUtils.clamp(dz, -b.hz, b.hz);
+              const rx = dx - qx, rz = dz - qz;
+              const d = Math.hypot(rx, rz);
+              if (d < pRad) {
+                let nx, nz, pen;
+                if (d > 1e-4) { nx = rx / d; nz = rz / d; pen = pRad - d; }
+                else {
+                  const px = b.hx - Math.abs(dx), pz = b.hz - Math.abs(dz);
+                  if (px <= pz) { nx = dx >= 0 ? 1 : -1; nz = 0; pen = px + pRad; }
+                  else { nx = 0; nz = dz >= 0 ? 1 : -1; pen = pz + pRad; }
+                }
+                contacts.push({ nx, ny: 0, nz, pen });
+              }
+            }
+            for (let i = 0; i < inst.fences.length; i++) {
+              const fn = inst.fences[i];
+              if (p.y > fn.topY + 0.15) continue;
+              const dx = p.x - fn.cx, dz = p.z - fn.cz;
+              if (Math.abs(dx) > fn.hx + pRad + 0.15 || Math.abs(dz) > fn.hz + pRad + 0.15) continue;
+              if (Math.abs(dx) <= fn.hx + pRad * 0.55 && Math.abs(dz) <= fn.hz + pRad * 0.55 && p.y >= fn.topY - 0.34 && p.vy <= 1.8) {
+                contacts.push({ nx: 0, ny: 1, nz: 0, pen: Math.max(0, fn.topY - p.y) });
+                continue;
+              }
+              if (p.y < fn.topY - 0.22) {
+                const qx = THREE.MathUtils.clamp(dx, -fn.hx, fn.hx);
+                const qz = THREE.MathUtils.clamp(dz, -fn.hz, fn.hz);
+                const rx = dx - qx, rz = dz - qz;
+                const d = Math.hypot(rx, rz);
+                if (d < pRad) {
+                  let nx, nz, pen;
+                  if (d > 1e-4) { nx = rx / d; nz = rz / d; pen = pRad - d; }
+                  else {
+                    const px = fn.hx - Math.abs(dx), pz = fn.hz - Math.abs(dz);
+                    if (px <= pz) { nx = dx >= 0 ? 1 : -1; nz = 0; pen = px + pRad; }
+                    else { nx = 0; nz = dz >= 0 ? 1 : -1; pen = pz + pRad; }
+                  }
+                  contacts.push({ nx, ny: 0, nz, pen });
+                }
+              }
+            }
+          },
+          interact(p, subDt, inst, pRad, pCapH, sampleOffsets) {
+            if (p.warpCooldown > 0) return;
+            const pyMid = p.y + pCapH * 0.5;
+            for (let i = 0; i < inst.portals.length; i++) {
+              const pt = inst.portals[i];
+              let hit = false;
+              if (pt.isFloor) {
+                const dh = Math.hypot(p.x - pt.wx, p.z - pt.wz);
+                hit = dh <= 1.38 && p.y <= 0.72 && p.y >= -0.35;
+              } else {
+                const dx = p.x - pt.wx;
+                const dy = pyMid - pt.wy;
+                const dz = p.z - pt.wz;
+                const fwd = dx * pt.nx + dz * pt.nz;
+                const side = Math.abs(dx * (-pt.nz) + dz * pt.nx);
+                hit = fwd >= -0.35 && fwd <= 1.05 && side <= 1.28 && Math.abs(dy) <= 1.38;
+              }
+              if (hit) {
+                const twin = inst.portals.find((o) => o.color === pt.color && o.id !== pt.id);
+                if (twin) {
+                  triggerLtWarpTeleport(
+                    p,
+                    new THREE.Vector3(pt.wx, pt.wy, pt.wz),
+                    new THREE.Vector3(twin.wx, twin.wy, twin.wz),
+                    twin.nx, twin.ny, twin.nz,
+                    pt.color,
+                    {
+                      offset: twin.isFloor ? 0.0 : 0.92,
+                      outSpeed: 9.0,
+                      upVy: twin.isFloor ? 13.4 : 7.2,
+                      extraVx: twin.extraVx || 0,
+                      minExitY: 0.08
+                    }
+                  );
+                  return;
+                }
+              }
+            }
+          },
+          reset(inst) {
+            resetLtSpaceTiles(inst.spaceTiles);
+          }
+        };
+
 
         // ---- RARE 1% ROOM X: 4 Square Corner Pillars + 2 Extra Breakable Doors in EVERY Direction (8 Total, ALL Open! Image 79) ----
         LOST_TEMPLE_GIMMICK_REGISTRY.room_X_all_doors = {
@@ -24797,26 +26288,34 @@
 
         const allKeys = Object.keys(LOST_TEMPLE_GIMMICK_REGISTRY).filter((k) => k !== 'empty_gimmick');
         const rareXKey = allKeys.includes('room_X_all_doors') ? 'room_X_all_doors' : null;
-        const warpKeys = allKeys.filter((k) => k.startsWith('room_W'));
-        const normalKeys = allKeys.filter((k) => !k.startsWith('room_W') && k !== rareXKey);
+        const wsKey = allKeys.includes('room_WS_bamboo_warp_space') ? 'room_WS_bamboo_warp_space' : null;
+        const warpKeys = allKeys.filter((k) => k.startsWith('room_W') && k !== wsKey);
+        const spaceKeys = allKeys.filter((k) => k.startsWith('room_S'));
+        const normalKeys = allKeys.filter((k) => !k.startsWith('room_W') && !k.startsWith('room_S') && k !== rareXKey);
         const gimmickRooms = ltRooms.filter((rm) => rm.kind === 'gimmick');
         if (allKeys.length === 0 || gimmickRooms.length === 0) return;
 
-        // Clear any stale Room X extra door entries from previous match
+        // Clear stale Room X extra door entries & Lost Temple space tile map from previous match
         if (ltDoorMap) {
           for (const k of Array.from(ltDoorMap.keys())) {
             if (k.startsWith('XD_')) ltDoorMap.delete(k);
           }
         }
+        if (ltSpaceTileMap) ltSpaceTileMap.clear();
 
-        // Room X appears strictly at 1% (in BOTH Quick Match & all other modes); if 1% hits, guaranteed in 1 room!
-        // When ltWarpEnabled is ON, ALWAYS include 1 of EACH warp room (W1..W5) guaranteed!
+        // Room X appears strictly at 1%; when ltWarpEnabled is ON, include W1..W5; when ltSpaceEnabled is ON, include S1..S5; when BOTH are ON, include WS!
         let chosen = [];
         if (rareXKey && rand() < 0.01) {
           chosen.push(rareXKey);
         }
         if (gameState.ltWarpEnabled && warpKeys.length > 0) {
           chosen.push(...warpKeys);
+        }
+        if (gameState.ltSpaceEnabled && spaceKeys.length > 0) {
+          chosen.push(...spaceKeys);
+        }
+        if (gameState.ltWarpEnabled && gameState.ltSpaceEnabled && wsKey) {
+          chosen.push(wsKey);
         }
         const needMore = Math.max(0, gimmickRooms.length - chosen.length);
         if (needMore > 0) {
@@ -25666,6 +27165,8 @@
 
       function buildLostTempleTestArena(roomNum) {
         const entry = findLtRoomCatalogEntry(roomNum) || LT_ROOM_CATALOG[0];
+
+        if (ltSpaceTileMap) ltSpaceTileMap.clear();
         if (!entry || !ltSharedAssets) return false;
 
         if (ltTestArenaGroup) {
@@ -26676,6 +28177,25 @@
         return { lx: wz, lz: -wx };
       }
 
+      function normalizeTtMidpoint(val, legacyLiftBool = false) {
+        if (val === 'lift' || val === 'space' || val === 'off') return val;
+        if (val === true || val === 'on' || val === 'true') return 'lift';
+        if (legacyLiftBool) return 'lift';
+        return 'off';
+      }
+
+      function getTtMidpointMode(sourceObj = null) {
+        const src = sourceObj || gameState;
+        return normalizeTtMidpoint(src.ttMidpoint, Boolean(src.ttLiftEnabled));
+      }
+
+      function rollRandomTtMidpoint() {
+        const r = Math.random();
+        if (r < 0.25) return 'lift';
+        if (r < 0.50) return 'space';
+        return 'off';
+      }
+
       function getTtRowLocalZ(row, hasLift) {
         const baseInnerZ = TT_CFG.CENTER_HALF + TT_CFG.RAMP_LEN + TT_CFG.TILE_SIZE * 0.5;
         const stepsFromGoal = (TT_CFG.ROWS - 1) - row;
@@ -26897,7 +28417,7 @@
 
       function getTipToeSpawnForPlayer(pid) {
         const info = getTipToeTeamInfo(pid);
-        const hasLift = Boolean(gameState.ttLiftEnabled);
+        const hasLift = getTtMidpointMode() !== 'off';
         const startLz = getTtStartCenterLocalZ(hasLift);
         const seatOffX = info.teamSize >= 2 ? (info.seat === 0 ? -2.2 : 2.2) : 0;
         const wp = ttArmLocalToWorld(info.arm, seatOffX, startLz);
@@ -26911,6 +28431,8 @@
         ttTiles = [];
         ttTileMap.clear();
         ttLifts = [];
+        ttSpaceTiles = [];
+        ttSpaceTileMap.clear();
         ttStartPlatforms = [];
         ttBluePlates = [];
         ttRamps = [];
@@ -27080,6 +28602,9 @@
             group: pGroup,
             rIn: spec.rIn,
             rOut: spec.rOut,
+            midR,
+            halfRad: blockRadLen * 0.5,
+            halfArcW: blockArcW * 0.5,
             topY: deckY + 0.08 + spec.topOff,
             botY: deckY + 0.08 + spec.topOff - spec.thick,
             halfAng: spec.halfAng,
@@ -27213,6 +28738,75 @@
             surfVx: 0,
             surfVz: 0
           });
+
+
+          // 3 staggered honeycomb rows of Space Tiles filling the midpoint zone (reusable yellow/blue/orange/green pool)
+          const stHexR = HEX_CFG.RADIUS;
+          const stHexH = HEX_CFG.THICKNESS;
+          const stSpacing = stHexR * 1.02;
+          const stColStepX = stSpacing * Math.sqrt(3);
+          const stRowStepZ = stSpacing * 1.5;
+          const stMidZ = getTtLiftCenterLocalZ();
+          const stBaseGeo = new THREE.CylinderGeometry(stHexR * 0.94, stHexR * 0.96, stHexH, 6);
+          const stTopGeo = new THREE.CylinderGeometry(stHexR * 0.85, stHexR * 0.89, 0.06, 6);
+          const stInitBand = (htBandMatPool && htBandMatPool.blue) ? htBandMatPool.blue : null;
+          for (let sr = -1; sr <= 1; sr++) {
+            const isOddRow = sr !== 0;
+            const cStart = isOddRow ? -6 : -5.5;
+            const cCount = isOddRow ? 13 : 12;
+            const stLz = stMidZ + sr * stRowStepZ;
+            for (let sc = 0; sc < cCount; sc++) {
+              const stLx = (cStart + sc) * stColStepX;
+              const wp = ttArmLocalToWorld(arm, stLx, stLz);
+              const sId = `TTS_${arm}_${sr + 1}_${sc}`;
+              const sGroup = new THREE.Group();
+              sGroup.position.set(wp.x, 0, wp.z);
+
+              const bodyMesh = new THREE.Mesh(stBaseGeo, stInitBand ? stInitBand.sideMat : greenSideMat);
+              bodyMesh.position.y = -stHexH * 0.5;
+              bodyMesh.receiveShadow = true;
+              sGroup.add(bodyMesh);
+
+              const capMesh = new THREE.Mesh(stTopGeo, stInitBand ? stInitBand.topMat : greenMats[0]);
+              capMesh.position.y = 0.01;
+              capMesh.receiveShadow = true;
+              sGroup.add(capMesh);
+
+              sGroup.visible = false;
+              tipToeArenaGroup.add(sGroup);
+
+              const dashOutline = new THREE.Mesh(
+                htDashLineGeo || createHtDashedHexOutlineGeo(stHexR),
+                (htDashLineMat ? htDashLineMat.clone() : new THREE.MeshBasicMaterial({ color: 0xd8f3ff, transparent: true, opacity: 0.78, side: THREE.DoubleSide, depthWrite: false }))
+              );
+              dashOutline.position.set(wp.x, 0, wp.z);
+              dashOutline.visible = false;
+              tipToeArenaGroup.add(dashOutline);
+
+              const stObj = {
+                id: sId,
+                arm,
+                x: wp.x,
+                y: 0,
+                baseY: 0,
+                z: wp.z,
+                group: sGroup,
+                bodyMesh,
+                capMesh,
+                solidTopMat: stInitBand ? stInitBand.topMat : greenMats[0],
+                solidSideMat: stInitBand ? stInitBand.sideMat : greenSideMat,
+                dashOutline,
+                activeInMatch: false,
+                state: 'gone',
+                timer: 0,
+                respawnTimer: 0,
+                reviveTimer: 0,
+                lastRemoteTs: 0
+              };
+              ttSpaceTiles.push(stObj);
+              ttSpaceTileMap.set(sId, stObj);
+            }
+          }
 
           for (let row = 0; row < TT_CFG.ROWS; row++) {
             for (let col = 0; col < TT_CFG.COLS; col++) {
@@ -27440,8 +29034,33 @@
         return false;
       }
 
+      function triggerTipToeSpaceTile(st, syncOnline = true) {
+        if (!st || !st.activeInMatch || st.state !== 'solid') return;
+        st.state = 'triggered';
+        st.timer = HEX_CFG.TRIGGER_DURATION;
+        st.reviveTimer = 0;
+        if (htTriggeredMats) {
+          st.capMesh.material = htTriggeredMats.top;
+          st.bodyMesh.material = htTriggeredMats.side;
+        }
+        if (syncOnline || Math.hypot(st.x - player.x, st.y - player.y, st.z - player.z) < 20.0) {
+          sfx.playHexStep();
+        }
+        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
+          const fb = window.__JS_FIREBASE__;
+          const tsNow = Date.now();
+          st.lastRemoteTs = tsNow;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            [`ttTileStates/${st.id}`]: tsNow
+          }).catch(() => {});
+        }
+      }
+
       function resetTipToeState() {
-        const hasLift = Boolean(gameState.ttLiftEnabled);
+        const midMode = getTtMidpointMode();
+        const hasLift = midMode === 'lift';
+        const hasSpaceMid = midMode === 'space';
+        const hasMidGap = hasLift || hasSpaceMid;
         const randFn = online.active ? nextMatchRand : Math.random;
         const pathSet = generateTipToePath(randFn);
         ttPathGrid = pathSet;
@@ -27463,7 +29082,7 @@
           ttBluePlates[pi].group.rotation.y = 0;
         }
 
-        const startLz = getTtStartCenterLocalZ(hasLift);
+        const startLz = getTtStartCenterLocalZ(hasMidGap);
         for (let arm = 0; arm < 4; arm++) {
           const sp = ttStartPlatforms[arm];
           if (sp) {
@@ -27490,7 +29109,7 @@
         for (let i = 0; i < ttTiles.length; i++) {
           const t = ttTiles[i];
           const lx = (t.col - (TT_CFG.COLS - 1) * 0.5) * TT_CFG.TILE_STEP;
-          const lz = getTtRowLocalZ(t.row, hasLift);
+          const lz = getTtRowLocalZ(t.row, hasMidGap);
           const wp = ttArmLocalToWorld(t.arm, lx, lz);
           t.x = wp.x;
           t.z = wp.z;
@@ -27509,6 +29128,28 @@
           }
           t.mesh.position.set(wp.x, -TT_CFG.TILE_THICKNESS * 0.5, wp.z);
           t.mesh.rotation.set(0, 0, 0);
+        }
+
+        for (let i = 0; i < ttSpaceTiles.length; i++) {
+          const st = ttSpaceTiles[i];
+          st.activeInMatch = hasSpaceMid;
+          st.state = hasSpaceMid ? 'solid' : 'gone';
+          st.timer = 0;
+          st.respawnTimer = 0;
+          st.reviveTimer = 0;
+          st.lastRemoteTs = 0;
+          if (hasSpaceMid && htBandMatPool) {
+            const isGreenArm = (st.arm === 0 || st.arm === 2);
+            const pickBand = isGreenArm ? 'blue' : 'green';
+            const bm = htBandMatPool[pickBand] || htBandMatPool.blue;
+            st.solidTopMat = bm.topMat;
+            st.solidSideMat = bm.sideMat;
+            st.capMesh.material = bm.topMat;
+            st.bodyMesh.material = bm.sideMat;
+          }
+          st.group.position.set(st.x, st.baseY, st.z);
+          st.group.visible = hasSpaceMid;
+          st.dashOutline.visible = false;
         }
         rebuildTipToeLowGravZones();
       }
@@ -27631,7 +29272,85 @@
             p.group.rotation.y = p.angle;
           }
 
-          if (gameState.ttLiftEnabled) {
+          if (getTtMidpointMode() === 'space') {
+            const isPlayingTt = (gameState.phase === 'playing' || gameState.phase === 'spectating');
+            const fadeDur = HT_CFG.FADE_DUR;
+            const dropDur = HT_CFG.DROP_DUR;
+            const dropDist = HT_CFG.DROP_DIST;
+            for (let i = 0; i < ttSpaceTiles.length; i++) {
+              const st = ttSpaceTiles[i];
+              if (!st.activeInMatch) continue;
+              if (st.state === 'solid') {
+                if (st.reviveTimer > 0) {
+                  st.reviveTimer = Math.max(0, st.reviveTimer - dt);
+                  const u = st.reviveTimer / dropDur;
+                  st.group.position.y = st.baseY - u * u * dropDist;
+                  const elapsedRev = dropDur - st.reviveTimer;
+                  if (elapsedRev < fadeDur && htTriggeredFadeMats) {
+                    const fIdx = Math.min(11, Math.max(0, Math.floor((elapsedRev / fadeDur) * 12)));
+                    st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+                    st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+                  } else if (htTriggeredMats) {
+                    st.capMesh.material = htTriggeredMats.top;
+                    st.bodyMesh.material = htTriggeredMats.side;
+                  }
+                  if (st.reviveTimer <= 0) {
+                    st.group.position.y = st.baseY;
+                    st.capMesh.material = st.solidTopMat;
+                    st.bodyMesh.material = st.solidSideMat;
+                  }
+                }
+                continue;
+              }
+              if (st.state === 'triggered') {
+                st.timer -= dt;
+                if (st.timer <= dropDur) {
+                  const dropU = 1 - Math.max(0, st.timer) / dropDur;
+                  st.group.position.y = st.baseY - dropU * dropU * dropDist;
+                } else {
+                  st.group.position.y = st.baseY;
+                }
+                if (st.timer > 0 && st.timer < fadeDur && htTriggeredFadeMats) {
+                  const fIdx = Math.min(11, Math.max(0, Math.floor((st.timer / fadeDur) * 12)));
+                  st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+                  st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+                }
+                if (st.timer <= 0) {
+                  st.state = 'gone';
+                  st.group.visible = false;
+                  st.group.position.y = st.baseY;
+                  st.dashOutline.visible = true;
+                  st.dashOutline.material.opacity = 0.68;
+                  st.respawnTimer = HT_CFG.RESPAWN_BASE;
+                }
+                continue;
+              }
+              if (st.state === 'gone' && isPlayingTt) {
+                st.respawnTimer -= dt;
+                if (st.respawnTimer <= 0.65 && st.respawnTimer > 0) {
+                  st.dashOutline.material.opacity = 0.45 + 0.50 * Math.abs(Math.sin(st.respawnTimer * 16.0));
+                }
+                if (st.respawnTimer <= 0) {
+                  st.state = 'solid';
+                  st.timer = 0;
+                  st.respawnTimer = 0;
+                  st.reviveTimer = dropDur;
+                  st.group.position.set(st.x, st.baseY - dropDist, st.z);
+                  if (htTriggeredFadeMats) {
+                    st.capMesh.material = htTriggeredFadeMats[0].top;
+                    st.bodyMesh.material = htTriggeredFadeMats[0].side;
+                  } else if (htTriggeredMats) {
+                    st.capMesh.material = htTriggeredMats.top;
+                    st.bodyMesh.material = htTriggeredMats.side;
+                  }
+                  st.group.visible = true;
+                  st.dashOutline.visible = false;
+                }
+              }
+            }
+          }
+
+          if (getTtMidpointMode() === 'lift') {
             const lhw = TT_CFG.LIFT_W * 0.5;
             const lhd = TT_CFG.LIFT_D * 0.5;
             const canCarryPlayer =
@@ -29758,7 +31477,10 @@
         lowGravity: false,
         roSameDir: false,
         ltWarpEnabled: false,
+
+        ltSpaceEnabled: false,
         ttLiftEnabled: false,
+        ttMidpoint: 'off',
         thinIceLayers: 3,
         hexRingLayers: 3,
         hexRingSpeed: 1,
@@ -29997,7 +31719,10 @@
             lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
             roSameDir: typeof parsed.roSameDir === 'boolean' ? parsed.roSameDir : DEFAULT_SETTINGS.roSameDir,
             ltWarpEnabled: typeof parsed.ltWarpEnabled === 'boolean' ? parsed.ltWarpEnabled : DEFAULT_SETTINGS.ltWarpEnabled,
-            ttLiftEnabled: typeof parsed.ttLiftEnabled === 'boolean' ? parsed.ttLiftEnabled : DEFAULT_SETTINGS.ttLiftEnabled,
+
+            ltSpaceEnabled: typeof parsed.ltSpaceEnabled === 'boolean' ? parsed.ltSpaceEnabled : DEFAULT_SETTINGS.ltSpaceEnabled,
+            ttLiftEnabled: normalizeTtMidpoint(parsed.ttMidpoint, Boolean(parsed.ttLiftEnabled)) === 'lift',
+            ttMidpoint: normalizeTtMidpoint(parsed.ttMidpoint, Boolean(parsed.ttLiftEnabled)),
             thinIceLayers: iceLayers,
             hexRingLayers: hrLayers,
             hexRingSpeed: hrSpeed,
@@ -30025,7 +31750,10 @@
             lowGravity: gameState.lowGravity,
             roSameDir: Boolean(gameState.roSameDir),
             ltWarpEnabled: Boolean(gameState.ltWarpEnabled),
-            ttLiftEnabled: Boolean(gameState.ttLiftEnabled),
+
+            ltSpaceEnabled: Boolean(gameState.ltSpaceEnabled),
+            ttLiftEnabled: getTtMidpointMode() === 'lift',
+            ttMidpoint: getTtMidpointMode(),
             thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
@@ -30487,7 +32215,12 @@
             if (typeof st.lowGravity === 'boolean') gameState.lowGravity = st.lowGravity;
             if (typeof st.roSameDir === 'boolean') gameState.roSameDir = st.roSameDir;
             if (typeof st.ltWarpEnabled === 'boolean') gameState.ltWarpEnabled = st.ltWarpEnabled;
-            if (typeof st.ttLiftEnabled === 'boolean') gameState.ttLiftEnabled = st.ttLiftEnabled;
+
+            if (typeof st.ltSpaceEnabled === 'boolean') gameState.ltSpaceEnabled = st.ltSpaceEnabled;
+            if (typeof st.ttMidpoint === 'string' || typeof st.ttLiftEnabled === 'boolean') {
+              gameState.ttMidpoint = normalizeTtMidpoint(st.ttMidpoint, Boolean(st.ttLiftEnabled));
+              gameState.ttLiftEnabled = gameState.ttMidpoint === 'lift';
+            }
             if (typeof st.thinIceLayers === 'number') gameState.thinIceLayers = THREE.MathUtils.clamp(Math.round(st.thinIceLayers), 1, ICE_CFG.MAX_LAYERS);
             if (typeof st.hexRingLayers === 'number') gameState.hexRingLayers = THREE.MathUtils.clamp(Math.round(st.hexRingLayers), 1, 3);
             if (typeof st.hexRingSpeed === 'number') gameState.hexRingSpeed = THREE.MathUtils.clamp(Math.round(st.hexRingSpeed), 1, 10);
@@ -30691,7 +32424,10 @@
         roSameDir: initialSettings.roSameDir,
         roSameDirSign: 1,
         ltWarpEnabled: initialSettings.ltWarpEnabled,
+
+        ltSpaceEnabled: initialSettings.ltSpaceEnabled,
         ttLiftEnabled: initialSettings.ttLiftEnabled,
+        ttMidpoint: initialSettings.ttMidpoint || (initialSettings.ttLiftEnabled ? 'lift' : 'off'),
         thinIceLayers: initialSettings.thinIceLayers,
         hexRingLayers: initialSettings.hexRingLayers,
         hexRingSpeed: initialSettings.hexRingSpeed,
@@ -30915,6 +32651,8 @@
         diveSpinCarry: 0,
 
         diveContactTime: 0,
+
+        diveCancelTimer: 0,
         waterSlideActive: false,
         slideSurfaceType: 'water',
         waterSlideSoundTimer: 0,
@@ -31439,8 +33177,8 @@
           baseHoriz = 11.5 + Math.max(0, (cannon.orbitR || 16.0) - 15.5) * 0.52;
           baseUp = 7.2;
         } else if (ball.isBbCannon) {
-          baseHoriz = 15.6;
-          baseUp = 8.4;
+          baseHoriz = 13.8;
+          baseUp = 7.9;
         } else if (ball.isHrCannon) {
           baseHoriz = 15.2;
           baseUp = 5.6;
@@ -33262,8 +35000,8 @@
         }
         if (gameState.currentStage === 'blast_ball') {
           const ang = (idx / MAX_ROOM_PLAYERS) * Math.PI * 2 + Math.PI * 0.125;
-          const x = Math.cos(ang) * 15.0;
-          const z = Math.sin(ang) * 15.0;
+          const x = Math.cos(ang) * 13.0;
+          const z = Math.sin(ang) * 13.0;
           const facing = Math.atan2(-x, -z);
           const camYaw = Math.atan2(x, z);
           return { x, z, facing, camYaw };
@@ -33699,6 +35437,8 @@
         const lowGravOn = online.roomData ? Boolean(online.roomData.lowGravity) : gameState.lowGravity;
         const roSameDirOn = online.roomData ? Boolean(online.roomData.roSameDir) : gameState.roSameDir;
         const ltWarpOn = online.roomData ? Boolean(online.roomData.ltWarpEnabled) : Boolean(gameState.ltWarpEnabled);
+
+        const ltSpaceOn = online.roomData ? Boolean(online.roomData.ltSpaceEnabled) : Boolean(gameState.ltSpaceEnabled);
         const bbCount = online.roomData && typeof online.roomData.blastBallCount === 'number'
           ? online.roomData.blastBallCount
           : gameState.blastBallCount;
@@ -33756,14 +35496,15 @@
               '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / <img class="ui-icon" src="images/different direction.png" alt="" />2層目逆回転 10% / 💣 ブラボ 10%'
             ];
           } else if (roomStageSetting === 'tip_toe_finale') {
-            const ttLiftOn = online.roomData ? Boolean(online.roomData.ttLiftEnabled) : Boolean(gameState.ttLiftEnabled);
+            const ttMid = online.roomData ? getTtMidpointMode(online.roomData) : getTtMidpointMode();
+            const ttMidLabel = ttMid === 'lift' ? '📍 中間: 🛸移動リフト' : (ttMid === 'space' ? '📍 中間: 🪐スペースタイル' : '📍 中間: なし');
             labels = [
               stageLabel,
               '🏃 レース（正解タイルを見極めてクラウンを掴め）',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '👑 掴み OFF (CrownOnly)',
               roomLowGravChip,
-              ttLiftOn ? '🛸 移動リフト ON' : '🛸 移動リフト OFF'
+              ttMidLabel
             ];
           } else if (roomStageSetting === 'lost_temple') {
             labels = [
@@ -33772,7 +35513,8 @@
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '👑 掴み OFF (CrownOnly)',
               roomLowGravChip,
-              ltWarpOn ? '🌀 ワープ部屋 ON' : '🌀 ワープ部屋 OFF'
+              ltWarpOn ? '🌀 ワープ部屋 ON' : '🌀 ワープ部屋 OFF',
+              ltSpaceOn ? '🪐 スペース部屋 ON' : '🪐 スペース部屋 OFF'
             ];
           } else if (roomStageSetting === 'crown_mountain') {
             labels = [
@@ -34054,9 +35796,14 @@
           const roomLtWarp = isScheduledMatch
             ? (roomStage === 'lost_temple' && Math.random() < 0.2)
             : (isPrivRandom ? false : (roomStageSetting === 'lost_temple' && Boolean(gameState.ltWarpEnabled)));
-          const roomTtLift = isScheduledMatch
-            ? (roomStage === 'tip_toe_finale' && Math.random() < 0.5)
-            : (isPrivRandom ? false : (roomStageSetting === 'tip_toe_finale' && Boolean(gameState.ttLiftEnabled)));
+
+          const roomLtSpace = isScheduledMatch
+            ? (roomStage === 'lost_temple' && Math.random() < 0.2)
+            : (isPrivRandom ? false : (roomStageSetting === 'lost_temple' && Boolean(gameState.ltSpaceEnabled)));
+          const roomTtMidpoint = isScheduledMatch
+            ? (roomStage === 'tip_toe_finale' ? rollRandomTtMidpoint() : 'off')
+            : (isPrivRandom ? 'off' : (roomStageSetting === 'tip_toe_finale' ? getTtMidpointMode() : 'off'));
+          const roomTtLift = roomTtMidpoint === 'lift';
           const roomThinIceLayers = (isScheduledMatch || isPrivRandom)
             ? (1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS))
             : THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS);
@@ -34122,7 +35869,10 @@
               roSameDir: roomRoSameDir,
               roSameDirSign: roomRoSameDirSign,
               ltWarpEnabled: roomLtWarp,
+
+              ltSpaceEnabled: roomLtSpace,
               ttLiftEnabled: roomTtLift,
+              ttMidpoint: roomTtMidpoint,
               thinIceLayers: roomThinIceLayers,
               bbAmount: roomBbAmount,
               hexRingLayers: roomHrLayers,
@@ -34149,6 +35899,8 @@
 
               hexTerrTiles: {},
               ltBrokenDoors: {},
+
+              ltSpaceTiles: {},
               ttTileStates: {},
               winnerIds: null,
               createdAt: now,
@@ -35337,9 +37089,29 @@
             }
           }
 
+          if (data.ltSpaceTiles && typeof data.ltSpaceTiles === 'object' && gameState.currentStage === 'lost_temple') {
+            for (const [sid, tsVal] of Object.entries(data.ltSpaceTiles)) {
+              const stObj = ltSpaceTileMap.get(sid);
+              const ts = Number(tsVal) || 0;
+              if (stObj && ts > (stObj.lastRemoteTs || 0)) {
+                stObj.lastRemoteTs = ts;
+                if (stObj.state === 'solid') triggerLtSpaceTile(stObj, false);
+              }
+            }
+          }
+
           if (data.ttTileStates && typeof data.ttTileStates === 'object' && gameState.currentStage === 'tip_toe_finale') {
             const nowMs = Date.now();
             for (const [tid, stVal] of Object.entries(data.ttTileStates)) {
+              const spObj = ttSpaceTileMap.get(tid);
+              if (spObj) {
+                const ts = Number(stVal) || 0;
+                if (spObj.activeInMatch && ts > (spObj.lastRemoteTs || 0)) {
+                  spObj.lastRemoteTs = ts;
+                  if (spObj.state === 'solid') triggerTipToeSpaceTile(spObj, false);
+                }
+                continue;
+              }
               const tObj = ttTileMap.get(tid);
               if (!tObj) continue;
               if (stVal === 'gone') {
@@ -35365,7 +37137,10 @@
             gameState.lowGravity = false;
             gameState.roSameDir = false;
             gameState.ltWarpEnabled = false;
+
+            gameState.ltSpaceEnabled = false;
             gameState.ttLiftEnabled = false;
+            gameState.ttMidpoint = 'off';
             gameState.hexRingMidRev = false;
 
             gameState.hexRingTopSpace = false;
@@ -35377,7 +37152,10 @@
             gameState.lowGravity = Boolean(data.lowGravity);
             gameState.roSameDir = Boolean(data.roSameDir);
             gameState.ltWarpEnabled = Boolean(data.ltWarpEnabled);
-            gameState.ttLiftEnabled = Boolean(data.ttLiftEnabled);
+
+            gameState.ltSpaceEnabled = Boolean(data.ltSpaceEnabled);
+            gameState.ttMidpoint = normalizeTtMidpoint(data.ttMidpoint, Boolean(data.ttLiftEnabled));
+            gameState.ttLiftEnabled = gameState.ttMidpoint === 'lift';
             if (data.roSameDirSign === 1 || data.roSameDirSign === -1) {
               gameState.roSameDirSign = data.roSameDirSign;
             }
@@ -35856,7 +37634,10 @@
             lowGravity: Boolean(gameState.lowGravity),
             roSameDir: Boolean(gameState.roSameDir),
             ltWarpEnabled: Boolean(gameState.ltWarpEnabled),
-            ttLiftEnabled: Boolean(gameState.ttLiftEnabled),
+
+            ltSpaceEnabled: Boolean(gameState.ltSpaceEnabled),
+            ttLiftEnabled: getTtMidpointMode() === 'lift',
+            ttMidpoint: getTtMidpointMode(),
             thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
             bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
             hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
@@ -35965,13 +37746,19 @@
 
             hexTerrTiles: {},
             ltBrokenDoors: {},
+
+            ltSpaceTiles: {},
             ttTileStates: {},
             ttTeamAssignments: chosenStage === 'tip_toe_finale' ? buildTipToeTeamAssignmentsObj(seed, fresh) : null,
             updateCheckSignal: null,
             updatedAt: now
           };
           if (isQuick) {
-            startPayload.ttLiftEnabled = chosenStage === 'tip_toe_finale' && Math.random() < 0.5;
+            const qTtMid = chosenStage === 'tip_toe_finale' ? rollRandomTtMidpoint() : 'off';
+            startPayload.ttMidpoint = qTtMid;
+            startPayload.ttLiftEnabled = qTtMid === 'lift';
+
+            startPayload.ltSpaceEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
             startPayload.hexRingTopSpace = chosenStage === 'hex_a_ring' && Math.random() < 0.1;
             startPayload.hexTerrLayers = chosenStage === 'hex_a_terrestrial' ? rollRandomHexTerrLayers() : 1;
           }
@@ -35982,7 +37769,11 @@
             startPayload.roSameDir = chosenStage === 'roll_off' && Math.random() < 0.2;
             startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
             startPayload.ltWarpEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
-            startPayload.ttLiftEnabled = chosenStage === 'tip_toe_finale' && Math.random() < 0.5;
+
+            startPayload.ltSpaceEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
+            const rTtMid = chosenStage === 'tip_toe_finale' ? rollRandomTtMidpoint() : 'off';
+            startPayload.ttMidpoint = rTtMid;
+            startPayload.ttLiftEnabled = rTtMid === 'lift';
             startPayload.thinIceLayers = 1 + Math.floor(Math.random() * ICE_CFG.MAX_LAYERS);
             startPayload.hexRingLayers = 3;
             startPayload.hexRingSpeed = 1;
@@ -36039,19 +37830,26 @@
           } else if (!isQuick && gameState.stageSetting === 'lost_temple') {
             startPayload.roSameDir = false;
             startPayload.ltWarpEnabled = Boolean(gameState.ltWarpEnabled);
+            startPayload.ltSpaceEnabled = Boolean(gameState.ltSpaceEnabled);
             startPayload.ttLiftEnabled = false;
+            startPayload.ttMidpoint = 'off';
             startPayload.blastBallCount = 0;
             startPayload.knockbackMult = 1.0;
           } else if (!isQuick && gameState.stageSetting === 'tip_toe_finale') {
+            const pTtMid = getTtMidpointMode();
             startPayload.roSameDir = false;
             startPayload.ltWarpEnabled = false;
-            startPayload.ttLiftEnabled = Boolean(gameState.ttLiftEnabled);
+            startPayload.ltSpaceEnabled = false;
+            startPayload.ttMidpoint = pTtMid;
+            startPayload.ttLiftEnabled = pTtMid === 'lift';
             startPayload.blastBallCount = 0;
             startPayload.knockbackMult = 1.0;
           } else if (!isQuick) {
             startPayload.roSameDir = false;
             startPayload.ltWarpEnabled = false;
+            startPayload.ltSpaceEnabled = false;
             startPayload.ttLiftEnabled = false;
+            startPayload.ttMidpoint = 'off';
           }
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), startPayload);
         } catch (err) {
@@ -36248,7 +38046,10 @@
         gameState.lowGravity = Boolean(roomData.lowGravity);
         gameState.roSameDir = Boolean(roomData.roSameDir);
         gameState.ltWarpEnabled = Boolean(roomData.ltWarpEnabled);
-        gameState.ttLiftEnabled = Boolean(roomData.ttLiftEnabled);
+
+        gameState.ltSpaceEnabled = Boolean(roomData.ltSpaceEnabled);
+        gameState.ttMidpoint = normalizeTtMidpoint(roomData.ttMidpoint, Boolean(roomData.ttLiftEnabled));
+        gameState.ttLiftEnabled = gameState.ttMidpoint === 'lift';
         if (roomData.roSameDirSign === 1 || roomData.roSameDirSign === -1) {
           gameState.roSameDirSign = roomData.roSameDirSign;
         }
@@ -37384,7 +39185,10 @@
               lobbyUpdate.lowGravity = false;
               lobbyUpdate.roSameDir = false;
               lobbyUpdate.ltWarpEnabled = false;
+
+              lobbyUpdate.ltSpaceEnabled = false;
               lobbyUpdate.ttLiftEnabled = false;
+              lobbyUpdate.ttMidpoint = 'off';
               lobbyUpdate.hexRingMidRev = false;
 
               lobbyUpdate.hexRingTopSpace = false;
@@ -37454,7 +39258,10 @@
         gameState.lowGravity = saved.lowGravity;
         gameState.roSameDir = saved.roSameDir;
         gameState.ltWarpEnabled = saved.ltWarpEnabled;
-        gameState.ttLiftEnabled = saved.ttLiftEnabled;
+
+        gameState.ltSpaceEnabled = saved.ltSpaceEnabled;
+        gameState.ttMidpoint = normalizeTtMidpoint(saved.ttMidpoint, Boolean(saved.ttLiftEnabled));
+        gameState.ttLiftEnabled = gameState.ttMidpoint === 'lift';
         gameState.thinIceLayers = saved.thinIceLayers;
         gameState.hexRingLayers = saved.hexRingLayers;
         gameState.hexRingSpeed = saved.hexRingSpeed;
@@ -38164,6 +39971,8 @@
         player.diveSpinCarry = 0;
 
         player.diveContactTime = 0;
+
+        player.diveCancelTimer = 0;
         player.grounded = false;
         player.coyoteTimer = 0;
         player.slopeJumpTimer = 0;
@@ -39627,13 +41436,23 @@
             }
             return TT_CFG.CENTER_DECK_Y + 0.08;
           }
-          if (gameState.ttLiftEnabled) {
+          const ttMidSup = getTtMidpointMode();
+          if (ttMidSup === 'lift') {
             const lhw = TT_CFG.LIFT_W * 0.5 + 0.1;
             const lhd = TT_CFG.LIFT_D * 0.5 + 0.1;
             for (let arm = 0; arm < ttLifts.length; arm++) {
               const lf = ttLifts[arm];
               const loc = ttWorldToArmLocal(arm, wx, wz);
               if (Math.abs(loc.lx - lf.localX) <= lhw && Math.abs(loc.lz - lf.localZ) <= lhd) return 0.09;
+            }
+          } else if (ttMidSup === 'space') {
+            const sHitR2 = (HEX_CFG.RADIUS * 1.02) * (HEX_CFG.RADIUS * 1.02);
+            for (let i = 0; i < ttSpaceTiles.length; i++) {
+              const st = ttSpaceTiles[i];
+              if (!st.activeInMatch || st.state === 'gone') continue;
+              const dx = wx - st.x;
+              const dz = wz - st.z;
+              if (dx * dx + dz * dz <= sHitR2) return 0.0;
             }
           }
           const halfT = TT_CFG.TILE_SIZE * 0.52;
@@ -40124,6 +41943,15 @@
               player.vz += wishZ * tumbleAccel * subDt;
             }
           } else if (player.diveActive) {
+
+            if (player.diveCancelTimer > 0) {
+              player.diveCancelTimer -= subDt;
+              if (player.diveCancelTimer <= 0) {
+                player.diveCancelTimer = 0;
+                player.diveActive = false;
+                player.diveRecoveryTimer = 0;
+              }
+            }
             const preDiveSpd = Math.hypot(player.vx, player.vz);
             // Increased mid-air dive decay rate
             const airDrag = player.vy < 0 ? PLAYER_CFG.DIVE_AIR_DRAG * 0.88 : PLAYER_CFG.DIVE_AIR_DRAG;
@@ -40755,30 +42583,45 @@
             const curSpd = Math.hypot(player.vx, player.vz);
             const maxRunSpd = PLAYER_CFG.MOVE_SPEED * speedScale * slideControl;
             if (curSpd > maxRunSpd + 0.05) {
-              const decayRate = player.grounded ? (isIcyGround ? 0.92 : 1.75) : 0.56;
-              let nextSpd = curSpd * Math.exp(-decayRate * subDt);
-              if (inMag > 0.05) {
-                // While holding movement input, speed never decays below normal move speed!
-                nextSpd = Math.max(maxRunSpd, nextSpd);
-                const dirCurX = player.vx / curSpd;
-                const dirCurZ = player.vz / curSpd;
-                const steerRate = player.grounded ? 5.2 : 3.2;
-                let nx = dirCurX + wishX * steerRate * subDt;
-                let nz = dirCurZ + wishZ * steerRate * subDt;
-                const nLen = Math.hypot(nx, nz) || 1;
-                nx /= nLen;
-                nz /= nLen;
-                // Bonus gentle forward acceleration when steering with existing momentum
-                const alignDot = dirCurX * (wishX / inMag) + dirCurZ * (wishZ / inMag);
-                if (alignDot > 0.45 && !player.grounded) {
-                  nextSpd += 1.4 * subDt;
+              const dirCurX = player.vx / curSpd;
+              const dirCurZ = player.vz / curSpd;
+              const alignDot = inMag > 0.05 ? (dirCurX * (wishX / inMag) + dirCurZ * (wishZ / inMag)) : 0;
+              if (player.grounded && !isIcyGround && player.roSlideTimer <= 0 && (inMag <= 0.05 || alignDot < -0.25)) {
+                // Grounded braking / reversing: decelerate cleanly instead of staying locked above MOVE_SPEED
+                const dvx = targetVx - player.vx;
+                const dvz = targetVz - player.vz;
+                const maxChange = accel * subDt;
+                const dvLen = Math.hypot(dvx, dvz);
+                if (dvLen > maxChange && dvLen > 1e-5) {
+                  player.vx += (dvx / dvLen) * maxChange;
+                  player.vz += (dvz / dvLen) * maxChange;
+                } else {
+                  player.vx = targetVx;
+                  player.vz = targetVz;
                 }
-                player.vx = nx * nextSpd;
-                player.vz = nz * nextSpd;
               } else {
-                const scale = nextSpd / curSpd;
-                player.vx *= scale;
-                player.vz *= scale;
+                const decayRate = player.grounded ? (isIcyGround ? 0.92 : 1.75) : 0.56;
+                let nextSpd = curSpd * Math.exp(-decayRate * subDt);
+                if (inMag > 0.05) {
+                  // While holding movement input, speed never decays below normal move speed!
+                  nextSpd = Math.max(maxRunSpd, nextSpd);
+                  const steerRate = player.grounded ? 5.2 : 3.2;
+                  let nx = dirCurX + wishX * steerRate * subDt;
+                  let nz = dirCurZ + wishZ * steerRate * subDt;
+                  const nLen = Math.hypot(nx, nz) || 1;
+                  nx /= nLen;
+                  nz /= nLen;
+                  // Bonus gentle forward acceleration when steering with existing momentum
+                  if (alignDot > 0.45 && !player.grounded) {
+                    nextSpd += 1.4 * subDt;
+                  }
+                  player.vx = nx * nextSpd;
+                  player.vz = nz * nextSpd;
+                } else {
+                  const scale = nextSpd / curSpd;
+                  player.vx *= scale;
+                  player.vz *= scale;
+                }
               }
             } else {
               const dvx = targetVx - player.vx;
@@ -41120,6 +42963,7 @@
           const wasSlidingBefore = player.roSlideTimer > 0;
           const airTimeBefore = player.airTime;
           let substepGrounded = false;
+          let substepCarried = false;
           let substepSlopeJump = false;
           let substepSlopeNx = 0;
           let substepSlopeNz = 0;
@@ -41144,11 +42988,12 @@
             const relVn = (player.vx - svx) * nx + (player.vy - svy) * ny + (player.vz - svz) * nz;
 
             if (ny >= standCos) {
-              // Standable angle: ride surface motion, land & ground purely based on angle
-              if (!c.noSubstepCarry) {
+              // Standable angle: ride surface motion ONCE per substep (prevents double-carry on tile seams)
+              if (!c.noSubstepCarry && !substepCarried) {
                 player.x += svx * subDt;
                 player.y += svy * subDt;
                 player.z += svz * subDt;
+                substepCarried = true;
               }
               player.groundSurfVx = svx;
               player.groundSurfVy = svy;
@@ -41173,9 +43018,14 @@
               }
 
               if (relVn < 0) {
-                player.vx -= relVn * nx;
-                player.vy -= relVn * ny;
-                player.vz -= relVn * nz;
+                if (player.tumbleTimer <= 0 && !player.waterSlideActive && !player.diveActive) {
+                  // Resolve standable slope contact vertically so gravity does not cause phantom downhill acceleration on Hex-A-Ring / Roll Off
+                  player.vy = svy - ((player.vx - svx) * nx + (player.vz - svz) * nz) / ny;
+                } else {
+                  player.vx -= relVn * nx;
+                  player.vy -= relVn * ny;
+                  player.vz -= relVn * nz;
+                }
               }
               if (ny > 0.98 && Math.abs(svy) < 1e-3 && player.vy < 0) {
                 player.vy = 0;
@@ -41187,6 +43037,8 @@
               if (player.diveActive) {
                 player.diveActive = false;
                 const landedWater = Boolean(c.isWaterFloor || isInLostTempleWater(player.x, player.y, player.z));
+
+                player.diveCancelTimer = 0;
                 const landedSlime = !landedWater && Boolean(c.isSlimeFloor || isInLostTempleSlime(player.x, player.y, player.z));
                 if (landedWater || landedSlime) {
                   // Water / Slippery Slime dive landing: NO recovery freeze -> transition smoothly into belly-slide!
@@ -41907,8 +43759,9 @@
                 }
               }
 
-              // 2) Moving Lifts (full 6-face 3D AABB collision; exact zero-drift carry applied in updateTipToeDynamics)
-              if (gameState.ttLiftEnabled) {
+              // 2) Midpoint gimmick: Moving Lifts OR 3-row Space Tiles
+              const ttMidCol = getTtMidpointMode();
+              if (ttMidCol === 'lift') {
                 const lhw = TT_CFG.LIFT_W * 0.5;
                 const lhd = TT_CFG.LIFT_D * 0.5;
                 for (let arm = 0; arm < ttLifts.length; arm++) {
@@ -41925,6 +43778,28 @@
                         surfVx: lf.surfVx, surfVy: 0, surfVz: lf.surfVz,
                         noSubstepCarry: isTopFace
                       });
+                    }
+                  }
+                }
+              } else if (ttMidCol === 'space') {
+                const stHexRad = HEX_CFG.RADIUS * 0.96;
+                const stBotY = -HEX_CFG.THICKNESS;
+                if (player.y <= 0.20 && player.y + pCapH >= stBotY - 0.16) {
+                  for (let si = 0; si < ttSpaceTiles.length; si++) {
+                    const st = ttSpaceTiles[si];
+                    if (!st.activeInMatch || st.state === 'gone') continue;
+                    if (Math.abs(player.x - st.x) > stHexRad + pRad + 0.12 || Math.abs(player.z - st.z) > stHexRad + pRad + 0.12) continue;
+                    let bestSt = null;
+                    for (let k = 0; k < sampleOffsets.length; k++) {
+                      const c = contactSphereVsCylinder(player.x, player.y + sampleOffsets[k], player.z, pRad, st.x, st.z, stBotY, 0.0, stHexRad);
+                      if (c && (!bestSt || c.ny > bestSt.ny + 0.05 || (Math.abs(c.ny - bestSt.ny) <= 0.05 && c.pen > bestSt.pen))) {
+                        bestSt = c;
+                      }
+                    }
+                    if (bestSt) {
+                      if (bestSt.ny >= 0.65) ttOnCorrectTileTimer = 0.24;
+                      bestSt.onTouch = () => { if (st.state === 'solid') triggerTipToeSpaceTile(st, true); };
+                      list.push(bestSt);
                     }
                   }
                 }
@@ -41957,42 +43832,36 @@
                   player._ttOnMoundTop = true;
                   list.push({ nx: 0, ny: 1, nz: 0, pen: moundTopY - player.y });
                 }
-                const pAng = Math.atan2(-player.z, player.x);
+                // Exact 6-face 3D OBB collision for all 3 tiers of rotating blue blocks (top, bottom, inner, outer, leading & trailing sides!)
                 for (let ti = 0; ti < ttBluePlates.length; ti++) {
                   const tier = ttBluePlates[ti];
-                  if (distC < tier.rIn - pRad - 0.2 || distC > tier.rOut + pRad + 0.2) continue;
-                  if (player.y > tier.topY + 0.28 || player.y + pCapH < tier.botY - 0.2) continue;
+                  if (distC < tier.rIn - pRad - 0.6 || distC > tier.rOut + pRad + 0.6) continue;
+                  if (player.y > tier.topY + 0.35 || player.y + pCapH < tier.botY - 0.35) continue;
                   const sVx = tier.omega * player.z;
                   const sVz = -tier.omega * player.x;
                   for (let bi = 0; bi < tier.baseAngles.length; bi++) {
                     const blkAng = tier.baseAngles[bi] + tier.angle;
-                    let dAng = pAng - blkAng;
-                    while (dAng > Math.PI) dAng -= Math.PI * 2;
-                    while (dAng < -Math.PI) dAng += Math.PI * 2;
-                    const angPad = distC > 0.5 ? (pRad / distC) : 0.35;
-                    if (Math.abs(dAng) <= tier.halfAng + angPad && distC >= tier.rIn - pRad * 0.6 && distC <= tier.rOut + pRad * 0.6) {
-                      if (player.y >= tier.topY - 0.65 && player.y <= tier.topY + 0.26 && player.vy <= 2.4) {
-                        player._ttOnBlueBlock = true;
-                        list.push({ nx: 0, ny: 1, nz: 0, pen: tier.topY - player.y, surfVx: sVx, surfVy: 0, surfVz: sVz });
-                      } else if (player.y < tier.topY - 0.45) {
-                        // Solid side push from rotating blue block
-                        const outR = distC > 1e-4 ? 1.0 / distC : 1.0;
-                        const radNx = player.x * outR;
-                        const radNz = player.z * outR;
-                        const tangSign = dAng >= 0 ? 1 : -1;
-                        const tanNx = Math.sin(blkAng) * tangSign;
-                        const tanNz = Math.cos(blkAng) * tangSign;
-                        const penRIn = distC - (tier.rIn - pRad);
-                        const penROut = (tier.rOut + pRad) - distC;
-                        const penAng = (tier.halfAng + angPad - Math.abs(dAng)) * distC;
-                        if (penAng <= penRIn && penAng <= penROut) {
-                          list.push({ nx: tanNx, ny: 0, nz: tanNz, pen: Math.min(0.6, penAng), surfVx: sVx, surfVy: 0, surfVz: sVz });
-                        } else if (penROut < penRIn) {
-                          list.push({ nx: radNx, ny: 0, nz: radNz, pen: Math.min(0.6, penROut), surfVx: sVx, surfVy: 0, surfVz: sVz });
-                        } else {
-                          list.push({ nx: -radNx, ny: 0, nz: -radNz, pen: Math.min(0.6, penRIn), surfVx: sVx, surfVy: 0, surfVz: sVz });
-                        }
-                      }
+                    const cosA = Math.cos(blkAng);
+                    const sinA = Math.sin(blkAng);
+                    // Transform player (x, z) into exact BoxGeometry local frame (rotated by -blkAng, shifted by -midR)
+                    const locX = player.x * cosA - player.z * sinA - tier.midR;
+                    const locZ = player.x * sinA + player.z * cosA;
+                    if (Math.abs(locX) > tier.halfRad + pRad + 0.15 || Math.abs(locZ) > tier.halfArcW + pRad + 0.15) continue;
+                    const cLoc = contactCapsuleVsAabb(
+                      locX, player.y, locZ, pRad, sampleOffsets,
+                      -tier.halfRad, tier.halfRad,
+                      tier.botY, tier.topY,
+                      -tier.halfArcW, tier.halfArcW
+                    );
+                    if (cLoc) {
+                      // Rotate local normal back to world by +blkAng
+                      const wNx = cLoc.nx * cosA + cLoc.nz * sinA;
+                      const wNz = -cLoc.nx * sinA + cLoc.nz * cosA;
+                      if (cLoc.ny >= 0.65) player._ttOnBlueBlock = true;
+                      list.push({
+                        nx: wNx, ny: cLoc.ny, nz: wNz, pen: cLoc.pen,
+                        surfVx: sVx, surfVy: 0, surfVz: sVz
+                      });
                     }
                   }
                 }
@@ -42251,6 +44120,7 @@
                     player.grounded = false;
                     player.coyoteTimer = 0;
                     player.slopeJumpTimer = 0;
+                    markBounceDiveCancel(player);
                     sfx.playBarHit(8.5);
                   }
                 }
@@ -42338,6 +44208,7 @@
                 player.grounded = false;
                 player.coyoteTimer = 0;
                 player.slopeJumpTimer = 0;
+                markBounceDiveCancel(player);
                 sfx.playBarHit(8.5);
               }
             }
@@ -42465,8 +44336,7 @@
                   player.vz = nz * bounceSpd;
                   player.grounded = false;
                   player.coyoteTimer = 0;
-                  player.diveActive = false;
-                  player.diveRecoveryTimer = 0;
+                  markBounceDiveCancel(player);
                   sfx.playBarHit(7.5);
                   spawnBurst(new THREE.Vector3(player.x, surfY + 0.15, player.z), 14, [0xffa436, 0xffe066, 0xffffff], 1.8, 4.8, 2.4);
                 }
@@ -42836,10 +44706,10 @@
           }
           if (gameState.currentStage === 'blast_ball') {
             gameState.menuOrbitAngle += dt * 0.18;
-            const r = 27.2;
+            const r = 23.8;
             camera.position.set(
               Math.cos(gameState.menuOrbitAngle) * r,
-              13.8,
+              12.4,
               Math.sin(gameState.menuOrbitAngle) * r
             );
             camera.lookAt(0, 0.8, 0);
@@ -43450,7 +45320,7 @@
             const spec = online.active && online.spectating ? getSpectateTarget() : null;
             const fx = spec ? spec.x : player.x;
             const fz = spec ? spec.z : player.z;
-            const maxR = getTtStartCenterLocalZ(Boolean(gameState.ttLiftEnabled)) + 2.0;
+            const maxR = getTtStartCenterLocalZ(getTtMidpointMode() !== 'off') + 2.0;
             dot.setAttribute('cx', THREE.MathUtils.clamp((fx / maxR) * 15.5, -15.5, 15.5).toFixed(1));
             dot.setAttribute('cy', THREE.MathUtils.clamp((fz / maxR) * 15.5, -15.5, 15.5).toFixed(1));
           }
@@ -43891,8 +45761,10 @@
           return gameState.lowGravity ? (gameState.bestTimeCmLowGrav || 0) : (gameState.bestTimeCm || 0);
         }
         if (gameState.currentStage === 'tip_toe_finale') {
-          if (gameState.lowGravity && gameState.ttLiftEnabled) return gameState.bestTimeTtLowGravLift || 0;
-          if (gameState.ttLiftEnabled) return gameState.bestTimeTtLift || 0;
+          const m = getTtMidpointMode();
+          if (m === 'space') return 0;
+          if (gameState.lowGravity && m === 'lift') return gameState.bestTimeTtLowGravLift || 0;
+          if (m === 'lift') return gameState.bestTimeTtLift || 0;
           if (gameState.lowGravity) return gameState.bestTimeTtLowGrav || 0;
           return gameState.bestTimeTt || 0;
         }
@@ -43970,8 +45842,10 @@
         if (stg === 'roll_off' && gameState.roSameDir) {
           return `${stageBadge}${SAME_DIR_ICON_HTML}`;
         }
-        if (stg === 'tip_toe_finale' && gameState.ttLiftEnabled) {
-          return `${stageBadge}🛸`;
+        if (stg === 'tip_toe_finale') {
+          const m = getTtMidpointMode();
+          if (m === 'lift') return `${stageBadge}🛸`;
+          if (m === 'space') return `${stageBadge}🪐`;
         }
         return stageBadge;
       }
@@ -44472,7 +46346,7 @@
           updateRadarVisuals();
 
         } else if (gameState.currentStage === 'tip_toe_finale') {
-          const startR = getTtStartCenterLocalZ(Boolean(gameState.ttLiftEnabled));
+          const startR = getTtStartCenterLocalZ(getTtMidpointMode() !== 'off');
           const curR = Math.hypot(player.x, player.z);
           const progPct = Math.round(THREE.MathUtils.clamp((startR - curR) / Math.max(1, startR - 1.5), 0, 1) * 100);
           const textWrap = document.getElementById('hud-tiles-text-wrap');
@@ -44492,8 +46366,8 @@
           if (ltTestMode.active) {
             document.getElementById('hud-tiles-label').textContent = 'テスト部屋モード';
             const rStr = String(ltTestMode.roomNum ?? '');
-            document.getElementById('hud-tiles').textContent = /^[WX]/i.test(rStr) ? rStr.toUpperCase() : `No.${rStr}`;
-            document.getElementById('hud-tiles-total').textContent = `${LT_ROOM_CATALOG.length}`;
+            document.getElementById('hud-tiles').textContent = /^[WSX]/i.test(rStr) ? rStr.toUpperCase() : `No.${rStr}`;
+            document.getElementById('hud-tiles-total').textContent = `${LT_ROOM_CATALOG.filter((e) => !e.isRare).length}`;
             if (radar) radar.style.display = 'none';
           } else {
             const progPct = Math.round(THREE.MathUtils.clamp((LT_CFG.START_Z - player.z) / (LT_CFG.START_Z - LT_CFG.CROWN_Z), 0, 1) * 100);
@@ -44908,6 +46782,8 @@
         player.waterSlideSoundTimer = 0;
 
         player.diveContactTime = 0;
+
+        player.diveCancelTimer = 0;
         player.tumbleTimer = 0;
         player.tumbleLanded = false;
         player.lowerHitCooldown = 0;
@@ -45055,6 +46931,10 @@
         // Tip Toe Finale (Race): lower clear time is better! Saved per LowGrav & Lift combination
         if (gameState.currentStage === 'tip_toe_finale') {
           if (gameState.phase !== 'victory' || gameState.elapsed <= 0.1) {
+            syncBestTimeDisplays();
+            return false;
+          }
+          if (getTtMidpointMode() === 'space') {
             syncBestTimeDisplays();
             return false;
           }
@@ -47360,7 +49240,7 @@
                   ? (((gameState.hexRingLayers || 3) >= 2
                       ? (gameState.hexRingMidRev ? ` / ${DIFF_DIR_ICON_HTML}2層目逆回転` : ` / ${SAME_DIR_ICON_HTML}同方向回転`)
                       : '') + (gameState.hexRingTopSpace ? ' / 🪐最上段スペース' : ''))
-                  : (isLt && gameState.ltWarpEnabled ? ' / 🌀ワープ部屋ON' : (isTt && gameState.ttLiftEnabled ? ' / 🛸リフトON' : '')));
+                  : (isLt ? ((gameState.ltWarpEnabled ? ' / 🌀ワープ部屋ON' : '') + (gameState.ltSpaceEnabled ? ' / 🪐スペース部屋ON' : '')) : (isTt ? (getTtMidpointMode() === 'lift' ? ' / 🛸中間リフト' : (getTtMidpointMode() === 'space' ? ' / 🪐中間スペース' : '')) : '')));
             const bbTxt = (!isBb && !isCm && !isLt && !isTt && effBb > 0)
               ? ((isTi || isHexStage || isHr || isHt) ? ` / 大砲 ${effBb}門` : ` / ブラボ ${effBb}個`)
               : '';
@@ -47485,6 +49365,8 @@
           const optLg = document.getElementById('opt-group-low-gravity');
           const optRoSame = document.getElementById('opt-group-ro-samedir');
           const optLtWarp = document.getElementById('opt-group-lt-warp');
+
+          const optLtSpace = document.getElementById('opt-group-lt-space');
           const optTtLift = document.getElementById('opt-group-tt-lift');
           const optBb = document.getElementById('opt-group-blastball');
           const optBbAmount = document.getElementById('opt-group-bb-amount');
@@ -47500,6 +49382,8 @@
           if (optLg) optLg.style.display = (hideQuickSecret || isRandomRule) ? 'none' : '';
           if (optRoSame) optRoSame.style.display = (hideQuickSecret || !isRoOnly) ? 'none' : '';
           if (optLtWarp) optLtWarp.style.display = (hideQuickSecret || !isLtOnly) ? 'none' : '';
+
+          if (optLtSpace) optLtSpace.style.display = (hideQuickSecret || !isLtOnly) ? 'none' : '';
           if (optTtLift) optTtLift.style.display = (hideQuickSecret || !isTtOnly) ? 'none' : '';
           if (optBb) optBb.style.display = (hideQuickSecret || isRandomRule || isBbOnly || isCmOnly || isLtOnly || isTtOnly) ? 'none' : '';
           if (optBbAmount) optBbAmount.style.display = (hideQuickSecret || !isBbOnly) ? 'none' : '';
@@ -47622,8 +49506,14 @@
             b.disabled = readOnly;
           });
 
+          document.querySelectorAll('#lt-space-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.ltSpaceEnabled));
+            b.disabled = readOnly;
+          });
+
+          const curTtMid = getTtMidpointMode();
           document.querySelectorAll('#tt-lift-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.ttLiftEnabled));
+            b.classList.toggle('active', b.dataset.val === curTtMid);
             b.disabled = readOnly;
           });
           const hrMidRevDisabled = readOnly || (gameState.hexRingLayers || 3) < 2;
@@ -47926,11 +49816,25 @@
         });
 
 
+        document.querySelectorAll('#lt-space-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.ltSpaceEnabled = btn.dataset.val === 'on';
+            applySettingChange();
+            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'lost_temple') {
+              resetArenaAndPlayer();
+            }
+          });
+        });
+
+
         document.querySelectorAll('#tt-lift-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
             sfx.unlock();
-            gameState.ttLiftEnabled = btn.dataset.val === 'on';
+            gameState.ttMidpoint = normalizeTtMidpoint(btn.dataset.val, false);
+            gameState.ttLiftEnabled = gameState.ttMidpoint === 'lift';
             applySettingChange();
             if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'tip_toe_finale') {
               resetArenaAndPlayer();
@@ -48100,7 +50004,10 @@
             gameState.lowGravity = DEFAULT_SETTINGS.lowGravity;
             gameState.roSameDir = DEFAULT_SETTINGS.roSameDir;
             gameState.ltWarpEnabled = DEFAULT_SETTINGS.ltWarpEnabled;
+
+            gameState.ltSpaceEnabled = DEFAULT_SETTINGS.ltSpaceEnabled;
             gameState.ttLiftEnabled = DEFAULT_SETTINGS.ttLiftEnabled;
+            gameState.ttMidpoint = DEFAULT_SETTINGS.ttMidpoint;
             gameState.thinIceLayers = DEFAULT_SETTINGS.thinIceLayers;
             gameState.hexRingLayers = DEFAULT_SETTINGS.hexRingLayers;
             gameState.hexRingSpeed = DEFAULT_SETTINGS.hexRingSpeed;
@@ -48492,9 +50399,13 @@
           }
           if (isLt) {
             items.push({ key: 'warp-rooms', label: `🌀 ワープ部屋 (${gameState.ltWarpEnabled ? 'ON' : 'OFF'})`, value: gameState.ltWarpEnabled ? 'true' : 'false' });
+
+            items.push({ key: 'space-rooms', label: `🪐 スペース部屋 (${gameState.ltSpaceEnabled ? 'ON' : 'OFF'})`, value: gameState.ltSpaceEnabled ? 'true' : 'false' });
           }
           if (isTt) {
-            items.push({ key: 'tt-lift', label: `🛸 移動リフト (${gameState.ttLiftEnabled ? 'ON' : 'OFF'})`, value: gameState.ttLiftEnabled ? 'true' : 'false' });
+            const m = getTtMidpointMode();
+            const mLbl = m === 'lift' ? '🛸移動リフト' : (m === 'space' ? '🪐スペースタイル' : 'なし');
+            items.push({ key: 'tt-midpoint', label: `📍 中間地点 (${mLbl})`, value: m });
           }
           if (isBb) {
             const amt = (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal';
@@ -49470,7 +51381,7 @@
         }
         const gameSettingParamKeys = [
           'game', 'Initial-setup', 'initial-setup', 'low-gravity', 'min-tiles',
-          'ice-layers', 'ring-layers', 'ring-speed', 'ring-mid-rev', 'ring-top-space', 'space-layers', 'same-dir', 'warp-rooms', 'tt-lift',
+          'ice-layers', 'ring-layers', 'ring-speed', 'ring-mid-rev', 'ring-top-space', 'space-layers', 'same-dir', 'warp-rooms', 'space-rooms', 'tt-lift', 'tt-midpoint',
           'bb-amount', 'blast-balls', 'knockback', 'endless', 'collision', 'grab'
         ];
         const hasAnyGameSettingParam = Boolean(urlRawParams && gameSettingParamKeys.some((k) => urlRawParams.has(k)));
@@ -49511,7 +51422,10 @@
             gameState.lowGravity = DEFAULT_SETTINGS.lowGravity;
             gameState.roSameDir = DEFAULT_SETTINGS.roSameDir;
             gameState.ltWarpEnabled = DEFAULT_SETTINGS.ltWarpEnabled;
+
+            gameState.ltSpaceEnabled = DEFAULT_SETTINGS.ltSpaceEnabled;
             gameState.ttLiftEnabled = DEFAULT_SETTINGS.ttLiftEnabled;
+            gameState.ttMidpoint = DEFAULT_SETTINGS.ttMidpoint;
             gameState.thinIceLayers = DEFAULT_SETTINGS.thinIceLayers;
             gameState.hexRingLayers = DEFAULT_SETTINGS.hexRingLayers;
             gameState.hexRingSpeed = DEFAULT_SETTINGS.hexRingSpeed;
@@ -49561,8 +51475,23 @@
           if (sdVal !== null) gameState.roSameDir = sdVal;
           const lwVal = parseBoolParam(urlRawParams.get('warp-rooms'));
           if (lwVal !== null) gameState.ltWarpEnabled = lwVal;
-          const ttlVal = parseBoolParam(urlRawParams.get('tt-lift'));
-          if (ttlVal !== null) gameState.ttLiftEnabled = ttlVal;
+
+          const lsVal = parseBoolParam(urlRawParams.get('space-rooms'));
+          if (lsVal !== null) gameState.ltSpaceEnabled = lsVal;
+          const ttMidRaw = urlRawParams.get('tt-midpoint');
+          if (ttMidRaw !== null) {
+            const mLow = String(ttMidRaw).trim().toLowerCase();
+            if (mLow === 'off' || mLow === 'lift' || mLow === 'space') {
+              gameState.ttMidpoint = mLow;
+              gameState.ttLiftEnabled = mLow === 'lift';
+            }
+          } else {
+            const ttlVal = parseBoolParam(urlRawParams.get('tt-lift'));
+            if (ttlVal !== null) {
+              gameState.ttLiftEnabled = ttlVal;
+              gameState.ttMidpoint = ttlVal ? 'lift' : 'off';
+            }
+          }
           const mrVal = parseBoolParam(urlRawParams.get('ring-mid-rev'));
           if (mrVal !== null) gameState.hexRingMidRev = mrVal;
 
