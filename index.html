@@ -5965,6 +5965,14 @@
       });
     } catch (_) {}
 
+
+    window.__JS_RTDB_CONNECTED__ = true;
+    try {
+      rtdbOnValue(rtdbRef(rtdb, '.info/connected'), (snap) => {
+        window.__JS_RTDB_CONNECTED__ = Boolean(snap.val());
+      });
+    } catch (_) {}
+
     window.__JS_FIREBASE__ = {
       app,
       analytics,
@@ -34882,7 +34890,14 @@
         matchStartAt: 0,
         pendingQmpBet: null,
         pendingLmpBet: null,
-        lateJoinedRound: 0
+        lateJoinedRound: 0,
+        joinedRoomWallAt: 0,
+        selfWasSeen: false,
+        matchStartLocalPerf: 0,
+        startCommVerifiedRound: 0,
+        startSelfVerifiedRound: 0,
+        startSelfAckedRound: 0,
+        kickedOutGuard: false
       };
 
       function getServerNow() {
@@ -36930,6 +36945,72 @@
         }, 5000);
       }
 
+      function refundPendingStartBet(roomData) {
+        if (!roomData) return;
+        const isLocalLmp = Boolean(roomData.isLocalMatch && !roomData.isPublic);
+        const stgPropMap = {
+          jump_showdown: 'Js', hex_a_gone: 'Hex', roll_off: 'Ro', thin_ice: 'Ti',
+          blast_ball: 'Bb', hex_a_ring: 'Hr', hex_a_terrestrial: 'Ht',
+          crown_mountain: 'Cm', lost_temple: 'Lt', tip_toe_finale: 'Tt'
+        };
+        if (isLocalLmp && online.pendingLmpBet) {
+          const bet = online.pendingLmpBet;
+          online.pendingLmpBet = null;
+          const suf = stgPropMap[bet.stgKey] || 'Js';
+          gameState.lmp = bet.preTotal;
+          if (bet.isRace) gameState.lmpRace = bet.preCat;
+          else gameState.lmpSurvival = bet.preCat;
+          gameState['lmp' + suf] = bet.preStage;
+          try {
+            localStorage.setItem('fg_js_lmp_total', String(gameState.lmp));
+            localStorage.setItem('fg_js_lmp_race', String(gameState.lmpRace));
+            localStorage.setItem('fg_js_lmp_survival', String(gameState.lmpSurvival));
+            localStorage.setItem('fg_js_lmp_' + suf.toLowerCase(), String(gameState['lmp' + suf]));
+          } catch (_) {}
+          if (window.syncLocalLmpUI) window.syncLocalLmpUI();
+        } else if (!isLocalLmp && online.pendingQmpBet) {
+          const bet = online.pendingQmpBet;
+          online.pendingQmpBet = null;
+          const suf = stgPropMap[bet.stgKey] || 'Js';
+          gameState.qmp = bet.preTotal;
+          if (bet.isRace) gameState.qmpRace = bet.preCat;
+          else gameState.qmpSurvival = bet.preCat;
+          gameState['qmp' + suf] = bet.preStage;
+          try {
+            localStorage.setItem('fg_js_qmp_total', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp', String(gameState.qmp));
+            localStorage.setItem('fg_js_qmp_race', String(gameState.qmpRace));
+            localStorage.setItem('fg_js_qmp_survival', String(gameState.qmpSurvival));
+            localStorage.setItem('fg_js_qmp_' + suf.toLowerCase(), String(gameState['qmp' + suf]));
+          } catch (_) {}
+          if (window.syncQuickWinsAndCostumeLocks) window.syncQuickWinsAndCostumeLocks();
+          scheduleCloudUpload();
+        }
+      }
+
+      function forceExitFromKickedRoom(messageText) {
+        if (!online.active || online.kickedOutGuard) return;
+        online.kickedOutGuard = true;
+        const msg = messageText || 'ゲーム開始時に通信が確認できなかったため強制退出されました。';
+        const inParty = Boolean(party.active);
+        leaveOnlineRoom(false, null, { keepParty: inParty, keepSnake: inParty });
+        document.getElementById('settings-overlay').classList.add('hidden');
+        document.getElementById('customize-overlay').classList.add('hidden');
+        document.getElementById('pause-overlay').classList.add('hidden');
+        document.getElementById('result-overlay').classList.add('hidden');
+        document.getElementById('spectator-banner').classList.remove('visible');
+        document.getElementById('online-overlay').classList.remove('hidden');
+        gameState.paused = false;
+        resetArenaAndPlayer();
+        gameState.phase = 'menu';
+        updatePauseButtonVisibility();
+        sfx.setBGMMood('menu');
+        if (inParty) renderPartyUI();
+        showOnlineMessage(msg, false);
+        showSyncToast('⚠️ ' + msg, true);
+      }
+
+
       function attachRoomListeners(fb, code) {
         detachRoomListeners();
         online.active = true;
@@ -36942,7 +37023,14 @@
         online.spectating = false;
         online.spectateTargetId = null;
         online.joinedRoomAt = performance.now();
+        online.joinedRoomWallAt = Date.now();
         online.hostWasSeen = false;
+        online.selfWasSeen = false;
+        online.matchStartLocalPerf = 0;
+        online.startCommVerifiedRound = 0;
+        online.startSelfVerifiedRound = 0;
+        online.startSelfAckedRound = 0;
+        online.kickedOutGuard = false;
         online.playerLastHeard.clear();
         online.lastDisconnectCheck = 0;
         online.lastHandledUpdateSignalAt = 0;
@@ -36978,6 +37066,12 @@
           const data = snap.data();
           online.roomData = data;
           online.isHost = data.hostId === online.myId;
+
+          const kickRec = data.kickedPlayers && data.kickedPlayers[online.myId];
+          if (kickRec && typeof kickRec.at === 'number' && kickRec.at >= (online.joinedRoomWallAt || 0) - 3000) {
+            forceExitFromKickedRoom('ゲーム開始時に通信が確認できなかったため強制退出されました。');
+            return;
+          }
           if (
             data.updateCheckSignal &&
             typeof data.updateCheckSignal.at === 'number' &&
@@ -37278,6 +37372,9 @@
             }
             renderLobbyUI();
           } else if (data.status === 'countdown' || data.status === 'playing') {
+            if (typeof data.matchPlayerCount === 'number' && data.matchPlayerCount >= 1 && data.round === online.lastRoundHandled) {
+              online.matchPlayerCount = data.matchPlayerCount;
+            }
             if (data.round && data.round !== online.lastRoundHandled) {
               online.lastRoundHandled = data.round;
               const isLateSpec = Boolean(online.lateJoinedRound && online.lateJoinedRound === data.round);
@@ -37357,6 +37454,7 @@
             }
 
             if (p.id === online.myId) {
+              online.selfWasSeen = true;
               if (typeof p.slot === 'number') online.mySlot = p.slot;
               if (
                 p.alive === false &&
@@ -37555,6 +37653,18 @@
             }
           }
 
+
+          if (
+            online.selfWasSeen &&
+            !seenIds.has(online.myId) &&
+            !online.merging &&
+            !online.matchResultShown &&
+            !(snap.metadata && (snap.metadata.fromCache || snap.metadata.hasPendingWrites))
+          ) {
+            forceExitFromKickedRoom('ゲーム開始時に通信が確認できなかったため強制退出されました。');
+            return;
+          }
+
           maybeMigrateHost(fb, snap);
           if (online.roomData && online.roomData.status === 'lobby') {
             renderLobbyUI();
@@ -37665,19 +37775,58 @@
           setOnlineButtonsDisabled(false);
           return;
         }
+        if (navigator.onLine === false || window.__JS_RTDB_CONNECTED__ === false) {
+          setOnlineButtonsDisabled(false);
+          forceExitFromKickedRoom('ゲーム開始時に通信が確認できなかったため強制退出されました。');
+          return;
+        }
         try {
-          const fresh = getFreshPlayersList();
           const now = Date.now();
-          for (const p of online.playersMap.values()) {
-            if (p.lastSeen && now - p.lastSeen >= 22000 && p.id !== online.myId) {
+          const nowLocal = performance.now();
+          const inRoomMs = nowLocal - online.joinedRoomAt;
+          const nextRound = (online.roomData && online.roomData.round ? online.roomData.round : 0) + 1;
+          const isQuick = Boolean(online.roomData && online.roomData.isPublic);
+          const isLocal = Boolean(online.roomData && online.roomData.isLocalMatch);
+          const preStartKicked = {};
+          let preKickedCount = 0;
+
+          for (const p of Array.from(online.playersMap.values())) {
+            if (p.id === online.myId) continue;
+            const heard = online.playerLastHeard.get(p.id);
+            const silentLocal = Boolean(heard && inRoomMs >= 7000 && nowLocal - heard.localTime >= 7000);
+            const staleWall = Boolean(p.lastSeen && now - p.lastSeen >= 12000);
+            if (silentLocal || staleWall) {
+              preStartKicked[p.id] = { at: now, round: nextRound };
+              preKickedCount++;
               fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', p.id)).catch(() => {});
+              online.playersMap.delete(p.id);
+              online.playerLastHeard.delete(p.id);
+              const rp = remotePlayers.get(p.id);
+              if (rp) {
+                disposeRemoteBeanVisual(rp.visual);
+                remotePlayers.delete(p.id);
+              }
             }
           }
 
-          const nextRound = (online.roomData && online.roomData.round ? online.roomData.round : 0) + 1;
+          const fresh = getFreshPlayersList();
+          if ((isQuick || isLocal) && fresh.length < 2) {
+            const abortPayload = {
+              quickStartAt: null,
+              updatedAt: now
+            };
+            for (const [kId, kInfo] of Object.entries(preStartKicked)) {
+              abortPayload[`kickedPlayers/${kId}`] = kInfo;
+            }
+            await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), abortPayload).catch(() => {});
+            renderLobbyUI();
+            if (preKickedCount > 0) {
+              showSyncToast(`⚠️ 通信未確認の${preKickedCount}名を強制退出したため待機に戻りました`, true);
+            }
+            return;
+          }
+
           const seed = Math.floor(1 + Math.random() * 2147483640);
-          const isQuick = Boolean(online.roomData && online.roomData.isPublic);
-          const isLocal = Boolean(online.roomData && online.roomData.isLocalMatch);
           const matchCnt = Math.max(fresh.length, 1);
           const curWeight = getStageWeight();
           const fallbackPick = pickWeightedQuickStage(curWeight, matchCnt);
@@ -37751,6 +37900,8 @@
             ttTileStates: {},
             ttTeamAssignments: chosenStage === 'tip_toe_finale' ? buildTipToeTeamAssignmentsObj(seed, fresh) : null,
             updateCheckSignal: null,
+
+            kickedPlayers: preStartKicked,
             updatedAt: now
           };
           if (isQuick) {
@@ -38132,6 +38283,10 @@
         }
 
         const nowLocal = performance.now();
+        online.matchStartLocalPerf = nowLocal;
+        online.startCommVerifiedRound = 0;
+        online.startSelfVerifiedRound = 0;
+        online.startSelfAckedRound = 0;
         for (const [pid, p] of online.playersMap.entries()) {
           online.playerLastHeard.set(pid, {
             lastSeenVal: p.lastSeen,
@@ -38281,11 +38436,16 @@
           payload.forfeitReason = null;
         }
 
+        const sentRound = payload.round || 0;
         fb.setDoc(
           fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', online.myId),
           payload,
           { merge: true }
-        ).catch(() => {});
+        ).then(() => {
+          if (online.active && sentRound > 0 && sentRound >= (online.startSelfAckedRound || 0)) {
+            online.startSelfAckedRound = sentRound;
+          }
+        }).catch(() => {});
       }
 
       function updateOnlineSync(dt) {
@@ -38294,6 +38454,80 @@
         if (!fb) return;
 
         sendMyOnlineState(false, false);
+
+
+        // Self communication confirmation right at game start (kicks self if completely offline during countdown)
+        if (
+          !online.spectating &&
+          gameState.phase === 'playing' &&
+          gameState.elapsed >= 0.35 &&
+          online.lastRoundHandled > 0 &&
+          online.startSelfVerifiedRound !== online.lastRoundHandled
+        ) {
+          online.startSelfVerifiedRound = online.lastRoundHandled;
+          if (
+            navigator.onLine === false ||
+            window.__JS_RTDB_CONNECTED__ === false ||
+            online.startSelfAckedRound < online.lastRoundHandled
+          ) {
+            forceExitFromKickedRoom('ゲーム開始時に通信が確認できなかったため強制退出されました。');
+            return;
+          }
+        }
+
+        // Host communication confirmation right at game start: forcibly kick any player who did not respond during countdown
+        if (
+          online.isHost &&
+          online.roomData &&
+          (gameState.phase === 'playing' || gameState.phase === 'spectating') &&
+          gameState.elapsed >= 0.35 &&
+          online.lastRoundHandled > 0 &&
+          online.startCommVerifiedRound !== online.lastRoundHandled
+        ) {
+          online.startCommVerifiedRound = online.lastRoundHandled;
+          const unconfirmed = [];
+          for (const p of Array.from(online.playersMap.values())) {
+            if (p.id === online.myId || p.lateJoin) continue;
+            const heard = online.playerLastHeard.get(p.id);
+            const confirmedRound = p.round === online.lastRoundHandled;
+            const confirmedHeartbeat = Boolean(heard && heard.localTime > online.matchStartLocalPerf);
+            if (!confirmedRound && !confirmedHeartbeat) {
+              unconfirmed.push(p);
+              fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode, 'players', p.id)).catch(() => {});
+              online.playersMap.delete(p.id);
+              online.playerLastHeard.delete(p.id);
+              const rp = remotePlayers.get(p.id);
+              if (rp) {
+                disposeRemoteBeanVisual(rp.visual);
+                remotePlayers.delete(p.id);
+              }
+            }
+          }
+          if (unconfirmed.length > 0) {
+            const nowMsKick = Date.now();
+            const remainingActive = getFreshPlayersList().filter((p) => !p.lateJoin);
+            const kickPayload = { updatedAt: nowMsKick };
+            for (const up of unconfirmed) {
+              kickPayload[`kickedPlayers/${up.id}`] = { at: nowMsKick, round: online.lastRoundHandled };
+            }
+            const isAutoMode = Boolean(online.roomData.isPublic || online.roomData.isLocalMatch);
+            if (isAutoMode && remainingActive.length < 2) {
+              refundPendingStartBet(online.roomData);
+              kickPayload.status = 'lobby';
+              kickPayload.quickStartAt = null;
+              kickPayload.matchPlayerCount = Math.max(1, remainingActive.length);
+              fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), kickPayload).catch(() => {});
+              showSyncToast(`⚠️ 開始時に通信未確認の${unconfirmed.length}名を強制退出したためロビーに戻りました`, true);
+              return;
+            }
+            online.matchPlayerCount = Math.max(1, remainingActive.length);
+            kickPayload.matchPlayerCount = online.matchPlayerCount;
+            fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), kickPayload).catch(() => {});
+            showSyncToast(`⚠️ 開始時に通信未確認の${unconfirmed.length}名を強制退出しました`, true);
+            updateOnlineHud();
+            checkOnlineWinCondition(fb);
+          }
+        }
 
         // Quick match & Local match: auto-countdown 15s once 2+ players are in lobby (no manual/test start)
         if (online.roomData && (online.roomData.isPublic || online.roomData.isLocalMatch) && online.roomData.status === 'lobby') {
@@ -39230,6 +39464,13 @@
         online.spectateTargetId = null;
         online.matchResultShown = false;
         online.finishingMatch = false;
+        online.selfWasSeen = false;
+        online.joinedRoomWallAt = 0;
+        online.matchStartLocalPerf = 0;
+        online.startCommVerifiedRound = 0;
+        online.startSelfVerifiedRound = 0;
+        online.startSelfAckedRound = 0;
+        online.kickedOutGuard = false;
 
         document.getElementById('host-leave-overlay').classList.add('hidden');
         document.getElementById('spectator-banner').classList.remove('visible');
