@@ -5509,6 +5509,8 @@
             <button class="mode-btn" data-tttab="tt_lowgrav">🪶 低重力</button>
             <button class="mode-btn" data-tttab="tt_lift">🛸 リフトあり</button>
             <button class="mode-btn" data-tttab="tt_lowgrav_lift">🪶🛸 低重力リフトあり</button>
+            <button class="mode-btn" data-tttab="tt_space">🪐 スペースタイル</button>
+            <button class="mode-btn" data-tttab="tt_lowgrav_space">🪶🪐 低重力スペース</button>
           </div>
         </div>
         <div class="toggle-row" id="ranking-tab-picker" style="margin-bottom:8px; display:none;">
@@ -31965,6 +31967,8 @@
           bestTimeTtLowGrav: gameState.bestTimeTtLowGrav || 0,
           bestTimeTtLift: gameState.bestTimeTtLift || 0,
           bestTimeTtLowGravLift: gameState.bestTimeTtLowGravLift || 0,
+          bestTimeTtSpace: gameState.bestTimeTtSpace || 0,
+          bestTimeTtLowGravSpace: gameState.bestTimeTtLowGravSpace || 0,
           doubleJumpDive: Boolean(gameState.doubleJumpDive),
           pauseOnJump: Boolean(gameState.pauseOnJump),
 
@@ -31993,6 +31997,8 @@
           (d.bestTimeTtLowGrav || 0) > 0 ||
           (d.bestTimeTtLift || 0) > 0 ||
           (d.bestTimeTtLowGravLift || 0) > 0 ||
+          (d.bestTimeTtSpace || 0) > 0 ||
+          (d.bestTimeTtLowGravSpace || 0) > 0 ||
           (d.qmp || 0) !== 0 ||
           (d.qmpJs || 0) !== 0 ||
           (d.qmpHex || 0) !== 0 ||
@@ -32040,6 +32046,8 @@
           Math.abs((a.bestTimeTtLowGrav || 0) - (b.bestTimeTtLowGrav || 0)) > 0.05 ||
           Math.abs((a.bestTimeTtLift || 0) - (b.bestTimeTtLift || 0)) > 0.05 ||
           Math.abs((a.bestTimeTtLowGravLift || 0) - (b.bestTimeTtLowGravLift || 0)) > 0.05 ||
+          Math.abs((a.bestTimeTtSpace || 0) - (b.bestTimeTtSpace || 0)) > 0.05 ||
+          Math.abs((a.bestTimeTtLowGravSpace || 0) - (b.bestTimeTtLowGravSpace || 0)) > 0.05 ||
           (a.name || '') !== (b.name || '')
         );
       }
@@ -32113,7 +32121,9 @@
             ['bestTimeTt', 'fg_tt_best_time'],
             ['bestTimeTtLowGrav', 'fg_tt_best_time_lowgrav'],
             ['bestTimeTtLift', 'fg_tt_best_time_lift'],
-            ['bestTimeTtLowGravLift', 'fg_tt_best_time_lowgrav_lift']
+            ['bestTimeTtLowGravLift', 'fg_tt_best_time_lowgrav_lift'],
+            ['bestTimeTtSpace', 'fg_tt_best_time_space'],
+            ['bestTimeTtLowGravSpace', 'fg_tt_best_time_lowgrav_space']
           ];
           bestFields.forEach(([prop, key]) => {
             if (typeof data[prop] === 'number' && Number.isFinite(data[prop]) && data[prop] >= 0) {
@@ -32584,6 +32594,8 @@
         bestTimeTtLowGrav: parseFloat(localStorage.getItem('fg_tt_best_time_lowgrav') || '0'),
         bestTimeTtLift: parseFloat(localStorage.getItem('fg_tt_best_time_lift') || '0'),
         bestTimeTtLowGravLift: parseFloat(localStorage.getItem('fg_tt_best_time_lowgrav_lift') || '0'),
+        bestTimeTtSpace: parseFloat(localStorage.getItem('fg_tt_best_time_space') || '0'),
+        bestTimeTtLowGravSpace: parseFloat(localStorage.getItem('fg_tt_best_time_lowgrav_space') || '0'),
         rankingTab: 'normal',
 
         lowerAngle: 0,
@@ -37427,6 +37439,9 @@
             }
           }
           updateOnlineHud();
+          if (online.isHost && (data.status === 'playing' || data.status === 'countdown')) {
+            checkOnlineWinCondition(fb);
+          }
         }, (err) => {
           console.error('Room listener error:', err);
           showOnlineMessage('接続エラーが発生しました。');
@@ -38633,8 +38648,8 @@
             }
             if (eliminatedAny) {
               updateOnlineHud();
-              checkOnlineWinCondition(fb);
             }
+            checkOnlineWinCondition(fb);
           }
         }
       }
@@ -38919,7 +38934,7 @@
         if (isQuick && online.matchPlayerCount >= 2) {
           if (aliveList.length === 1) {
             const survivor = aliveList[0];
-            if (survivor.endlessPref) {
+            if (survivor.endlessPref && !isRaceStage(gameState.currentStage)) {
               return;
             }
             online.finishingMatch = true;
@@ -39455,6 +39470,7 @@
         online.matchStartAt = 0;
         online.isLocalMode = false;
         online.lateJoinedRound = 0;
+        online.pendingQmpBet = null;
         online.pendingLmpBet = null;
         online.roomCode = null;
         online.roomData = null;
@@ -39551,20 +39567,23 @@
               return;
             }
 
-            await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
             if (remainingOthers.length === 0) {
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
               await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode));
-            } else if (wasHost) {
-              let nextHostId = remainingOthers[0].id;
-              if (hostLeaveOption === 'random') {
-                nextHostId = remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
-              } else if (typeof hostLeaveOption === 'string' && remainingOthers.some((p) => p.id === hostLeaveOption)) {
-                nextHostId = hostLeaveOption;
+            } else {
+              if (wasHost) {
+                let nextHostId = remainingOthers[0].id;
+                if (hostLeaveOption === 'random') {
+                  nextHostId = remainingOthers[Math.floor(Math.random() * remainingOthers.length)].id;
+                } else if (typeof hostLeaveOption === 'string' && remainingOthers.some((p) => p.id === hostLeaveOption)) {
+                  nextHostId = hostLeaveOption;
+                }
+                await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
+                  hostId: nextHostId,
+                  updatedAt: Date.now()
+                });
               }
-              await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode), {
-                hostId: nextHostId,
-                updatedAt: Date.now()
-              });
+              await fb.deleteDoc(fb.doc(fb.db, ROOM_COLLECTION, oldCode, 'players', online.myId));
             }
           } catch (_) {}
         }
@@ -46003,7 +46022,8 @@
         }
         if (gameState.currentStage === 'tip_toe_finale') {
           const m = getTtMidpointMode();
-          if (m === 'space') return 0;
+          if (gameState.lowGravity && m === 'space') return gameState.bestTimeTtLowGravSpace || 0;
+          if (m === 'space') return gameState.bestTimeTtSpace || 0;
           if (gameState.lowGravity && m === 'lift') return gameState.bestTimeTtLowGravLift || 0;
           if (m === 'lift') return gameState.bestTimeTtLift || 0;
           if (gameState.lowGravity) return gameState.bestTimeTtLowGrav || 0;
@@ -46112,10 +46132,14 @@
         const lgVal = isRo ? gameState.bestTimeRoLowGrav : (isCm ? gameState.bestTimeCmLowGrav : (isTt ? gameState.bestTimeTtLowGrav : gameState.bestTimeLowGrav));
         const sdVal = isTt ? (gameState.bestTimeTtLift || 0) : (gameState.bestTimeRoSameDir || 0);
         const lgsdVal = isTt ? (gameState.bestTimeTtLowGravLift || 0) : (gameState.bestTimeRoLowGravSameDir || 0);
+        const spVal = isTt ? (gameState.bestTimeTtSpace || 0) : 0;
+        const lgspVal = isTt ? (gameState.bestTimeTtLowGravSpace || 0) : 0;
         const normalStr = nVal > 0 ? formatTime(nVal) : '--:--.-';
         const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
         const sdStr = sdVal > 0 ? formatTime(sdVal) : '--:--.-';
         const lgsdStr = lgsdVal > 0 ? formatTime(lgsdVal) : '--:--.-';
+        const spStr = spVal > 0 ? formatTime(spVal) : '--:--.-';
+        const lgspStr = lgspVal > 0 ? formatTime(lgspVal) : '--:--.-';
 
         const hudBestEl = document.getElementById('hud-best');
         const nextHudHtml = isQuickLobby ? '--:--.-' : `${hudPrefix}<span>${activeStr}</span>`;
@@ -46131,7 +46155,7 @@
           nextTitleHtml = isRo
             ? `${nTag}${normalStr} / ${lgTag}${lgStr} / ${nTag}${SAME_DIR_ICON_HTML}${sdStr} / ${lgTag}${SAME_DIR_ICON_HTML}${lgsdStr}`
             : (isTt
-                ? `${nTag}${normalStr} / ${lgTag}${lgStr} / 🛸${sdStr} / 🪶🛸${lgsdStr}`
+                ? `${nTag}${normalStr} / ${lgTag}${lgStr} / 🛸${sdStr} / 🪶🛸${lgsdStr} / 🪐${spStr} / 🪶🪐${lgspStr}`
                 : `${nTag}${normalStr} / ${lgTag}${lgStr}`);
         } else {
           nextTitleHtml = titlePrefix ? `${titlePrefix}${activeStr}` : activeStr;
@@ -46156,9 +46180,11 @@
             gameState.bestTimeTt,
             gameState.bestTimeTtLowGrav,
             gameState.bestTimeTtLift,
-            gameState.bestTimeTtLowGravLift
+            gameState.bestTimeTtLowGravLift,
+            gameState.bestTimeTtSpace,
+            gameState.bestTimeTtLowGravSpace
           ].filter((v) => v > 0).length;
-          settingsBest.textContent = `タイム ${countSaved}/12種・最高QMP 12種`;
+          settingsBest.textContent = `タイム ${countSaved}/14種・最高QMP 12種`;
         }
       }
 
@@ -46198,6 +46224,12 @@
         }
         if (tab === 'tt_lowgrav_lift') {
           return { field: 'bestTtLowGravLift', isQmp: false, isFastest: true, labelHtml: `${getStageIconHtml('tip_toe_finale', true)}TipToe 🪶🛸低重力リフト最速タイム`, val: gameState.bestTimeTtLowGravLift || 0 };
+        }
+        if (tab === 'tt_space') {
+          return { field: 'bestTtSpace', isQmp: false, isFastest: true, labelHtml: `${getStageIconHtml('tip_toe_finale', false)}TipToe 🪐スペースタイル最速タイム`, val: gameState.bestTimeTtSpace || 0 };
+        }
+        if (tab === 'tt_lowgrav_space') {
+          return { field: 'bestTtLowGravSpace', isQmp: false, isFastest: true, labelHtml: `${getStageIconHtml('tip_toe_finale', true)}TipToe 🪶🪐低重力スペース最速タイム`, val: gameState.bestTimeTtLowGravSpace || 0 };
         }
         if (tab === 'ro_normal') {
           return { field: 'bestRoNormal', isQmp: false, labelHtml: `${getStageIconHtml('roll_off', false)}Roll 通常ベスト`, val: gameState.bestTimeRo || 0 };
@@ -47135,6 +47167,9 @@
           sfx.resumeAll();
           sfx.playCountdown(true);
           updatePauseButtonVisibility();
+          if (online.active && online.isHost && window.__JS_FIREBASE__) {
+            checkOnlineWinCondition(window.__JS_FIREBASE__);
+          }
         }
       }
 
@@ -47169,24 +47204,33 @@
           return isNewBestCm;
         }
 
-        // Tip Toe Finale (Race): lower clear time is better! Saved per LowGrav & Lift combination
+        // Tip Toe Finale (Race): lower clear time is better! Saved per LowGrav & Midpoint (Off / Lift / Space) combination
         if (gameState.currentStage === 'tip_toe_finale') {
           if (gameState.phase !== 'victory' || gameState.elapsed <= 0.1) {
             syncBestTimeDisplays();
             return false;
           }
-          if (getTtMidpointMode() === 'space') {
-            syncBestTimeDisplays();
-            return false;
-          }
+          const ttMidMode = getTtMidpointMode();
           let isNewBestTt = false;
-          if (gameState.lowGravity && gameState.ttLiftEnabled) {
+          if (gameState.lowGravity && ttMidMode === 'space') {
+            if (gameState.bestTimeTtLowGravSpace <= 0 || gameState.elapsed < gameState.bestTimeTtLowGravSpace) {
+              gameState.bestTimeTtLowGravSpace = gameState.elapsed;
+              try { localStorage.setItem('fg_tt_best_time_lowgrav_space', gameState.bestTimeTtLowGravSpace.toFixed(2)); } catch (_) {}
+              isNewBestTt = true;
+            }
+          } else if (ttMidMode === 'space') {
+            if (gameState.bestTimeTtSpace <= 0 || gameState.elapsed < gameState.bestTimeTtSpace) {
+              gameState.bestTimeTtSpace = gameState.elapsed;
+              try { localStorage.setItem('fg_tt_best_time_space', gameState.bestTimeTtSpace.toFixed(2)); } catch (_) {}
+              isNewBestTt = true;
+            }
+          } else if (gameState.lowGravity && ttMidMode === 'lift') {
             if (gameState.bestTimeTtLowGravLift <= 0 || gameState.elapsed < gameState.bestTimeTtLowGravLift) {
               gameState.bestTimeTtLowGravLift = gameState.elapsed;
               try { localStorage.setItem('fg_tt_best_time_lowgrav_lift', gameState.bestTimeTtLowGravLift.toFixed(2)); } catch (_) {}
               isNewBestTt = true;
             }
-          } else if (gameState.ttLiftEnabled) {
+          } else if (ttMidMode === 'lift') {
             if (gameState.bestTimeTtLift <= 0 || gameState.elapsed < gameState.bestTimeTtLift) {
               gameState.bestTimeTtLift = gameState.elapsed;
               try { localStorage.setItem('fg_tt_best_time_lift', gameState.bestTimeTtLift.toFixed(2)); } catch (_) {}
@@ -48433,7 +48477,9 @@
           { prop: 'bestTimeTt', storageKey: 'fg_tt_best_time', stageId: 'tip_toe_finale', lowGrav: false, label: 'ヒヤヒヤロードファイナル（通常最速）', html: 'ヒヤヒヤロードファイナル（通常最速）' },
           { prop: 'bestTimeTtLowGrav', storageKey: 'fg_tt_best_time_lowgrav', stageId: 'tip_toe_finale', lowGrav: true, label: 'ヒヤヒヤロードファイナル（低重力最速）', html: 'ヒヤヒヤロードファイナル（低重力最速）' },
           { prop: 'bestTimeTtLift', storageKey: 'fg_tt_best_time_lift', stageId: 'tip_toe_finale', lowGrav: false, label: 'ヒヤヒヤロードファイナル（リフトあり最速）', html: 'ヒヤヒヤロードファイナル（🛸リフトあり最速）' },
-          { prop: 'bestTimeTtLowGravLift', storageKey: 'fg_tt_best_time_lowgrav_lift', stageId: 'tip_toe_finale', lowGrav: true, label: 'ヒヤヒヤロードファイナル（低重力リフト最速）', html: 'ヒヤヒヤロードファイナル（🪶🛸低重力リフト最速）' }
+          { prop: 'bestTimeTtLowGravLift', storageKey: 'fg_tt_best_time_lowgrav_lift', stageId: 'tip_toe_finale', lowGrav: true, label: 'ヒヤヒヤロードファイナル（低重力リフト最速）', html: 'ヒヤヒヤロードファイナル（🪶🛸低重力リフト最速）' },
+          { prop: 'bestTimeTtSpace', storageKey: 'fg_tt_best_time_space', stageId: 'tip_toe_finale', lowGrav: false, label: 'ヒヤヒヤロードファイナル（スペースタイル最速）', html: 'ヒヤヒヤロードファイナル（🪐スペースタイル最速）' },
+          { prop: 'bestTimeTtLowGravSpace', storageKey: 'fg_tt_best_time_lowgrav_space', stageId: 'tip_toe_finale', lowGrav: true, label: 'ヒヤヒヤロードファイナル（低重力スペース最速）', html: 'ヒヤヒヤロードファイナル（🪶🪐低重力スペース最速）' }
         ];
 
         const MAX_QMP_RECORD_ITEMS = [
@@ -49078,8 +49124,8 @@
             return isLowGrav ? 'cm_lowgrav' : 'cm_normal';
           }
           if (stage === 'tt') {
-            if (isLowGrav && isSameDir) return 'tt_lowgrav_lift';
-            if (isSameDir) return 'tt_lift';
+            if (isSameDir === 'space') return isLowGrav ? 'tt_lowgrav_space' : 'tt_space';
+            if (isSameDir === 'lift' || isSameDir === true) return isLowGrav ? 'tt_lowgrav_lift' : 'tt_lift';
             if (isLowGrav) return 'tt_lowgrav';
             return 'tt_normal';
           }
@@ -49104,7 +49150,7 @@
                             : buildRankingBestTab(
                                 gameState.currentStage === 'roll_off' ? 'ro' : (gameState.currentStage === 'crown_mountain' ? 'cm' : (gameState.currentStage === 'tip_toe_finale' ? 'tt' : 'js')),
                                 Boolean(gameState.lowGravity),
-                                gameState.currentStage === 'tip_toe_finale' ? Boolean(gameState.ttLiftEnabled) : Boolean(gameState.roSameDir)
+                                gameState.currentStage === 'tip_toe_finale' ? getTtMidpointMode() : Boolean(gameState.roSameDir)
                               )))));
           loadOnlineRanking(initTab);
         });
@@ -49122,10 +49168,13 @@
             if (btn.dataset.cat === 'qmp') {
               loadOnlineRanking('qmp_total');
             } else {
+              const bestStg = gameState.currentStage === 'roll_off'
+                ? 'ro'
+                : (gameState.currentStage === 'crown_mountain' ? 'cm' : (gameState.currentStage === 'tip_toe_finale' ? 'tt' : 'js'));
               loadOnlineRanking(buildRankingBestTab(
-                gameState.currentStage === 'roll_off' ? 'ro' : 'js',
+                bestStg,
                 Boolean(gameState.lowGravity),
-                Boolean(gameState.roSameDir)
+                bestStg === 'tt' ? getTtMidpointMode() : Boolean(gameState.roSameDir)
               ));
             }
           });
@@ -49133,9 +49182,12 @@
         document.querySelectorAll('#ranking-best-stage-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            const isLg = gameState.rankingTab === 'lowgrav' || gameState.rankingTab === 'ro_lowgrav' || gameState.rankingTab === 'ro_lowgrav_same';
-            const isSame = gameState.rankingTab === 'ro_same' || gameState.rankingTab === 'ro_lowgrav_same';
-            loadOnlineRanking(buildRankingBestTab(btn.dataset.bstage, isLg, isSame));
+            const curTab = gameState.rankingTab || '';
+            const isLg = curTab === 'lowgrav' || curTab.includes('_lowgrav');
+            const subMode = btn.dataset.bstage === 'tt'
+              ? getTtMidpointMode()
+              : (curTab === 'ro_same' || curTab === 'ro_lowgrav_same');
+            loadOnlineRanking(buildRankingBestTab(btn.dataset.bstage, isLg, subMode));
           });
         });
         document.querySelectorAll('#ranking-best-grav-picker .mode-btn').forEach((btn) => {
@@ -50760,16 +50812,24 @@
             });
           });
         }
+        function buildSettingsShareText() {
+          const stg = (gameState.stageSetting && gameState.stageSetting !== 'random') ? gameState.stageSetting : gameState.currentStage;
+          const stgName = (getStageMeta(stg) && getStageMeta(stg).name) ? getStageMeta(stg).name : 'ジャンプ・ショーダウン';
+          const isLowGravShare = Boolean(settingsShareState.selectedKeys.has('low-gravity') && gameState.lowGravity);
+          return `${isLowGravShare ? '低重力な' : ''}${stgName}で遊ぼう！`;
+        }
+
         const btnSettingsShareNative = document.getElementById('btn-settings-share-native');
         if (btnSettingsShareNative) {
           btnSettingsShareNative.addEventListener('click', async () => {
             sfx.unlock();
             const shareUrl = buildSettingsShareUrl();
+            const shareText = buildSettingsShareText();
             if (navigator.share) {
               try {
                 await navigator.share({
                   title: 'フォールガイズファイナル',
-                  text: 'このゲーム＆設定で遊ぼう！',
+                  text: shareText,
                   url: shareUrl
                 });
                 return;
