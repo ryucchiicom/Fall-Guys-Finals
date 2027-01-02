@@ -4950,19 +4950,6 @@
           </div>
         </div>
 
-
-        <div class="option-group" id="opt-group-js-space">
-          <div class="option-title">
-            <span>🪐 スペースタイル</span>
-            <span style="font-size:0.7rem; color:#0277bd;">ON時は記録更新なし</span>
-          </div>
-          <div class="option-desc">8枚の足場が踏むと消えるスペースタイルになります（元のタイル色・経過時間とともに復活時間が長くなります）</div>
-          <div class="toggle-row" id="js-space-picker">
-            <button class="mode-btn" data-val="on">🪐 ON（スペース）</button>
-            <button class="mode-btn active" data-val="off">🚫 OFF（通常）</button>
-          </div>
-        </div>
-
         <div class="option-group" id="opt-group-ice-layers" style="display:none;">
           <div class="option-title">
             <span>🧊 氷の層数</span>
@@ -5015,7 +5002,7 @@
         <div class="option-group" id="opt-group-hr-topspace" style="display:none;">
           <div class="option-title">
             <span>🪐 最上段のみスペースタイル</span>
-            <span style="font-size:0.7rem; color:#0277bd;">周回復活</span>
+            <span style="font-size:0.7rem; color:#0277bd;">周回復活（クイック10%）</span>
           </div>
           <div class="option-desc">1〜3段いずれでも一番上の段だけスペースタイルになります（スライム最下点通過でカウント・消えるたび必要周数+1）</div>
           <div class="toggle-row" id="hr-topspace-picker">
@@ -5027,7 +5014,7 @@
         <div class="option-group" id="opt-group-ht-layers" style="display:none;">
           <div class="option-title">
             <span>🪐 タイルの段数</span>
-            <span style="font-size:0.7rem; color:#0277bd;">1〜3段</span>
+            <span style="font-size:0.7rem; color:#0277bd;">1〜3段（クイック10%で多段）</span>
           </div>
           <div class="option-desc">下に重なるスペースタイルの段数を設定します（2段・3段で復活時間の初期値＆増加率が2倍・3倍になります）</div>
           <div class="slider-row">
@@ -5086,7 +5073,7 @@
         <div class="option-group" id="opt-group-lt-warp" style="display:none;">
           <div class="option-title">
             <span>🌀 ワープホール部屋</span>
-            <span style="font-size:0.7rem; color:#0277bd;">ONで全種1部屋ずつ確定</span>
+            <span style="font-size:0.7rem; color:#0277bd;">ONで全種1部屋ずつ確定（クイック20%）</span>
           </div>
           <div class="option-desc">ワープホール専用部屋が迷宮内にそれぞれ1つずつ必ず出現します</div>
           <div class="toggle-row" id="lt-warp-picker">
@@ -5099,7 +5086,7 @@
         <div class="option-group" id="opt-group-lt-space" style="display:none;">
           <div class="option-title">
             <span>🪐 スペースタイル部屋</span>
-            <span style="font-size:0.7rem; color:#0277bd;">ONでS1〜S5確定（ワープ併用でWSも出現）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">ONでS1〜S5確定（ワープ併用でWSも出現・クイック20%）</span>
           </div>
           <div class="option-desc">スペースタイル専用部屋(S1〜S5)が迷宮内に1部屋ずつ必ず出現します（ワープ部屋もONならWSも出現）</div>
           <div class="toggle-row" id="lt-space-picker">
@@ -5112,7 +5099,7 @@
         <div class="option-group" id="opt-group-tt-lift" style="display:none;">
           <div class="option-title">
             <span>📍 中間地点</span>
-            <span style="font-size:0.7rem; color:#0277bd;">なし / リフト / スペース</span>
+            <span style="font-size:0.7rem; color:#0277bd;">なし / リフト / スペース（クイック各25%）</span>
           </div>
           <div class="option-desc">道の途中に左右へ動くリフトまたは3列のスペースタイルを配置します</div>
           <div class="toggle-row" id="tt-lift-picker">
@@ -8807,26 +8794,26 @@
           const topMat = new THREE.MeshPhongMaterial({
             map: topTex,
             color: 0xffffff,
-            specular: 0x000000,
-            shininess: 0
+            specular: st === 0 ? 0xd2f7ff : 0x9cd2ff,
+            shininess: st === 0 ? 74 : 56
           });
           const sideMat = new THREE.MeshPhongMaterial({
             map: sideTex,
             color: 0xffffff,
-            specular: 0x000000,
-            shininess: 0
+            specular: 0x9ce8ff,
+            shininess: st === 0 ? 60 : 44
           });
           return [sideMat, topMat, topMat];
         };
         const stage2TopMat = new THREE.MeshPhongMaterial({
           color: new THREE.Color(0x1453ad).convertSRGBToLinear(),
-          specular: 0x000000,
-          shininess: 0
+          specular: new THREE.Color(0x4a8be0).convertSRGBToLinear(),
+          shininess: 32
         });
         const stage2SideMat = new THREE.MeshPhongMaterial({
           color: new THREE.Color(0x0a3070).convertSRGBToLinear(),
-          specular: 0x000000,
-          shininess: 0
+          specular: new THREE.Color(0x2a5ea8).convertSRGBToLinear(),
+          shininess: 24
         });
         iceStageMaterials = [
           makeSolidMats(0),
@@ -10081,55 +10068,6 @@
       }
 
       // Build the 8 pie-slice tiles forming the donut ring platform
-      function createJsDashedWedgeOutlineGeo(rIn, rOut, startAng, endAng) {
-        const halfW = 0.068;
-        const yOff = 0.035;
-        const pts = [];
-        const addDashSeg = (x0, z0, x1, z1) => {
-          const ex = x1 - x0;
-          const ez = z1 - z0;
-          const elen = Math.hypot(ex, ez) || 1;
-          const nx = (-ez / elen) * halfW;
-          const nz = (ex / elen) * halfW;
-          pts.push(
-            x0 - nx, yOff, z0 - nz,
-            x0 + nx, yOff, z0 + nz,
-            x1 + nx, yOff, z1 + nz,
-            x0 - nx, yOff, z0 - nz,
-            x1 + nx, yOff, z1 + nz,
-            x1 - nx, yOff, z1 - nz
-          );
-        };
-        const addDashedArc = (rad, dashCount) => {
-          for (let d = 0; d < dashCount; d++) {
-            const a0 = THREE.MathUtils.lerp(startAng, endAng, (d + 0.14) / dashCount);
-            const a1 = THREE.MathUtils.lerp(startAng, endAng, (d + 0.80) / dashCount);
-            const subSteps = 3;
-            for (let s = 0; s < subSteps; s++) {
-              const sa = THREE.MathUtils.lerp(a0, a1, s / subSteps);
-              const sb = THREE.MathUtils.lerp(a0, a1, (s + 1) / subSteps);
-              addDashSeg(Math.cos(sa) * rad, -Math.sin(sa) * rad, Math.cos(sb) * rad, -Math.sin(sb) * rad);
-            }
-          }
-        };
-        const addDashedRadial = (ang, dashCount) => {
-          const ca = Math.cos(ang), sa = -Math.sin(ang);
-          for (let d = 0; d < dashCount; d++) {
-            const r0 = THREE.MathUtils.lerp(rIn, rOut, (d + 0.12) / dashCount);
-            const r1 = THREE.MathUtils.lerp(rIn, rOut, (d + 0.82) / dashCount);
-            addDashSeg(ca * r0, sa * r0, ca * r1, sa * r1);
-          }
-        };
-        addDashedArc(rOut, 6);
-        addDashedArc(rIn, 4);
-        addDashedRadial(startAng, 5);
-        addDashedRadial(endAng, 5);
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        return geo;
-      }
-
-
       function buildRingTiles() {
         const tileStep = (Math.PI * 2) / ARENA.TILE_COUNT;
         const seamPad = 0.015;
@@ -10209,40 +10147,17 @@
 
           jsArenaGroup.add(tileGroup);
 
-          const dashGeo = createJsDashedWedgeOutlineGeo(ARENA.INNER_R + 0.18, ARENA.OUTER_R - 0.18, startAng + 0.012, endAng - 0.012);
-          const dashMat = new THREE.MeshBasicMaterial({
-            color: 0xd8f3ff,
-            transparent: true,
-            opacity: 0.78,
-            side: THREE.DoubleSide,
-            depthWrite: false
-          });
-          const dashOutline = new THREE.Mesh(dashGeo, dashMat);
-          dashOutline.visible = false;
-          jsArenaGroup.add(dashOutline);
-
           tiles.push({
             index: i,
             group: tileGroup,
-            topMesh,
-            baseMesh,
-            underMesh,
-            pillar,
             topMat: topMat,
             baseMat: baseMesh.material,
-            origTopMat: topMat,
-            origBaseMat: baseMesh.material,
-            dashOutline,
             isBlue,
             startAng: i * tileStep - tileStep * 0.5,
             endAng: (i + 1) * tileStep - tileStep * 0.5,
             midAng,
             state: 'solid',
             stateTimer: 0,
-            timer: 0,
-            respawnTimer: 0,
-            reviveTimer: 0,
-            lastRemoteTs: 0,
             y: 0,
             vy: 0,
             tiltX: 0,
@@ -31563,11 +31478,9 @@
       // 7. GAME STATE & PLAYER PHYSICS STATE
       // =========================================================================
       const SETTINGS_STORAGE_KEY = 'fg_js_settings_v1';
-      const SETTINGS_BY_STAGE_KEY = 'fg_js_settings_by_stage_v1';
       const DEFAULT_SETTINGS = {
         stageSetting: 'jump_showdown',
         minRemainingTiles: 2,
-        jsSpaceEnabled: false,
         endlessMode: false,
         playerCollision: true,
         grabEnabled: true,
@@ -31770,143 +31683,8 @@
         return { nextQmp, delta: nextQmp - startQmp };
       }
 
-      function normalizeStageRuleValues(parsed) {
-        const src = (parsed && typeof parsed === 'object') ? parsed : {};
-        const col = typeof src.playerCollision === 'boolean' ? src.playerCollision : DEFAULT_SETTINGS.playerCollision;
-        const kb = typeof src.knockbackMult === 'number' && Number.isFinite(src.knockbackMult)
-          ? THREE.MathUtils.clamp(Math.round(src.knockbackMult), 1, 10)
-          : DEFAULT_SETTINGS.knockbackMult;
-        const bb = typeof src.blastBallCount === 'number' && Number.isFinite(src.blastBallCount)
-          ? THREE.MathUtils.clamp(Math.round(src.blastBallCount), 0, 8)
-          : DEFAULT_SETTINGS.blastBallCount;
-        let minTiles = DEFAULT_SETTINGS.minRemainingTiles;
-        if (typeof src.minRemainingTiles === 'number' && Number.isFinite(src.minRemainingTiles)) {
-          minTiles = THREE.MathUtils.clamp(Math.round(src.minRemainingTiles), 0, ARENA.TILE_COUNT);
-        } else if (typeof src.tileFallEnabled === 'boolean') {
-          minTiles = src.tileFallEnabled ? 2 : ARENA.TILE_COUNT;
-        }
-        const iceLayers = typeof src.thinIceLayers === 'number' && Number.isFinite(src.thinIceLayers)
-          ? THREE.MathUtils.clamp(Math.round(src.thinIceLayers), 1, ICE_CFG.MAX_LAYERS)
-          : DEFAULT_SETTINGS.thinIceLayers;
-        const hrLayers = typeof src.hexRingLayers === 'number' && Number.isFinite(src.hexRingLayers)
-          ? THREE.MathUtils.clamp(Math.round(src.hexRingLayers), 1, 3)
-          : DEFAULT_SETTINGS.hexRingLayers;
-        const hrSpeed = typeof src.hexRingSpeed === 'number' && Number.isFinite(src.hexRingSpeed)
-          ? THREE.MathUtils.clamp(Math.round(src.hexRingSpeed), 1, 10)
-          : DEFAULT_SETTINGS.hexRingSpeed;
-        const htLayers = typeof src.hexTerrLayers === 'number' && Number.isFinite(src.hexTerrLayers)
-          ? THREE.MathUtils.clamp(Math.round(src.hexTerrLayers), 1, HT_CFG.MAX_LAYERS)
-          : DEFAULT_SETTINGS.hexTerrLayers;
-        const bbAmt = (src.bbAmount === 'off' || src.bbAmount === 'extra') ? src.bbAmount : 'normal';
-        const ttMid = normalizeTtMidpoint(src.ttMidpoint, Boolean(src.ttLiftEnabled));
-        return {
-          minRemainingTiles: minTiles,
-          jsSpaceEnabled: typeof src.jsSpaceEnabled === 'boolean' ? src.jsSpaceEnabled : DEFAULT_SETTINGS.jsSpaceEnabled,
-          endlessMode: typeof src.endlessMode === 'boolean' ? src.endlessMode : DEFAULT_SETTINGS.endlessMode,
-          playerCollision: col,
-          grabEnabled: col && (typeof src.grabEnabled === 'boolean' ? src.grabEnabled : DEFAULT_SETTINGS.grabEnabled),
-          lowGravity: typeof src.lowGravity === 'boolean' ? src.lowGravity : DEFAULT_SETTINGS.lowGravity,
-          roSameDir: typeof src.roSameDir === 'boolean' ? src.roSameDir : DEFAULT_SETTINGS.roSameDir,
-          ltWarpEnabled: typeof src.ltWarpEnabled === 'boolean' ? src.ltWarpEnabled : DEFAULT_SETTINGS.ltWarpEnabled,
-          ltSpaceEnabled: typeof src.ltSpaceEnabled === 'boolean' ? src.ltSpaceEnabled : DEFAULT_SETTINGS.ltSpaceEnabled,
-          ttLiftEnabled: ttMid === 'lift',
-          ttMidpoint: ttMid,
-          thinIceLayers: iceLayers,
-          hexRingLayers: hrLayers,
-          hexRingSpeed: hrSpeed,
-          hexRingMidRev: typeof src.hexRingMidRev === 'boolean' ? src.hexRingMidRev : DEFAULT_SETTINGS.hexRingMidRev,
-          hexRingTopSpace: typeof src.hexRingTopSpace === 'boolean' ? src.hexRingTopSpace : DEFAULT_SETTINGS.hexRingTopSpace,
-          hexTerrLayers: htLayers,
-          bbAmount: bbAmt,
-          blastBallCount: bb,
-          knockbackMult: kb
-        };
-      }
-
-      function loadPerStageSettingsMap() {
+      function loadSavedSettings() {
         try {
-          const raw = localStorage.getItem(SETTINGS_BY_STAGE_KEY);
-          if (!raw) return {};
-          const parsed = JSON.parse(raw);
-          return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
-        } catch (_) {
-          return {};
-        }
-      }
-
-      function savePerStageSettingsMap(mapObj) {
-        try {
-          localStorage.setItem(SETTINGS_BY_STAGE_KEY, JSON.stringify(mapObj || {}));
-        } catch (_) {}
-      }
-
-      function extractCurrentStageRuleValues() {
-        return {
-          minRemainingTiles: gameState.minRemainingTiles,
-          jsSpaceEnabled: Boolean(gameState.jsSpaceEnabled),
-          endlessMode: Boolean(gameState.endlessMode),
-          playerCollision: Boolean(gameState.playerCollision),
-          grabEnabled: gameState.playerCollision ? Boolean(gameState.grabEnabled) : false,
-          lowGravity: Boolean(gameState.lowGravity),
-          roSameDir: Boolean(gameState.roSameDir),
-          ltWarpEnabled: Boolean(gameState.ltWarpEnabled),
-          ltSpaceEnabled: Boolean(gameState.ltSpaceEnabled),
-          ttLiftEnabled: getTtMidpointMode() === 'lift',
-          ttMidpoint: getTtMidpointMode(),
-          thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
-          bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
-          hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
-          hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
-          hexRingMidRev: Boolean(gameState.hexRingMidRev),
-          hexRingTopSpace: Boolean(gameState.hexRingTopSpace),
-          hexTerrLayers: THREE.MathUtils.clamp(Math.round(gameState.hexTerrLayers || 1), 1, HT_CFG.MAX_LAYERS),
-          blastBallCount: gameState.blastBallCount,
-          knockbackMult: gameState.knockbackMult
-        };
-      }
-
-      function applyStageRuleValuesToGameState(vals) {
-        const norm = normalizeStageRuleValues(vals);
-        gameState.minRemainingTiles = norm.minRemainingTiles;
-        gameState.jsSpaceEnabled = norm.jsSpaceEnabled;
-        gameState.endlessMode = norm.endlessMode;
-        gameState.playerCollision = norm.playerCollision;
-        gameState.grabEnabled = norm.grabEnabled;
-        gameState.lowGravity = norm.lowGravity;
-        gameState.roSameDir = norm.roSameDir;
-        gameState.ltWarpEnabled = norm.ltWarpEnabled;
-        gameState.ltSpaceEnabled = norm.ltSpaceEnabled;
-        gameState.ttMidpoint = norm.ttMidpoint;
-        gameState.ttLiftEnabled = norm.ttLiftEnabled;
-        gameState.thinIceLayers = norm.thinIceLayers;
-        gameState.hexRingLayers = norm.hexRingLayers;
-        gameState.hexRingSpeed = norm.hexRingSpeed;
-        gameState.hexRingMidRev = norm.hexRingMidRev;
-        gameState.hexRingTopSpace = norm.hexRingTopSpace;
-        gameState.hexTerrLayers = norm.hexTerrLayers;
-        gameState.bbAmount = norm.bbAmount;
-        gameState.blastBallCount = norm.blastBallCount;
-        gameState.knockbackMult = norm.knockbackMult;
-      }
-
-      function loadSavedSettings(forStage = null) {
-        try {
-          {
-            const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-            const parsed = raw ? JSON.parse(raw) : {};
-            const validStages = ['jump_showdown', 'hex_a_gone', 'roll_off', 'thin_ice', 'blast_ball', 'hex_a_ring', 'hex_a_terrestrial', 'crown_mountain', 'lost_temple', 'tip_toe_finale', 'random'];
-            const stg = (forStage && validStages.includes(forStage))
-              ? forStage
-              : (validStages.includes(parsed.stageSetting) ? parsed.stageSetting : 'jump_showdown');
-            const perStage = loadPerStageSettingsMap();
-            const stageSpecific = (perStage[stg] && typeof perStage[stg] === 'object') ? perStage[stg] : null;
-            const norm = normalizeStageRuleValues(stageSpecific || (forStage ? {} : parsed));
-            return {
-              stageSetting: stg,
-              ...norm,
-              perStage
-            };
-          }
           const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
           if (!raw) return { ...DEFAULT_SETTINGS };
           const parsed = JSON.parse(raw);
@@ -31973,19 +31751,6 @@
 
       function saveLocalSettings() {
         try {
-          {
-            const activeStg = gameState.stageSetting || 'jump_showdown';
-            const vals = extractCurrentStageRuleValues();
-            const perStage = loadPerStageSettingsMap();
-            perStage[activeStg] = vals;
-            savePerStageSettingsMap(perStage);
-            localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
-              stageSetting: activeStg,
-              ...vals,
-              perStage
-            }));
-            return;
-          }
           localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
             stageSetting: gameState.stageSetting,
             minRemainingTiles: gameState.minRemainingTiles,
@@ -32457,16 +32222,11 @@
 
           if (data.settings && typeof data.settings === 'object' && !online.active) {
             const st = data.settings;
-            if (st.perStage && typeof st.perStage === 'object' && !Array.isArray(st.perStage)) {
-              const mergedMap = { ...loadPerStageSettingsMap(), ...st.perStage };
-              savePerStageSettingsMap(mergedMap);
-            }
             if (st.stageSetting) gameState.stageSetting = st.stageSetting;
             if (st.stageSetting === 'hex_a_gone' || st.stageSetting === 'roll_off' || st.stageSetting === 'thin_ice' || st.stageSetting === 'blast_ball' || st.stageSetting === 'hex_a_ring' || st.stageSetting === 'hex_a_terrestrial' || st.stageSetting === 'crown_mountain' || st.stageSetting === 'lost_temple' || st.stageSetting === 'tip_toe_finale' || st.stageSetting === 'jump_showdown') {
               gameState.currentStage = st.stageSetting;
             }
             if (typeof st.minRemainingTiles === 'number') gameState.minRemainingTiles = st.minRemainingTiles;
-            if (typeof st.jsSpaceEnabled === 'boolean') gameState.jsSpaceEnabled = st.jsSpaceEnabled;
             if (typeof st.endlessMode === 'boolean') gameState.endlessMode = st.endlessMode;
             if (typeof st.playerCollision === 'boolean') gameState.playerCollision = st.playerCollision;
             if (typeof st.grabEnabled === 'boolean') gameState.grabEnabled = gameState.playerCollision && st.grabEnabled;
@@ -32675,8 +32435,6 @@
           ? initialSettings.stageSetting
           : 'jump_showdown',
         minRemainingTiles: initialSettings.minRemainingTiles,
-
-        jsSpaceEnabled: Boolean(initialSettings.jsSpaceEnabled),
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
@@ -35762,7 +35520,7 @@
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-              '✨ 特殊ルールは試合ごとにランダム'
+              '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / <img class="ui-icon" src="images/different direction.png" alt="" />2層目逆回転 10% / 💣 ブラボ 10%'
             ];
           } else if (roomStageSetting === 'tip_toe_finale') {
             const ttMid = online.roomData ? getTtMidpointMode(online.roomData) : getTtMidpointMode();
@@ -35889,10 +35647,9 @@
               labels.push(`💥 吹っ飛び ${Math.round(kbMult)}x`);
             }
           } else {
-            const roomJsSpace = online.roomData ? Boolean(online.roomData.jsSpaceEnabled) : Boolean(gameState.jsSpaceEnabled);
             labels = [
               stageLabel,
-              roomJsSpace ? '🪐 スペースタイル ON' : (minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`),
+              minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
@@ -36059,10 +35816,6 @@
           // Scheduled match: 20% Low Gravity, 20% RO Same-Direction Rotation, 50% TipToe Lift, 10% Blast Ball special
           const isPrivRandom = !isScheduledMatch && roomStageSetting === 'random';
           const roomLowGrav = isScheduledMatch ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
-
-          const roomJsSpace = isScheduledMatch
-            ? (roomStage === 'jump_showdown' && Math.random() < 0.1)
-            : (isPrivRandom ? false : (roomStageSetting === 'jump_showdown' && Boolean(gameState.jsSpaceEnabled)));
           const roomRoSameDir = isScheduledMatch
             ? (roomStage === 'roll_off' && Math.random() < 0.2)
             : (isPrivRandom ? false : (roomStageSetting === 'roll_off' && Boolean(gameState.roSameDir)));
@@ -36136,8 +35889,6 @@
 
               stageCatProb: roomCatProb,
               minRemainingTiles: roomMinTiles,
-
-              jsSpaceEnabled: roomJsSpace,
               endlessMode: roomEndless,
               playerCollision: roomCollision,
               grabEnabled: roomGrab,
@@ -36168,8 +35919,6 @@
               hostLowerAngle: 0,
               hostUpperAngle: Math.PI * 0.22,
               droppedTiles: [],
-
-              jsSpaceTiles: {},
               hexGoneTiles: {},
               thinIceStates: {},
               hexRingGoneTiles: {},
@@ -37429,20 +37178,6 @@
               }
             }
           }
-
-          if (data.jsSpaceTiles && typeof data.jsSpaceTiles === 'object' && gameState.currentStage === 'jump_showdown') {
-            for (const [tid, tsVal] of Object.entries(data.jsSpaceTiles)) {
-              const tIdx = parseInt(tid, 10);
-              const tile = Number.isFinite(tIdx) ? tiles[tIdx] : null;
-              const ts = Number(tsVal) || 0;
-              if (tile && ts > (tile.lastRemoteTs || 0)) {
-                tile.lastRemoteTs = ts;
-                if (tile.state === 'solid') {
-                  triggerJsSpaceTile(tile, false);
-                }
-              }
-            }
-          }
           if (data.thinIceStates && typeof data.thinIceStates === 'object' && gameState.currentStage === 'thin_ice') {
             for (const [tid, stVal] of Object.entries(data.thinIceStates)) {
               const it = thinIceTileMap.get(tid);
@@ -37506,8 +37241,6 @@
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
           if (isQuickLobbySecret) {
             gameState.lowGravity = false;
-
-            gameState.jsSpaceEnabled = false;
             gameState.roSameDir = false;
             gameState.ltWarpEnabled = false;
 
@@ -37523,8 +37256,6 @@
             gameState.knockbackMult = 1.0;
           } else {
             gameState.lowGravity = Boolean(data.lowGravity);
-
-            gameState.jsSpaceEnabled = Boolean(data.jsSpaceEnabled);
             gameState.roSameDir = Boolean(data.roSameDir);
             gameState.ltWarpEnabled = Boolean(data.ltWarpEnabled);
 
@@ -38022,8 +37753,6 @@
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
             stageSetting: gameState.stageSetting || 'jump_showdown',
             minRemainingTiles: THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT),
-
-            jsSpaceEnabled: Boolean(gameState.jsSpaceEnabled),
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
@@ -38174,8 +37903,6 @@
             hostLowerAngle: 0,
             hostUpperAngle: Math.PI * 0.22,
             droppedTiles: [],
-
-            jsSpaceTiles: {},
             hexGoneTiles: {},
             thinIceStates: {},
             hexRingGoneTiles: {},
@@ -38194,8 +37921,6 @@
           };
           if (isQuick) {
             const qTtMid = chosenStage === 'tip_toe_finale' ? rollRandomTtMidpoint() : 'off';
-
-            startPayload.jsSpaceEnabled = chosenStage === 'jump_showdown' && Math.random() < 0.1;
             startPayload.ttMidpoint = qTtMid;
             startPayload.ttLiftEnabled = qTtMid === 'lift';
 
@@ -38206,8 +37931,6 @@
           // Private room Random & Local Match rule: stage pick (excludes TipToe on 5/7 players), 20% low gravity, 10% HR top space, 10% HT multi-layer, etc.
           if (!isQuick && gameState.stageSetting === 'random') {
             startPayload.minRemainingTiles = 2;
-
-            startPayload.jsSpaceEnabled = chosenStage === 'jump_showdown' && Math.random() < 0.1;
             startPayload.lowGravity = Math.random() < 0.2;
             startPayload.roSameDir = chosenStage === 'roll_off' && Math.random() < 0.2;
             startPayload.roSameDirSign = Math.random() < 0.5 ? 1 : -1;
@@ -38293,7 +38016,6 @@
             startPayload.ltSpaceEnabled = false;
             startPayload.ttLiftEnabled = false;
             startPayload.ttMidpoint = 'off';
-            startPayload.jsSpaceEnabled = Boolean(gameState.jsSpaceEnabled);
           }
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), startPayload);
         } catch (err) {
@@ -38488,8 +38210,6 @@
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
         gameState.lowGravity = Boolean(roomData.lowGravity);
-
-        gameState.jsSpaceEnabled = Boolean(roomData.jsSpaceEnabled);
         gameState.roSameDir = Boolean(roomData.roSameDir);
         gameState.ltWarpEnabled = Boolean(roomData.ltWarpEnabled);
 
@@ -39712,8 +39432,6 @@
             };
             if (online.roomData && !online.roomData.isPublic && gameState.stageSetting === 'random') {
               lobbyUpdate.lowGravity = false;
-
-              lobbyUpdate.jsSpaceEnabled = false;
               lobbyUpdate.roSameDir = false;
               lobbyUpdate.ltWarpEnabled = false;
 
@@ -39791,8 +39509,6 @@
           ? saved.stageSetting
           : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
-
-        gameState.jsSpaceEnabled = Boolean(saved.jsSpaceEnabled);
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
@@ -42125,28 +41841,6 @@
         gameState.remainingTiles = aliveCount;
       }
 
-      function triggerJsSpaceTile(tile, syncOnline = true) {
-        if (!tile || !gameState.jsSpaceEnabled || tile.state !== 'solid') return;
-        tile.state = 'triggered';
-        tile.timer = HEX_CFG.TRIGGER_DURATION;
-        tile.reviveTimer = 0;
-        if (htTriggeredMats) {
-          tile.topMesh.material = htTriggeredMats.top;
-          tile.baseMesh.material = htTriggeredMats.side;
-        }
-        sfx.playHexStep();
-        updateRadarVisuals();
-        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
-          const fb = window.__JS_FIREBASE__;
-          const tsNow = Date.now();
-          tile.lastRemoteTs = tsNow;
-          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
-            [`jsSpaceTiles/${tile.index}`]: tsNow
-          }).catch(() => {});
-        }
-      }
-
-
       function updateFallingTiles(dt) {
         if (gameState.currentStage === 'hex_a_gone') {
           updateHexTiles(dt);
@@ -42174,92 +41868,6 @@
         }
 
         if (gameState.currentStage !== 'jump_showdown') {
-          return;
-        }
-        if (gameState.jsSpaceEnabled) {
-          const isPlaying = (gameState.phase === 'playing' || gameState.phase === 'spectating');
-          const fadeDur = HT_CFG.FADE_DUR;
-          const dropDur = HT_CFG.DROP_DUR;
-          const dropDist = HT_CFG.DROP_DIST;
-          let activeTileCount = 0;
-          let radarChanged = false;
-          for (const tile of tiles) {
-            if (tile.state === 'solid') {
-              activeTileCount++;
-              if (tile.reviveTimer > 0) {
-                tile.reviveTimer = Math.max(0, tile.reviveTimer - dt);
-                const u = tile.reviveTimer / dropDur;
-                tile.group.position.y = -u * u * dropDist;
-                const elapsedRev = dropDur - tile.reviveTimer;
-                if (elapsedRev < fadeDur && htTriggeredFadeMats) {
-                  const fIdx = Math.min(11, Math.max(0, Math.floor((elapsedRev / fadeDur) * 12)));
-                  tile.topMesh.material = htTriggeredFadeMats[fIdx].top;
-                  tile.baseMesh.material = htTriggeredFadeMats[fIdx].side;
-                } else if (htTriggeredMats) {
-                  tile.topMesh.material = htTriggeredMats.top;
-                  tile.baseMesh.material = htTriggeredMats.side;
-                }
-                if (tile.reviveTimer <= 0) {
-                  tile.group.position.y = 0;
-                  tile.topMesh.material = tile.origTopMat;
-                  tile.baseMesh.material = tile.origBaseMat;
-                }
-              }
-            } else if (tile.state === 'triggered') {
-              activeTileCount++;
-              tile.timer -= dt;
-              if (tile.timer <= dropDur) {
-                const dropU = 1 - Math.max(0, tile.timer) / dropDur;
-                tile.group.position.y = -dropU * dropU * dropDist;
-              } else {
-                tile.group.position.y = 0;
-              }
-              if (tile.timer > 0 && tile.timer < fadeDur && htTriggeredFadeMats) {
-                const fIdx = Math.min(11, Math.max(0, Math.floor((tile.timer / fadeDur) * 12)));
-                tile.topMesh.material = htTriggeredFadeMats[fIdx].top;
-                tile.baseMesh.material = htTriggeredFadeMats[fIdx].side;
-              }
-              if (tile.timer <= 0) {
-                tile.state = 'gone';
-                tile.group.visible = false;
-                tile.group.position.y = 0;
-                if (tile.dashOutline) {
-                  tile.dashOutline.visible = true;
-                  tile.dashOutline.material.opacity = 0.72;
-                }
-                tile.respawnTimer = getHtCurrentRespawnSec(gameState.elapsed);
-                radarChanged = true;
-              }
-            } else if (tile.state === 'gone' && isPlaying) {
-              tile.respawnTimer -= dt;
-              if (tile.dashOutline && tile.respawnTimer <= 0.65 && tile.respawnTimer > 0) {
-                tile.dashOutline.material.opacity = 0.45 + 0.50 * Math.abs(Math.sin(tile.respawnTimer * 16.0));
-              }
-              if (tile.respawnTimer <= 0) {
-                tile.state = 'solid';
-                tile.timer = 0;
-                tile.respawnTimer = 0;
-                tile.reviveTimer = dropDur;
-                tile.group.position.set(0, -dropDist, 0);
-                if (htTriggeredFadeMats) {
-                  tile.topMesh.material = htTriggeredFadeMats[0].top;
-                  tile.baseMesh.material = htTriggeredFadeMats[0].side;
-                } else if (htTriggeredMats) {
-                  tile.topMesh.material = htTriggeredMats.top;
-                  tile.baseMesh.material = htTriggeredMats.side;
-                }
-                tile.group.visible = true;
-                if (tile.dashOutline) tile.dashOutline.visible = false;
-                activeTileCount++;
-                radarChanged = true;
-              }
-            }
-          }
-          if (radarChanged) updateRadarVisuals();
-          if (activeTileCount !== gameState.remainingTiles) {
-            gameState.remainingTiles = activeTileCount;
-            document.getElementById('hud-tiles').textContent = activeTileCount;
-          }
           return;
         }
         const minTiles = typeof gameState.minRemainingTiles === 'number'
@@ -43381,9 +42989,8 @@
             spawnBurst(new THREE.Vector3(player.x, player.y + 0.1, player.z), 5, 0xffffff, 1.0, 2.5, 0.8);
           }
 
-          // 4) Integrate gravity & position (inside low-gravity zone: 0.45x rise, gentler 0.24x fall acceleration)
-          const inLowGrav = isInLowGravityZone(player.x, player.y, player.z);
-          const gravMult = inLowGrav ? (player.vy < 0 ? 0.24 : 0.45) : 1.0;
+          // 4) Integrate gravity & position (0.45x gravity only inside the blue low-gravity zone)
+          const gravMult = isInLowGravityZone(player.x, player.y, player.z) ? 0.45 : 1.0;
           player.vy += PLAYER_CFG.GRAVITY * gravMult * subDt;
           if (!player.grounded && (player.jumpSurfVx !== 0 || player.jumpSurfVz !== 0)) {
             if (player.diveActive || player.tumbleTimer > 0) {
@@ -43670,17 +43277,15 @@
                 return;
               }
 
-              if (player.tumbleTimer <= 0 && !player.waterSlideActive && !player.diveActive) {
-                // player.vx/vy/vz are surface-relative (carry is applied directly via svx/svy/svz*subDt),
-                // so resolving surfRelVn vertically keeps beans glued to Roll Off tilted boards & Hex-A-Ring without upward launch!
-                const surfRelVn = player.vx * nx + player.vy * ny + player.vz * nz;
-                if (surfRelVn < 0) {
-                  player.vy = -(player.vx * nx + player.vz * nz) / ny;
+              if (relVn < 0) {
+                if (player.tumbleTimer <= 0 && !player.waterSlideActive && !player.diveActive) {
+                  // Resolve standable slope contact vertically so gravity does not cause phantom downhill acceleration on Hex-A-Ring / Roll Off
+                  player.vy = svy - ((player.vx - svx) * nx + (player.vz - svz) * nz) / ny;
+                } else {
+                  player.vx -= relVn * nx;
+                  player.vy -= relVn * ny;
+                  player.vz -= relVn * nz;
                 }
-              } else if (relVn < 0) {
-                player.vx -= relVn * nx;
-                player.vy -= relVn * ny;
-                player.vz -= relVn * nz;
               }
               if (ny > 0.98 && Math.abs(svy) < 1e-3 && player.vy < 0) {
                 player.vy = 0;
@@ -43875,24 +43480,17 @@
                     bestC = c;
                   }
                 }
-                if (bestC) {
-                  if (gameState.jsSpaceEnabled) {
-                    bestC.onTouch = () => { if (tile.state === 'solid') triggerJsSpaceTile(tile, true); };
-                  }
-                  list.push(bestC);
-                }
+                if (bestC) list.push(bestC);
 
-                // Support pillar under tile (hidden & skipped in Space Tile mode)
-                if (!gameState.jsSpaceEnabled) {
-                  const px = Math.cos(tile.midAng) * pillarR;
-                  const pz = -Math.sin(tile.midAng) * pillarR;
-                  const pilBot = tile.y - ARENA.TILE_THICKNESS - 9.2;
-                  const pilTop = tile.y + jsBotLocal;
-                  if (player.y < pilTop + 0.1 && player.y + pCapH > pilBot) {
-                    for (let si = 0; si < sampleOffsets.length; si++) {
-                      const pc = contactSphereVsCylinder(player.x, player.y + sampleOffsets[si], player.z, pRad, px, pz, pilBot, pilTop, 1.0);
-                      if (pc) { list.push(pc); break; }
-                    }
+                // Support pillar under tile
+                const px = Math.cos(tile.midAng) * pillarR;
+                const pz = -Math.sin(tile.midAng) * pillarR;
+                const pilBot = tile.y - ARENA.TILE_THICKNESS - 9.2;
+                const pilTop = tile.y + jsBotLocal;
+                if (player.y < pilTop + 0.1 && player.y + pCapH > pilBot) {
+                  for (let si = 0; si < sampleOffsets.length; si++) {
+                    const pc = contactSphereVsCylinder(player.x, player.y + sampleOffsets[si], player.z, pRad, px, pz, pilBot, pilTop, 1.0);
+                    if (pc) { list.push(pc); break; }
                   }
                 }
               }
@@ -46384,9 +45982,6 @@
           if (tile.state === 'solid') {
             seg.setAttribute('fill', tile.isBlue ? '#1295db' : '#e6a80e');
             seg.setAttribute('opacity', '1');
-          } else if (tile.state === 'triggered') {
-            seg.setAttribute('fill', '#8cf6ff');
-            seg.setAttribute('opacity', '1');
           } else if (tile.state === 'shaking') {
             seg.classList.add('shaking');
             seg.setAttribute('opacity', '1');
@@ -47231,10 +46826,6 @@
         for (const tile of tiles) {
           tile.state = 'solid';
           tile.stateTimer = 0;
-          tile.timer = 0;
-          tile.respawnTimer = 0;
-          tile.reviveTimer = 0;
-          tile.lastRemoteTs = 0;
           tile.y = 0;
           tile.vy = 0;
           tile.tiltX = 0;
@@ -47242,10 +46833,6 @@
           tile.group.visible = true;
           tile.group.position.set(0, 0, 0);
           tile.group.rotation.set(0, 0, 0);
-          if (tile.topMesh && tile.origTopMat) tile.topMesh.material = tile.origTopMat;
-          if (tile.baseMesh && tile.origBaseMat) tile.baseMesh.material = tile.origBaseMat;
-          if (tile.pillar) tile.pillar.visible = !gameState.jsSpaceEnabled;
-          if (tile.dashOutline) tile.dashOutline.visible = false;
           tile.topMat.emissive.setHex(0x000000);
           tile.baseMat.emissive.setHex(0x000000);
         }
@@ -47713,9 +47300,8 @@
         if (isNewBestRo) scheduleCloudUpload();
         return isNewBestRo;
       }
-        // Jump Showdown: no best record update if jsSpaceEnabled, minRemainingTiles > 2, blastBallCount > 0, or knockback != 1.0x
+        // Jump Showdown: no best record update if minRemainingTiles > 2, blastBallCount > 0, or knockback != 1.0x
         if (
-          gameState.jsSpaceEnabled ||
           gameState.minRemainingTiles > 2 ||
           (gameState.blastBallCount || 0) > 0 ||
           Math.abs((gameState.knockbackMult || 1.0) - 1.0) > 0.001
@@ -49894,14 +49480,8 @@
         document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            const nextStg = btn.dataset.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
-            if (gameState.stageSetting !== nextStg) {
-              saveLocalSettings();
-              const loaded = loadSavedSettings(nextStg);
-              applyStageRuleValuesToGameState(loaded);
-            }
-            gameState.currentStage = nextStg;
-            gameState.stageSetting = nextStg;
+            gameState.currentStage = btn.dataset.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+            gameState.stageSetting = gameState.currentStage;
             saveLocalSettings();
             syncTitleStageUI();
             resetArenaAndPlayer();
@@ -49945,7 +49525,7 @@
                                           ? 'ロストテンプル（レース）'
                                           : (isTt
                                               ? 'ヒヤヒヤロードファイナル（レース）'
-                                              : (gameState.jsSpaceEnabled ? '🪐スペースタイル' : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`))))))))));
+                                              : (gameState.minRemainingTiles >= 8 ? '残り8枚（落下なし）' : `残りタイル ${gameState.minRemainingTiles}枚`)))))))));
             const lgTxt = gameState.lowGravity ? (isCm ? ' / 中盤低重量エリア' : ' / 低重量') : '';
             const sdTxt = isRo
               ? (gameState.roSameDir ? ` / ${SAME_DIR_ICON_HTML}同方向回転` : ` / ${DIFF_DIR_ICON_HTML}逆回転`)
@@ -50065,11 +49645,10 @@
                                           ? '▼ ロストテンプル（レース） のルール設定 ▼'
                                           : (isTtOnly
                                               ? '▼ ヒヤヒヤロードファイナル（レース） のルール設定 ▼'
-                                              : (isRandomRule ? '▼ ランダム のルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))))))));
+                                              : (isRandomRule ? '▼ ランダム（低重量20%・同方向20%・リフト50%・2層目逆回転10%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))))))));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
-          const optJsSpace = document.getElementById('opt-group-js-space');
           const optIceLayers = document.getElementById('opt-group-ice-layers');
           const optHrLayers = document.getElementById('opt-group-hr-layers');
           const optHrSpeed = document.getElementById('opt-group-hr-speed');
@@ -50085,12 +49664,7 @@
           const optBb = document.getElementById('opt-group-blastball');
           const optBbAmount = document.getElementById('opt-group-bb-amount');
           const optKb = document.getElementById('opt-group-knockback');
-          const isJsOnly = !isHexOnly && !isRoOnly && !isTiOnly && !isBbOnly && !isHrOnly && !isHtOnly && !isCmOnly && !isLtOnly && !isTtOnly && !isRandomRule;
-          if (optTileFall) {
-            optTileFall.style.display = isJsOnly ? '' : 'none';
-            optTileFall.classList.toggle('is-disabled', Boolean(gameState.jsSpaceEnabled));
-          }
-          if (optJsSpace) optJsSpace.style.display = (hideQuickSecret || !isJsOnly) ? 'none' : '';
+          if (optTileFall) optTileFall.style.display = (isHexOnly || isRoOnly || isTiOnly || isBbOnly || isHrOnly || isHtOnly || isCmOnly || isLtOnly || isTtOnly || isRandomRule) ? 'none' : '';
           if (optIceLayers) optIceLayers.style.display = (hideQuickSecret || !isTiOnly) ? 'none' : '';
           if (optHrLayers) optHrLayers.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
           if (optHrSpeed) optHrSpeed.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
@@ -50110,7 +49684,7 @@
           const lowGravHint = document.getElementById('low-grav-hint');
           if (lowGravHint) {
             lowGravHint.textContent = isCmOnly
-              ? '中盤エリアのみ低重力'
+              ? '中盤エリアのみ低重力（クイック20%）'
               : ((isHexOnly || isTiOnly || isBbOnly || isHrOnly || isHtOnly || isLtOnly) ? '滞空時間が伸びる' : '低重力ベストとして別保存');
           }
 
@@ -50247,11 +49821,6 @@
             b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.hexRingTopSpace));
             b.disabled = readOnly;
           });
-
-          document.querySelectorAll('#js-space-picker .mode-btn').forEach((b) => {
-            b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.jsSpaceEnabled));
-            b.disabled = readOnly;
-          });
           const curBbAmt = (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal';
           document.querySelectorAll('#bb-amount-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.val === curBbAmt);
@@ -50362,12 +49931,6 @@
         function applySelectedStageFromUI(nextStageId) {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
-          const prevStageId = gameState.stageSetting || 'jump_showdown';
-          if (prevStageId !== nextStageId) {
-            saveLocalSettings();
-            const nextSaved = loadSavedSettings(nextStageId);
-            applyStageRuleValuesToGameState(nextSaved);
-          }
           gameState.stageSetting = nextStageId;
           if (stageSelectEl) stageSelectEl.value = nextStageId;
           if (gameState.stageSetting !== 'random') {
@@ -50376,7 +49939,6 @@
             resetArenaAndPlayer();
           }
           applySettingChange();
-          updateTouchGrabVisibility();
         }
 
         function closeStagePickerPopover() {
@@ -50633,19 +50195,6 @@
           });
         });
 
-
-        document.querySelectorAll('#js-space-picker .mode-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
-            sfx.unlock();
-            gameState.jsSpaceEnabled = btn.dataset.val === 'on';
-            applySettingChange();
-            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'jump_showdown') {
-              resetArenaAndPlayer();
-            }
-          });
-        });
-
         const htLayersSlider = document.getElementById('ht-layers-slider');
         if (htLayersSlider) {
           htLayersSlider.addEventListener('input', () => {
@@ -50742,8 +50291,6 @@
             }
             clearResetConfirm();
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
-
-            gameState.jsSpaceEnabled = DEFAULT_SETTINGS.jsSpaceEnabled;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
@@ -51127,8 +50674,6 @@
           items.push({ key: 'low-gravity', label: `🪶 低重量 (${gameState.lowGravity ? 'ON' : 'OFF'})`, value: gameState.lowGravity ? 'true' : 'false' });
           if (isJs) {
             items.push({ key: 'min-tiles', label: `🧱 最終残るタイル (${gameState.minRemainingTiles}枚)`, value: String(gameState.minRemainingTiles) });
-
-            items.push({ key: 'js-space', label: `🪐 スペースタイル (${gameState.jsSpaceEnabled ? 'ON' : 'OFF'})`, value: gameState.jsSpaceEnabled ? 'true' : 'false' });
           }
           if (isTi) {
             items.push({ key: 'ice-layers', label: `🧊 氷の層数 (${gameState.thinIceLayers || 3}層)`, value: String(gameState.thinIceLayers || 3) });
@@ -52136,7 +51681,7 @@
           ltTestMode.lowGravity = true;
         }
         const gameSettingParamKeys = [
-          'game', 'Initial-setup', 'initial-setup', 'low-gravity', 'min-tiles', 'js-space',
+          'game', 'Initial-setup', 'initial-setup', 'low-gravity', 'min-tiles',
           'ice-layers', 'ring-layers', 'ring-speed', 'ring-mid-rev', 'ring-top-space', 'space-layers', 'same-dir', 'warp-rooms', 'space-rooms', 'tt-lift', 'tt-midpoint',
           'bb-amount', 'blast-balls', 'knockback', 'endless', 'collision', 'grab'
         ];
@@ -52172,8 +51717,6 @@
           const hasInitialSetup = urlRawParams.has('Initial-setup') || urlRawParams.has('initial-setup');
           if (hasInitialSetup) {
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
-
-            gameState.jsSpaceEnabled = DEFAULT_SETTINGS.jsSpaceEnabled;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
@@ -52214,19 +51757,12 @@
             };
             const mapped = slugMap[String(gameParam).trim().toLowerCase()];
             if (mapped) {
-              if (!hasInitialSetup) {
-                const targetSaved = loadSavedSettings(mapped);
-                applyStageRuleValuesToGameState(targetSaved);
-              }
               gameState.stageSetting = mapped;
               gameState.currentStage = mapped;
             }
           }
           const lgVal = parseBoolParam(urlRawParams.get('low-gravity'));
           if (lgVal !== null) gameState.lowGravity = lgVal;
-
-          const jsSpVal = parseBoolParam(urlRawParams.get('js-space'));
-          if (jsSpVal !== null) gameState.jsSpaceEnabled = jsSpVal;
           const endVal = parseBoolParam(urlRawParams.get('endless'));
           if (endVal !== null) gameState.endlessMode = endVal;
           const colVal = parseBoolParam(urlRawParams.get('collision'));
