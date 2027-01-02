@@ -1634,6 +1634,7 @@
     }
 
     #ranking-best-stage-picker,
+    #ranking-best-js-picker,
     #ranking-best-ro-picker,
     #ranking-best-tt-picker {
       display: flex;
@@ -1646,12 +1647,14 @@
     }
 
     #ranking-best-stage-picker::-webkit-scrollbar,
+    #ranking-best-js-picker::-webkit-scrollbar,
     #ranking-best-ro-picker::-webkit-scrollbar,
     #ranking-best-tt-picker::-webkit-scrollbar {
       height: 5px;
     }
 
     #ranking-best-stage-picker::-webkit-scrollbar-thumb,
+    #ranking-best-js-picker::-webkit-scrollbar-thumb,
     #ranking-best-ro-picker::-webkit-scrollbar-thumb,
     #ranking-best-tt-picker::-webkit-scrollbar-thumb {
       background: rgba(106, 44, 145, 0.28);
@@ -1659,6 +1662,7 @@
     }
 
     #ranking-best-stage-picker .mode-btn,
+    #ranking-best-js-picker .mode-btn,
     #ranking-best-ro-picker .mode-btn,
     #ranking-best-tt-picker .mode-btn {
       flex: 0 0 auto;
@@ -3137,6 +3141,7 @@
 
     #ranking-best-stage-picker .mode-btn,
     #ranking-best-grav-picker .mode-btn,
+    #ranking-best-js-picker .mode-btn,
     #ranking-best-ro-picker .mode-btn,
     #ranking-best-tt-picker .mode-btn,
     #ranking-tab-picker .mode-btn {
@@ -4950,6 +4955,19 @@
           </div>
         </div>
 
+
+        <div class="option-group" id="opt-group-js-space">
+          <div class="option-title">
+            <span>🪐 スペースタイル</span>
+            <span style="font-size:0.7rem; color:#0277bd;">スペースベストとして別保存</span>
+          </div>
+          <div class="option-desc">8つのタイルの中にスペースタイルを1枚ずつ埋めておき、タイル落下後に出現します（5秒復活）</div>
+          <div class="toggle-row" id="js-space-picker">
+            <button class="mode-btn" data-val="on">🪐 ON（あり）</button>
+            <button class="mode-btn active" data-val="off">🚫 OFF（通常）</button>
+          </div>
+        </div>
+
         <div class="option-group" id="opt-group-ice-layers" style="display:none;">
           <div class="option-title">
             <span>🧊 氷の層数</span>
@@ -5002,7 +5020,7 @@
         <div class="option-group" id="opt-group-hr-topspace" style="display:none;">
           <div class="option-title">
             <span>🪐 最上段のみスペースタイル</span>
-            <span style="font-size:0.7rem; color:#0277bd;">周回復活（クイック10%）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">周回復活</span>
           </div>
           <div class="option-desc">1〜3段いずれでも一番上の段だけスペースタイルになります（スライム最下点通過でカウント・消えるたび必要周数+1）</div>
           <div class="toggle-row" id="hr-topspace-picker">
@@ -5014,7 +5032,7 @@
         <div class="option-group" id="opt-group-ht-layers" style="display:none;">
           <div class="option-title">
             <span>🪐 タイルの段数</span>
-            <span style="font-size:0.7rem; color:#0277bd;">1〜3段（クイック10%で多段）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">1〜3段</span>
           </div>
           <div class="option-desc">下に重なるスペースタイルの段数を設定します（2段・3段で復活時間の初期値＆増加率が2倍・3倍になります）</div>
           <div class="slider-row">
@@ -5073,7 +5091,7 @@
         <div class="option-group" id="opt-group-lt-warp" style="display:none;">
           <div class="option-title">
             <span>🌀 ワープホール部屋</span>
-            <span style="font-size:0.7rem; color:#0277bd;">ONで全種1部屋ずつ確定（クイック20%）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">ONで全種1部屋ずつ確定</span>
           </div>
           <div class="option-desc">ワープホール専用部屋が迷宮内にそれぞれ1つずつ必ず出現します</div>
           <div class="toggle-row" id="lt-warp-picker">
@@ -5086,7 +5104,7 @@
         <div class="option-group" id="opt-group-lt-space" style="display:none;">
           <div class="option-title">
             <span>🪐 スペースタイル部屋</span>
-            <span style="font-size:0.7rem; color:#0277bd;">ONでS1〜S5確定（ワープ併用でWSも出現・クイック20%）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">ONでS1〜S5確定（ワープ併用でWSも出現）</span>
           </div>
           <div class="option-desc">スペースタイル専用部屋(S1〜S5)が迷宮内に1部屋ずつ必ず出現します（ワープ部屋もONならWSも出現）</div>
           <div class="toggle-row" id="lt-space-picker">
@@ -5099,7 +5117,7 @@
         <div class="option-group" id="opt-group-tt-lift" style="display:none;">
           <div class="option-title">
             <span>📍 中間地点</span>
-            <span style="font-size:0.7rem; color:#0277bd;">なし / リフト / スペース（クイック各25%）</span>
+            <span style="font-size:0.7rem; color:#0277bd;">なし / リフト / スペース</span>
           </div>
           <div class="option-desc">道の途中に左右へ動くリフトまたは3列のスペースタイルを配置します</div>
           <div class="toggle-row" id="tt-lift-picker">
@@ -5497,6 +5515,13 @@
             <button class="mode-btn active" data-bgrav="normal">通常</button>
             <button class="mode-btn" data-bgrav="lowgrav">🪶 低重力</button>
           </div>
+          <div id="ranking-best-js-picker" style="display:none;">
+            <button class="mode-btn active" data-jstab="normal">通常</button>
+            <button class="mode-btn" data-jstab="lowgrav">🪶 低重力</button>
+            <button class="mode-btn" data-jstab="js_space">🪐 スペースタイル</button>
+            <button class="mode-btn" data-jstab="js_lowgrav_space">🪶🪐 低重力スペース</button>
+          </div>
+
           <div id="ranking-best-ro-picker" style="display:none;">
             <button class="mode-btn active" data-rotab="ro_normal">通常</button>
             <button class="mode-btn" data-rotab="ro_lowgrav">🪶 低重力</button>
@@ -8071,6 +8096,8 @@
       };
       let flags = [];
       let tiles = [];
+      let jsSpaceTiles = [];
+      let jsSpaceTileMap = new Map();
       let lowerBarPivot, upperBarPivot;
       let particlePool = [];
       let jsArenaGroup = null;
@@ -8794,26 +8821,26 @@
           const topMat = new THREE.MeshPhongMaterial({
             map: topTex,
             color: 0xffffff,
-            specular: st === 0 ? 0xd2f7ff : 0x9cd2ff,
-            shininess: st === 0 ? 74 : 56
+            specular: 0x000000,
+            shininess: 0
           });
           const sideMat = new THREE.MeshPhongMaterial({
             map: sideTex,
             color: 0xffffff,
-            specular: 0x9ce8ff,
-            shininess: st === 0 ? 60 : 44
+            specular: 0x000000,
+            shininess: 0
           });
           return [sideMat, topMat, topMat];
         };
         const stage2TopMat = new THREE.MeshPhongMaterial({
           color: new THREE.Color(0x1453ad).convertSRGBToLinear(),
-          specular: new THREE.Color(0x4a8be0).convertSRGBToLinear(),
-          shininess: 32
+          specular: 0x000000,
+          shininess: 0
         });
         const stage2SideMat = new THREE.MeshPhongMaterial({
           color: new THREE.Color(0x0a3070).convertSRGBToLinear(),
-          specular: new THREE.Color(0x2a5ea8).convertSRGBToLinear(),
-          shininess: 24
+          specular: 0x000000,
+          shininess: 0
         });
         iceStageMaterials = [
           makeSolidMats(0),
@@ -8946,6 +8973,7 @@
         buildHexRingArena();
 
         buildHexTerrArena();
+        buildJsSpaceTiles();
 
         buildCrownMountainArena();
         buildLostTempleArena();
@@ -10166,6 +10194,201 @@
           });
         }
       }
+
+      function buildJsSpaceTiles() {
+        jsSpaceTiles = [];
+        jsSpaceTileMap.clear();
+        if (!jsArenaGroup || tiles.length === 0) return;
+
+        const hexR = HEX_CFG.RADIUS;
+        const hexH = HEX_CFG.THICKNESS;
+        const baseGeo = new THREE.CylinderGeometry(hexR * 0.94, hexR * 0.96, hexH, 6);
+        const topGeo = new THREE.CylinderGeometry(hexR * 0.85, hexR * 0.89, 0.06, 6);
+        const dashGeo = htDashLineGeo || createHtDashedHexOutlineGeo(hexR);
+        const baseDashMat = htDashLineMat || new THREE.MeshBasicMaterial({
+          color: 0xd8f3ff,
+          transparent: true,
+          opacity: 0.78,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const pool = htBandMatPool || {};
+        const bandCycle = ['yellow', 'blue', 'orange', 'green'];
+        const midR = (ARENA.INNER_R + ARENA.OUTER_R) * 0.5;
+
+        for (let i = 0; i < tiles.length; i++) {
+          const tile = tiles[i];
+          const wx = Math.cos(tile.midAng) * midR;
+          const wz = -Math.sin(tile.midAng) * midR;
+          const band = bandCycle[i % bandCycle.length];
+          const bm = pool[band] || pool.blue || pool.yellow;
+          const solidTopMat = bm ? bm.topMat : new THREE.MeshPhongMaterial({ color: 0x36b2ff, shininess: 0 });
+          const solidSideMat = bm ? bm.sideMat : new THREE.MeshPhongMaterial({ color: 0x4578cc, shininess: 0 });
+
+          const grp = new THREE.Group();
+          grp.position.set(wx, 0, wz);
+
+          const bodyMesh = new THREE.Mesh(baseGeo, solidSideMat);
+          bodyMesh.position.y = -hexH * 0.5;
+          bodyMesh.receiveShadow = true;
+          grp.add(bodyMesh);
+
+          const capMesh = new THREE.Mesh(topGeo, solidTopMat);
+          capMesh.position.y = 0.01;
+          capMesh.receiveShadow = true;
+          grp.add(capMesh);
+
+          grp.visible = false;
+          jsArenaGroup.add(grp);
+
+          const dashOutline = new THREE.Mesh(dashGeo, baseDashMat.clone());
+          dashOutline.position.set(wx, 0, wz);
+          dashOutline.visible = false;
+          jsArenaGroup.add(dashOutline);
+
+          const id = `JSS_${i}`;
+          const stObj = {
+            id,
+            tileIndex: i,
+            x: wx,
+            y: 0,
+            baseY: 0,
+            z: wz,
+            group: grp,
+            bodyMesh,
+            capMesh,
+            solidTopMat,
+            solidSideMat,
+            dashOutline,
+            revealed: false,
+            state: 'solid',
+            timer: 0,
+            respawnTimer: 0,
+            reviveTimer: 0,
+            lastRemoteTs: 0
+          };
+          jsSpaceTiles.push(stObj);
+          jsSpaceTileMap.set(id, stObj);
+        }
+      }
+
+      function revealJsSpaceTileForIndex(tileIdx) {
+        if (!gameState.jsSpaceTile) return;
+        const st = jsSpaceTiles[tileIdx];
+        if (!st || st.revealed) return;
+        st.revealed = true;
+        st.state = 'solid';
+        st.timer = 0;
+        st.respawnTimer = 0;
+        st.reviveTimer = 0;
+        st.group.position.set(st.x, st.baseY, st.z);
+        st.capMesh.material = st.solidTopMat;
+        st.bodyMesh.material = st.solidSideMat;
+        st.group.visible = true;
+        st.dashOutline.visible = false;
+      }
+
+      function triggerJsSpaceTile(st, syncOnline = true) {
+        if (!st || !st.revealed || st.state !== 'solid') return;
+        st.state = 'triggered';
+        st.timer = HEX_CFG.TRIGGER_DURATION;
+        st.reviveTimer = 0;
+        if (htTriggeredMats) {
+          st.capMesh.material = htTriggeredMats.top;
+          st.bodyMesh.material = htTriggeredMats.side;
+        }
+        if (syncOnline || Math.hypot(st.x - player.x, st.y - player.y, st.z - player.z) < 20.0) {
+          sfx.playHexStep();
+        }
+        if (syncOnline && online.active && online.roomCode && window.__JS_FIREBASE__) {
+          const fb = window.__JS_FIREBASE__;
+          const tsNow = Date.now();
+          st.lastRemoteTs = tsNow;
+          fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
+            [`jsSpaceTiles/${st.id}`]: tsNow
+          }).catch(() => {});
+        }
+      }
+
+      function updateJsSpaceTiles(dt) {
+        if (!gameState.jsSpaceTile || jsSpaceTiles.length === 0) return;
+        const isPlaying = (gameState.phase === 'playing' || gameState.phase === 'spectating');
+        const fadeDur = HT_CFG.FADE_DUR;
+        const dropDur = HT_CFG.DROP_DUR;
+        const dropDist = HT_CFG.DROP_DIST;
+        for (let i = 0; i < jsSpaceTiles.length; i++) {
+          const st = jsSpaceTiles[i];
+          if (!st.revealed) continue;
+          if (st.state === 'solid') {
+            if (st.reviveTimer > 0) {
+              st.reviveTimer = Math.max(0, st.reviveTimer - dt);
+              const u = st.reviveTimer / dropDur;
+              st.group.position.y = st.baseY - u * u * dropDist;
+              const elapsedRev = dropDur - st.reviveTimer;
+              if (elapsedRev < fadeDur && htTriggeredFadeMats) {
+                const fIdx = Math.min(11, Math.max(0, Math.floor((elapsedRev / fadeDur) * 12)));
+                st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+                st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+              } else if (htTriggeredMats) {
+                st.capMesh.material = htTriggeredMats.top;
+                st.bodyMesh.material = htTriggeredMats.side;
+              }
+              if (st.reviveTimer <= 0) {
+                st.group.position.y = st.baseY;
+                st.capMesh.material = st.solidTopMat;
+                st.bodyMesh.material = st.solidSideMat;
+              }
+            }
+            continue;
+          }
+          if (st.state === 'triggered') {
+            st.timer -= dt;
+            if (st.timer <= dropDur) {
+              const dropU = 1 - Math.max(0, st.timer) / dropDur;
+              st.group.position.y = st.baseY - dropU * dropU * dropDist;
+            } else {
+              st.group.position.y = st.baseY;
+            }
+            if (st.timer > 0 && st.timer < fadeDur && htTriggeredFadeMats) {
+              const fIdx = Math.min(11, Math.max(0, Math.floor((st.timer / fadeDur) * 12)));
+              st.capMesh.material = htTriggeredFadeMats[fIdx].top;
+              st.bodyMesh.material = htTriggeredFadeMats[fIdx].side;
+            }
+            if (st.timer <= 0) {
+              st.state = 'gone';
+              st.group.visible = false;
+              st.group.position.y = st.baseY;
+              st.dashOutline.visible = true;
+              st.dashOutline.material.opacity = 0.68;
+              st.respawnTimer = HT_CFG.RESPAWN_BASE;
+            }
+            continue;
+          }
+          if (st.state === 'gone' && isPlaying) {
+            st.respawnTimer -= dt;
+            if (st.respawnTimer <= 0.65 && st.respawnTimer > 0) {
+              st.dashOutline.material.opacity = 0.45 + 0.50 * Math.abs(Math.sin(st.respawnTimer * 16.0));
+            }
+            if (st.respawnTimer <= 0) {
+              st.state = 'solid';
+              st.timer = 0;
+              st.respawnTimer = 0;
+              st.reviveTimer = dropDur;
+              st.group.position.y = st.baseY - dropDist;
+              if (htTriggeredFadeMats) {
+                st.capMesh.material = htTriggeredFadeMats[0].top;
+                st.bodyMesh.material = htTriggeredFadeMats[0].side;
+              } else if (htTriggeredMats) {
+                st.capMesh.material = htTriggeredMats.top;
+                st.bodyMesh.material = htTriggeredMats.side;
+              }
+              st.group.visible = true;
+              st.dashOutline.visible = false;
+            }
+          }
+        }
+      }
+
 
       function createArcShape(rInner, rOuter, startAng, endAng) {
         const shape = new THREE.Shape();
@@ -31478,9 +31701,12 @@
       // 7. GAME STATE & PLAYER PHYSICS STATE
       // =========================================================================
       const SETTINGS_STORAGE_KEY = 'fg_js_settings_v1';
+      const PER_STAGE_SETTINGS_KEY = 'fg_js_per_stage_settings_v1';
+
       const DEFAULT_SETTINGS = {
         stageSetting: 'jump_showdown',
         minRemainingTiles: 2,
+        jsSpaceTile: false,
         endlessMode: false,
         playerCollision: true,
         grabEnabled: true,
@@ -31778,6 +32004,180 @@
         } catch (_) {}
       }
 
+      function sanitizeRuleSettingsObj(rawObj) {
+        const parsed = (rawObj && typeof rawObj === 'object') ? rawObj : {};
+        const col = typeof parsed.playerCollision === 'boolean' ? parsed.playerCollision : DEFAULT_SETTINGS.playerCollision;
+        const kb = typeof parsed.knockbackMult === 'number' && Number.isFinite(parsed.knockbackMult)
+          ? THREE.MathUtils.clamp(Math.round(parsed.knockbackMult), 1, 10)
+          : DEFAULT_SETTINGS.knockbackMult;
+        const bb = typeof parsed.blastBallCount === 'number' && Number.isFinite(parsed.blastBallCount)
+          ? THREE.MathUtils.clamp(Math.round(parsed.blastBallCount), 0, 8)
+          : DEFAULT_SETTINGS.blastBallCount;
+        let minTiles = DEFAULT_SETTINGS.minRemainingTiles;
+        if (typeof parsed.minRemainingTiles === 'number' && Number.isFinite(parsed.minRemainingTiles)) {
+          minTiles = THREE.MathUtils.clamp(Math.round(parsed.minRemainingTiles), 0, ARENA.TILE_COUNT);
+        } else if (typeof parsed.tileFallEnabled === 'boolean') {
+          minTiles = parsed.tileFallEnabled ? 2 : ARENA.TILE_COUNT;
+        }
+        const iceLayers = typeof parsed.thinIceLayers === 'number' && Number.isFinite(parsed.thinIceLayers)
+          ? THREE.MathUtils.clamp(Math.round(parsed.thinIceLayers), 1, ICE_CFG.MAX_LAYERS)
+          : DEFAULT_SETTINGS.thinIceLayers;
+        const hrLayers = typeof parsed.hexRingLayers === 'number' && Number.isFinite(parsed.hexRingLayers)
+          ? THREE.MathUtils.clamp(Math.round(parsed.hexRingLayers), 1, 3)
+          : DEFAULT_SETTINGS.hexRingLayers;
+        const hrSpeed = typeof parsed.hexRingSpeed === 'number' && Number.isFinite(parsed.hexRingSpeed)
+          ? THREE.MathUtils.clamp(Math.round(parsed.hexRingSpeed), 1, 10)
+          : DEFAULT_SETTINGS.hexRingSpeed;
+        const hrMidRev = typeof parsed.hexRingMidRev === 'boolean' ? parsed.hexRingMidRev : DEFAULT_SETTINGS.hexRingMidRev;
+        const hrTopSpace = typeof parsed.hexRingTopSpace === 'boolean' ? parsed.hexRingTopSpace : DEFAULT_SETTINGS.hexRingTopSpace;
+        const htLayers = typeof parsed.hexTerrLayers === 'number' && Number.isFinite(parsed.hexTerrLayers)
+          ? THREE.MathUtils.clamp(Math.round(parsed.hexTerrLayers), 1, HT_CFG.MAX_LAYERS)
+          : DEFAULT_SETTINGS.hexTerrLayers;
+        const bbAmt = (parsed.bbAmount === 'off' || parsed.bbAmount === 'extra') ? parsed.bbAmount : 'normal';
+        const ttMid = normalizeTtMidpoint(parsed.ttMidpoint, Boolean(parsed.ttLiftEnabled));
+        return {
+          minRemainingTiles: minTiles,
+          jsSpaceTile: typeof parsed.jsSpaceTile === 'boolean' ? parsed.jsSpaceTile : DEFAULT_SETTINGS.jsSpaceTile,
+          endlessMode: typeof parsed.endlessMode === 'boolean' ? parsed.endlessMode : DEFAULT_SETTINGS.endlessMode,
+          playerCollision: col,
+          grabEnabled: col && (typeof parsed.grabEnabled === 'boolean' ? parsed.grabEnabled : DEFAULT_SETTINGS.grabEnabled),
+          lowGravity: typeof parsed.lowGravity === 'boolean' ? parsed.lowGravity : DEFAULT_SETTINGS.lowGravity,
+          roSameDir: typeof parsed.roSameDir === 'boolean' ? parsed.roSameDir : DEFAULT_SETTINGS.roSameDir,
+          ltWarpEnabled: typeof parsed.ltWarpEnabled === 'boolean' ? parsed.ltWarpEnabled : DEFAULT_SETTINGS.ltWarpEnabled,
+          ltSpaceEnabled: typeof parsed.ltSpaceEnabled === 'boolean' ? parsed.ltSpaceEnabled : DEFAULT_SETTINGS.ltSpaceEnabled,
+          ttLiftEnabled: ttMid === 'lift',
+          ttMidpoint: ttMid,
+          thinIceLayers: iceLayers,
+          hexRingLayers: hrLayers,
+          hexRingSpeed: hrSpeed,
+          hexRingMidRev: hrMidRev,
+          hexRingTopSpace: hrTopSpace,
+          hexTerrLayers: htLayers,
+          bbAmount: bbAmt,
+          blastBallCount: bb,
+          knockbackMult: kb
+        };
+      }
+
+      function captureCurrentRuleSettings() {
+        const ttMid = getTtMidpointMode();
+        return {
+          minRemainingTiles: THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT),
+          jsSpaceTile: Boolean(gameState.jsSpaceTile),
+          endlessMode: Boolean(gameState.endlessMode),
+          playerCollision: Boolean(gameState.playerCollision),
+          grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
+          lowGravity: Boolean(gameState.lowGravity),
+          roSameDir: Boolean(gameState.roSameDir),
+          ltWarpEnabled: Boolean(gameState.ltWarpEnabled),
+          ltSpaceEnabled: Boolean(gameState.ltSpaceEnabled),
+          ttLiftEnabled: ttMid === 'lift',
+          ttMidpoint: ttMid,
+          thinIceLayers: THREE.MathUtils.clamp(Math.round(gameState.thinIceLayers || 3), 1, ICE_CFG.MAX_LAYERS),
+          bbAmount: (gameState.bbAmount === 'off' || gameState.bbAmount === 'extra') ? gameState.bbAmount : 'normal',
+          hexRingLayers: THREE.MathUtils.clamp(Math.round(gameState.hexRingLayers || 3), 1, 3),
+          hexRingSpeed: THREE.MathUtils.clamp(Math.round(gameState.hexRingSpeed || 1), 1, 10),
+          hexRingMidRev: Boolean(gameState.hexRingMidRev),
+          hexRingTopSpace: Boolean(gameState.hexRingTopSpace),
+          hexTerrLayers: THREE.MathUtils.clamp(Math.round(gameState.hexTerrLayers || 1), 1, HT_CFG.MAX_LAYERS),
+          blastBallCount: THREE.MathUtils.clamp(Math.round(gameState.blastBallCount || 0), 0, 8),
+          knockbackMult: THREE.MathUtils.clamp(Math.round(gameState.knockbackMult || 1), 1, 10)
+        };
+      }
+
+      function applyRuleSettingsToGameState(rawObj) {
+        const s = sanitizeRuleSettingsObj(rawObj);
+        gameState.minRemainingTiles = s.minRemainingTiles;
+        gameState.jsSpaceTile = s.jsSpaceTile;
+        gameState.endlessMode = s.endlessMode;
+        gameState.playerCollision = s.playerCollision;
+        gameState.grabEnabled = s.grabEnabled;
+        gameState.lowGravity = s.lowGravity;
+        gameState.roSameDir = s.roSameDir;
+        gameState.ltWarpEnabled = s.ltWarpEnabled;
+        gameState.ltSpaceEnabled = s.ltSpaceEnabled;
+        gameState.ttLiftEnabled = s.ttLiftEnabled;
+        gameState.ttMidpoint = s.ttMidpoint;
+        gameState.thinIceLayers = s.thinIceLayers;
+        gameState.hexRingLayers = s.hexRingLayers;
+        gameState.hexRingSpeed = s.hexRingSpeed;
+        gameState.hexRingMidRev = s.hexRingMidRev;
+        gameState.hexRingTopSpace = s.hexRingTopSpace;
+        gameState.hexTerrLayers = s.hexTerrLayers;
+        gameState.bbAmount = s.bbAmount;
+        gameState.blastBallCount = s.blastBallCount;
+        gameState.knockbackMult = s.knockbackMult;
+      }
+
+      function loadPerStageSettingsMap() {
+        try {
+          const raw = localStorage.getItem(PER_STAGE_SETTINGS_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function savePerStageSettingsMap(map) {
+        try {
+          localStorage.setItem(PER_STAGE_SETTINGS_KEY, JSON.stringify(map || {}));
+        } catch (_) {}
+      }
+
+      function saveStageRuleSettings(stageKey) {
+        if (!stageKey) return;
+        const map = loadPerStageSettingsMap();
+        map[stageKey] = captureCurrentRuleSettings();
+        savePerStageSettingsMap(map);
+      }
+
+      function loadStageRuleSettings(stageKey) {
+        const map = loadPerStageSettingsMap();
+        if (stageKey && map[stageKey] && typeof map[stageKey] === 'object') {
+          applyRuleSettingsToGameState(map[stageKey]);
+        } else {
+          applyRuleSettingsToGameState(DEFAULT_SETTINGS);
+        }
+      }
+
+      function loadSavedSettings() {
+        try {
+          const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_SETTINGS };
+          const parsed = JSON.parse(raw);
+          const stg = (parsed.stageSetting === 'hex_a_gone' || parsed.stageSetting === 'roll_off' || parsed.stageSetting === 'thin_ice' || parsed.stageSetting === 'blast_ball' || parsed.stageSetting === 'hex_a_ring' || parsed.stageSetting === 'hex_a_terrestrial' || parsed.stageSetting === 'crown_mountain' || parsed.stageSetting === 'lost_temple' || parsed.stageSetting === 'tip_toe_finale' || parsed.stageSetting === 'random')
+            ? parsed.stageSetting
+            : 'jump_showdown';
+          const perMap = loadPerStageSettingsMap();
+          const sourceObj = (perMap[stg] && typeof perMap[stg] === 'object') ? perMap[stg] : parsed;
+          const sanitized = sanitizeRuleSettingsObj(sourceObj);
+          return {
+            stageSetting: stg,
+            ...sanitized,
+            perStage: perMap
+          };
+        } catch (_) {
+          return { ...DEFAULT_SETTINGS };
+        }
+      }
+
+      function saveLocalSettings() {
+        try {
+          const activeStg = gameState.stageSetting || 'jump_showdown';
+          const currentRules = captureCurrentRuleSettings();
+          const perMap = loadPerStageSettingsMap();
+          perMap[activeStg] = currentRules;
+          savePerStageSettingsMap(perMap);
+          localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({
+            stageSetting: activeStg,
+            ...currentRules,
+            perStage: perMap
+          }));
+        } catch (_) {}
+      }
+
       // =========================================================================
       // 7C. GOOGLE AUTH & CLOUD SAVE SYNC (EVENT-DRIVEN: DOWNLOAD ON OPEN, UPLOAD ON CHANGE)
       // =========================================================================
@@ -31957,6 +32357,8 @@
           maxQmpTt: gameState.maxQmpTt || 0,
           bestTime: gameState.bestTime || 0,
           bestTimeLowGrav: gameState.bestTimeLowGrav || 0,
+          bestTimeJsSpace: gameState.bestTimeJsSpace || 0,
+          bestTimeJsLowGravSpace: gameState.bestTimeJsLowGravSpace || 0,
           bestTimeRo: gameState.bestTimeRo || 0,
           bestTimeRoLowGrav: gameState.bestTimeRoLowGrav || 0,
           bestTimeRoSameDir: gameState.bestTimeRoSameDir || 0,
@@ -31987,6 +32389,8 @@
           (d.quickWins || 0) > 0 ||
           (d.bestTime || 0) > 0 ||
           (d.bestTimeLowGrav || 0) > 0 ||
+          (d.bestTimeJsSpace || 0) > 0 ||
+          (d.bestTimeJsLowGravSpace || 0) > 0 ||
           (d.bestTimeRo || 0) > 0 ||
           (d.bestTimeRoLowGrav || 0) > 0 ||
           (d.bestTimeRoSameDir || 0) > 0 ||
@@ -32036,6 +32440,8 @@
           (a.qmpSurvival || 0) !== (b.qmpSurvival || 0) ||
           Math.abs((a.bestTime || 0) - (b.bestTime || 0)) > 0.05 ||
           Math.abs((a.bestTimeLowGrav || 0) - (b.bestTimeLowGrav || 0)) > 0.05 ||
+          Math.abs((a.bestTimeJsSpace || 0) - (b.bestTimeJsSpace || 0)) > 0.05 ||
+          Math.abs((a.bestTimeJsLowGravSpace || 0) - (b.bestTimeJsLowGravSpace || 0)) > 0.05 ||
           Math.abs((a.bestTimeRo || 0) - (b.bestTimeRo || 0)) > 0.05 ||
           Math.abs((a.bestTimeRoLowGrav || 0) - (b.bestTimeRoLowGrav || 0)) > 0.05 ||
           Math.abs((a.bestTimeRoSameDir || 0) - (b.bestTimeRoSameDir || 0)) > 0.05 ||
@@ -32112,6 +32518,8 @@
           const bestFields = [
             ['bestTime', 'fg_js_best_time'],
             ['bestTimeLowGrav', 'fg_js_best_time_lowgrav'],
+            ['bestTimeJsSpace', 'fg_js_best_time_space'],
+            ['bestTimeJsLowGravSpace', 'fg_js_best_time_lowgrav_space'],
             ['bestTimeRo', 'fg_ro_best_time'],
             ['bestTimeRoLowGrav', 'fg_ro_best_time_lowgrav'],
             ['bestTimeRoSameDir', 'fg_ro_best_time_samedir'],
@@ -32226,7 +32634,15 @@
             if (st.stageSetting === 'hex_a_gone' || st.stageSetting === 'roll_off' || st.stageSetting === 'thin_ice' || st.stageSetting === 'blast_ball' || st.stageSetting === 'hex_a_ring' || st.stageSetting === 'hex_a_terrestrial' || st.stageSetting === 'crown_mountain' || st.stageSetting === 'lost_temple' || st.stageSetting === 'tip_toe_finale' || st.stageSetting === 'jump_showdown') {
               gameState.currentStage = st.stageSetting;
             }
+            if (st.perStage && typeof st.perStage === 'object') {
+              const mergedPer = loadPerStageSettingsMap();
+              for (const [sk, sv] of Object.entries(st.perStage)) {
+                if (sv && typeof sv === 'object') mergedPer[sk] = sanitizeRuleSettingsObj(sv);
+              }
+              savePerStageSettingsMap(mergedPer);
+            }
             if (typeof st.minRemainingTiles === 'number') gameState.minRemainingTiles = st.minRemainingTiles;
+            if (typeof st.jsSpaceTile === 'boolean') gameState.jsSpaceTile = st.jsSpaceTile;
             if (typeof st.endlessMode === 'boolean') gameState.endlessMode = st.endlessMode;
             if (typeof st.playerCollision === 'boolean') gameState.playerCollision = st.playerCollision;
             if (typeof st.grabEnabled === 'boolean') gameState.grabEnabled = gameState.playerCollision && st.grabEnabled;
@@ -32435,6 +32851,7 @@
           ? initialSettings.stageSetting
           : 'jump_showdown',
         minRemainingTiles: initialSettings.minRemainingTiles,
+        jsSpaceTile: Boolean(initialSettings.jsSpaceTile),
         endlessMode: initialSettings.endlessMode,
         playerCollision: initialSettings.playerCollision,
         grabEnabled: initialSettings.grabEnabled,
@@ -32584,6 +33001,8 @@
         maxSpeedMult: 1.0,
         bestTime: parseFloat(localStorage.getItem('fg_js_best_time') || '0'),
         bestTimeLowGrav: parseFloat(localStorage.getItem('fg_js_best_time_lowgrav') || '0'),
+        bestTimeJsSpace: parseFloat(localStorage.getItem('fg_js_best_time_space') || '0'),
+        bestTimeJsLowGravSpace: parseFloat(localStorage.getItem('fg_js_best_time_lowgrav_space') || '0'),
         bestTimeRo: parseFloat(localStorage.getItem('fg_ro_best_time') || '0'),
         bestTimeRoLowGrav: parseFloat(localStorage.getItem('fg_ro_best_time_lowgrav') || '0'),
         bestTimeRoSameDir: parseFloat(localStorage.getItem('fg_ro_best_time_samedir') || '0'),
@@ -35520,7 +35939,7 @@
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
-              '🪶 低重量 20% / <img class="ui-icon" src="images/same direction.png" alt="" />同方向 20% / <img class="ui-icon" src="images/different direction.png" alt="" />2層目逆回転 10% / 💣 ブラボ 10%'
+              '🎲 特殊ルールは毎回ランダム'
             ];
           } else if (roomStageSetting === 'tip_toe_finale') {
             const ttMid = online.roomData ? getTtMidpointMode(online.roomData) : getTtMidpointMode();
@@ -35647,9 +36066,11 @@
               labels.push(`💥 吹っ飛び ${Math.round(kbMult)}x`);
             }
           } else {
+            const jsSpaceOn = online.roomData ? Boolean(online.roomData.jsSpaceTile) : Boolean(gameState.jsSpaceTile);
             labels = [
               stageLabel,
               minTiles >= 8 ? '🧱 残り8枚（落下なし）' : `🧱 残り${minTiles}枚`,
+              ...(jsSpaceOn ? ['🪐 スペースタイル ON'] : []),
               endlessOn ? '♾️ エンドレス ON' : '🏆 通常ルール',
               collisionOn ? '💥 当たり判定 ON' : '👻 当たり判定 OFF',
               grabOn ? '🙌 掴み ON' : '🚫 掴み OFF',
@@ -35816,6 +36237,10 @@
           // Scheduled match: 20% Low Gravity, 20% RO Same-Direction Rotation, 50% TipToe Lift, 10% Blast Ball special
           const isPrivRandom = !isScheduledMatch && roomStageSetting === 'random';
           const roomLowGrav = isScheduledMatch ? (Math.random() < 0.2) : (isPrivRandom ? false : gameState.lowGravity);
+
+          const roomJsSpaceTile = isScheduledMatch
+            ? (roomStage === 'jump_showdown' && Math.random() < 0.1)
+            : (isPrivRandom ? false : (roomStageSetting === 'jump_showdown' && Boolean(gameState.jsSpaceTile)));
           const roomRoSameDir = isScheduledMatch
             ? (roomStage === 'roll_off' && Math.random() < 0.2)
             : (isPrivRandom ? false : (roomStageSetting === 'roll_off' && Boolean(gameState.roSameDir)));
@@ -35889,6 +36314,8 @@
 
               stageCatProb: roomCatProb,
               minRemainingTiles: roomMinTiles,
+
+              jsSpaceTile: roomJsSpaceTile,
               endlessMode: roomEndless,
               playerCollision: roomCollision,
               grabEnabled: roomGrab,
@@ -35920,6 +36347,8 @@
               hostUpperAngle: Math.PI * 0.22,
               droppedTiles: [],
               hexGoneTiles: {},
+
+              jsSpaceTiles: {},
               thinIceStates: {},
               hexRingGoneTiles: {},
               hostHrAngle: 0,
@@ -37206,6 +37635,17 @@
             }
           }
 
+          if (data.jsSpaceTiles && typeof data.jsSpaceTiles === 'object' && gameState.currentStage === 'jump_showdown') {
+            for (const [sid, tsVal] of Object.entries(data.jsSpaceTiles)) {
+              const stObj = jsSpaceTileMap.get(sid);
+              const ts = Number(tsVal) || 0;
+              if (stObj && stObj.revealed && ts > (stObj.lastRemoteTs || 0)) {
+                stObj.lastRemoteTs = ts;
+                if (stObj.state === 'solid') triggerJsSpaceTile(stObj, false);
+              }
+            }
+          }
+
           if (data.ttTileStates && typeof data.ttTileStates === 'object' && gameState.currentStage === 'tip_toe_finale') {
             const nowMs = Date.now();
             for (const [tid, stVal] of Object.entries(data.ttTileStates)) {
@@ -37241,6 +37681,8 @@
           gameState.grabEnabled = gameState.playerCollision && Boolean(data.grabEnabled);
           if (isQuickLobbySecret) {
             gameState.lowGravity = false;
+
+            gameState.jsSpaceTile = false;
             gameState.roSameDir = false;
             gameState.ltWarpEnabled = false;
 
@@ -37256,6 +37698,8 @@
             gameState.knockbackMult = 1.0;
           } else {
             gameState.lowGravity = Boolean(data.lowGravity);
+
+            gameState.jsSpaceTile = Boolean(data.jsSpaceTile);
             gameState.roSameDir = Boolean(data.roSameDir);
             gameState.ltWarpEnabled = Boolean(data.ltWarpEnabled);
 
@@ -37753,6 +38197,8 @@
           await fb.updateDoc(fb.doc(fb.db, ROOM_COLLECTION, online.roomCode), {
             stageSetting: gameState.stageSetting || 'jump_showdown',
             minRemainingTiles: THREE.MathUtils.clamp(Math.round(gameState.minRemainingTiles), 0, ARENA.TILE_COUNT),
+
+            jsSpaceTile: Boolean(gameState.jsSpaceTile),
             endlessMode: Boolean(gameState.endlessMode),
             playerCollision: Boolean(gameState.playerCollision),
             grabEnabled: Boolean(gameState.playerCollision && gameState.grabEnabled),
@@ -37904,6 +38350,8 @@
             hostUpperAngle: Math.PI * 0.22,
             droppedTiles: [],
             hexGoneTiles: {},
+
+            jsSpaceTiles: {},
             thinIceStates: {},
             hexRingGoneTiles: {},
             hostHrAngle: 0,
@@ -37925,6 +38373,8 @@
             startPayload.ttLiftEnabled = qTtMid === 'lift';
 
             startPayload.ltSpaceEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
+
+            startPayload.jsSpaceTile = chosenStage === 'jump_showdown' && Math.random() < 0.1;
             startPayload.hexRingTopSpace = chosenStage === 'hex_a_ring' && Math.random() < 0.1;
             startPayload.hexTerrLayers = chosenStage === 'hex_a_terrestrial' ? rollRandomHexTerrLayers() : 1;
           }
@@ -37937,6 +38387,8 @@
             startPayload.ltWarpEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
 
             startPayload.ltSpaceEnabled = chosenStage === 'lost_temple' && Math.random() < 0.2;
+
+            startPayload.jsSpaceTile = chosenStage === 'jump_showdown' && Math.random() < 0.1;
             const rTtMid = chosenStage === 'tip_toe_finale' ? rollRandomTtMidpoint() : 'off';
             startPayload.ttMidpoint = rTtMid;
             startPayload.ttLiftEnabled = rTtMid === 'lift';
@@ -38011,6 +38463,7 @@
             startPayload.blastBallCount = 0;
             startPayload.knockbackMult = 1.0;
           } else if (!isQuick) {
+            startPayload.jsSpaceTile = Boolean(gameState.jsSpaceTile);
             startPayload.roSameDir = false;
             startPayload.ltWarpEnabled = false;
             startPayload.ltSpaceEnabled = false;
@@ -38210,6 +38663,8 @@
         gameState.playerCollision = roomData.playerCollision !== false;
         gameState.grabEnabled = gameState.playerCollision && Boolean(roomData.grabEnabled);
         gameState.lowGravity = Boolean(roomData.lowGravity);
+
+        gameState.jsSpaceTile = Boolean(roomData.jsSpaceTile);
         gameState.roSameDir = Boolean(roomData.roSameDir);
         gameState.ltWarpEnabled = Boolean(roomData.ltWarpEnabled);
 
@@ -38324,6 +38779,7 @@
               if (t && t.state === 'solid') {
                 t.state = 'gone';
                 t.group.visible = false;
+                revealJsSpaceTileForIndex(t.index);
               }
             }
           }
@@ -39432,6 +39888,8 @@
             };
             if (online.roomData && !online.roomData.isPublic && gameState.stageSetting === 'random') {
               lobbyUpdate.lowGravity = false;
+
+              lobbyUpdate.jsSpaceTile = false;
               lobbyUpdate.roSameDir = false;
               lobbyUpdate.ltWarpEnabled = false;
 
@@ -39509,6 +39967,8 @@
           ? saved.stageSetting
           : 'jump_showdown';
         gameState.minRemainingTiles = saved.minRemainingTiles;
+
+        gameState.jsSpaceTile = Boolean(saved.jsSpaceTile);
         gameState.endlessMode = saved.endlessMode;
         gameState.playerCollision = saved.playerCollision;
         gameState.grabEnabled = saved.grabEnabled;
@@ -41809,6 +42269,18 @@
             }
           }
         }
+        if (gameState.jsSpaceTile && jsSpaceTiles.length > 0) {
+          const sHitR2 = (HEX_CFG.RADIUS * 1.02) * (HEX_CFG.RADIUS * 1.02);
+          for (let i = 0; i < jsSpaceTiles.length; i++) {
+            const st = jsSpaceTiles[i];
+            if (!st.revealed || st.state === 'gone') continue;
+            const dx = wx - st.x;
+            const dz = wz - st.z;
+            if (dx * dx + dz * dz <= sHitR2 && (highestY === null || st.baseY > highestY)) {
+              highestY = st.baseY;
+            }
+          }
+        }
         return highestY;
       }
 
@@ -41935,6 +42407,7 @@
               tile.group.position.z = 0;
               tile.topMat.emissive.setHex(0x000000);
               tile.baseMat.emissive.setHex(0x000000);
+              revealJsSpaceTileForIndex(tile.index);
               sfx.playTileDrop();
               updateRadarVisuals();
             }
@@ -41960,6 +42433,8 @@
             }
           }
         }
+
+        updateJsSpaceTiles(dt);
 
         if (activeTileCount !== gameState.remainingTiles) {
           gameState.remainingTiles = activeTileCount;
@@ -42989,8 +43464,9 @@
             spawnBurst(new THREE.Vector3(player.x, player.y + 0.1, player.z), 5, 0xffffff, 1.0, 2.5, 0.8);
           }
 
-          // 4) Integrate gravity & position (0.45x gravity only inside the blue low-gravity zone)
-          const gravMult = isInLowGravityZone(player.x, player.y, player.z) ? 0.45 : 1.0;
+          // 4) Integrate gravity & position (in low gravity, falling accelerates much more slowly than rising!)
+          const inLowGravNow = isInLowGravityZone(player.x, player.y, player.z);
+          const gravMult = inLowGravNow ? (player.vy < 0 ? 0.26 : 0.45) : 1.0;
           player.vy += PLAYER_CFG.GRAVITY * gravMult * subDt;
           if (!player.grounded && (player.jumpSurfVx !== 0 || player.jumpSurfVz !== 0)) {
             if (player.diveActive || player.tumbleTimer > 0) {
@@ -43246,6 +43722,7 @@
             player.z += nz * c.pen;
 
             const relVn = (player.vx - svx) * nx + (player.vy - svy) * ny + (player.vz - svz) * nz;
+            const localVn = player.vx * nx + player.vy * ny + player.vz * nz;
 
             if (ny >= standCos) {
               // Standable angle: ride surface motion ONCE per substep (prevents double-carry on tile seams)
@@ -43262,7 +43739,7 @@
               player.jumpSurfVx = 0;
               player.jumpSurfVz = 0;
 
-              if (player.tumbleTimer > 0 && !player.tumbleLanded && relVn <= 0.6) {
+              if (player.tumbleTimer > 0 && !player.tumbleLanded && localVn <= 0.6) {
                 player.tumbleLanded = true;
                 player.tumbleTimer = 0.5;
                 player.vy = 4.6;
@@ -43277,22 +43754,22 @@
                 return;
               }
 
-              if (relVn < 0) {
+              if (localVn < 0) {
                 if (player.tumbleTimer <= 0 && !player.waterSlideActive && !player.diveActive) {
-                  // Resolve standable slope contact vertically so gravity does not cause phantom downhill acceleration on Hex-A-Ring / Roll Off
-                  player.vy = svy - ((player.vx - svx) * nx + (player.vz - svz) * nz) / ny;
+                  // Carried frame: player.vx/vy/vz is ALREADY relative to the moving surface (no sv subtraction -> no upward launch on Roll Off boards!)
+                  player.vy = -((player.vx * nx + player.vz * nz) / ny);
                 } else {
-                  player.vx -= relVn * nx;
-                  player.vy -= relVn * ny;
-                  player.vz -= relVn * nz;
+                  player.vx -= localVn * nx;
+                  player.vy -= localVn * ny;
+                  player.vz -= localVn * nz;
                 }
               }
-              if (ny > 0.98 && Math.abs(svy) < 1e-3 && player.vy < 0) {
+              if (ny > 0.98 && player.vy < 0) {
                 player.vy = 0;
               }
 
               substepGrounded = true;
-              const normalImpact = Math.max(0, -relVn);
+              const normalImpact = Math.max(0, -localVn);
               const wasAirborne = !wasGroundedBefore && !wasSlidingBefore && ((airTimeBefore > 0.10 && normalImpact > 1.8) || normalImpact > 3.6);
               if (player.diveActive) {
                 player.diveActive = false;
@@ -43491,6 +43968,28 @@
                   for (let si = 0; si < sampleOffsets.length; si++) {
                     const pc = contactSphereVsCylinder(player.x, player.y + sampleOffsets[si], player.z, pRad, px, pz, pilBot, pilTop, 1.0);
                     if (pc) { list.push(pc); break; }
+                  }
+                }
+              }
+              if (gameState.jsSpaceTile && jsSpaceTiles.length > 0) {
+                const jsHexRad = HEX_CFG.RADIUS * 0.96;
+                const jsHexBot = -HEX_CFG.THICKNESS;
+                if (player.y <= 0.20 && player.y + pCapH >= jsHexBot - 0.16) {
+                  for (let ji = 0; ji < jsSpaceTiles.length; ji++) {
+                    const st = jsSpaceTiles[ji];
+                    if (!st.revealed || st.state === 'gone') continue;
+                    if (Math.abs(player.x - st.x) > jsHexRad + pRad + 0.12 || Math.abs(player.z - st.z) > jsHexRad + pRad + 0.12) continue;
+                    let bestSt = null;
+                    for (let k = 0; k < sampleOffsets.length; k++) {
+                      const c = contactSphereVsCylinder(player.x, player.y + sampleOffsets[k], player.z, pRad, st.x, st.z, jsHexBot, 0.0, jsHexRad);
+                      if (c && (!bestSt || c.ny > bestSt.ny + 0.05 || (Math.abs(c.ny - bestSt.ny) <= 0.05 && c.pen > bestSt.pen))) {
+                        bestSt = c;
+                      }
+                    }
+                    if (bestSt) {
+                      bestSt.onTouch = () => { if (st.state === 'solid') triggerJsSpaceTile(st, true); };
+                      list.push(bestSt);
+                    }
                   }
                 }
               }
@@ -46029,6 +46528,8 @@
           if (gameState.lowGravity) return gameState.bestTimeTtLowGrav || 0;
           return gameState.bestTimeTt || 0;
         }
+        if (gameState.lowGravity && gameState.jsSpaceTile) return gameState.bestTimeJsLowGravSpace || 0;
+        if (gameState.jsSpaceTile) return gameState.bestTimeJsSpace || 0;
         return gameState.lowGravity ? (gameState.bestTimeLowGrav || 0) : (gameState.bestTime || 0);
       }
 
@@ -46103,6 +46604,9 @@
         if (stg === 'roll_off' && gameState.roSameDir) {
           return `${stageBadge}${SAME_DIR_ICON_HTML}`;
         }
+        if (stg === 'jump_showdown' && gameState.jsSpaceTile) {
+          return `${stageBadge}🪐`;
+        }
         if (stg === 'tip_toe_finale') {
           const m = getTtMidpointMode();
           if (m === 'lift') return `${stageBadge}🛸`;
@@ -46132,8 +46636,9 @@
         const lgVal = isRo ? gameState.bestTimeRoLowGrav : (isCm ? gameState.bestTimeCmLowGrav : (isTt ? gameState.bestTimeTtLowGrav : gameState.bestTimeLowGrav));
         const sdVal = isTt ? (gameState.bestTimeTtLift || 0) : (gameState.bestTimeRoSameDir || 0);
         const lgsdVal = isTt ? (gameState.bestTimeTtLowGravLift || 0) : (gameState.bestTimeRoLowGravSameDir || 0);
-        const spVal = isTt ? (gameState.bestTimeTtSpace || 0) : 0;
-        const lgspVal = isTt ? (gameState.bestTimeTtLowGravSpace || 0) : 0;
+        const isJs = stg === 'jump_showdown';
+        const spVal = isTt ? (gameState.bestTimeTtSpace || 0) : (isJs ? (gameState.bestTimeJsSpace || 0) : 0);
+        const lgspVal = isTt ? (gameState.bestTimeTtLowGravSpace || 0) : (isJs ? (gameState.bestTimeJsLowGravSpace || 0) : 0);
         const normalStr = nVal > 0 ? formatTime(nVal) : '--:--.-';
         const lgStr = lgVal > 0 ? formatTime(lgVal) : '--:--.-';
         const sdStr = sdVal > 0 ? formatTime(sdVal) : '--:--.-';
@@ -46156,7 +46661,9 @@
             ? `${nTag}${normalStr} / ${lgTag}${lgStr} / ${nTag}${SAME_DIR_ICON_HTML}${sdStr} / ${lgTag}${SAME_DIR_ICON_HTML}${lgsdStr}`
             : (isTt
                 ? `${nTag}${normalStr} / ${lgTag}${lgStr} / 🛸${sdStr} / 🪶🛸${lgsdStr} / 🪐${spStr} / 🪶🪐${lgspStr}`
-                : `${nTag}${normalStr} / ${lgTag}${lgStr}`);
+                : (isJs
+                    ? `${nTag}${normalStr} / ${lgTag}${lgStr} / ${nTag}🪐${spStr} / ${lgTag}🪐${lgspStr}`
+                    : `${nTag}${normalStr} / ${lgTag}${lgStr}`));
         } else {
           nextTitleHtml = titlePrefix ? `${titlePrefix}${activeStr}` : activeStr;
         }
@@ -46171,6 +46678,8 @@
           const countSaved = [
             gameState.bestTime,
             gameState.bestTimeLowGrav,
+            gameState.bestTimeJsSpace,
+            gameState.bestTimeJsLowGravSpace,
             gameState.bestTimeRo,
             gameState.bestTimeRoLowGrav,
             gameState.bestTimeRoSameDir,
@@ -46184,7 +46693,7 @@
             gameState.bestTimeTtSpace,
             gameState.bestTimeTtLowGravSpace
           ].filter((v) => v > 0).length;
-          settingsBest.textContent = `タイム ${countSaved}/14種・最高QMP 12種`;
+          settingsBest.textContent = `タイム ${countSaved}/16種・最高QMP 12種`;
         }
       }
 
@@ -46204,6 +46713,12 @@
       function getRankingTabConfig(tab) {
         if (tab === 'lowgrav') {
           return { field: 'bestLowGrav', isQmp: false, labelHtml: `${getStageIconHtml('jump_showdown', true)}Jump 低重力ベスト`, val: gameState.bestTimeLowGrav || 0 };
+        }
+        if (tab === 'js_space') {
+          return { field: 'bestJsSpace', isQmp: false, labelHtml: `${getStageIconHtml('jump_showdown', false)}Jump 🪐スペースベスト`, val: gameState.bestTimeJsSpace || 0 };
+        }
+        if (tab === 'js_lowgrav_space') {
+          return { field: 'bestJsLowGravSpace', isQmp: false, labelHtml: `${getStageIconHtml('jump_showdown', true)}Jump 🪶🪐低重力スペースベスト`, val: gameState.bestTimeJsLowGravSpace || 0 };
         }
 
         if (tab === 'cm_normal') {
@@ -46405,11 +46920,24 @@
             b.classList.toggle('active', b.dataset.bstage === curBStage);
           });
           const gravPicker = document.getElementById('ranking-best-grav-picker');
+          const jsPicker = document.getElementById('ranking-best-js-picker');
           const roPicker = document.getElementById('ranking-best-ro-picker');
           const ttPicker = document.getElementById('ranking-best-tt-picker');
-          if (gravPicker) gravPicker.style.display = (curBStage === 'ro' || curBStage === 'tt') ? 'none' : 'flex';
+          if (gravPicker) gravPicker.style.display = (curBStage === 'js' || curBStage === 'ro' || curBStage === 'tt') ? 'none' : 'flex';
+          if (jsPicker) jsPicker.style.display = curBStage === 'js' ? 'flex' : 'none';
           if (roPicker) roPicker.style.display = curBStage === 'ro' ? 'flex' : 'none';
           if (ttPicker) ttPicker.style.display = curBStage === 'tt' ? 'flex' : 'none';
+          const jsHasArt = Boolean(getStageImagePath('jump_showdown', false));
+          const jsLabels = {
+            normal: jsHasArt ? `${getStageIconHtml('jump_showdown', false)}<span>通常</span>` : '通常',
+            lowgrav: jsHasArt ? `${getStageIconHtml('jump_showdown', true)}<span>低重力</span>` : '🪶 低重力',
+            js_space: jsHasArt ? `${getStageIconHtml('jump_showdown', false)}<span>🪐スペースタイル</span>` : '🪐 スペースタイル',
+            js_lowgrav_space: jsHasArt ? `${getStageIconHtml('jump_showdown', true)}<span>🪐低重力スペース</span>` : '🪶🪐 低重力スペース'
+          };
+          document.querySelectorAll('#ranking-best-js-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.jstab === gameState.rankingTab);
+            if (jsLabels[b.dataset.jstab]) setCachedInnerHtml(b, jsLabels[b.dataset.jstab]);
+          });
           document.querySelectorAll('#ranking-best-tt-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', b.dataset.tttab === gameState.rankingTab);
           });
@@ -46835,6 +47363,21 @@
           tile.group.rotation.set(0, 0, 0);
           tile.topMat.emissive.setHex(0x000000);
           tile.baseMat.emissive.setHex(0x000000);
+        }
+
+        for (let i = 0; i < jsSpaceTiles.length; i++) {
+          const st = jsSpaceTiles[i];
+          st.revealed = false;
+          st.state = 'solid';
+          st.timer = 0;
+          st.respawnTimer = 0;
+          st.reviveTimer = 0;
+          st.lastRemoteTs = 0;
+          st.group.position.set(st.x, st.baseY, st.z);
+          st.group.visible = false;
+          st.capMesh.material = st.solidTopMat;
+          st.bodyMesh.material = st.solidSideMat;
+          st.dashOutline.visible = false;
         }
         let hexMainTotal = 0;
         for (let i = 0; i < hexTiles.length; i++) {
@@ -47310,7 +47853,23 @@
           return false;
         }
         let isNewBest = false;
-        if (gameState.lowGravity) {
+        if (gameState.lowGravity && gameState.jsSpaceTile) {
+          if (gameState.elapsed > gameState.bestTimeJsLowGravSpace) {
+            gameState.bestTimeJsLowGravSpace = gameState.elapsed;
+            try {
+              localStorage.setItem('fg_js_best_time_lowgrav_space', gameState.bestTimeJsLowGravSpace.toFixed(2));
+            } catch (_) {}
+            isNewBest = true;
+          }
+        } else if (gameState.jsSpaceTile) {
+          if (gameState.elapsed > gameState.bestTimeJsSpace) {
+            gameState.bestTimeJsSpace = gameState.elapsed;
+            try {
+              localStorage.setItem('fg_js_best_time_space', gameState.bestTimeJsSpace.toFixed(2));
+            } catch (_) {}
+            isNewBest = true;
+          }
+        } else if (gameState.lowGravity) {
           if (gameState.elapsed > gameState.bestTimeLowGrav) {
             gameState.bestTimeLowGrav = gameState.elapsed;
             try {
@@ -48468,6 +49027,8 @@
         const BEST_RECORD_ITEMS = [
           { prop: 'bestTime', storageKey: 'fg_js_best_time', stageId: 'jump_showdown', lowGrav: false, label: 'ジャンプ・ショーダウン（通常）', html: 'ジャンプ・ショーダウン（通常）' },
           { prop: 'bestTimeLowGrav', storageKey: 'fg_js_best_time_lowgrav', stageId: 'jump_showdown', lowGrav: true, label: 'ジャンプ・ショーダウン（低重力）', html: 'ジャンプ・ショーダウン（低重力）' },
+          { prop: 'bestTimeJsSpace', storageKey: 'fg_js_best_time_space', stageId: 'jump_showdown', lowGrav: false, label: 'ジャンプ・ショーダウン（スペースタイル）', html: 'ジャンプ・ショーダウン（🪐スペースタイル）' },
+          { prop: 'bestTimeJsLowGravSpace', storageKey: 'fg_js_best_time_lowgrav_space', stageId: 'jump_showdown', lowGrav: true, label: 'ジャンプ・ショーダウン（低重力スペース）', html: 'ジャンプ・ショーダウン（🪶🪐低重力スペース）' },
           { prop: 'bestTimeRo', storageKey: 'fg_ro_best_time', stageId: 'roll_off', lowGrav: false, label: 'ロールオフ（通常）', html: 'ロールオフ（通常）' },
           { prop: 'bestTimeRoLowGrav', storageKey: 'fg_ro_best_time_lowgrav', stageId: 'roll_off', lowGrav: true, label: 'ロールオフ（低重力）', html: 'ロールオフ（低重力）' },
           { prop: 'bestTimeRoSameDir', storageKey: 'fg_ro_best_time_samedir', stageId: 'roll_off', lowGrav: false, label: 'ロールオフ（同方向回転）', html: `ロールオフ（${SAME_DIR_ICON_HTML}同方向回転）` },
@@ -49129,6 +49690,7 @@
             if (isLowGrav) return 'tt_lowgrav';
             return 'tt_normal';
           }
+          if (isSameDir) return isLowGrav ? 'js_lowgrav_space' : 'js_space';
           return isLowGrav ? 'lowgrav' : 'normal';
         }
 
@@ -49150,7 +49712,7 @@
                             : buildRankingBestTab(
                                 gameState.currentStage === 'roll_off' ? 'ro' : (gameState.currentStage === 'crown_mountain' ? 'cm' : (gameState.currentStage === 'tip_toe_finale' ? 'tt' : 'js')),
                                 Boolean(gameState.lowGravity),
-                                gameState.currentStage === 'tip_toe_finale' ? getTtMidpointMode() : Boolean(gameState.roSameDir)
+                                gameState.currentStage === 'tip_toe_finale' ? getTtMidpointMode() : (gameState.currentStage === 'jump_showdown' ? Boolean(gameState.jsSpaceTile) : Boolean(gameState.roSameDir))
                               )))));
           loadOnlineRanking(initTab);
         });
@@ -49174,7 +49736,7 @@
               loadOnlineRanking(buildRankingBestTab(
                 bestStg,
                 Boolean(gameState.lowGravity),
-                bestStg === 'tt' ? getTtMidpointMode() : Boolean(gameState.roSameDir)
+                bestStg === 'tt' ? getTtMidpointMode() : (bestStg === 'js' ? Boolean(gameState.jsSpaceTile) : Boolean(gameState.roSameDir))
               ));
             }
           });
@@ -49186,7 +49748,9 @@
             const isLg = curTab === 'lowgrav' || curTab.includes('_lowgrav');
             const subMode = btn.dataset.bstage === 'tt'
               ? getTtMidpointMode()
-              : (curTab === 'ro_same' || curTab === 'ro_lowgrav_same');
+              : (btn.dataset.bstage === 'js'
+                  ? Boolean(gameState.jsSpaceTile)
+                  : (curTab === 'ro_same' || curTab === 'ro_lowgrav_same'));
             loadOnlineRanking(buildRankingBestTab(btn.dataset.bstage, isLg, subMode));
           });
         });
@@ -49201,6 +49765,13 @@
             }
           });
         });
+        document.querySelectorAll('#ranking-best-js-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sfx.unlock();
+            loadOnlineRanking(btn.dataset.jstab || 'normal');
+          });
+        });
+
         document.querySelectorAll('#ranking-best-ro-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
@@ -49480,8 +50051,14 @@
         document.querySelectorAll('#title-stage-picker .mode-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             sfx.unlock();
-            gameState.currentStage = btn.dataset.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
-            gameState.stageSetting = gameState.currentStage;
+            const prevStg = gameState.stageSetting || gameState.currentStage || 'jump_showdown';
+            const nextStg = btn.dataset.stage === 'hex_a_gone' ? 'hex_a_gone' : 'jump_showdown';
+            if (prevStg !== nextStg) {
+              saveStageRuleSettings(prevStg);
+              gameState.stageSetting = nextStg;
+              gameState.currentStage = nextStg;
+              loadStageRuleSettings(nextStg);
+            }
             saveLocalSettings();
             syncTitleStageUI();
             resetArenaAndPlayer();
@@ -49533,7 +50110,7 @@
                   ? (((gameState.hexRingLayers || 3) >= 2
                       ? (gameState.hexRingMidRev ? ` / ${DIFF_DIR_ICON_HTML}2層目逆回転` : ` / ${SAME_DIR_ICON_HTML}同方向回転`)
                       : '') + (gameState.hexRingTopSpace ? ' / 🪐最上段スペース' : ''))
-                  : (isLt ? ((gameState.ltWarpEnabled ? ' / 🌀ワープ部屋ON' : '') + (gameState.ltSpaceEnabled ? ' / 🪐スペース部屋ON' : '')) : (isTt ? (getTtMidpointMode() === 'lift' ? ' / 🛸中間リフト' : (getTtMidpointMode() === 'space' ? ' / 🪐中間スペース' : '')) : '')));
+                  : (isJs && gameState.jsSpaceTile ? ' / 🪐スペースタイル' : (isLt ? ((gameState.ltWarpEnabled ? ' / 🌀ワープ部屋ON' : '') + (gameState.ltSpaceEnabled ? ' / 🪐スペース部屋ON' : '')) : (isTt ? (getTtMidpointMode() === 'lift' ? ' / 🛸中間リフト' : (getTtMidpointMode() === 'space' ? ' / 🪐中間スペース' : '')) : ''))));
             const bbTxt = (!isBb && !isCm && !isLt && !isTt && effBb > 0)
               ? ((isTi || isHexStage || isHr || isHt) ? ` / 大砲 ${effBb}門` : ` / ブラボ ${effBb}個`)
               : '';
@@ -49645,10 +50222,11 @@
                                           ? '▼ ロストテンプル（レース） のルール設定 ▼'
                                           : (isTtOnly
                                               ? '▼ ヒヤヒヤロードファイナル（レース） のルール設定 ▼'
-                                              : (isRandomRule ? '▼ ランダム（低重量20%・同方向20%・リフト50%・2層目逆回転10%・ブラボ10%） ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))))))));
+                                              : (isRandomRule ? '▼ ランダム のルール設定 ▼' : '▼ ジャンプ・ショーダウン のルール設定 ▼')))))))));
           }
 
           const optTileFall = document.getElementById('opt-group-tile-fall');
+          const optJsSpace = document.getElementById('opt-group-js-space');
           const optIceLayers = document.getElementById('opt-group-ice-layers');
           const optHrLayers = document.getElementById('opt-group-hr-layers');
           const optHrSpeed = document.getElementById('opt-group-hr-speed');
@@ -49665,6 +50243,7 @@
           const optBbAmount = document.getElementById('opt-group-bb-amount');
           const optKb = document.getElementById('opt-group-knockback');
           if (optTileFall) optTileFall.style.display = (isHexOnly || isRoOnly || isTiOnly || isBbOnly || isHrOnly || isHtOnly || isCmOnly || isLtOnly || isTtOnly || isRandomRule) ? 'none' : '';
+          if (optJsSpace) optJsSpace.style.display = (hideQuickSecret || isHexOnly || isRoOnly || isTiOnly || isBbOnly || isHrOnly || isHtOnly || isCmOnly || isLtOnly || isTtOnly || isRandomRule) ? 'none' : '';
           if (optIceLayers) optIceLayers.style.display = (hideQuickSecret || !isTiOnly) ? 'none' : '';
           if (optHrLayers) optHrLayers.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
           if (optHrSpeed) optHrSpeed.style.display = (hideQuickSecret || !isHrOnly) ? 'none' : '';
@@ -49684,7 +50263,7 @@
           const lowGravHint = document.getElementById('low-grav-hint');
           if (lowGravHint) {
             lowGravHint.textContent = isCmOnly
-              ? '中盤エリアのみ低重力（クイック20%）'
+              ? '中盤エリアのみ低重力'
               : ((isHexOnly || isTiOnly || isBbOnly || isHrOnly || isHtOnly || isLtOnly) ? '滞空時間が伸びる' : '低重力ベストとして別保存');
           }
 
@@ -49792,6 +50371,11 @@
           });
           document.querySelectorAll('#ro-samedir-picker .mode-btn').forEach((b) => {
             b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.roSameDir));
+            b.disabled = readOnly;
+          });
+
+          document.querySelectorAll('#js-space-picker .mode-btn').forEach((b) => {
+            b.classList.toggle('active', (b.dataset.val === 'on') === Boolean(gameState.jsSpaceTile));
             b.disabled = readOnly;
           });
           document.querySelectorAll('#lt-warp-picker .mode-btn').forEach((b) => {
@@ -49931,7 +50515,14 @@
         function applySelectedStageFromUI(nextStageId) {
           if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
           sfx.unlock();
-          gameState.stageSetting = nextStageId;
+          const prevStageId = gameState.stageSetting || gameState.currentStage || 'jump_showdown';
+          if (prevStageId !== nextStageId) {
+            saveStageRuleSettings(prevStageId);
+            gameState.stageSetting = nextStageId;
+            loadStageRuleSettings(nextStageId);
+          } else {
+            gameState.stageSetting = nextStageId;
+          }
           if (stageSelectEl) stageSelectEl.value = nextStageId;
           if (gameState.stageSetting !== 'random') {
             gameState.currentStage = gameState.stageSetting;
@@ -49939,6 +50530,7 @@
             resetArenaAndPlayer();
           }
           applySettingChange();
+          updateTouchGrabVisibility();
         }
 
         function closeStagePickerPopover() {
@@ -50091,6 +50683,19 @@
             gameState.roSameDir = btn.dataset.val === 'on';
             applySettingChange();
             if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'roll_off') {
+              resetArenaAndPlayer();
+            }
+          });
+        });
+
+
+        document.querySelectorAll('#js-space-picker .mode-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (gameState.customizeSource === 'lobby' && online.active && !online.isHost) return;
+            sfx.unlock();
+            gameState.jsSpaceTile = btn.dataset.val === 'on';
+            applySettingChange();
+            if (gameState.phase === 'menu' && !online.active && gameState.currentStage === 'jump_showdown') {
               resetArenaAndPlayer();
             }
           });
@@ -50291,6 +50896,8 @@
             }
             clearResetConfirm();
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
+
+            gameState.jsSpaceTile = DEFAULT_SETTINGS.jsSpaceTile;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
@@ -50674,6 +51281,8 @@
           items.push({ key: 'low-gravity', label: `🪶 低重量 (${gameState.lowGravity ? 'ON' : 'OFF'})`, value: gameState.lowGravity ? 'true' : 'false' });
           if (isJs) {
             items.push({ key: 'min-tiles', label: `🧱 最終残るタイル (${gameState.minRemainingTiles}枚)`, value: String(gameState.minRemainingTiles) });
+
+            items.push({ key: 'js-space', label: `🪐 スペースタイル (${gameState.jsSpaceTile ? 'ON' : 'OFF'})`, value: gameState.jsSpaceTile ? 'true' : 'false' });
           }
           if (isTi) {
             items.push({ key: 'ice-layers', label: `🧊 氷の層数 (${gameState.thinIceLayers || 3}層)`, value: String(gameState.thinIceLayers || 3) });
@@ -51681,7 +52290,7 @@
           ltTestMode.lowGravity = true;
         }
         const gameSettingParamKeys = [
-          'game', 'Initial-setup', 'initial-setup', 'low-gravity', 'min-tiles',
+          'game', 'Initial-setup', 'initial-setup', 'low-gravity', 'min-tiles', 'js-space',
           'ice-layers', 'ring-layers', 'ring-speed', 'ring-mid-rev', 'ring-top-space', 'space-layers', 'same-dir', 'warp-rooms', 'space-rooms', 'tt-lift', 'tt-midpoint',
           'bb-amount', 'blast-balls', 'knockback', 'endless', 'collision', 'grab'
         ];
@@ -51717,6 +52326,8 @@
           const hasInitialSetup = urlRawParams.has('Initial-setup') || urlRawParams.has('initial-setup');
           if (hasInitialSetup) {
             gameState.minRemainingTiles = DEFAULT_SETTINGS.minRemainingTiles;
+
+            gameState.jsSpaceTile = DEFAULT_SETTINGS.jsSpaceTile;
             gameState.endlessMode = DEFAULT_SETTINGS.endlessMode;
             gameState.playerCollision = DEFAULT_SETTINGS.playerCollision;
             gameState.grabEnabled = DEFAULT_SETTINGS.grabEnabled;
@@ -51759,8 +52370,13 @@
             if (mapped) {
               gameState.stageSetting = mapped;
               gameState.currentStage = mapped;
+              if (!hasInitialSetup) {
+                loadStageRuleSettings(mapped);
+              }
             }
           }
+          const jssVal = parseBoolParam(urlRawParams.get('js-space'));
+          if (jssVal !== null) gameState.jsSpaceTile = jssVal;
           const lgVal = parseBoolParam(urlRawParams.get('low-gravity'));
           if (lgVal !== null) gameState.lowGravity = lgVal;
           const endVal = parseBoolParam(urlRawParams.get('endless'));
